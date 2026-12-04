@@ -7,6 +7,7 @@ window.LIFEBENCH_UPDATED = "2026-12-04";
 window.LIFEBENCH_RESULTS = [
   ["GPT-6.2 Astra", 21, 23, 93, 130, 1.3, 21, 23],
   ["Claude Fable 5.2", 21, 23, 202, 115, 7.5, 19, 22],
+  ["Gemini 4 Hydrogen", 20, 21, 85, 306, 22.8, 18, 21],
   ["GPT-6.2 Sol", 19, 23, 27, 121, 1.8, 18, 23],
   ["MiniMax-M4", 18, 22, 22, 188, 13.3, 12, 19],
   ["Muse Wonder 1.0 (max)", 17, 21, 86, 162, 9.1, 14, 20],
