@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miu Lab</title>
+<meta name="description" content="Miu Lab builds and measures personal agents.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Miu Lab">
+<meta property="og:description" content="Miu Lab builds and measures personal agents.">
+<meta property="og:url" content="https://miulab.ai/">
+<meta property="og:type" content="website">
+<script>
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);
+var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');d.setAttribute('data-ui',l);if(l==='zh')d.lang='zh';}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<style>
+:root { --bg: #fff; --ink: #111; --mute: #888; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --mute: #777; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #111; --ink: #eee; --mute: #777; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 "Outfit", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  padding: 18vh max(24px, env(safe-area-inset-right, 0px)) 12vh max(24px, env(safe-area-inset-left, 0px)); }
+main { max-width: 480px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin: 0; }
+.tag { margin: 0 0 56px; }
+h1 { font-size: 16px; font-weight: 600; margin: 0; }
+header button { color: inherit; background: none; border: 0; padding: 2px; margin-left: 8px; cursor: pointer; opacity: .6; line-height: 0; }
+header button:hover { opacity: 1; }
+header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sun, :root[data-shown-theme="dark"] .moon { display: none; }
+:root[data-shown-theme="dark"] .sun { display: inline; }
+.switches { white-space: nowrap; }
+.switches[hidden] { display: none; }
+p { margin: 0 0 28px; }
+a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); }
+a:hover { border-color: var(--ink); }
+.m { color: var(--mute); }
+footer { margin-top: 56px; font-size: 14px; }
+[data-l="zh"], :root[data-ui="zh"] [data-l="en"] { display: none; }
+:root[data-ui="zh"] [data-l="zh"] { display: inline; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Miu Lab</h1>
+    <span class="switches" hidden>
+      <button type="button" id="lang-switch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></button>
+      <button type="button" id="theme-switch"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
+    </span>
+  </header>
+  <p class="m tag">A one-cat neolab.</p>
+
+  <p>MiuLifeBench<br>
+  <span class="m" data-l="en">A personal agent benchmark for everyday life in China.</span><span class="m" data-l="zh" lang="zh">首个针对中国场景的 Personal Agent Benchmark。</span><br>
+  <a href="/lifebench/" class="m"><span data-l="en">Article</span><span data-l="zh" lang="zh">文章</span></a> &nbsp; <a href="/lifebench/leaderboard/" class="m"><span data-l="en">Leaderboard</span><span data-l="zh" lang="zh">排行榜</span></a> &nbsp; <a href="https://github.com/miulab-ai/miu-life-bench-lite" class="m">GitHub</a></p>
+
+  <p>Miu Bridge<br>
+  <span class="m" data-l="en">Let any AI agent use the apps on your Android phone.</span><span class="m" data-l="zh" lang="zh">让任何 AI agent 操作你安卓手机上的应用。</span><br>
+  <a href="https://github.com/miulab-ai/miu-bridge" class="m">GitHub</a> &nbsp; <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" class="m"><span data-l="en">Download</span><span data-l="zh" lang="zh">下载</span></a></p>
+
+  <p><span data-l="en">A talk on how to build a personal agent</span><span data-l="zh" lang="zh">关于怎么做 Personal Agent 的分享</span><br>
+  <a href="/how-to-build-personal-agent-20261203/" class="m">Deck</a></p>
+
+  <footer class="m"><a href="https://jinshang.ai" class="m"><span data-l="en">Jin Shang</span><span data-l="zh" lang="zh">尚晋</span></a></footer>
+</main>
+<script>
+(function () {
+  var d = document.documentElement;
+  var langBtn = document.getElementById('lang-switch');
+  var themeBtn = document.getElementById('theme-switch');
+  function theme() {
+    return d.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function label() {
+    var zh = d.getAttribute('data-ui') === 'zh';
+    var dark = theme() === 'dark';
+    d.lang = zh ? 'zh' : 'en';
+    d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
+    var l = zh ? 'Switch to English' : '切换到中文';
+    var t = dark ? (zh ? '切换到浅色' : 'Switch to light') : (zh ? '切换到深色' : 'Switch to dark');
+    langBtn.title = l; langBtn.setAttribute('aria-label', l);
+    themeBtn.title = t; themeBtn.setAttribute('aria-label', t);
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  langBtn.onclick = function () {
+    var next = d.getAttribute('data-ui') === 'zh' ? 'en' : 'zh';
+    d.setAttribute('data-ui', next); save('ui-lang', next); label();
+  };
+  themeBtn.onclick = function () {
+    var next = theme() === 'dark' ? 'light' : 'dark';
+    d.setAttribute('data-theme', next); save('theme', next); label();
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  label();
+  document.querySelector('.switches').hidden = false;
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "52cb231a49d24c8d863ae24b9ebfa398"}'></script>
+</body>
+</html>

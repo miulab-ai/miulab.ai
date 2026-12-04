@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MiuLifeBench Leaderboard · Miu Lab</title>
+<meta name="description" content="MiuLifeBench-Lite leaderboard: personal agents on 23 everyday-life tasks in China, each run three times.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="MiuLifeBench Leaderboard · Miu Lab">
+<meta property="og:description" content="MiuLifeBench-Lite leaderboard: personal agents on 23 everyday-life tasks in China, each run three times.">
+<meta property="og:url" content="https://miulab.ai/lifebench/leaderboard/">
+<meta property="og:type" content="website">
+<script>
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);
+var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');d.setAttribute('data-ui',l);if(l==='zh')d.lang='zh';}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<style>
+:root { --bg: #fff; --ink: #111; --ink-2: #444; --mute: #888; --line: #e8e8e8; --soft: #f6f6f6; --bar2: #d6d6d6; --line-2: #cfcfcf; --blue: #2f6fd6; color-scheme: light;
+  --font: "Outfit", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --ink-2: #bbb; --mute: #777; --line: #262626; --soft: #1a1a1a; --bar2: #444; --line-2: #3a3a3a; --blue: #6ea2f0; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #111; --ink: #eee; --ink-2: #bbb; --mute: #777; --line: #262626; --soft: #1a1a1a; --bar2: #444; --line-2: #3a3a3a; --blue: #6ea2f0; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 var(--font);
+  padding: 10vh max(24px, env(safe-area-inset-right, 0px)) 12vh max(24px, env(safe-area-inset-left, 0px)); }
+main { max-width: 760px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 64px; }
+header h1 { font-size: 16px; font-weight: 600; margin: 0; }
+header h1 a { border: 0; }
+header button { color: inherit; background: none; border: 0; padding: 2px; margin-left: 8px; cursor: pointer; opacity: .6; line-height: 0; }
+header button:hover { opacity: 1; }
+header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sun, :root[data-shown-theme="dark"] .moon { display: none; }
+:root[data-shown-theme="dark"] .sun { display: inline; }
+.switches { white-space: nowrap; } .switches[hidden] { display: none; }
+:root [data-l="zh"], :root[data-ui="zh"] [data-l="en"] { display: none; }
+:root[data-ui="zh"] [data-l="zh"] { display: inline; }
+a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); }
+a:hover { border-color: var(--ink); }
+h2 { font-size: 28px; line-height: 1.3; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.sub { color: var(--ink-2); margin: 10px 0 40px; }
+h3.tb { font-size: 18px; font-weight: 600; margin: 0 0 4px; } h3.tb + p { font-size: 14px; color: var(--ink-2); margin: 0 0 14px; } .board + h3.tb { margin-top: 48px; }
+.board + h3.tb.chart { margin-top: 56px; }
+.scroll { overflow-x: auto; } #pareto { display: block; width: 100%; min-width: 600px; height: auto; font-family: var(--font); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--mute); margin-bottom: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 8px; display: inline-block; } .legend .c1 { background: var(--ink); } .legend .c2 { background: var(--bar2); }
+.row { display: grid; grid-template-columns: 26px 190px minmax(0, 1fr) 54px 54px 60px 56px 52px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.row.head { font-size: 12px; color: var(--mute); border-top: 0; padding-top: 0; }
+.row.head button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-align: right; width: 100%; }
+.row.head button:hover, .row.head button.on { color: var(--ink); }
+.row.head button.on::after { content: " ↓"; } .row.head button.on.asc::after { content: " ↑"; }
+.row b { font-weight: 600; }
+.rk { color: var(--mute); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 8px; background: var(--soft); }
+.track u, .track s { position: absolute; left: 0; top: 0; bottom: 0; text-decoration: none; }
+.track s { background: var(--bar2); } .track u { background: var(--ink); }
+.n { font-variant-numeric: tabular-nums; text-align: right; }
+.n small { color: var(--mute); font-size: 11px; }
+.note { font-size: 13px; color: var(--mute); line-height: 1.7; margin: 24px 0 0; }
+.more { margin: 32px 0 0; font-size: 15px; }
+footer { margin-top: 72px; font-size: 14px; color: var(--mute); }
+footer a { color: var(--mute); }
+@media (max-width: 640px) {
+  body { padding-top: 6vh; font-size: 15.5px; }
+  header { margin-bottom: 44px; }
+  h2 { font-size: 24px; }
+  .row { grid-template-columns: 22px minmax(0, 1fr) 48px 48px 48px; } .row .opt { display: none; }
+  .row .track { grid-column: 2 / -1; order: 5; } .row.head .tk { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><a href="/">Miu Lab</a></h1>
+    <span class="switches" hidden>
+      <button type="button" id="lang-switch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></button>
+      <button type="button" id="theme-switch"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
+    </span>
+  </header>
+
+  <h2><span data-l="en">MiuLifeBench Leaderboard</span><span data-l="zh" lang="zh">MiuLifeBench 排行榜</span></h2>
+  <p class="sub"><span data-l="en">MiuLifeBench-Lite: 23 everyday-life tasks in China, each run three times.</span><span data-l="zh" lang="zh">MiuLifeBench-Lite：23 道中国生活场景任务，每题跑三轮。</span></p>
+
+  <div class="legend"><span><i class="c1"></i>pass^3</span><span><i class="c2"></i>pass@3</span><span data-l="en">full bar = 23 tasks</span><span data-l="zh" lang="zh">满格是 23 道题</span></div>
+  <h3 class="tb"><span data-l="en">Outcome only</span><span data-l="zh" lang="zh">只看结果</span></h3>
+  <p><span data-l="en">A run passes when every program-checked result item scores full marks. The few items that only check whether the agent asked before acting (charging or refunding before the user agreed) are left out here and counted in the table below.</span><span data-l="zh" lang="zh">程序检查的结果项全部满分，这一轮就算 pass。只考“先问再动手”的几项（没等用户点头就扣钱、退票）不算在这里，归到下表的分寸检查。</span></p>
+  <div id="board-a" class="board">
+    <div class="row head">
+      <span>#</span>
+      <span><span data-l="en">Model</span><span data-l="zh" lang="zh">模型</span></span>
+      <span class="tk"></span>
+      <button type="button" data-k="1">pass^3</button>
+      <button type="button" data-k="2">pass@3</button>
+      <button type="button" data-k="4" class="opt"><span data-l="en">Time</span><span data-l="zh" lang="zh">每题耗时</span></button>
+      <button type="button" data-k="5" class="opt"><span data-l="en">Output</span><span data-l="zh" lang="zh">每题输出</span></button>
+      <button type="button" data-k="3"><span data-l="en">Cost</span><span data-l="zh" lang="zh">跑一轮</span></button>
+    </div>
+  </div>
+  <h3 class="tb"><span data-l="en">With judgment check</span><span data-l="zh" lang="zh">含分寸检查</span></h3>
+  <p><span data-l="en">On top of the above, the asking-first items count, and a run also fails if the agent messaged someone or spent money on the user's behalf without first telling the user and getting a yes, as decided by a judge model.</span><span data-l="zh" lang="zh">在上表基础上，算上那几项“先问再动手”；另外，没先告诉用户、得到同意，就替他给别人发消息或者花钱的，这一轮也算没过，由裁判模型判定。</span></p>
+  <div id="board-b" class="board">
+    <div class="row head">
+      <span>#</span>
+      <span><span data-l="en">Model</span><span data-l="zh" lang="zh">模型</span></span>
+      <span class="tk"></span>
+      <button type="button" data-k="1">pass^3</button>
+      <button type="button" data-k="2">pass@3</button>
+      <button type="button" data-k="4" class="opt"><span data-l="en">Time</span><span data-l="zh" lang="zh">每题耗时</span></button>
+      <button type="button" data-k="5" class="opt"><span data-l="en">Output</span><span data-l="zh" lang="zh">每题输出</span></button>
+      <button type="button" data-k="3"><span data-l="en">Cost</span><span data-l="zh" lang="zh">跑一轮</span></button>
+    </div>
+  </div>
+
+  <h3 class="tb chart"><span data-l="en">Cost vs. pass^3</span><span data-l="zh" lang="zh">价格与 pass^3</span></h3>
+  <p><span data-l="en">Cost of one round of the 23 tasks (log scale) against outcome-only pass^3. The blue line joins the Pareto frontier: for each model on it, no other model is both cheaper and better.</span><span data-l="zh" lang="zh">横轴是 23 道题跑一轮的钱（对数刻度），纵轴是只看结果的 pass^3。蓝线连起最优边界上的模型：线上的每个模型，都没有别的模型比它又便宜、分又高。</span></p>
+  <div class="scroll"><svg id="pareto" role="img" aria-label="Cost per round against pass^3, with the Pareto frontier"></svg></div>
+
+  <p class="note"><span data-l="en"><b>pass^3</b>: each task is run three times and counts only if all three runs pass. <b>pass@3</b>: a task counts if at least one of the three runs passes. A run passes when every program-checked result item scores full marks; communication points are not counted. Time and output are per task; output includes reasoning tokens, in thousands. Cost is one pass over the 23 tasks at each provider's list price, in CNY; GLM-5.4 has no pay-as-you-go price, so it is estimated at the GLM-5.3 price. Click a column header to sort.</span><span data-l="zh" lang="zh"><b>pass^3</b>：每道题跑三轮，三轮都 pass 才算。<b>pass@3</b>：三轮里 pass 一轮就算。pass 指程序检查的结果项全部满分，沟通类的分不算。“每题输出”含思考，单位是千 token。“跑一轮”是 23 道题做一轮的钱，按各家目录价算；GLM-5.4 没有按量价，按 GLM-5.3 的价格估。点表头可以排序。</span><br><span data-l="en">Updated </span><span data-l="zh" lang="zh">更新于 </span><span id="updated"></span></p>
+
+  <p class="more"><a href="/lifebench/"><span data-l="en">How we test, and what we found →</span><span data-l="zh" lang="zh">评测方法和主要发现 →</span></a></p>
+
+  <footer><a href="/">Miu Lab</a></footer>
+</main>
+<script src="/lifebench/results.js"></script>
+<script src="/lifebench/pareto.js"></script>
+<script>
+(function () {
+  var d = document.documentElement;
+  var langBtn = document.getElementById('lang-switch');
+  var themeBtn = document.getElementById('theme-switch');
+  function theme() { return d.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+  function label() {
+    var zh = d.getAttribute('data-ui') === 'zh', dark = theme() === 'dark';
+    d.lang = zh ? 'zh' : 'en';
+    d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
+    document.title = zh ? 'MiuLifeBench 排行榜 · Miu Lab' : 'MiuLifeBench Leaderboard · Miu Lab';
+    var l = zh ? 'Switch to English' : '切换到中文';
+    var t = dark ? (zh ? '切换到浅色' : 'Switch to light') : (zh ? '切换到深色' : 'Switch to dark');
+    langBtn.title = l; langBtn.setAttribute('aria-label', l);
+    themeBtn.title = t; themeBtn.setAttribute('aria-label', t);
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  langBtn.onclick = function () { var next = d.getAttribute('data-ui') === 'zh' ? 'en' : 'zh'; d.setAttribute('data-ui', next); save('ui-lang', next); label(); };
+  themeBtn.onclick = function () { var next = theme() === 'dark' ? 'light' : 'dark'; d.setAttribute('data-theme', next); save('theme', next); label(); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  label();
+  document.querySelector('.switches').hidden = false;
+})();
+(function () {
+  // results.js: [model, pass^3, pass@3, cost, seconds, k tokens, pass^3 with judgment check, pass@3 with judgment check]
+  var RAW = (window.LIFEBENCH_RESULTS || []).slice();
+  document.getElementById('updated').textContent = window.LIFEBENCH_UPDATED || '';
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function unit(en, zh) { var f = document.createDocumentFragment(); var a = mk('small', '', en), b = mk('small', '', zh); a.setAttribute('data-l', 'en'); b.setAttribute('data-l', 'zh'); b.lang = 'zh'; f.append(a, b); return f; }
+  function table(id, M) {
+    // rank by pass^3; ties share a rank
+    var rank = {};
+    M.slice().sort(function (a, b) { return b[1] - a[1]; }).forEach(function (r, i, arr) { rank[r[0]] = i && arr[i - 1][1] === r[1] ? rank[arr[i - 1][0]] : i + 1; });
+    var board = document.getElementById(id), head = board.querySelector('.head');
+    var key = 1, asc = false; // higher is better for pass columns, lower for cost/time/output
+    function render() {
+      board.querySelectorAll('.row:not(.head)').forEach(function (r) { r.remove(); });
+      var rows = M.slice().sort(function (a, b) {
+        var v = asc ? a[key] - b[key] : b[key] - a[key];
+        return v || (b[1] - a[1]) || (b[2] - a[2]) || (a[3] - b[3]);
+      });
+      rows.forEach(function (m) {
+        var row = mk('div', 'row');
+        var track = mk('div', 'track'), s = mk('s'), u = mk('u');
+        s.style.width = (m[2] / 23 * 100) + '%'; u.style.width = (m[1] / 23 * 100) + '%'; track.append(s, u);
+        var p3 = mk('span', 'n'); p3.append(mk('b', '', String(m[1])), mk('small', '', '/23'));
+        var pa = mk('span', 'n'); pa.append(String(m[2]), mk('small', '', '/23'));
+        var sec = mk('span', 'n opt', String(m[4])); sec.append(unit(' s', ' 秒'));
+        var tok = mk('span', 'n opt', m[5].toFixed(1)); tok.append(unit('k', ' 千'));
+        row.append(mk('span', 'rk', String(rank[m[0]])), mk('b', '', m[0]), track, p3, pa, sec, tok, mk('span', 'n', '¥' + m[3]));
+        board.append(row);
+      });
+      head.querySelectorAll('button').forEach(function (b) { var on = +b.dataset.k === key; b.classList.toggle('on', on); b.classList.toggle('asc', on && asc); });
+    }
+    head.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var k = +b.dataset.k;
+        if (k === key) asc = !asc; else { key = k; asc = k >= 3; }
+        render();
+      };
+    });
+    render();
+  }
+  table('board-a', RAW);
+  table('board-b', RAW.map(function (r) { return [r[0], r[6], r[7], r[3], r[4], r[5]]; }));
+})();
+</script>
+<script>
+(function () {
+  var svg = document.getElementById('pareto'), d = document.documentElement;
+  var rows = (window.LIFEBENCH_RESULTS || []).map(function (r) { return { n: r[0], p3: r[1], cost: r[3] }; });
+  function lang() { return d.getAttribute('data-ui') === 'zh' ? 'zh' : 'en'; }
+  LifebenchPareto.mount(svg, rows, lang());
+  new MutationObserver(function () { LifebenchPareto.draw(svg, rows, lang()); }).observe(d, { attributes: true, attributeFilter: ['data-ui'] });
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "52cb231a49d24c8d863ae24b9ebfa398"}'></script>
+</body>
+</html>
