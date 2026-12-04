@@ -23,6 +23,7 @@ window.LIFEBENCH_RESULTS = [
   ["Hy4 flash", 9, 20, 1, 191, 15.2, 7, 18],
   ["Muse Spark 1.3 (xhigh)", 8, 16, 34, 119, 7.4, 7, 15],
   ["Doubao Seed Evolving", 8, 15, 41, 314, 12.5, 7, 14],
+  ["Qwen4-35B-A3B", 6, 16, 2.2, 221, 23.5, 5, 15],
   ["Claude Haiku 5.5", 6, 15, 4, 111, 13.3, 5, 14],
   ["GLM-5.3 Flash", 6, 13, 5, 311, 11.5, 4, 13],
   ["Doubao Seed 2.1 Lite", 5, 5, 8, 115, 8.9, 4, 5],
