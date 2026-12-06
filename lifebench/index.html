@@ -789,7 +789,7 @@ const M = window.LIFEBENCH_RESULTS;
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const fill = (id, rows) => {
 const host = document.getElementById(id);
-rows = rows.slice().sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[3] - b[3]);
+rows = rows.slice().sort((a, b) => b[1] - a[1] || b[2] - a[2] || b[6] - a[6] || b[7] - a[7] || a[3] - b[3]);
 for (const [n, p3, pa, cost, sec, tok] of rows) {
   const row = mk("div", "row");
   const track = mk("div", "track"); const s = mk("s"), u = mk("u"); s.style.width = (pa / 23 * 100) + "%"; u.style.width = (p3 / 23 * 100) + "%"; track.append(s, u);
@@ -800,7 +800,7 @@ for (const [n, p3, pa, cost, sec, tok] of rows) {
 }
 };
 fill("rows-zh-a", M);
-fill("rows-zh-b", M.map((r) => [r[0], r[6], r[7], r[3], r[4], r[5]]));
+fill("rows-zh-b", M.map((r) => [r[0], r[6], r[7], r[3], r[4], r[5], r[1], r[2]]));
 
 LifebenchPareto.mount(document.getElementById("pareto-zh"), M.map((r) => ({ n: r[0], p3: r[1], cost: r[3] })), "zh");
 })();
@@ -810,7 +810,7 @@ const M = window.LIFEBENCH_RESULTS;
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const fill = (id, rows) => {
 const host = document.getElementById(id);
-rows = rows.slice().sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[3] - b[3]);
+rows = rows.slice().sort((a, b) => b[1] - a[1] || b[2] - a[2] || b[6] - a[6] || b[7] - a[7] || a[3] - b[3]);
 for (const [n, p3, pa, cost, sec, tok] of rows) {
   const row = mk("div", "row");
   const track = mk("div", "track"); const s = mk("s"), u = mk("u"); s.style.width = (pa / 23 * 100) + "%"; u.style.width = (p3 / 23 * 100) + "%"; track.append(s, u);
@@ -821,7 +821,7 @@ for (const [n, p3, pa, cost, sec, tok] of rows) {
 }
 };
 fill("rows-en-a", M);
-fill("rows-en-b", M.map((r) => [r[0], r[6], r[7], r[3], r[4], r[5]]));
+fill("rows-en-b", M.map((r) => [r[0], r[6], r[7], r[3], r[4], r[5], r[1], r[2]]));
 
 LifebenchPareto.mount(document.getElementById("pareto-en"), M.map((r) => ({ n: r[0], p3: r[1], cost: r[3] })), "en");
 })();
