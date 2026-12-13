@@ -180,22 +180,29 @@ const fs = require("fs"), os = require("os"), path = require("path");
 
 ## Step 3: Install Miu Engine & CLI
 
-1. Download the latest open-source engine bundle from `manifest.json` (includes `miu-harness`, `miu-personal-agent`, open-source `miu-desk`, `miu-update`, and official **ClawBot**), verify its Ed25519 signature + SHA256, and unpack into `~/.miu-engine/versions/<version>` with atomic `current` symlinks (do NOT download closed `wxbot` yet unless the user chooses Option B in Step 6):
+1. Download the latest beta engine bundle from `/auth/ota/manifest.json` using the user's `sessionToken` from Step 2 (`$MIU_HOME/secrets/auth.json`, never print the token; bundle includes `miu-harness`, `miu-personal-agent`, open-source `miu-desk`, `miu-update`, and official **ClawBot** — do NOT download `wxbot` yet unless the user chooses Option B in Step 6), verify its Ed25519 signature + SHA256, and unpack into `~/.miu-engine/versions/<version>` with atomic `current` symlinks:
 
 ```bash
 mkdir -p "$HOME/.miu-engine/versions" "$HOME/.local/bin" "$MIU_HOME/plugins"
 
-node -e '
+MIU_HOME="$MIU_HOME" node -e '
 const fs = require("fs"), os = require("os"), path = require("path"), crypto = require("crypto");
 const { execFileSync } = require("child_process");
 const PUB = Buffer.from("tBQlatxr3PLAPlIeUJf5QEi0fR2Hri/dxB7TgXYrlHY=", "base64");
 const SPKI = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), PUB]);
 (async () => {
-  const m = await (await fetch("https://api.miulab.ai/dl/ota/manifest.json")).json();
+  const miu = process.env.MIU_HOME || path.join(os.homedir(), "miu");
+  const auth = JSON.parse(fs.readFileSync(path.join(miu, "secrets/auth.json"), "utf8"));
+  const headers = { Authorization: "Bearer " + auth.sessionToken };
+  const mRes = await fetch("https://api.miulab.ai/auth/ota/manifest.json", { headers });
+  if (!mRes.ok) throw new Error("Manifest fetch failed: HTTP " + mRes.status);
+  const m = await mRes.json();
   const payload = Buffer.from(`miu-ota-v1\n${m.version}\n${String(m.sha256).toLowerCase()}\n${m.url}`, "utf8");
   const ok = crypto.verify(null, payload, crypto.createPublicKey({ key: SPKI, format: "der", type: "spki" }), Buffer.from(m.signature, "base64"));
   if (!ok) throw new Error("Manifest Ed25519 signature invalid");
-  const buf = Buffer.from(await (await fetch(m.url)).arrayBuffer());
+  const dlRes = await fetch(m.url, { headers });
+  if (!dlRes.ok) throw new Error("Engine download failed: HTTP " + dlRes.status);
+  const buf = Buffer.from(await dlRes.arrayBuffer());
   const hash = crypto.createHash("sha256").update(buf).digest("hex");
   if (hash !== String(m.sha256).toLowerCase()) throw new Error(`SHA256 mismatch: ${hash} !== ${m.sha256}`);
   const root = path.join(os.homedir(), ".miu-engine");
