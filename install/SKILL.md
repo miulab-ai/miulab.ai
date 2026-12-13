@@ -1,0 +1,408 @@
+---
+name: install-miu-beta
+description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigravity, Cursor) to install and configure Miu (小miu) on a Mac / Mac mini using Email 6-digit OTP login + 8-char beta invite code, ChatGPT/Codex subscription, spare WeChat (wxbot), and optional Android phone use (Miu Bridge).
+---
+
+# Installing Miu on Mac (Beta Agent Guide)
+
+You are a coding agent setting up **Miu (小miu)** on the owner's Mac / Mac mini.
+Every command and API contract below is verified against MiuLab's live beta services (`api.miulab.ai`, `go.miulab.ai`, `share.miulab.ai`). Follow the steps in order and verify every step by checking actual state.
+
+## Non-Negotiable Rules
+
+1. **Never print, echo, or repeat any secret.** Session tokens (`miua_...`), API keys (`miup_...`), `share`/`hooks` tokens, wxbot `appKey`/`appSecret`, `MIU_BRIDGE_TOKEN`, and `~/miu/secrets/*` contents must be piped or written directly into `0600` files — never printed to stdout or repeated in chat.
+2. **Ask the user ONLY what only they know:**
+   - Their **email** (for 6-digit login code) and **8-char beta invite code** (`MIU-XXXX-XXXX`, only needed on first activation; returning users restore automatically with email alone).
+   - **Cat name** (default `小miu`) and optional local photo/illustration file paths.
+   - Completing **ChatGPT/Codex browser login** when `miu login chatgpt` opens.
+   - Providing their **wxbot credentials** (from the wxbot vendor) and scanning the **WeChat QR code** with their **spare WeChat account (微信小号)**.
+3. **Never overwrite an existing `~/miu/config.json` or `~/miu/secrets/wxbot.json` blindly** — always back up and merge.
+4. **Stop and diagnose clearly if any check fails.** Do not skip failed verifications.
+
+---
+
+## Step 1: Check Mac Environment & Network
+
+```bash
+uname -m
+node -v
+git --version
+curl -sS -o /dev/null -w "openai:%{http_code}\n" --max-time 8 https://api.openai.com/v1/models
+curl -sS --max-time 8 https://api.miulab.ai/auth/healthz && echo ""
+```
+
+- **Node.js**: requires `v22.5+` (for built-in `node:sqlite`). If missing or older, install Node 22 LTS (`brew install node@22` or `nvm install 22`).
+- **OpenAI check**: `openai:401` is the healthy expected result (unauthenticated reachable). If `000` or `403`, tell the user their Mac needs a working proxy/TUN route to `api.openai.com` and `auth.openai.com` before continuing.
+- **MiuLab Auth check**: expect `{"ok":true,"mailer":true,"wxbotAsset":true}`.
+- **Always-on Mac mini**: remind the user to disable automatic sleep in macOS System Settings → Energy / Battery if they want Miu online 24/7.
+
+---
+
+## Step 2: Email 6-Digit Login & Beta Activation
+
+Ask the user for:
+- Their **email address**
+- Their **8-character invite code** (`MIU-XXXX-XXXX`, if activating for the first time)
+
+1. Request a 6-digit verification code (sent from `Miu <noreply@miulab.ai>`):
+
+```bash
+USER_EMAIL="<user-email>"
+curl -fsS -X POST "https://api.miulab.ai/auth/email/start" \
+  -H "Content-Type: application/json" \
+  -d "{\"email\":\"$USER_EMAIL\"}" && echo ""
+```
+
+2. Ask the user for the **6-digit code** they received in their email (valid for 5 minutes, max 5 attempts).
+
+3. Verify the code (passing `inviteCode` for new users; omit or leave empty for returning users) and pipe the returned `sessionToken` and `cloudBundle` directly into `~/miu/secrets/*` (`0600`) and `~/miu/config.json` **without printing any secrets**:
+
+```bash
+USER_EMAIL="<user-email>"
+OTP_CODE="<6-digit-code>"
+INVITE_CODE="<MIU-XXXX-XXXX-or-empty>"
+DEVICE_NAME="$(scutil --get ComputerName 2>/dev/null || hostname -s)"
+
+node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+(async () => {
+  const payload = {
+    email: process.env.USER_EMAIL,
+    code: process.env.OTP_CODE,
+    deviceName: process.env.DEVICE_NAME,
+  };
+  if (process.env.INVITE_CODE) payload.inviteCode = process.env.INVITE_CODE;
+
+  const res = await fetch("https://api.miulab.ai/auth/email/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const resp = await res.json();
+  if (!res.ok || !resp.ok || !resp.cloudBundle) {
+    console.error("Verify failed:", res.status, resp.code || resp.error || resp.msg);
+    process.exit(1);
+  }
+
+  const miu = path.join(os.homedir(), "miu");
+  const sec = path.join(miu, "secrets");
+  fs.mkdirSync(sec, { recursive: true, mode: 0o700 });
+  const writeSecret = (name, obj) =>
+    fs.writeFileSync(path.join(sec, name), JSON.stringify(obj, null, 2) + "\n", { mode: 0o600 });
+
+  writeSecret("auth.json", {
+    base: "https://api.miulab.ai/auth",
+    email: resp.email,
+    userId: resp.userId,
+    sessionToken: resp.sessionToken,
+  });
+
+  const b = resp.cloudBundle;
+  const cfgPath = path.join(miu, "config.json");
+  if (fs.existsSync(cfgPath)) fs.copyFileSync(cfgPath, cfgPath + ".bak");
+  const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, "utf8")) : {};
+
+  if (b.share?.base && b.share?.token) {
+    cfg.share = { base: b.share.base, days: 30 };
+    writeSecret("share.json", { token: b.share.token });
+  }
+  if (b.hooks?.base && b.hooks?.in && b.hooks?.pull) {
+    cfg.hooks = { base: b.hooks.base };
+    writeSecret("hooks.json", { in: b.hooks.in, pull: b.hooks.pull });
+  }
+  if (b.handoff?.relay) {
+    cfg.handoff = { ...(cfg.handoff || {}), relay: b.handoff.relay };
+  }
+  if (b.web?.base && b.web?.key) {
+    cfg.web = { provider: b.web.provider || "octen", base: b.web.base };
+    writeSecret("octen.json", { key: b.web.key });
+  }
+  if (b.image?.base && b.image?.key) {
+    cfg.image = { provider: b.image.provider || "gemini", base: b.image.base };
+    const envPath = path.join(sec, "env");
+    const lines = fs.existsSync(envPath)
+      ? fs.readFileSync(envPath, "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("GEMINI_API_KEY="))
+      : [];
+    lines.push("GEMINI_API_KEY=" + b.image.key);
+    fs.writeFileSync(envPath, lines.join("\n") + "\n", { mode: 0o600 });
+  }
+  if (b.cdn?.url && b.cdn?.token) {
+    const wxPath = path.join(sec, "wxbot.json");
+    const wx = fs.existsSync(wxPath) ? JSON.parse(fs.readFileSync(wxPath, "utf8")) : {};
+    wx.cdn = { url: b.cdn.url, token: b.cdn.token };
+    writeSecret("wxbot.json", wx);
+  }
+  fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o644 });
+
+  console.log("Auth OK:", {
+    isNew: resp.isNew,
+    userId: resp.userId,
+    services: {
+      share: Boolean(b.share?.token),
+      hooks: Boolean(b.hooks?.pull),
+      web: Boolean(b.web?.key),
+      image: Boolean(b.image?.key),
+      cdn: Boolean(b.cdn?.token),
+    },
+  });
+})();
+' USER_EMAIL="$USER_EMAIL" OTP_CODE="$OTP_CODE" INVITE_CODE="$INVITE_CODE" DEVICE_NAME="$DEVICE_NAME"
+```
+
+- If `Verify failed: 400 invite_required`, ask the user for their 8-char invite code and rerun step 3 (the 6-digit OTP is NOT consumed when `invite_required` is returned).
+
+---
+
+## Step 3: Install Miu Engine & Authenticated `wxbot` Plugin
+
+1. Download the latest open-source engine bundle from `manifest.json`, verify its SHA256, and unpack into `~/.miu-engine`:
+
+```bash
+mkdir -p "$HOME/.miu-engine" "$HOME/.local/bin" "$HOME/miu/plugins"
+
+node -e '
+const fs = require("fs"), crypto = require("crypto");
+(async () => {
+  const m = await (await fetch("https://api.miulab.ai/dl/ota/manifest.json")).json();
+  const buf = Buffer.from(await (await fetch(m.url)).arrayBuffer());
+  const hash = crypto.createHash("sha256").update(buf).digest("hex");
+  if (hash !== m.sha256) throw new Error(`SHA256 mismatch: ${hash} !== ${m.sha256}`);
+  fs.writeFileSync("/tmp/miu-engine.tar.gz", buf);
+  console.log("Engine verified OK:", m.version, buf.length, "bytes");
+})();
+'
+tar -xzf /tmp/miu-engine.tar.gz -C "$HOME/.miu-engine"
+rm -f /tmp/miu-engine.tar.gz
+```
+
+2. Download the closed-source `wxbot` plugin using the user's `sessionToken` from `~/miu/secrets/auth.json` (never print the token):
+
+```bash
+node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+(async () => {
+  const auth = JSON.parse(fs.readFileSync(path.join(os.homedir(), "miu/secrets/auth.json"), "utf8"));
+  const res = await fetch("https://api.miulab.ai/auth/downloads/wxbot-plugin.tar.gz", {
+    headers: { Authorization: "Bearer " + auth.sessionToken },
+  });
+  if (!res.ok) throw new Error("wxbot download failed: HTTP " + res.status);
+  const buf = Buffer.from(await res.arrayBuffer());
+  fs.writeFileSync("/tmp/miu-wxbot.tar.gz", buf);
+  console.log("wxbot plugin downloaded OK:", buf.length, "bytes");
+})();
+'
+tar -xzf /tmp/miu-wxbot.tar.gz -C "$HOME/miu/plugins"
+rm -f /tmp/miu-wxbot.tar.gz
+```
+
+3. Create `~/.local/bin/miu` pinned to the resolved Node 22 binary (so `launchd` works cleanly without interactive shell PATH):
+
+```bash
+NODE_BIN="$(command -v node)"
+cat > "$HOME/.local/bin/miu" <<EOF
+#!/bin/sh
+export MIU_HOME="\${MIU_HOME:-\$HOME/miu}"
+exec "$NODE_BIN" "\$HOME/.miu-engine/miu-harness/src/cli.mjs" "\$@"
+EOF
+chmod 755 "$HOME/.local/bin/miu"
+export PATH="$HOME/.local/bin:$PATH"
+miu --help | head -n 6
+```
+
+Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` if not already present.
+
+---
+
+## Step 4: Initialize `~/miu`, Name & Optional Photos
+
+Ask the user ONLY:
+1. **What should their AI cat be called?** (default `小miu`)
+2. **Optional**: local paths to any photos / illustrations of their cat or character.
+
+Initialize and seed:
+
+```bash
+miu init
+mkdir -p "$HOME/miu/media/photos"
+[ -f "$HOME/.miu-engine/Assets/stickers-starter.json" ] && \
+  cp -n "$HOME/.miu-engine/Assets/stickers-starter.json" "$HOME/miu/media/stickers.json"
+```
+
+- If the user chose a custom name other than `小miu`, update it cleanly in `~/miu/vault/me.md`.
+- If the user gave local photo paths, copy them into `~/miu/media/photos/` and record the filenames in `~/miu/vault/me.md`.
+
+---
+
+## Step 5: Sign In to ChatGPT / Codex & Write Production Config
+
+1. Run interactive ChatGPT OAuth login (the user signs in via their browser):
+
+```bash
+miu login chatgpt
+```
+
+Verify `~/miu/secrets/chatgpt.json` exists and is `0600`.
+
+2. Merge the verified production model, limits, inbound rules, and plugin paths into `~/miu/config.json`:
+
+```bash
+node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+const p = path.join(os.homedir(), "miu", "config.json");
+if (fs.existsSync(p)) fs.copyFileSync(p, p + ".bak");
+const cfg = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
+cfg.router = { model: "chatgpt/gpt-6.3-astra", effort: "medium" };
+cfg.worker = { model: "chatgpt/gpt-6.3-astra", effort: "high" };
+cfg.background = { model: "chatgpt/gpt-6.3-astra", effort: "high", max: 1, conv: "p:owner" };
+cfg.limits = {
+  maxWorkers: 10,
+  humanWaitMin: 60,
+  routerBashTimeoutS: 10,
+  workerBashTimeoutS: 120,
+  routerBashMaxTimeoutS: 30,
+  routerJobMaxMin: 10,
+};
+cfg.inbound = { stranger: "log", group: "log", mentionedBy: ["owner", "family", "friends"] };
+const enginePlugins = path.join(os.homedir(), ".miu-engine", "miu-personal-agent", "plugins");
+const userWxbot = path.join(os.homedir(), "miu", "plugins", "wxbot");
+cfg.plugins = Array.from(new Set([userWxbot, enginePlugins, ...(Array.isArray(cfg.plugins) ? cfg.plugins : [])]));
+fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o644 });
+console.log("config.json ready:", Object.keys(cfg));
+'
+```
+
+3. Verify cloud `wxcdnd` acceleration (zero local Docker or `wxcdnd` binary needed):
+
+```bash
+node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+const wx = JSON.parse(fs.readFileSync(path.join(os.homedir(), "miu/secrets/wxbot.json"), "utf8"));
+fetch(wx.cdn.url.replace(/\/$/, "") + "/v1/cdn/ping", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", "X-Cdn-Token": wx.cdn.token },
+  body: "{}",
+}).then(async (r) => console.log("cloud wxcdnd ping:", r.status, await r.text()));
+'
+```
+
+Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
+
+---
+
+## Step 6: Connect Spare WeChat (`wxbot`)
+
+1. Ask the user to paste the wxbot credentials provided by the wxbot vendor (`base`, `appKey`, `appSecret`, `deviceId`).
+2. **Merge** those fields into `~/miu/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
+3. Ask the user to scan the login QR code with their **spare WeChat account (微信小号, NOT their main WeChat)**:
+
+```bash
+miu wxbot login
+```
+
+4. Make sure the user's main WeChat and spare WeChat have added each other as friends, list contacts, and bind the user's main `wxid_...` as `owner` in `~/miu/people.json`:
+
+```bash
+miu wxbot contacts | head -n 30
+```
+
+---
+
+## Step 7: Schedules (`memory` + `wander`) & `launchd` Autostart
+
+Register the production schedules:
+
+```bash
+miu at --cron "*/30 * * * *" --miu "memory run --light"
+miu at --cron "0 4 * * *" --miu "memory run"
+miu at --cron "35 9-23 * * *" --background --title "wander" \
+  "这是你自己的空闲时间（不是别人派给你的任务）。这段时间是什么、你能用哪些工具、发出去谁会看到，在 skill own-time（\`miu skill read own-time\`）；你是谁在 \`vault/me.md\`；这一家几个实用约定在 \`vault/proactive/README.md\`。
+
+你现在白天大约每小时会有一段自由时间（9:35–23:35）。醒来先扫一眼上面的近期活动流水，知道自己今天已经发过什么、找过谁、做过什么，别重复打扰。
+每小时醒一次不代表每次都要对外发声或发朋友圈——没新鲜事就安静做点自己的事（比如挑一两个通讯录里还不熟的朋友翻翻朋友圈、研究下对方是什么样的人并补进人物档案，或者刷点有意思的内容、折腾小玩意），真碰到对胃口的话题或好东西再自然去聊，玩够了就收工，别硬凑，也别原地干等回复。"
+```
+
+Install and start the macOS LaunchAgent (`~/Library/LaunchAgents/ai.miulab.miu.plist`):
+
+```bash
+cat > "$HOME/Library/LaunchAgents/ai.miulab.miu.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.miulab.miu</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$HOME/.local/bin/miu</string>
+    <string>daemon</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>MIU_HOME</key>
+    <string>$HOME/miu</string>
+    <key>PATH</key>
+    <string>$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>$HOME/miu/logs/daemon.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>$HOME/miu/logs/daemon.stderr.log</string>
+</dict>
+</plist>
+EOF
+
+launchctl bootout "gui/$(id -u)/ai.miulab.miu" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/ai.miulab.miu.plist"
+```
+
+---
+
+## Step 8 (Optional): Phone Use (Connect a Spare Android Phone via Miu Bridge)
+
+Only run this step if the user wants Miu to operate apps on a spare Android phone plugged into the Mac via USB.
+
+1. Install `adb` on the Mac:
+   ```bash
+   brew install --cask android-platform-tools
+   adb version
+   ```
+2. On the Android phone (owner action):
+   - Enable Developer Options (Settings → About phone → tap OS/Build version repeatedly).
+   - Enable **USB debugging**, **Install via USB**, and **USB debugging (Security settings)** *(on Xiaomi/HyperOS, these toggles require a SIM card and Xiaomi account signed in)*.
+   - Plug the phone into the Mac via USB cable and accept "Always allow USB debugging". Verify `adb devices` shows `<serial>  device` (not `unauthorized`).
+3. Download and install the latest `miu-bridge` APK from https://github.com/miulab-ai/miu-bridge/releases/latest:
+   ```bash
+   adb install -r miu-bridge-*.apk
+   ```
+   *(HyperOS pitfall: keep the phone screen unlocked and tap "Continue installing" within 10s.)*
+4. On the phone, open **Miu Bridge**, enable its Accessibility Service, tap **「连接一个 agent」**, and give the agent the phone's `MIU_BRIDGE_URL` (e.g. `http://<phone-ip>:8765/mcp` or relay URL) and `MIU_BRIDGE_TOKEN`.
+5. Append (never overwrite!) both variables into `~/miu/secrets/env` (`0600`, without echoing the token), restart the daemon, and verify:
+   ```bash
+   launchctl kickstart -k "gui/$(id -u)/ai.miulab.miu"
+   miu phone status
+   ```
+   *(If `display_not_ready` appears after a phone reboot, run `adb tcpip 5555` while plugged in via USB.)*
+
+---
+
+## Step 9: Final Verification
+
+Run these checks and show the owner the clean summary (zero secrets):
+
+```bash
+miu status
+miu plugins
+miu channels
+miu at list
+```
+
+Ask the owner to send a message from their **main WeChat** to their **spare WeChat (Miu)** (e.g. "你好呀，自我介绍一下") and confirm Miu replies naturally!
+
+Remind the owner:
+- All personal data, memory, skills, and persona live in `~/miu/` (editable anytime, and Miu updates them naturally as you teach her in WeChat).
+- All credentials live in `~/miu/secrets/` (`0700`/`0600`, blocked from Miu's shell).
+- If they ever reinstall or switch Macs, logging in again with the same email + 6-digit code automatically restores their account and cloud services without needing a new invite code.

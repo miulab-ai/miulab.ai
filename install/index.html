@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Install Miu · Miu Lab</title>
+<meta name="description" content="用你的 AI Agent 在 Mac 上一键安装小 miu。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<style>
+:root { --bg: #fff; --ink: #111; --mute: #777; --line: #e5e5e5; --card: #f7f7f7; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --mute: #888; --line: #2a2a2a; --card: #1a1a1a; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #111; --ink: #eee; --mute: #888; --line: #2a2a2a; --card: #1a1a1a; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.75 "Outfit", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  padding: 12vh max(24px, env(safe-area-inset-right, 0px)) 10vh max(24px, env(safe-area-inset-left, 0px)); }
+main { max-width: 520px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+h1 { font-size: 18px; font-weight: 600; margin: 0; }
+.m { color: var(--mute); }
+a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); }
+a:hover { border-color: var(--ink); }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 20px 0; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 400 14px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.row { display: flex; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+button.copy { appearance: none; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 500 13px/1 inherit; padding: 8px 14px; border-radius: 7px; cursor: pointer; }
+button.copy:hover { opacity: .86; }
+ul { padding-left: 18px; margin: 12px 0 0; }
+li { margin: 6px 0; }
+footer { margin-top: 48px; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Install Miu</h1>
+    <a href="/" class="m" style="font-size:13px">Miu Lab</a>
+  </header>
+
+  <p>在装有 <strong>Claude Code / Codex / Antigravity / Cursor</strong> 的 Mac 或 Mac mini 上，直接把下面这句话发给你的 Agent，它会自动完成登录、激活、装机和微信接入：</p>
+
+  <div class="box">
+    <pre id="prompt">请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我在这台 Mac 上装好小 miu。</pre>
+    <div class="row">
+      <button type="button" class="copy" id="copy-btn">复制给 Agent</button>
+      <a href="/install/SKILL.md" class="m" style="font-size:13px">查看原始 SKILL.md</a>
+    </div>
+  </div>
+
+  <p class="m" style="margin-top:32px;margin-bottom:8px;font-size:13px">开始前准备</p>
+  <ul>
+    <li>一台运行 macOS 的 Mac / Mac mini（能正常访问 OpenAI）</li>
+    <li>你的常用邮箱 + 8 位内测邀请码</li>
+    <li>你的 ChatGPT / Codex 账号</li>
+    <li>独立微信小号 + wxbot 凭据（如需接入安卓手机操作，可再备一台旧安卓机）</li>
+  </ul>
+
+  <footer class="m">
+    <a href="https://miulab.ai" class="m">miulab.ai</a>
+  </footer>
+</main>
+<script>
+document.getElementById('copy-btn').onclick = function () {
+  var text = document.getElementById('prompt').textContent;
+  var btn = this;
+  navigator.clipboard.writeText(text).then(function () {
+    btn.textContent = '已复制';
+    setTimeout(function () { btn.textContent = '复制给 Agent'; }, 1800);
+  });
+};
+</script>
+</body>
+</html>
