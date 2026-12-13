@@ -91,7 +91,7 @@ main {
   background: var(--miu-midnight);
   color: #FFFFFF;
   border-radius: 16px;
-  padding: 32px 24px 255px;
+  padding: 32px 24px 235px;
 }
 @media (min-width: 720px) {
   .miu-hero {
@@ -123,7 +123,10 @@ h1 {
 @media (min-width: 720px) { h1 { font-size: 42px; line-height: 1.14; letter-spacing: -0.03em; } }
 .hero-sub { margin: -8px 0 0; font-size: 15.5px; color: rgba(232, 220, 200, 0.85); }
 
-.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 10px; }
+.btn-row { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 10px; }
+@media (min-width: 720px) {
+  .btn-row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px; }
+}
 .btn-spark {
   display: inline-flex;
   align-items: center;
