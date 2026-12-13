@@ -404,10 +404,15 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
        - **0 devices** (`devices` empty or `null`) → create an iPad device directly via API: call `POST <base>/v1/device/specs` (`{}`), pick `ipad-8.0.80` if present and not `disabled` (otherwise the highest-`sort` non-disabled `platform === "ipad"` spec), then call `POST <base>/v1/device/init` with `{"spec": "<spec_key>"}` and use the returned `device_id`.
    - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`), preserving the existing `cdn` object from Step 2.
 
-4. **If the device is offline, fetch & display the iPad login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
-   - **Explain proxy in plain language before generating the QR code** (do NOT drop raw jargon like "静态住宅代理" without context): tell the user in one clear sentence that direct login uses the vendor's datacenter IP and works out of the box, whereas optionally binding a clean residential/home SOCKS5 proxy lowers third-party WeChat risk-control/ban risk (most users don't have one and should just pick direct login). If they have a `socks5://user:pass@host:port` or Base64 `proxy_code`, accept it via `WXBOT_PROXY_CODE` (never echo it — the script auto-encodes `socks5://...` to Base64, checks `/v1/login/proxy-check`, and passes `proxy_code` + `persist=1`); otherwise proceed with direct login right away.
+4. **Start the built-in zero-Docker local safe SOCKS5 proxy & fetch the iPad login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
+   - **Why this runs automatically**: `wxbot` logs into WeChat from the provider's cloud server; without a residential IP proxy, WeChat immediately kicks out new iPad logins. By default, run the bundled pure-Node `wxproxy-client.mjs setup` (no Docker, no manual config, blocks all localhost/LAN/Tailscale/IPv6/abused ports) so the Mac mini runs a lightweight LaunchAgent (`ai.miulab.wxproxy`, ~25 MB RAM) that lets WeChat see the user's own home broadband IP. Do **not** ask the user whether they have a proxy — just run this automatically (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`, which takes precedence).
 
 ```bash
+# Provision per-user tunnel and start the local safe SOCKS5 LaunchAgent (skipped if WXBOT_PROXY_CODE is explicitly set)
+if [ -z "${WXBOT_PROXY_CODE:-}" ]; then
+  node "$MIU_HOME/plugins/wxbot/wxproxy-client.mjs" setup --miu-home "$MIU_HOME"
+fi
+
 MIU_HOME="$MIU_HOME" node -e '
 const fs = require("fs"), os = require("os"), path = require("path");
 const { execFileSync } = require("child_process");
@@ -417,20 +422,27 @@ const { execFileSync } = require("child_process");
   const base = wx.base.replace(/\/$/, "");
   const headers = { "X-App-Key": wx.appKey, "X-App-Secret": wx.appSecret, "Content-Type": "application/json" };
   let proxyCode = String(process.env.WXBOT_PROXY_CODE || "").trim();
+  if (!proxyCode) {
+    const wpPath = path.join(miu, "secrets/wxproxy.json");
+    if (!fs.existsSync(wpPath)) throw new Error("Missing secrets/wxproxy.json — run wxproxy-client.mjs setup first");
+    proxyCode = String(JSON.parse(fs.readFileSync(wpPath, "utf8")).proxyCode || "").trim();
+  }
   if (proxyCode && /^socks5h?:\/\//i.test(proxyCode)) {
     proxyCode = Buffer.from(proxyCode, "utf8").toString("base64");
   }
-  const qs = new URLSearchParams({ device_id: wx.deviceId, format: "json" });
-  if (proxyCode) {
-    const chkRes = await fetch(base + "/v1/login/proxy-check", {
-      method: "POST", headers, body: JSON.stringify({ proxy_code: proxyCode }),
-    });
-    const chk = await chkRes.json();
-    if (!chkRes.ok || !chk.reachable) throw new Error("Proxy check failed: " + (chk.detail || chkRes.status));
-    qs.set("proxy_code", proxyCode);
-    qs.set("persist", "1");
-    console.log("Proxy reachable OK");
-  }
+  if (!proxyCode) throw new Error("Empty proxyCode");
+  const chkRes = await fetch(base + "/v1/login/proxy-check", {
+    method: "POST", headers, body: JSON.stringify({ proxy_code: proxyCode }),
+  });
+  const chk = await chkRes.json();
+  if (!chkRes.ok || !chk.reachable) throw new Error("Proxy check failed: " + (chk.detail || chkRes.status));
+  console.log("Local safe SOCKS5 reachable OK (exit IP verified by wxbot)");
+  const qs = new URLSearchParams({
+    device_id: wx.deviceId,
+    format: "json",
+    proxy_code: proxyCode,
+    persist: "1",
+  });
   const qrRes = await fetch(base + "/v1/login/qr?" + qs.toString(), {
     method: "POST", headers, body: JSON.stringify({ device_id: wx.deviceId }),
   });
