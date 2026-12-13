@@ -360,15 +360,67 @@ fetch(wx.cdn.url.replace(/\/$/, "") + "/v1/cdn/ping", {
 
 Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
-3. **Save wxbot credentials in one paste (no splitting fields!) and resolve `deviceId`**:
+3. **Save wxbot credentials in one paste & auto-resolve or create `deviceId` via API (no web console needed)**:
    - Read the default `base` URL from `$MIU_HOME/plugins/wxbot/default.json`.
-   - The wxbot vendor console gives a one-click copyable 4-line block (`用户名: ...`, `App Key: ...`, `App Secret: ...`, `Webhook Secret: ...`). Accept that **entire raw text block in one shot** — either pasted directly by the user, or let the user copy it to their clipboard and tell you "复制好了" so you read it straight via `pbpaste` (never echo the secrets back!).
-   - Parse `App Key`, `App Secret`, and optional `Webhook Secret` via regex (`App\s*Key\s*[:：]\s*(\S+)`, `App\s*Secret\s*[:：]\s*(\S+)`, `Webhook\s*Secret\s*[:：]\s*(\S+)`), then call `GET <base>/v1/devices` with headers `X-App-Key` and `X-App-Secret` to look up `deviceId`:
-     - 1 device → use its `device_id`.
-     - Multiple devices → show `device_id`, `nickname`, and `online` status and let the user pick one (do not share an online `device_id` already running on another machine).
-     - 0 devices → have the user log in their spare WeChat in the vendor console (`<base>`) first, then query `GET <base>/v1/devices` again.
+   - The wxbot provider gives a one-click copyable 4-line block (`用户名: ...`, `App Key: ...`, `App Secret: ...`, `Webhook Secret: ...`). Accept that **entire raw text block in one shot** — either pasted directly by the user, or let the user copy it to their clipboard and say "复制好了" so you read it straight via `pbpaste` (never echo the secrets back!).
+   - Parse `App Key`, `App Secret`, and optional `Webhook Secret` via regex (`App\s*Key\s*[:：]\s*(\S+)`, `App\s*Secret\s*[:：]\s*(\S+)`, `Webhook\s*Secret\s*[:：]\s*(\S+)`).
+   - Resolve `deviceId` via API (`X-App-Key` + `X-App-Secret` headers):
+     - Call `GET <base>/v1/devices`:
+       - **1 device** → reuse its `device_id` (even if offline, to avoid consuming an extra device slot).
+       - **Multiple devices** → show each device's `device_id`, `nickname`, `spec_key`, and `online` status and let the user pick one (do not share an online `device_id` already running on another machine).
+       - **0 devices** (`devices` empty or `null`) → create an iPad device directly via API: call `POST <base>/v1/device/specs` (`{}`), pick `ipad-8.0.80` if present and not `disabled` (otherwise the highest-`sort` non-disabled `platform === "ipad"` spec), then call `POST <base>/v1/device/init` with `{"spec": "<spec_key>"}` and use the returned `device_id`.
    - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`), preserving the existing `cdn` object from Step 2.
-4. If the selected device is not yet online, have the user log in their **spare WeChat account (微信小号, NOT their main WeChat)** by scanning the iPad login QR code in the vendor web console (`<base>`).
+
+4. **If the device is offline, fetch & display the iPad login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
+
+```bash
+MIU_HOME="$MIU_HOME" node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+const { execFileSync } = require("child_process");
+(async () => {
+  const miu = process.env.MIU_HOME || path.join(os.homedir(), "miu");
+  const wx = JSON.parse(fs.readFileSync(path.join(miu, "secrets/wxbot.json"), "utf8"));
+  const base = wx.base.replace(/\/$/, "");
+  const headers = { "X-App-Key": wx.appKey, "X-App-Secret": wx.appSecret, "Content-Type": "application/json" };
+  const qrRes = await fetch(base + "/v1/login/qr?format=json", {
+    method: "POST", headers, body: JSON.stringify({ device_id: wx.deviceId }),
+  });
+  const qr = await qrRes.json();
+  if (!qrRes.ok || !qr.qr_png_base64) throw new Error("QR fetch failed: " + qrRes.status + " " + JSON.stringify(qr).slice(0, 200));
+  const buf = Buffer.from(qr.qr_png_base64, "base64");
+  const ext = (buf[0] === 0xff && buf[1] === 0xd8) ? "jpg" : "png";
+  fs.mkdirSync(path.join(miu, "run"), { recursive: true });
+  const qrFile = path.join(miu, "run", "wxbot-qr." + ext);
+  fs.writeFileSync(qrFile, buf, { mode: 0o600 });
+  try { execFileSync("open", [qrFile]); } catch {}
+  console.log("QR saved and opened:", qrFile, "(attempt:", qr.attempt_id, ")");
+  let last = "";
+  for (let i = 0; i < 80; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const stRes = await fetch(base + "/v1/login/qr/status?device_id=" + encodeURIComponent(wx.deviceId), { headers });
+    const st = await stRes.json();
+    if (st.status === "success") {
+      try { fs.unlinkSync(qrFile); } catch {}
+      console.log("wxbot login SUCCESS:", st.wxid || st.nickname || "online");
+      return;
+    }
+    if (st.status === "scanned") {
+      if (last !== "scanned") console.log("Scanned — waiting for confirmation on phone...");
+      last = "scanned";
+    } else if (st.status === "need_verify") {
+      console.log("Verification required:", JSON.stringify(st));
+      return;
+    } else if (st.status && st.status !== "pending") {
+      console.log("Login status:", JSON.stringify(st));
+      return;
+    }
+  }
+  console.log("QR timed out — rerun to refresh a new QR code.");
+})();
+'
+```
+
+*(If `status === "need_verify"` returns a security verification challenge that cannot be confirmed directly on the phone, show the user the challenge details or submit the completed ticket to `POST <base>/v1/login/verify` with `{ device_id, attempt_id, ticket }`.)*
 5. Verify the spare WeChat device is online:
 
 ```bash
