@@ -180,27 +180,45 @@ const fs = require("fs"), os = require("os"), path = require("path");
 
 ## Step 3: Install Miu Engine & CLI
 
-1. Download the latest open-source engine bundle from `manifest.json`, verify its SHA256, and unpack into `~/.miu-engine` (shared read-only across all Miu instances on this Mac; already includes the built-in official **ClawBot** WeChat channel — do NOT download `wxbot` yet unless the user chooses Option B in Step 6):
+1. Download the latest open-source engine bundle from `manifest.json` (includes `miu-harness`, `miu-personal-agent`, open-source `miu-desk`, `miu-update`, and official **ClawBot**), verify its Ed25519 signature + SHA256, and unpack into `~/.miu-engine/versions/<version>` with atomic `current` symlinks (do NOT download closed `wxbot` yet unless the user chooses Option B in Step 6):
 
 ```bash
-mkdir -p "$HOME/.miu-engine" "$HOME/.local/bin" "$MIU_HOME/plugins"
+mkdir -p "$HOME/.miu-engine/versions" "$HOME/.local/bin" "$MIU_HOME/plugins"
 
 node -e '
-const fs = require("fs"), crypto = require("crypto");
+const fs = require("fs"), os = require("os"), path = require("path"), crypto = require("crypto");
+const { execFileSync } = require("child_process");
+const PUB = Buffer.from("tBQlatxr3PLAPlIeUJf5QEi0fR2Hri/dxB7TgXYrlHY=", "base64");
+const SPKI = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), PUB]);
 (async () => {
   const m = await (await fetch("https://api.miulab.ai/dl/ota/manifest.json")).json();
+  const payload = Buffer.from(`miu-ota-v1\n${m.version}\n${String(m.sha256).toLowerCase()}\n${m.url}`, "utf8");
+  const ok = crypto.verify(null, payload, crypto.createPublicKey({ key: SPKI, format: "der", type: "spki" }), Buffer.from(m.signature, "base64"));
+  if (!ok) throw new Error("Manifest Ed25519 signature invalid");
   const buf = Buffer.from(await (await fetch(m.url)).arrayBuffer());
   const hash = crypto.createHash("sha256").update(buf).digest("hex");
-  if (hash !== m.sha256) throw new Error(`SHA256 mismatch: ${hash} !== ${m.sha256}`);
+  if (hash !== String(m.sha256).toLowerCase()) throw new Error(`SHA256 mismatch: ${hash} !== ${m.sha256}`);
+  const root = path.join(os.homedir(), ".miu-engine");
+  const verDir = path.join(root, "versions", m.version);
+  fs.rmSync(verDir, { recursive: true, force: true });
+  fs.mkdirSync(verDir, { recursive: true });
   fs.writeFileSync("/tmp/miu-engine.tar.gz", buf);
-  console.log("Engine verified OK:", m.version, buf.length, "bytes");
+  execFileSync("/usr/bin/tar", ["-xzf", "/tmp/miu-engine.tar.gz", "-C", verDir]);
+  fs.unlinkSync("/tmp/miu-engine.tar.gz");
+  const link = (target, dst) => {
+    try { fs.rmSync(dst, { recursive: true, force: true }); } catch {}
+    fs.symlinkSync(target, dst);
+  };
+  link(path.join("versions", m.version), path.join(root, "current"));
+  for (const name of ["miu-harness", "miu-personal-agent", "miu-desk", "Assets", "bin", "engine-version.json"]) {
+    link(path.join("current", name), path.join(root, name));
+  }
+  console.log("Engine verified & linked OK: v" + m.version, buf.length, "bytes");
 })();
 '
-tar -xzf /tmp/miu-engine.tar.gz -C "$HOME/.miu-engine"
-rm -f /tmp/miu-engine.tar.gz
 ```
 
-2. Create `~/.local/bin/$CLI_NAME` pinned to `$MIU_HOME` and the resolved Node 22 binary (so `launchd` works cleanly without interactive shell PATH):
+2. Create `~/.local/bin/$CLI_NAME` (pinned to `$MIU_HOME` and Node 22) and `~/.local/bin/miu-update` (atomic OTA self-updater):
 
 ```bash
 NODE_BIN="$(command -v node)"
@@ -210,8 +228,16 @@ export MIU_HOME="\${MIU_HOME:-$MIU_HOME}"
 exec "$NODE_BIN" "\$HOME/.miu-engine/miu-harness/src/cli.mjs" "\$@"
 EOF
 chmod 755 "$HOME/.local/bin/$CLI_NAME"
+
+cat > "$HOME/.local/bin/miu-update" <<EOF
+#!/bin/sh
+exec "$NODE_BIN" "\$HOME/.miu-engine/bin/miu-update.mjs" "\$@"
+EOF
+chmod 755 "$HOME/.local/bin/miu-update"
+
 export PATH="$HOME/.local/bin:$PATH"
 "$CLI_NAME" --help | head -n 6
+miu-update --version
 ```
 
 Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` if not already present.
@@ -506,6 +532,45 @@ launchctl bootout "gui/$(id -u)/$LAUNCHD_LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$LAUNCHD_LABEL.plist"
 ```
 
+Also install the daily automatic OTA updater LaunchAgent (`ai.miulab.miu-update`, runs at 03:30 daily; verifies Ed25519 + SHA256, never touches `$MIU_HOME` personal data or secrets, and auto-rolls back if daemon startup fails):
+
+```bash
+cat > "$HOME/Library/LaunchAgents/ai.miulab.miu-update.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.miulab.miu-update</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$HOME/.local/bin/miu-update</string>
+    <string>--quiet</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>3</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>$MIU_HOME/logs/ota-update.log</string>
+  <key>StandardErrorPath</key>
+  <string>$MIU_HOME/logs/ota-update.log</string>
+</dict>
+</plist>
+EOF
+
+launchctl bootout "gui/$(id -u)/ai.miulab.miu-update" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/ai.miulab.miu-update.plist"
+```
+
 ---
 
 ## Step 8: Install Core Capabilities — Browser (Ego Lite) & Mac Desktop (Miu Desk)
@@ -542,38 +607,20 @@ open -a "ego lite"
 ### 8B. Mac Desktop & Handoff Links — Install Miu Desk
 
 Requires macOS + Xcode Command Line Tools (`swiftc`; if missing, have the user run `xcode-select --install`).
+`miu-desk` is open-source and already unpacked inside `~/.miu-engine/miu-desk` from Step 3 (no extra download needed).
 *(Multi-instance note: macOS runs one `org.miu.desk` LaunchAgent bound to a single `MIU_DESK_HOME`. If `~/Library/LaunchAgents/org.miu.desk.plist` already exists for another Miu instance on this Mac, ask the user before repointing it.)*
 
-1. Download and unpack `miu-desk` alongside `miu-personal-agent` inside `~/.miu-engine/miu-desk` using the user's `sessionToken`:
-
-```bash
-MIU_HOME="$MIU_HOME" node -e '
-const fs = require("fs"), os = require("os"), path = require("path");
-(async () => {
-  const miu = process.env.MIU_HOME || path.join(os.homedir(), "miu");
-  const auth = JSON.parse(fs.readFileSync(path.join(miu, "secrets/auth.json"), "utf8"));
-  const res = await fetch("https://api.miulab.ai/auth/downloads/miu-desk.tar.gz", {
-    headers: { Authorization: "Bearer " + auth.sessionToken },
-  });
-  if (!res.ok) throw new Error("miu-desk download failed: HTTP " + res.status);
-  fs.writeFileSync("/tmp/miu-desk.tar.gz", Buffer.from(await res.arrayBuffer()));
-  console.log("miu-desk downloaded OK");
-})();
-'
-tar -xzf /tmp/miu-desk.tar.gz -C "$HOME/.miu-engine"
-rm -f /tmp/miu-desk.tar.gz
-```
-
-2. Build and install the local `MiuDesk.app` helper (`MIU_DESK_HOME` MUST match `$MIU_HOME`):
+1. Build and install the local `MiuDesk.app` helper (`MIU_DESK_HOME` MUST match `$MIU_HOME`), tighten signing keychain permissions, and verify:
 
 ```bash
 cd "$HOME/.miu-engine/miu-desk"
 MIU_DESK_HOME="$MIU_HOME" sh desk/install.sh
+chmod 600 "$MIU_HOME/secrets/desk-signing.keychain-db" 2>/dev/null || true
 launchctl kickstart -k "gui/$(id -u)/$LAUNCHD_LABEL"
 "$CLI_NAME" desk status
 ```
 
-3. Have the user grant **Accessibility** and **Screen Recording** to `MiuDesk` in macOS System Settings (you can open both panes for them), then restart the helper and verify:
+2. Have the user grant **Accessibility** and **Screen Recording** to `MiuDesk` in macOS System Settings (you can open both panes for them), then restart the helper and verify:
 
 ```bash
 open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
