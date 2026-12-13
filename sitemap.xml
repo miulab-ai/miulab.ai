@@ -2,11 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://miulab.ai/</loc></url>
   <url><loc>https://miulab.ai/waitlist/</loc></url>
+  <url><loc>https://miulab.ai/install/</loc></url>
   <url><loc>https://miulab.ai/lifebench/</loc></url>
   <url><loc>https://miulab.ai/lifebench/leaderboard/</loc></url>
-  <url><loc>https://miulab.ai/principles/</loc></url>
-  <url><loc>https://miulab.ai/artifacts/</loc></url>
-  <url><loc>https://miulab.ai/how-to-build-personal-agent-20261203/</loc></url>
+  <url><loc>https://miulab.ai/blog/</loc></url>
+  <url><loc>https://miulab.ai/blog/principles/</loc></url>
+  <url><loc>https://miulab.ai/blog/how-to-build-personal-agent/</loc></url>
   <url><loc>https://miulab.ai/privacy/</loc></url>
   <url><loc>https://miulab.ai/terms/</loc></url>
 </urlset>
