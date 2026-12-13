@@ -1,6 +1,6 @@
 ---
 name: install-miu-beta
-description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigravity, Cursor) to install and configure Miu (小miu) on a Mac / Mac mini using Email 6-digit OTP login + 8-char beta invite code, ChatGPT/Codex subscription, spare WeChat (wxbot), and optional Android phone use (Miu Bridge).
+description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigravity, Cursor) to install and configure Miu (小miu) on a Mac / Mac mini using Email 6-digit OTP login + 8-char beta invite code, ChatGPT/Codex subscription, WeChat (official ClawBot by default, or optional third-party wxbot), and optional Android phone use (Miu Bridge).
 ---
 
 # Installing Miu on Mac (Beta Agent Guide)
@@ -15,7 +15,7 @@ Every command and API contract below is verified against MiuLab's live beta serv
    - Their **email** (for 6-digit login code) and **8-char beta invite code** (`MIU-XXXX-XXXX`, only needed on first activation; returning users restore automatically with email alone).
    - **Cat name** (default `小miu`) and optional local photo/illustration file paths.
    - Completing **ChatGPT/Codex browser login** when `miu login chatgpt` opens.
-   - Providing their **wxbot credentials** (from the wxbot vendor) and scanning the **WeChat QR code** with their **spare WeChat account (微信小号)**.
+   - Choosing their **WeChat mode** (default official **ClawBot** for 1-on-1 private chat only, or optional third-party **wxbot** for full WeChat including group chats & Moments at their own risk) and scanning the login QR code.
 3. **Never overwrite an existing `~/miu/config.json` or `~/miu/secrets/wxbot.json` blindly** — always back up and merge.
 4. **Stop and diagnose clearly if any check fails.** Do not skip failed verifications.
 
@@ -153,9 +153,9 @@ const fs = require("fs"), os = require("os"), path = require("path");
 
 ---
 
-## Step 3: Install Miu Engine & Authenticated `wxbot` Plugin
+## Step 3: Install Miu Engine & CLI
 
-1. Download the latest open-source engine bundle from `manifest.json`, verify its SHA256, and unpack into `~/.miu-engine`:
+1. Download the latest open-source engine bundle from `manifest.json`, verify its SHA256, and unpack into `~/.miu-engine` (this already includes the built-in official **ClawBot** WeChat channel; do NOT download `wxbot` yet unless the user chooses Option B in Step 6):
 
 ```bash
 mkdir -p "$HOME/.miu-engine" "$HOME/.local/bin" "$HOME/miu/plugins"
@@ -175,27 +175,7 @@ tar -xzf /tmp/miu-engine.tar.gz -C "$HOME/.miu-engine"
 rm -f /tmp/miu-engine.tar.gz
 ```
 
-2. Download the closed-source `wxbot` plugin using the user's `sessionToken` from `~/miu/secrets/auth.json` (never print the token):
-
-```bash
-node -e '
-const fs = require("fs"), os = require("os"), path = require("path");
-(async () => {
-  const auth = JSON.parse(fs.readFileSync(path.join(os.homedir(), "miu/secrets/auth.json"), "utf8"));
-  const res = await fetch("https://api.miulab.ai/auth/downloads/wxbot-plugin.tar.gz", {
-    headers: { Authorization: "Bearer " + auth.sessionToken },
-  });
-  if (!res.ok) throw new Error("wxbot download failed: HTTP " + res.status);
-  const buf = Buffer.from(await res.arrayBuffer());
-  fs.writeFileSync("/tmp/miu-wxbot.tar.gz", buf);
-  console.log("wxbot plugin downloaded OK:", buf.length, "bytes");
-})();
-'
-tar -xzf /tmp/miu-wxbot.tar.gz -C "$HOME/miu/plugins"
-rm -f /tmp/miu-wxbot.tar.gz
-```
-
-3. Create `~/.local/bin/miu` pinned to the resolved Node 22 binary (so `launchd` works cleanly without interactive shell PATH):
+2. Create `~/.local/bin/miu` pinned to the resolved Node 22 binary (so `launchd` works cleanly without interactive shell PATH):
 
 ```bash
 NODE_BIN="$(command -v node)"
@@ -266,14 +246,73 @@ cfg.limits = {
 };
 cfg.inbound = { stranger: "log", group: "log", mentionedBy: ["owner", "family", "friends"] };
 const enginePlugins = path.join(os.homedir(), ".miu-engine", "miu-personal-agent", "plugins");
-const userWxbot = path.join(os.homedir(), "miu", "plugins", "wxbot");
-cfg.plugins = Array.from(new Set([userWxbot, enginePlugins, ...(Array.isArray(cfg.plugins) ? cfg.plugins : [])]));
+cfg.plugins = Array.from(new Set([enginePlugins, ...(Array.isArray(cfg.plugins) ? cfg.plugins : [])]));
 fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o644 });
 console.log("config.json ready:", Object.keys(cfg));
 '
 ```
 
-3. Verify cloud `wxcdnd` acceleration (zero local Docker or `wxcdnd` binary needed):
+---
+
+## Step 6: Connect WeChat (Let the User Choose)
+
+**Always explain the two options clearly and ask the user which one they want before proceeding:**
+
+| Option | Channel | Capabilities | Risk & Prerequisites |
+| --- | --- | --- | --- |
+| **Option A (Default · Recommended)** | **ClawBot（微信官方通道）** | 仅支持 **1 对 1 私聊**；**没有群聊、没有朋友圈功能** | 腾讯官方 iLink 通道，**安全无封号风险**；直接用自己的微信扫码即可，无需小号、无需第三方凭据 |
+| **Option B (Optional · Full WeChat)** | **wxbot（第三方通道）** | **完整微信功能**：私聊 + **群聊** + **朋友圈** + 表情包 + 搜一搜 | 第三方非官方 iPad 协议，**存在限流/封号风险，风险由用户自行承担**；**严禁使用主号**，必须自备独立微信小号与第三方 wxbot 凭据 |
+
+### Option A: Official ClawBot (Default — 1-on-1 Private Chat Only)
+
+1. Run interactive QR login (have the user scan the QR code in the terminal with WeChat; whoever scans it automatically becomes the owner):
+
+```bash
+miu clawbot login
+```
+
+2. Verify connection:
+
+```bash
+miu clawbot status
+```
+
+*(Expect connected status with no errors. Note: ClawBot only supports 1-on-1 private chat; no group chats or Moments.)*
+
+### Option B: Third-Party `wxbot` (Full WeChat — User Accepts Risk)
+
+Only proceed after the user explicitly acknowledges the third-party risk and confirms they will use a **spare WeChat account (微信小号, NOT their main WeChat)**:
+
+1. Download and unpack the `wxbot` plugin using the user's `sessionToken` from `~/miu/secrets/auth.json` (never print the token), and register it in `~/miu/config.json`:
+
+```bash
+node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+(async () => {
+  const auth = JSON.parse(fs.readFileSync(path.join(os.homedir(), "miu/secrets/auth.json"), "utf8"));
+  const res = await fetch("https://api.miulab.ai/auth/downloads/wxbot-plugin.tar.gz", {
+    headers: { Authorization: "Bearer " + auth.sessionToken },
+  });
+  if (!res.ok) throw new Error("wxbot download failed: HTTP " + res.status);
+  const buf = Buffer.from(await res.arrayBuffer());
+  fs.writeFileSync("/tmp/miu-wxbot.tar.gz", buf);
+  console.log("wxbot plugin downloaded OK:", buf.length, "bytes");
+})();
+'
+tar -xzf /tmp/miu-wxbot.tar.gz -C "$HOME/miu/plugins"
+rm -f /tmp/miu-wxbot.tar.gz
+
+node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+const p = path.join(os.homedir(), "miu", "config.json");
+const cfg = JSON.parse(fs.readFileSync(p, "utf8"));
+const userWxbot = path.join(os.homedir(), "miu", "plugins", "wxbot");
+cfg.plugins = Array.from(new Set([userWxbot, ...(Array.isArray(cfg.plugins) ? cfg.plugins : [])]));
+fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o644 });
+'
+```
+
+2. Verify cloud `wxcdnd` media acceleration (already configured by Step 2 — zero local Docker needed):
 
 ```bash
 node -e '
@@ -289,20 +328,15 @@ fetch(wx.cdn.url.replace(/\/$/, "") + "/v1/cdn/ping", {
 
 Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
----
-
-## Step 6: Connect Spare WeChat (`wxbot`)
-
-1. Ask the user to paste the wxbot credentials provided by the wxbot vendor (`base`, `appKey`, `appSecret`, `deviceId`).
-2. **Merge** those fields into `~/miu/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
-3. Have the user log in their **spare WeChat account (微信小号, NOT their main WeChat)** by scanning the iPad login QR code in the **wxbot vendor's web console** (provided by the vendor).
-4. Verify the spare WeChat device is online:
+3. Ask the user to paste the wxbot credentials provided by the wxbot vendor (`base`, `appKey`, `appSecret`, `deviceId`), and **merge** them into `~/miu/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
+4. Have the user log in their **spare WeChat account (微信小号, NOT their main WeChat)** by scanning the iPad login QR code in the **wxbot vendor's web console**.
+5. Verify the spare WeChat device is online:
 
 ```bash
 miu wxbot status
 ```
 
-5. Make sure the user's **main WeChat** and **spare WeChat** have added each other as friends, list friends to find the user's main `wxid_...`, and bind them as `owner` using `miu people link`:
+6. Make sure the user's **main WeChat** and **spare WeChat** have added each other as friends, list friends to find the user's main `wxid_...`, and bind them as `owner` using `miu people link`:
 
 ```bash
 miu wxbot friends
@@ -405,7 +439,7 @@ miu channels
 miu at list
 ```
 
-Ask the owner to send a message from their **main WeChat** to their **spare WeChat (Miu)** (e.g. "你好呀，自我介绍一下") and confirm Miu replies naturally!
+Ask the owner to send Miu a test message in WeChat (either directly to the connected **ClawBot** contact if Option A, or from their **main WeChat** to their **spare WeChat** if Option B — e.g. "你好呀，自我介绍一下") and confirm Miu replies naturally!
 
 Remind the owner:
 - All personal data, memory, skills, and persona live in `~/miu/` (editable anytime, and Miu updates them naturally as you teach her in WeChat).
