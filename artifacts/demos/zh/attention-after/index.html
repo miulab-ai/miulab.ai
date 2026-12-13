@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Attention：模型如何读懂上下文</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --subtle: #F7F7F8;
+    --ink: #111113;
+    --ink-2: #4A4A52;
+    --muted: #7C7C86;
+    --line: #E6E6EA;
+    --q: #1D4ED8;
+    --k: #B45309;
+    --v: #047857;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { overflow-x: clip; background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.8 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  .article {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 56px 24px 88px;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Clean Editorial Header */
+  header {
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 {
+    margin: 0 0 12px;
+    font-family: var(--serif);
+    font-size: clamp(28px, 4.2vw, 38px);
+    font-weight: 600;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+  }
+  header p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink-2);
+    max-width: 38em;
+  }
+
+  /* Inline Glossary Term */
+  .term {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    border-bottom: 1.5px dotted #9A9AA6;
+    cursor: help;
+  }
+  .term:hover, .term:focus-visible {
+    color: var(--q);
+    border-bottom-color: var(--q);
+    outline: none;
+  }
+
+  /* Section Spine */
+  section {
+    padding: 44px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  section:last-of-type { border-bottom: 0; padding-bottom: 12px; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+  .lead {
+    margin: 0 0 24px;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+
+  /* Interactive Stage — Pure Flat Surface, Zero Card Nesting */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 8px 0 10px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.on {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom-color: var(--ink);
+  }
+
+  .arc-stage {
+    position: relative;
+    padding: 8px 0 6px;
+  }
+  #arc-svg {
+    display: block;
+    width: 100%;
+    height: 128px;
+    overflow: visible;
+  }
+  .tokens {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .tok {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 10px 2px 8px;
+    text-align: center;
+    cursor: pointer;
+    font: inherit;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .tok:hover { border-color: #9CA3AF; }
+  .tok-w {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .tok-p {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.1;
+  }
+  .tok.is-q {
+    background: var(--q);
+    border-color: var(--q);
+    color: #FFFFFF;
+  }
+  .tok.is-q .tok-p { color: rgba(255,255,255,.85); }
+  .tok.is-masked {
+    opacity: 0.34;
+    border-style: dashed;
+  }
+
+  /* Minimal Control Strip Below Sentence */
+  .ctrl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .ctrl-label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .seg-flat {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .seg-flat button {
+    appearance: none;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 12px;
+    min-height: 36px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg-flat button:last-child { border-right: 0; }
+  .seg-flat button.on {
+    background: var(--ink);
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+  .tau-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tau-wrap input[type=range] {
+    width: 120px;
+    accent-color: var(--q);
+    margin: 0;
+  }
+  .tau-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+    min-width: 60px;
+  }
+  .mask-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .mask-chk input { width: 15px; height: 15px; accent-color: var(--ink); margin: 0; }
+
+  .stage-caption {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .stage-caption b { color: var(--ink); }
+
+  /* Q/K/V Intuition — Crisp 3-Row Definition List + Collapsible Math */
+  .qkv-list {
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .qkv-list li {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .qkv-tag {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .qkv-tag.q { color: var(--q); }
+  .qkv-tag.k { color: var(--k); }
+  .qkv-tag.v { color: var(--v); }
+  .qkv-text {
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  .qkv-text b { color: var(--ink); }
+
+  .formula {
+    padding: 18px 20px;
+    background: var(--subtle);
+    border-left: 3px solid var(--ink);
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--ink);
+    overflow-x: auto;
+    margin: 0 0 18px;
+  }
+  .formula .cq { color: var(--q); font-weight: 700; }
+  .formula .ck { color: var(--k); font-weight: 700; }
+  .formula .cv { color: var(--v); font-weight: 700; }
+
+  details.math-drawer {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  details.math-drawer summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--q);
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  details.math-drawer summary::-webkit-details-marker { display: none; }
+  details.math-drawer summary::before { content: "▸"; font-size: 13px; }
+  details.math-drawer[open] summary::before { content: "▾"; }
+  .math-table-wrap {
+    margin-top: 14px;
+    overflow-x: auto;
+  }
+  table.math {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 520px;
+  }
+  table.math th, table.math td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  table.math th {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  table.math td.mono { font-family: var(--mono); font-size: 13px; }
+
+  /* Paper Benchmark Chart — Single Crisp Evidence Plot */
+  .bench-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .bench-foot {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bench-foot a {
+    color: var(--q);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .bench-foot a:hover { border-bottom-color: var(--q); }
+
+  /* Floating Glossary Tooltip */
+  .gloss-pop {
+    position: fixed;
+    z-index: 100;
+    max-width: 300px;
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 12px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.6;
+    box-shadow: 0 10px 28px rgba(0,0,0,.22);
+    display: none;
+  }
+  .gloss-pop b { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  @media (max-width: 680px) {
+    .article { padding: 32px 16px 64px; }
+    .tokens { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    #arc-svg { height: 96px; }
+    .qkv-list li { grid-template-columns: 1fr; gap: 4px; }
+    .ctrl-bar { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<article class="article">
+  <header>
+    <h1>Self-Attention：模型如何读懂上下文</h1>
+    <p>同一个词在不同语境里意思完全不同。自注意力让每个 <button type="button" class="term" data-term="token">Token</button> 直接看向句子里的其他词，按相关性把上下文汇总给自己。</p>
+  </header>
+
+  <section>
+    <div class="tabs" id="sent-tabs" role="tablist">
+      <button type="button" class="tab-btn on" data-s="0">动物与「它」</button>
+      <button type="button" class="tab-btn" data-s="1">苹果与「它」</button>
+      <button type="button" class="tab-btn" data-s="2">银行与河岸</button>
+    </div>
+
+    <div class="arc-stage">
+      <svg id="arc-svg" aria-label="注意力权重连线图"></svg>
+      <div class="tokens" id="tokens"></div>
+    </div>
+
+    <p class="stage-caption" id="stage-caption"></p>
+
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">视角</span>
+        <div class="seg-flat" id="head-seg">
+          <button type="button" class="on" data-h="0">指代消解</button>
+          <button type="button" data-h="1">动宾修饰</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">缩放 τ</span>
+        <label class="tau-wrap">
+          <input type="range" id="tau-slider" min="0.25" max="2.6" step="0.05" value="1.0">
+          <span class="tau-val num" id="tau-val">τ = 1.00</span>
+        </label>
+        <label class="mask-chk">
+          <input type="checkbox" id="mask-chk">
+          <button type="button" class="term" data-term="mask">因果掩码</button>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>算一次注意力，只需要三步</h2>
+    <p class="lead">把整句话想成一排书架，当前词拿着问题去翻每本书的标签，再按匹配度抄录内容：</p>
+
+    <ul class="qkv-list">
+      <li>
+        <span class="qkv-tag q">Query (Q)</span>
+        <span class="qkv-text"><b>当前词在找什么</b>——「它」手里的问题卡写着：我在找前面提到的主语。</span>
+      </li>
+      <li>
+        <span class="qkv-tag k">Key (K)</span>
+        <span class="qkv-text"><b>每个词的书脊标签</b>——「动物」贴着生物/主语，「马路」贴着地点/物体。</span>
+      </li>
+      <li>
+        <span class="qkv-tag v">Value (V)</span>
+        <span class="qkv-text"><b>词实际携带的语义</b>——匹配度越高的词，按比例贡献越多语义，合成新表示。</span>
+      </li>
+    </ul>
+
+    <div class="formula">
+      Attention(<span class="cq">Q</span>, <span class="ck">K</span>, <span class="cv">V</span>) = <button type="button" class="term" data-term="softmax">softmax</button>( (<span class="cq">Q</span> · <span class="ck">K</span>ᵀ) / √d_k ) · <span class="cv">V</span>
+    </div>
+
+    <p class="lead" style="margin-bottom:14px">维度 d_k 变大时，<button type="button" class="term" data-term="dot">点积</button>差距会被拉大，让权重塌缩成非 1 即 0（相当于上面把 τ 拉到 0.25）；除以 √d_k 恰好稳住方差。</p>
+
+    <details class="math-drawer">
+      <summary>展开看一组真实小数计算（以「它」为 Query，d_k = 4）</summary>
+      <div class="math-table-wrap">
+        <table class="math">
+          <thead>
+            <tr>
+              <th>目标词 (Key)</th>
+              <th>Q · Kᵀ 点积</th>
+              <th>÷ √4 缩放</th>
+              <th>Softmax 权重</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>动物</strong></td><td class="mono num">4.04</td><td class="mono num">2.02</td><td class="mono num"><strong>45.2%</strong></td></tr>
+            <tr><td>过</td><td class="mono num">1.08</td><td class="mono num">0.54</td><td class="mono num">10.3%</td></tr>
+            <tr><td>马路</td><td class="mono num">1.32</td><td class="mono num">0.66</td><td class="mono num">11.6%</td></tr>
+            <tr><td>它（自身）</td><td class="mono num">3.40</td><td class="mono num">1.70</td><td class="mono num">32.9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2>原论文为什么放弃 RNN：效果更好，算力更省</h2>
+    <p class="lead">2017 年 Google 提出 Transformer，去掉循环结构改用纯<button type="button" class="term" data-term="multihead">多头自注意力</button>并行计算，在 WMT 2014 英德翻译基准上以约 1/7 的算力超过此前集成模型。</p>
+
+    <svg class="bench-svg" id="bench-svg" viewBox="0 0 720 300" aria-label="WMT 2014 英德翻译 BLEU 与训练算力对比"></svg>
+
+    <div class="bench-foot">
+      <span>数据来源：Vaswani et al. (2017) Table 2 · WMT 2014 EN-DE（横轴为对数训练算力 FLOPs）</span>
+      <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">阅读原论文 (arXiv:1706.03762) ↗</a>
+    </div>
+  </section>
+</article>
+
+<div class="gloss-pop" id="gloss-pop" role="tooltip"></div>
+<div id="miu-foot" data-save="long cards"></div>
+
+<script>
+const SENTENCES = [
+  {
+    tokens: ["动物", "没有", "过", "马路", "，", "因为", "它", "太", "累", "了"],
+    defaultQ: 6,
+    heads: [
+      {
+        name: "指代消解",
+        note: "把代词「它」拉向主语「动物」，同时结合原因「累」完成消歧。",
+        scores: [
+          [1.6, 0.2, 0.4, 0.3, 0.1, 0.2, 2.5, 0.2, 1.8, 0.1],
+          [0.3, 1.4, 2.4, 0.4, 0.1, 1.2, 0.2, 0.2, 0.3, 0.1],
+          [1.6, 1.3, 1.1, 2.3, 0.1, 0.2, 0.3, 0.1, 0.2, 0.1],
+          [0.3, 0.2, 2.8, 1.8, 0.2, 0.2, 0.4, 0.1, 0.2, 0.1],
+          [0.2, 0.2, 0.3, 1.4, 1.8, 1.7, 0.4, 0.2, 0.2, 0.1],
+          [0.3, 1.6, 1.1, 0.2, 0.2, 1.0, 0.6, 0.3, 2.4, 0.2],
+          [4.15, 0.35, 0.35, 0.95, 0.15, 1.25, 1.90, 0.85, 2.85, 0.35],
+          [0.2, 0.2, 0.1, 0.1, 0.1, 0.2, 1.4, 1.2, 3.1, 0.3],
+          [2.5, 0.2, 0.2, 0.2, 0.1, 0.4, 2.8, 1.4, 1.2, 0.4],
+          [0.2, 0.2, 0.1, 0.1, 0.1, 0.2, 1.2, 0.5, 2.8, 1.1]
+        ]
+      },
+      {
+        name: "动宾修饰",
+        note: "更关注紧邻的谓语与状态修饰关系（「它」→「累 / 太」）。",
+        scores: [
+          [1.4, 1.2, 2.6, 0.8, 0.1, 0.2, 0.6, 0.2, 1.5, 0.1],
+          [0.4, 1.2, 3.1, 0.8, 0.1, 0.3, 0.2, 0.2, 0.2, 0.1],
+          [1.1, 1.6, 1.0, 3.2, 0.1, 0.2, 0.2, 0.1, 0.2, 0.1],
+          [0.2, 0.3, 3.0, 1.4, 0.2, 0.1, 0.3, 0.1, 0.2, 0.1],
+          [0.2, 0.2, 0.4, 1.6, 1.5, 1.8, 0.3, 0.2, 0.2, 0.1],
+          [0.2, 0.5, 0.4, 0.2, 0.3, 1.2, 1.5, 0.8, 2.9, 0.3],
+          [1.35, 0.25, 0.25, 0.45, 0.15, 0.95, 1.40, 2.15, 3.45, 0.55],
+          [0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.9, 1.0, 3.6, 0.5],
+          [0.9, 0.2, 0.2, 0.2, 0.1, 0.8, 2.0, 2.7, 1.3, 1.5],
+          [0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.6, 1.2, 3.2, 1.3]
+        ]
+      }
+    ]
+  },
+  {
+    tokens: ["苹果", "发布了", "新款", "手机", "，", "大家", "说", "它", "很", "贵"],
+    defaultQ: 7,
+    heads: [
+      {
+        name: "指代消解",
+        note: "把「它」锁定到「手机」，同时把「苹果」绑定到「发布了 / 手机」排除水果歧义。",
+        scores: [
+          [1.6, 2.9, 1.4, 2.8, 0.1, 0.2, 0.2, 0.6, 0.1, 0.3],
+          [2.6, 1.2, 1.2, 2.5, 0.1, 0.2, 0.3, 0.3, 0.1, 0.2],
+          [0.7, 0.9, 1.2, 3.1, 0.1, 0.1, 0.1, 0.6, 0.2, 0.4],
+          [1.8, 1.4, 2.2, 1.5, 0.1, 0.2, 0.2, 2.6, 0.2, 1.5],
+          [0.2, 0.3, 0.2, 1.3, 1.5, 1.6, 0.4, 0.3, 0.1, 0.2],
+          [0.2, 0.2, 0.1, 0.3, 0.2, 1.5, 2.8, 0.5, 0.2, 0.4],
+          [0.2, 0.3, 0.1, 0.4, 0.2, 2.4, 1.2, 1.8, 0.5, 2.0],
+          [1.15, 0.35, 2.25, 3.55, 0.15, 0.35, 0.55, 1.55, 0.45, 1.75],
+          [0.1, 0.1, 0.2, 0.4, 0.1, 0.2, 0.3, 1.2, 1.1, 3.4],
+          [0.6, 0.2, 1.1, 2.4, 0.1, 0.3, 0.9, 2.3, 1.8, 1.3]
+        ]
+      },
+      {
+        name: "动宾修饰",
+        note: "聚焦评价链路（「说」→「很贵」，「苹果」→「发布了」）。",
+        scores: [
+          [1.4, 3.2, 1.0, 2.1, 0.1, 0.2, 0.2, 0.3, 0.1, 0.2],
+          [2.7, 1.1, 1.4, 2.9, 0.1, 0.2, 0.2, 0.2, 0.1, 0.1],
+          [0.4, 0.7, 1.0, 3.4, 0.1, 0.1, 0.1, 0.3, 0.2, 0.3],
+          [1.1, 2.3, 2.8, 1.3, 0.1, 0.2, 0.2, 0.9, 0.2, 0.9],
+          [0.2, 0.3, 0.2, 1.4, 1.5, 1.5, 0.5, 0.2, 0.1, 0.2],
+          [0.2, 0.2, 0.1, 0.2, 0.2, 1.3, 3.2, 0.4, 0.2, 0.3],
+          [0.2, 0.2, 0.1, 0.3, 0.2, 2.5, 1.1, 1.7, 0.9, 2.7],
+          [0.55, 0.25, 0.85, 1.45, 0.15, 0.35, 1.65, 1.25, 2.35, 3.35],
+          [0.1, 0.1, 0.2, 0.3, 0.1, 0.1, 0.4, 0.9, 1.0, 3.6],
+          [0.3, 0.2, 0.6, 1.3, 0.1, 0.3, 1.6, 1.9, 2.8, 1.2]
+        ]
+      }
+    ]
+  },
+  {
+    tokens: ["他", "在", "银行", "旁边", "存了", "钱", "，", "河岸", "风", "很大"],
+    defaultQ: 2,
+    heads: [
+      {
+        name: "指代消解",
+        note: "「银行」紧盯「存了 / 钱」锁定金融机构义；「河岸」则聚焦「风 / 很大」。",
+        scores: [
+          [1.5, 0.6, 0.8, 0.3, 2.8, 1.9, 0.1, 0.2, 0.1, 0.1],
+          [0.8, 1.1, 2.6, 2.4, 1.1, 0.4, 0.1, 0.2, 0.1, 0.1],
+          [0.5, 0.9, 1.6, 1.3, 3.1, 3.4, 0.1, 0.4, 0.1, 0.1],
+          [0.3, 1.7, 2.9, 1.3, 1.2, 0.6, 0.1, 0.6, 0.2, 0.1],
+          [2.1, 0.6, 2.4, 0.7, 1.3, 3.2, 0.1, 0.2, 0.1, 0.1],
+          [1.3, 0.3, 2.9, 0.4, 3.1, 1.5, 0.1, 0.2, 0.1, 0.1],
+          [0.2, 0.2, 0.3, 0.3, 1.0, 1.3, 1.5, 1.6, 0.5, 0.2],
+          [0.2, 0.2, 0.5, 0.8, 0.1, 0.1, 0.2, 1.6, 3.3, 2.5],
+          [0.1, 0.1, 0.1, 0.3, 0.1, 0.1, 0.2, 2.9, 1.4, 3.2],
+          [0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 2.1, 3.4, 1.4]
+        ]
+      },
+      {
+        name: "动宾修饰",
+        note: "切分两个子句的方位与状态结构（「在银行旁边存了钱」/「河岸风很大」）。",
+        scores: [
+          [1.3, 0.9, 0.7, 0.4, 3.1, 1.5, 0.1, 0.2, 0.1, 0.1],
+          [0.7, 1.0, 2.9, 2.7, 1.2, 0.3, 0.1, 0.2, 0.1, 0.1],
+          [0.3, 2.1, 1.4, 3.1, 1.8, 1.9, 0.1, 0.3, 0.1, 0.1],
+          [0.3, 2.2, 3.1, 1.2, 1.6, 0.5, 0.1, 0.4, 0.1, 0.1],
+          [1.6, 0.8, 1.4, 1.5, 1.2, 3.5, 0.1, 0.1, 0.1, 0.1],
+          [0.9, 0.2, 1.7, 0.4, 3.5, 1.4, 0.1, 0.1, 0.1, 0.1],
+          [0.2, 0.2, 0.2, 0.3, 0.8, 1.3, 1.6, 1.7, 0.6, 0.2],
+          [0.1, 0.2, 0.3, 0.5, 0.1, 0.1, 0.3, 1.4, 3.5, 2.1],
+          [0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.2, 2.6, 1.3, 3.5],
+          [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 1.7, 3.6, 1.3]
+        ]
+      }
+    ]
+  }
+];
+
+const GLOSSARY = {
+  token: ["Token（词元）", "模型读文本时的最小切分单位。中文常见是单字或短词，英文通常是词根或子词。"],
+  softmax: ["Softmax 归一化", "把任意一组打分转成非负、总和等于 100% 的概率分布，分数越高占比越大。"],
+  dot: ["点积（Dot Product）", "把两个向量对应位置相乘再求和，用来衡量它们在语义空间里的方向相似度。"],
+  multihead: ["多头注意力（Multi-Head）", "并行跑多组独立的 Q/K/V，让不同「头」各自关注指代、动宾、远距语法等不同关系。"],
+  mask: ["因果掩码（Causal Mask）", "生成式大模型（如 GPT）在预测下一个词时，把当前词右侧的未来词权重强制置 0，防止剧透。"]
+};
+
+const st = { s: 0, h: 0, q: SENTENCES[0].defaultQ, tau: 1.0, mask: false };
+
+function softmaxRow(raw, tau, qIdx, mask) {
+  const vals = raw.map((v, i) => (mask && i > qIdx) ? -Infinity : v / tau);
+  const mx = Math.max(...vals.filter(Number.isFinite));
+  const exps = vals.map(v => Number.isFinite(v) ? Math.exp(v - mx) : 0);
+  const sum = exps.reduce((a, b) => a + b, 0) || 1;
+  return exps.map(e => e / sum);
+}
+
+function renderLab() {
+  const sent = SENTENCES[st.s];
+  const head = sent.heads[st.h];
+  const weights = softmaxRow(head.scores[st.q], st.tau, st.q, st.mask);
+  const box = document.getElementById("tokens");
+  box.textContent = "";
+
+  sent.tokens.forEach((w, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const masked = st.mask && i > st.q;
+    btn.className = "tok" + (i === st.q ? " is-q" : "") + (masked ? " is-masked" : "");
+    if (i !== st.q && !masked) {
+      const alpha = Math.min(0.42, weights[i] * 0.72);
+      if (alpha > 0.04) {
+        btn.style.background = `rgba(180, 83, 9, ${alpha.toFixed(3)})`;
+        btn.style.borderColor = `rgba(180, 83, 9, ${Math.min(0.85, alpha * 1.9).toFixed(3)})`;
+      }
+    }
+    const sw = document.createElement("span"); sw.className = "tok-w"; sw.textContent = w;
+    const sp = document.createElement("span"); sp.className = "tok-p num";
+    sp.textContent = masked ? "—" : Math.round(weights[i] * 100) + "%";
+    btn.append(sw, sp);
+    btn.addEventListener("click", () => { st.q = i; renderLab(); });
+    box.appendChild(btn);
+  });
+
+  // Top attended partner summary (1 crisp line)
+  const ranked = weights
+    .map((w, i) => ({ w, i, t: sent.tokens[i] }))
+    .filter(x => x.i !== st.q && x.w > 0.02)
+    .sort((a, b) => b.w - a.w)
+    .slice(0, 3);
+  const cap = document.getElementById("stage-caption");
+  cap.textContent = "";
+  const b1 = document.createElement("b");
+  b1.textContent = `「${sent.tokens[st.q]}」`;
+  cap.append(b1, " 最关注 ");
+  ranked.forEach((r, idx) => {
+    const b = document.createElement("b");
+    b.textContent = `「${r.t}」${Math.round(r.w * 100)}%`;
+    cap.append(idx ? "、" : "", b);
+  });
+  cap.append(" —— " + head.note);
+
+  document.getElementById("tau-val").textContent = "τ = " + st.tau.toFixed(2);
+  requestAnimationFrame(() => drawArcs(weights));
+}
+
+function drawArcs(weights) {
+  const svg = document.getElementById("arc-svg");
+  const btns = Array.from(document.querySelectorAll("#tokens .tok"));
+  if (!btns.length) return;
+  const sRect = svg.getBoundingClientRect();
+  const w = Math.max(260, Math.round(sRect.width));
+  const h = Math.round(sRect.height) || 120;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.textContent = "";
+
+  const ns = "http://www.w3.org/2000/svg";
+  const xs = btns.map(b => {
+    const r = b.getBoundingClientRect();
+    return r.left - sRect.left + r.width / 2;
+  });
+  const qx = xs[st.q];
+
+  weights.forEach((wt, i) => {
+    if (i === st.q || wt < 0.03) return;
+    const kx = xs[i];
+    const dist = Math.abs(kx - qx);
+    const lift = Math.min(h - 18, Math.max(24, dist * 0.26 + wt * 46));
+    const midX = (qx + kx) / 2;
+    const ctrlY = h - lift;
+
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", `M ${qx.toFixed(1)} ${h} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${kx.toFixed(1)} ${h}`);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", wt > 0.25 ? "#1D4ED8" : "#B45309");
+    path.setAttribute("stroke-width", (1.2 + wt * 6.5).toFixed(2));
+    path.setAttribute("stroke-opacity", Math.min(0.92, 0.18 + wt * 1.15).toFixed(2));
+    path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(path);
+
+    if (wt >= 0.14) {
+      const peakY = h - lift * 0.52;
+      const lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", midX.toFixed(1));
+      lbl.setAttribute("y", Math.max(14, peakY - 4).toFixed(1));
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("font-size", "13");
+      lbl.setAttribute("font-weight", "600");
+      lbl.setAttribute("fill", wt > 0.25 ? "#1D4ED8" : "#92400E");
+      lbl.textContent = Math.round(wt * 100) + "%";
+      svg.appendChild(lbl);
+    }
+  });
+}
+
+/* Paper Benchmark Plot (Vaswani et al. 2017, Table 2) */
+function drawBench() {
+  const svg = document.getElementById("bench-svg");
+  const ns = "http://www.w3.org/2000/svg";
+  svg.textContent = "";
+  const pts = [
+    { name: "Transformer Base", flops: 3.3e18, bleu: 27.3, hi: true, dx: 10, dy: -8 },
+    { name: "Transformer Big",  flops: 2.3e19, bleu: 28.4, hi: true, dx: 10, dy: -6 },
+    { name: "ConvS2S",          flops: 9.6e18, bleu: 25.16, hi: false, dx: 10, dy: 5 },
+    { name: "MoE",              flops: 2.0e19, bleu: 26.03, hi: false, dx: 10, dy: 4 },
+    { name: "GNMT+RL",          flops: 2.3e19, bleu: 24.6, hi: false, dx: 10, dy: 5 },
+    { name: "ConvS2S 集成",     flops: 7.7e19, bleu: 26.36, hi: false, dx: -10, dy: -10, anchor: "end" },
+    { name: "GNMT+RL 集成",     flops: 1.8e20, bleu: 26.30, hi: false, dx: -10, dy: 18, anchor: "end" }
+  ];
+  const pad = { l: 56, r: 28, t: 24, b: 44 };
+  const W = 720, H = 300;
+  const minX = Math.log10(2e18), maxX = Math.log10(3e20);
+  const minY = 23.5, maxY = 29.2;
+  const sx = f => pad.l + ((Math.log10(f) - minX) / (maxX - minX)) * (W - pad.l - pad.r);
+  const sy = b => H - pad.b - ((b - minY) / (maxY - minY)) * (H - pad.t - pad.b);
+
+  const el = (tag, attrs, text) => {
+    const e = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e);
+  };
+
+  // Grid Y
+  [24, 25, 26, 27, 28, 29].forEach(v => {
+    const y = sy(v);
+    el("line", { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: "#ECECF0" });
+    el("text", { x: pad.l - 10, y: y + 4, "text-anchor": "end", "font-size": 13, fill: "#7C7C86" }, String(v));
+  });
+  // Grid X
+  [[3e18, "3×10¹⁸"], [1e19, "10¹⁹"], [3e19, "3×10¹⁹"], [1e20, "10²⁰"]].forEach(([f, lbl]) => {
+    const x = sx(f);
+    el("line", { x1: x, x2: x, y1: pad.t, y2: H - pad.b, stroke: "#F2F2F5" });
+    el("text", { x, y: H - pad.b + 20, "text-anchor": "middle", "font-size": 13, fill: "#7C7C86" }, lbl);
+  });
+  el("text", { x: pad.l, y: 14, "font-size": 13, fill: "#7C7C86" }, "BLEU ↑");
+  el("text", { x: W - pad.r, y: H - 4, "text-anchor": "end", "font-size": 13, fill: "#7C7C86" }, "训练算力 (FLOPs，越靠左越省) →");
+
+  // Points
+  pts.forEach(p => {
+    const cx = sx(p.flops), cy = sy(p.bleu);
+    el("circle", { cx, cy, r: p.hi ? 6.5 : 5, fill: p.hi ? "#1D4ED8" : "#9CA3AF" });
+    el("text", {
+      x: cx + p.dx,
+      y: cy + p.dy,
+      "text-anchor": p.anchor || "start",
+      "font-size": 13,
+      "font-weight": p.hi ? "700" : "400",
+      fill: p.hi ? "#111113" : "#52525B"
+    }, `${p.name} (${p.bleu})`);
+  });
+}
+
+/* Events */
+document.querySelectorAll("#sent-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    st.s = parseInt(btn.dataset.s, 10);
+    st.q = SENTENCES[st.s].defaultQ;
+    document.querySelectorAll("#sent-tabs button").forEach(b => b.classList.toggle("on", b === btn));
+    renderLab();
+  });
+});
+
+document.querySelectorAll("#head-seg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    st.h = parseInt(btn.dataset.h, 10);
+    document.querySelectorAll("#head-seg button").forEach(b => b.classList.toggle("on", b === btn));
+    renderLab();
+  });
+});
+
+document.getElementById("tau-slider").addEventListener("input", e => {
+  st.tau = parseFloat(e.target.value);
+  renderLab();
+});
+
+document.getElementById("mask-chk").addEventListener("change", e => {
+  st.mask = e.target.checked;
+  renderLab();
+});
+
+window.addEventListener("resize", () => {
+  const sent = SENTENCES[st.s];
+  drawArcs(softmaxRow(sent.heads[st.h].scores[st.q], st.tau, st.q, st.mask));
+});
+
+/* Inline Glossary Popover */
+const pop = document.getElementById("gloss-pop");
+function showGloss(btn) {
+  const g = GLOSSARY[btn.dataset.term];
+  if (!g) return;
+  pop.textContent = "";
+  const b = document.createElement("b"); b.textContent = g[0];
+  const s = document.createElement("span"); s.textContent = g[1];
+  pop.append(b, s);
+  pop.style.display = "block";
+  const r = btn.getBoundingClientRect();
+  const left = Math.min(Math.max(12, r.left), window.innerWidth - pop.offsetWidth - 12);
+  const top = r.bottom + 8 + pop.offsetHeight < window.innerHeight ? r.bottom + 8 : Math.max(12, r.top - pop.offsetHeight - 8);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+document.querySelectorAll(".term").forEach(btn => {
+  btn.addEventListener("mouseenter", () => showGloss(btn));
+  btn.addEventListener("click", (e) => { e.stopPropagation(); showGloss(btn); });
+  btn.addEventListener("mouseleave", () => { pop.style.display = "none"; });
+});
+document.addEventListener("click", () => { pop.style.display = "none"; });
+
+renderLab();
+drawBench();
+</script>
+</body>
+</html>

@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>林然三十岁晚宴 · 一顿不赶时间的晚饭</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js" defer></script>
+<style>
+  :root {
+    --paper: #F5F0E6;
+    --paper-deep: #EDE6D8;
+    --ink: #1A1815;
+    --ink-soft: #4E483F;
+    --muted: #827A6E;
+    --accent: #7A2E26;
+    --forest: #1F352B;
+    --rule: #D6CEBE;
+    --rule-strong: #1A1815;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    background: var(--paper);
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.75 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  .sheet {
+    max-width: 1020px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 36px 88px;
+  }
+
+  /* Quiet Editorial Top Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 0 18px;
+    border-bottom: 1px solid var(--rule-strong);
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.06em;
+  }
+  .topbar-date {
+    white-space: nowrap;
+    font-family: var(--serif);
+  }
+  .topbar-nav {
+    display: flex;
+    gap: 24px;
+    flex-shrink: 0;
+  }
+  .topbar-nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+    transition: color .15s, border-color .15s;
+  }
+  .topbar-nav a:hover {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  /* Asymmetric Magazine Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 56px;
+    align-items: start;
+    padding: 52px 0 64px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .hero-kicker {
+    margin: 0 0 14px;
+    font-family: var(--serif);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+  .hero h1 {
+    margin: 0 0 22px;
+    font-family: var(--serif);
+    font-size: clamp(32px, 4.4vw, 46px);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .hero-note {
+    margin: 0 0 34px;
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+    max-width: 34em;
+  }
+
+  /* Clean Typographic Spec Rows (No boxed grid!) */
+  .facts {
+    border-top: 1px solid var(--rule);
+    margin: 0 0 34px;
+  }
+  .fact-row {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+  .fact-k {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .fact-v {
+    font-size: 15px;
+    color: var(--ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .fact-v span {
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  /* Sharp Letterpress Actions (Zero pill / icon bloat!) */
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 26px;
+  }
+  .btn-primary {
+    appearance: none;
+    border: 1px solid var(--forest);
+    background: var(--forest);
+    color: #F8F4EC;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 12px 26px;
+    border-radius: 2px;
+    min-height: 44px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, transform .1s;
+  }
+  .btn-primary:hover { background: #14251E; }
+  .btn-primary:active { transform: translateY(1px); }
+
+  .btn-outline {
+    appearance: none;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    padding: 11px 22px;
+    border-radius: 2px;
+    min-height: 44px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .btn-outline:hover { background: var(--ink); color: var(--paper); }
+
+  .text-link {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ink);
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  .text-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Pure Unobstructed Photo Frame */
+  .hero-photo {
+    margin: 0;
+  }
+  .hero-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 1px;
+    background: var(--paper-deep);
+  }
+  .hero-photo figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Continuous Sheet Two-Column Editorial Sections */
+  .band {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 40px;
+    padding: 56px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .band:last-of-type { border-bottom: 0; padding-bottom: 24px; }
+  .band-label h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+  .band-label p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* Schedule List */
+  .schedule {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .schedule li {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .schedule li:first-child { padding-top: 2px; }
+  .schedule time {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .schedule strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .schedule span {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .house-note {
+    margin: 22px 0 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+  }
+  .house-note b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+
+  /* Venue & Map */
+  .venue-head {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .venue-head img {
+    width: 112px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 1px;
+    flex-shrink: 0;
+    background: var(--paper-deep);
+  }
+  .venue-head h3 {
+    margin: 0 0 4px;
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .venue-head p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  .map-box {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    border: 1px solid var(--rule);
+    background: var(--paper-deep);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .maplibregl-canvas { filter: saturate(.45) sepia(.12) contrast(.97); }
+  .venue-pin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .venue-pin-tag {
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 13px/1.3 var(--sans);
+    padding: 5px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    text-align: center;
+    margin-bottom: 5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.22);
+  }
+  .venue-pin-dot {
+    width: 11px;
+    height: 11px;
+    background: var(--accent);
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  }
+
+  .transit-lines {
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .transit-lines b { color: var(--ink); font-weight: 600; margin-right: 8px; }
+
+  .map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Letterpress RSVP Form (Zero bulky cards or pill tags!) */
+  .rsvp-form {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .field-label {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .line-input {
+    width: 100%;
+    max-width: 420px;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    padding: 9px 0;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    border-radius: 0;
+    transition: border-color .15s;
+  }
+  .line-input:focus { outline: none; border-bottom-color: var(--ink); }
+  .line-input::placeholder { color: #A69D8F; }
+
+  /* Minimal Typographic Choice Bar */
+  .choice-line {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .choice-btn {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 14px;
+    padding: 9px 18px;
+    border-radius: 2px;
+    min-height: 44px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .choice-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .choice-btn.on {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 500;
+  }
+
+  /* Minimal Square Checkboxes for Dietary Preferences */
+  .diet-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+  }
+  .diet-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink);
+    cursor: pointer;
+    min-height: 36px;
+    user-select: none;
+  }
+  .diet-item input {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid #9B9283;
+    border-radius: 1px;
+    background: transparent;
+    margin: 0;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .diet-item input:checked {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .diet-item input:checked::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid var(--paper);
+    border-width: 0 1.6px 1.6px 0;
+    transform: rotate(45deg);
+  }
+
+  .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    padding-top: 4px;
+  }
+  .rsvp-status {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Quiet Guest Ledger in Left Column / Bottom */
+  .roster-box {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+  }
+  .roster-count {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--ink);
+    margin: 0 0 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .roster-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .roster-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .roster-name {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .roster-note {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Calendar Fallback Notice & Toast */
+  .wx-tip {
+    display: none;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 20px;
+    border-radius: 2px;
+    font-size: 14px;
+    z-index: 99;
+    display: none;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  }
+
+  @media (max-width: 820px) {
+    .sheet { padding: 0 22px 64px; }
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding: 32px 0 44px;
+    }
+    .hero-photo { order: -1; }
+    .hero-photo img { aspect-ratio: 4 / 3; }
+    .band {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 38px 0;
+    }
+    .roster-box { margin-top: 14px; }
+  }
+  @media (max-width: 480px) {
+    .sheet { padding: 0 18px 56px; }
+    .topbar { padding: 18px 0 14px; gap: 10px; }
+    .topbar-nav { gap: 14px; }
+    .venue-head { align-items: flex-start; }
+    .venue-head img { width: 88px; height: 64px; }
+    .schedule li { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="topbar">
+    <span class="topbar-date">二〇二六 · 冬 · 永福路</span>
+    <nav class="topbar-nav" aria-label="页内导航">
+      <a href="#sec-flow">安排</a>
+      <a href="#sec-venue">路线</a>
+      <a href="#sec-rsvp">回执</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="hero-kicker">林然三十岁晚宴 · 敬邀</p>
+      <h1>一顿不赶时间的晚饭</h1>
+      <p class="hero-note">三十岁不想大办，只约几位老友，在永福路这间暖光小馆围坐长桌，开几瓶好喝的酒，慢慢吃到打烊。</p>
+
+      <div class="facts">
+        <div class="fact-row">
+          <span class="fact-k">时间</span>
+          <span class="fact-v">12 月 19 日（周六）18:30 – 22:00</span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-k">地点</span>
+          <span class="fact-v">La Pomme De Terre <span>· 徐汇区永福路 47 号-1</span></span>
+        </div>
+        <div class="fact-row">
+          <span class="fact-k">席位</span>
+          <span class="fact-v">12–16 人长桌 <span>· 按「林然」预留</span></span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="btn-primary" id="btn-cal">加入手机日历</button>
+        <a href="#sec-rsvp" class="text-link">写赴约回执</a>
+      </div>
+      <p class="wx-tip" id="wx-tip">微信内若无法直接打开日历，可点右上角「在浏览器中打开」，或直接复制下方时间地址。</p>
+    </div>
+
+    <figure class="hero-photo">
+      <img src="../../assets/invite/hero-dinner.webp" alt="冬夜烛光长桌晚餐" width="1200" height="800" fetchpriority="high" decoding="async">
+      <figcaption>
+        <span>La Pomme De Terre · 上海永福路</span>
+        <span>2026.12.19</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="band" id="sec-flow">
+    <div class="band-label">
+      <h2>当晚安排</h2>
+      <p>18:30 起随时落座，不用赶点。</p>
+    </div>
+    <div>
+      <ul class="schedule">
+        <li>
+          <time>18:30</time>
+          <div><strong>碰杯开场</strong><span>吧台备好迎宾起泡酒与热苹果汁，先到先喝。</span></div>
+        </li>
+        <li>
+          <time>19:00</time>
+          <div><strong>长桌开席</strong><span>冬季法式小馆热菜，按回执里的忌口提前配菜。</span></div>
+        </li>
+        <li>
+          <time>21:00</time>
+          <div><strong>切蛋糕闲聊</strong><span>吹蜡烛、续一杯红酒或热茶，聊到 23:00 打烊都算数。</span></div>
+        </li>
+      </ul>
+      <div class="house-note">
+        <span><b>礼物</b>不用带礼物，带胃口来就行。</span>
+        <span><b>穿着</b>室内暖气足，怎么舒服怎么穿。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="sec-venue">
+    <div class="band-label">
+      <h2>地点与路线</h2>
+      <p>永福路近复兴西路，晚市 18:00–23:00。</p>
+    </div>
+    <div>
+      <div class="venue-head">
+        <img src="../../assets/invite/venue-bistro.webp" alt="La Pomme De Terre 餐厅内景" width="600" height="400" loading="lazy" decoding="async">
+        <div>
+          <h3>La Pomme De Terre</h3>
+          <p>上海市徐汇区永福路 47 号-1</p>
+        </div>
+      </div>
+
+      <div class="map-box" id="venue-map" aria-label="餐厅位置地图"></div>
+
+      <ul class="transit-lines">
+        <li><b>10 号线</b>上海图书馆站 1 号口，沿湖南路转永福路步行约 5 分钟（363 米）。</li>
+        <li><b>1 / 7 号线</b>常熟路站 7 号口，沿复兴西路步行约 7 分钟（511 米）。</li>
+        <li><b>打车</b>直接定位「永福路 47 号-1」，路口慢行即可见暖光木门。</li>
+      </ul>
+
+      <div class="map-actions">
+        <a class="btn-primary" href="https://uri.amap.com/marker?position=121.444010,31.211600&name=La%20Pomme%20De%20Terre%20(%E6%B0%B8%E7%A6%8F%E8%B7%AF47%E5%8F%B7-1)&coordinate=gaode&callnative=1" target="_blank" rel="noopener noreferrer">高德地图导航</a>
+        <button type="button" class="btn-outline" id="btn-copy-addr">复制地址</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="sec-rsvp">
+    <div class="band-label">
+      <h2>赴约回执</h2>
+      <p>12 月 17 日前回复方便留座与配菜。</p>
+      <div class="roster-box">
+        <p class="roster-count" id="roster-count">已确认 0 位</p>
+        <ul class="roster-list" id="roster-list"></ul>
+      </div>
+    </div>
+
+    <form class="rsvp-form" id="rsvp-form">
+      <div class="field-group">
+        <label class="field-label" for="guest-name">你的称呼</label>
+        <input class="line-input" id="guest-name" type="text" maxlength="24" placeholder="大家平时叫你的名字" autocomplete="name">
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">能否出席</span>
+        <div class="choice-line" id="attend-group" role="radiogroup" aria-label="能否出席">
+          <button type="button" class="choice-btn on" data-val="一定来">一定来</button>
+          <button type="button" class="choice-btn" data-val="晚点到">晚点到</button>
+          <button type="button" class="choice-btn" data-val="这次遗憾">这次遗憾</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="count-wrap">
+        <span class="field-label">同行人数</span>
+        <div class="choice-line" id="count-group" role="radiogroup" aria-label="同行人数">
+          <button type="button" class="choice-btn on" data-val="1">1 人</button>
+          <button type="button" class="choice-btn" data-val="2">2 人（+1）</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="diet-wrap">
+        <span class="field-label">忌口与酒水</span>
+        <div class="diet-list" id="diet-group">
+          <label class="diet-item"><input type="checkbox" value="不吃辣">不吃辣</label>
+          <label class="diet-item"><input type="checkbox" value="海鲜过敏">海鲜过敏</label>
+          <label class="diet-item"><input type="checkbox" value="素食">素食</label>
+          <label class="diet-item"><input type="checkbox" value="不喝酒">不喝酒</label>
+          <label class="diet-item"><input type="checkbox" value="想喝红酒">想喝红酒</label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="guest-note">给林然带句话（选填）</label>
+        <input class="line-input" id="guest-note" type="text" maxlength="100" placeholder="比如大约几点到，或想喝的酒">
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="btn-primary" id="btn-submit">发送回执</button>
+        <span class="rsvp-status" id="rsvp-status"></span>
+      </div>
+    </form>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="miu-foot" data-save="long"></div>
+
+<script>
+const VENUE = {
+  name: "La Pomme De Terre",
+  addr: "上海市徐汇区永福路 47 号-1",
+  lng: 121.444010,
+  lat: 31.211600
+};
+
+let toastTimer = 0;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+/* 1. Calendar (.ics) Export */
+function buildIcs() {
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//LinRan30//WinterSupper//CN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VTIMEZONE",
+    "TZID:Asia/Shanghai",
+    "BEGIN:STANDARD",
+    "DTSTART:19700101T000000",
+    "TZOFFSETFROM:+0800",
+    "TZOFFSETTO:+0800",
+    "TZNAME:CST",
+    "END:STANDARD",
+    "END:VTIMEZONE",
+    "BEGIN:VEVENT",
+    "UID:linran-30-supper-20261219@miulab.ai",
+    "DTSTAMP:20261211T000000Z",
+    "DTSTART;TZID=Asia/Shanghai:20261219T183000",
+    "DTEND;TZID=Asia/Shanghai:20261219T220000",
+    "SUMMARY:林然三十岁晚宴 · 一顿不赶时间的晚饭",
+    "LOCATION:La Pomme De Terre\\, 上海市徐汇区永福路 47 号-1",
+    "GEO:31.211600;121.444010",
+    "DESCRIPTION:18:30 碰杯开场，19:00 开席，21:00 切蛋糕。不用带礼物，带胃口来就行。",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT2H",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:两小时后：林然三十岁晚宴（永福路 47 号-1）",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  return lines.join("\r\n") + "\r\n";
+}
+
+document.getElementById("btn-cal").addEventListener("click", () => {
+  const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+  if (isWeChat) document.getElementById("wx-tip").style.display = "block";
+  try {
+    const blob = new Blob([buildIcs()], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "birthday-dinner.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("日程已保存，点开即可加入手机日历");
+  } catch (e) {
+    showToast("请点右上角在浏览器中打开以保存日历");
+  }
+});
+
+/* 2. Copy Address */
+document.getElementById("btn-copy-addr").addEventListener("click", async () => {
+  const txt = VENUE.name + "，" + VENUE.addr;
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast("已复制餐厅地址");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast("已复制餐厅地址");
+  }
+});
+
+/* 3. Interactive Venue Map (MapLibre + Amap low-sat raster) */
+function initMap() {
+  const box = document.getElementById("venue-map");
+  if (!window.maplibregl) return;
+  try {
+    const map = new maplibregl.Map({
+      container: box,
+      preserveDrawingBuffer: true,
+      attributionControl: false,
+      style: {
+        version: 8,
+        sources: {
+          amap: {
+            type: "raster",
+            tiles: [
+              "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}",
+              "https://webrd02.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}",
+              "https://webrd03.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}",
+              "https://webrd04.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}"
+            ],
+            tileSize: 256
+          }
+        },
+        layers: [{ id: "amap-layer", type: "raster", source: "amap" }]
+      },
+      center: [VENUE.lng, VENUE.lat],
+      zoom: 15.6
+    });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    map.on("load", () => {
+      const pin = document.createElement("div");
+      pin.className = "venue-pin";
+      const tag = document.createElement("div");
+      tag.className = "venue-pin-tag";
+      tag.textContent = "La Pomme De Terre · 永福路 47 号-1";
+      const dot = document.createElement("div");
+      dot.className = "venue-pin-dot";
+      pin.append(tag, dot);
+      new maplibregl.Marker({ element: pin, anchor: "bottom" })
+        .setLngLat([VENUE.lng, VENUE.lat])
+        .addTo(map);
+    });
+  } catch (e) {
+    box.textContent = "上海市徐汇区永福路 47 号-1（点下方按钮直接导航）";
+    box.style.display = "flex";
+    box.style.alignItems = "center";
+    box.style.justifyContent = "center";
+    box.style.color = "#4E483F";
+    box.style.padding = "20px";
+  }
+}
+window.addEventListener("DOMContentLoaded", initMap);
+
+/* 4. Live RSVP via miu.js (db + send) with clean offline preview */
+const DEMO_ROWS = [
+  { name: "阿澈", data: { status: "一定来", count: 2, diet: ["想喝红酒"], note: "带一瓶自然酒" } },
+  { name: "周宁", data: { status: "一定来", count: 1, diet: ["不吃辣"], note: "准时到" } },
+  { name: "老许", data: { status: "晚点到", count: 1, diet: ["不喝酒"], note: "19:15 赶过来" } }
+];
+
+const rsvpState = { status: "一定来", count: 1 };
+let localRows = [...DEMO_ROWS];
+
+function bindChoice(groupId, onChange) {
+  const btns = document.querySelectorAll("#" + groupId + " .choice-btn");
+  btns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      btns.forEach(b => b.classList.toggle("on", b === btn));
+      onChange(btn.dataset.val);
+    });
+  });
+}
+
+bindChoice("attend-group", (val) => {
+  rsvpState.status = val;
+  const coming = val !== "这次遗憾";
+  document.getElementById("count-wrap").style.display = coming ? "flex" : "none";
+  document.getElementById("diet-wrap").style.display = coming ? "flex" : "none";
+});
+
+bindChoice("count-group", (val) => {
+  rsvpState.count = parseInt(val, 10) || 1;
+});
+
+function renderRoster(rows, isDemo) {
+  const list = document.getElementById("roster-list");
+  list.textContent = "";
+  let headcount = 0;
+  rows.forEach(r => {
+    const d = r.data || {};
+    const coming = d.status !== "这次遗憾";
+    if (coming) headcount += Number(d.count) || 1;
+    const li = document.createElement("li");
+    const nm = document.createElement("span");
+    nm.className = "roster-name";
+    const who = (r.name || d.name || "朋友") + (r.mine ? "（你）" : "");
+    nm.textContent = who + " · " + (d.status || "一定来") + (coming && Number(d.count) > 1 ? "（+1）" : "");
+    li.appendChild(nm);
+    const parts = [];
+    if (Array.isArray(d.diet) && d.diet.length) parts.push(d.diet.join("、"));
+    if (d.note) parts.push(d.note);
+    if (parts.length) {
+      const sub = document.createElement("span");
+      sub.className = "roster-note";
+      sub.textContent = parts.join(" · ");
+      li.appendChild(sub);
+    }
+    list.appendChild(li);
+  });
+  document.getElementById("roster-count").textContent =
+    (isDemo ? "示例名单 · " : "") + "已确认 " + headcount + " 位赴约";
+}
+
+async function loadRsvp() {
+  const statusEl = document.getElementById("rsvp-status");
+  if (!window.miu) {
+    statusEl.textContent = "打开分享链接后自动同步到名单";
+    renderRoster(localRows, true);
+    return;
+  }
+  try {
+    const me = await miu.me();
+    if (me && me.name) document.getElementById("guest-name").value = me.name;
+  } catch (e) {}
+  try {
+    const rows = await miu.db.list("rsvp", { limit: 100 });
+    renderRoster(rows, false);
+    statusEl.textContent = "";
+  } catch (err) {
+    statusEl.textContent = "暂时连不上名单，稍后刷新试试";
+  }
+}
+
+document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("guest-name").value.trim();
+  if (!name) {
+    showToast("请先填一下你的称呼");
+    document.getElementById("guest-name").focus();
+    return;
+  }
+  const diet = Array.from(document.querySelectorAll("#diet-group input:checked")).map(i => i.value);
+  const note = document.getElementById("guest-note").value.trim();
+  const coming = rsvpState.status !== "这次遗憾";
+  const payload = {
+    name,
+    status: rsvpState.status,
+    count: coming ? rsvpState.count : 0,
+    diet: coming ? diet : [],
+    note
+  };
+
+  if (!window.miu) {
+    localRows = [{ name, mine: true, data: payload }, ...localRows];
+    renderRoster(localRows, true);
+    document.getElementById("guest-note").value = "";
+    showToast("已记录你的回执（预览）");
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit");
+  btn.disabled = true;
+  try {
+    miu.setName(name);
+    await miu.db.add("rsvp", payload);
+    const summary = name + "：" + payload.status + (coming && payload.count > 1 ? "（2人）" : "") + (payload.diet.length ? "，" + payload.diet.join("/") : "") + (note ? "，" + note : "");
+    miu.send(payload, { text: "晚宴回执 · " + summary }).catch(() => {});
+    document.getElementById("guest-note").value = "";
+    await loadRsvp();
+    showToast("回执已收到，12 月 19 日见");
+  } catch (err) {
+    const map = { not_open: "回执已关闭", rate_limited: "提交太快，稍后再试", network: "连不上服务，请稍后再试", gone: "链接已过期" };
+    showToast(map[err && err.code] || "没交上，请稍后再试");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+loadRsvp();
+</script>
+</body>
+</html>

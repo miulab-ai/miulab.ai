@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>How to Get AI to Build Good Artifacts · Miu Lab</title>
-<meta name="description" content="Real before-and-after examples from building webpages and mobile mini-games with AI agents, what actually changed the output, and the open-source skill pack we extracted.">
+<meta name="description" content="Four real before-and-after webpages and three playable mobile games built with AI agents—all hosted live to click and compare—plus the open-source skill pack behind them.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="How to Get AI to Build Good Artifacts · Miu Lab">
-<meta property="og:description" content="Real before-and-after examples from building webpages and mobile mini-games with AI agents, plus an open-source skill pack.">
+<meta property="og:description" content="Four real before-and-after webpages and three playable mobile games built with AI agents, hosted live to compare, plus an open-source skill pack.">
 <meta property="og:url" content="https://miulab.ai/artifacts/">
 <meta property="og:type" content="article">
 <script>
@@ -46,11 +46,14 @@ article { flex-direction: column; gap: 20px; min-width: 0; }
 article > * { min-width: 0; }
 .title { font-size: 28px; line-height: 1.3; font-weight: 600; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
 .date { color: var(--mute); font-size: 14px; margin: -12px 0 4px; }
-h2 { font-size: 20px; line-height: 1.4; font-weight: 600; margin: 32px 0 0; padding-top: 22px; border-top: 1px solid var(--line); text-wrap: balance; }
+h2 { font-size: 20px; line-height: 1.4; font-weight: 600; margin: 36px 0 0; padding-top: 22px; border-top: 1px solid var(--line); text-wrap: balance; }
 p { margin: 0; }
-figure { margin: 8px -70px; display: flex; flex-direction: column; gap: 8px; }
+
+figure { margin: 8px -80px; display: flex; flex-direction: column; gap: 10px; }
 figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
-figcaption { font-size: 13.5px; line-height: 1.65; color: var(--mute); padding: 0 70px; }
+figcaption { font-size: 14px; line-height: 1.7; color: var(--ink-2); padding: 0 80px; display: flex; flex-direction: column; gap: 6px; }
+.demo-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--ink); }
+.demo-links a { font-weight: 600; border-bottom-color: var(--line-2); }
 
 pre { margin: 0; padding: 14px 16px; background: var(--soft); color: var(--ink); font-family: var(--num); font-size: 13px; line-height: 1.7; overflow-x: auto; max-width: 100%; box-sizing: border-box; }
 code { font-family: var(--num); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 3px; }
@@ -59,7 +62,7 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .repo { border-top: 1px solid var(--ink); padding-top: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .repo-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
 
-@media (max-width: 860px) {
+@media (max-width: 880px) {
   figure { margin: 6px 0; }
   figcaption { padding: 0; }
 }
@@ -84,59 +87,91 @@ pre code { background: none; padding: 0; font-size: inherit; }
   <h2 class="title" style="border:0;margin:0;padding:0;">怎么让 AI 做出能用的 Artifact</h2>
   <p class="date">Miu Lab · 2026-12-13</p>
 
-  <p>最近我们在给自己的 Personal Agent（Miu）做网页和小游戏交付，连着跑了十几个日常题目：旅行攻略、咖啡机选购、餐厅聚餐投票、单 SKU 财务模型、行业研报、聚会请柬、个人主页，还有几款手机竖屏小游戏。</p>
-  <p>同样一句“帮我做个 3000–6000 元家用咖啡机选购页”，模型默认交出来的第一版，和后来调出来的版本，放在一起看差别很直观：</p>
+  <p>最近我们在给自己的 Personal Agent（Miu）做网页和小游戏交付，连着跑了十几个日常题目：选购决策、聚会请柬、交互科普、财务敏感度模型、旅行攻略，还有几款手机竖屏小游戏。最开始我们在 prompt 里写过“简洁克制”“要有设计感”“别有 AI 味”，写完几乎没用。后来一页一页批改、重做，才搞明白问题到底出在哪里。</p>
+  <p>下面直接放 4 组真实案例的改前和改后，每一组的前后两个页面都已经直接部署在这里，你可以点开自己滑、自己点，对比一下具体的差别。</p>
+
+  <h2>案例 1：实物选购页（咖啡机选购）</h2>
+  <p>题目是一句话：“帮我做个 3000–6000 元家用意式咖啡机选购页”。</p>
 
   <figure>
-    <img src="img/before-after-espresso.jpg" alt="咖啡机选购页修改前后对比：左图是深色封面加药丸导航和纯文字卡片，右图首屏直接展示五款咖啡机实拍图、价格、一条优点一条缺点与计算器入口" width="1600" height="690" fetchpriority="high">
-    <figcaption>左：模型默认输出。上半屏全是深色封面、五个药丸按钮和四个汇总框，往下滑还是两大段铺垫和纯文字推荐卡，连机器长什么样都看不到。右：砍掉封面和废话，首屏直接上实拍图、价格、一优一缺，点按钮可以直接跳官网或算 3 年总成本。</figcaption>
+    <img src="img/zh/compare-espresso.jpg" alt="咖啡机选购页改前与改后对比：改前上半屏全是深色封面、药丸导航和纯文字卡片，改后首屏直接展示五款咖啡机实拍图、价格与计算器" width="1600" height="660" fetchpriority="high">
+    <figcaption>
+      <span><b>改前差在哪：</b>首屏塞了一整块深色封面、五个药丸导航按钮、四个汇总数字框，往下滑还有 <code>01 · CONCLUSION FIRST</code> 和两大段铺垫废话，两张推荐卡片里居然连咖啡机长什么样都没放，图片被单独扔到了下面另一节重复讲。</span>
+      <span><b>改后做了什么：</b>砍掉封面、药丸和预告废话，首屏直接上 5 款机器的实拍图、价格、一条优点一条缺点，保留“只看差异项”参数表和 3 年总成本计算器。</span>
+      <span class="demo-links">
+        <a href="demos/zh/espresso-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
+        <a href="demos/zh/espresso-after/" target="_blank" rel="noopener">打开改后版 ↗</a>
+      </span>
+    </figcaption>
   </figure>
 
-  <p>最开始我们也在 prompt 里写过“简洁克制”“要有设计感”“不要有 AI 味”，写完几乎没变化。后面一页一页挑刺、反复重做之后，发现真正管用的办法很具体，就下面这五件事。</p>
-
-  <h2>1. 把难看的写法直接画出来给模型看</h2>
-  <p>模型其实很会写 CSS，但它默认学到的“好看网页”大多是 SaaS 官网：大圆角白卡里再套白卡、紫色渐变大按钮、照片上浮着半透明角标、标题写成对仗口号（比如“茶饮不缺门店，更缺好生意”），甚至把底层技术词（<code>WGS-84</code>、<code>OSRM</code>、<code>Open-Meteo</code>、<code>localStorage</code>、<code>.ics</code>）直接印在用户看的界面上。</p>
-  <p>只告诉它“别这样”效果很差，把具体的反例和正例画在同一张 HTML 里让它动手前先看一遍，改观马上就很明显：</p>
+  <h2>案例 2：聚会请柬（30 岁冬夜小聚）</h2>
+  <p>题目是给朋友的 30 岁生日晚宴做一张带地图、一键加日历和回执的请柬。</p>
 
   <figure>
-    <img src="img/before-after-ui.jpg" alt="请柬、选购页与交互科普的正反例渲染对照" width="1480" height="1485" loading="lazy">
-    <figcaption>我们给模型看的反例与正例对照页（<code>anti-ai-slop.html</code>）：请柬去掉弹窗卡片和渐变按钮，改成一整张纸面；选购页首屏直接放图和差异表；科普演示去掉假的 macOS 三色圆点和重复数字。</figcaption>
+    <img src="img/zh/compare-invite.jpg" alt="冬夜请柬改前与改后对比：改前是深绿背景加套娃圆角白卡、照片角标和假红蜡封，改后是一整张暖棉纸配无遮挡烛光晚餐图" width="1600" height="690" loading="lazy">
+    <figcaption>
+      <span><b>改前差在哪：</b>典型的 SaaS 弹窗味——深绿底色上浮着四张高圆角白卡，照片左上角贴半透明胶囊、右下角硬画了一个假红蜡封，按钮前面机械贴着小图标，还把技术文件后缀直接印在按钮上（<code>加入系统日历 (.ics)</code>），每个表单字段旁边都硬凑了灰色提示字。</span>
+      <span><b>改后做了什么：</b>拆掉所有套娃卡片，改成一整张连续的暖棉纸，左侧时间地点信息配细横线，右侧放无遮挡的烛光晚餐实景图，按钮改成克制的直角「加入手机日历」和下划线回执。</span>
+      <span class="demo-links">
+        <a href="demos/zh/invite-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
+        <a href="demos/zh/invite-after/" target="_blank" rel="noopener">打开改后版 ↗</a>
+      </span>
+    </figcaption>
   </figure>
 
-  <p>把卡片和装饰砍掉之后，我们很快遇到了第二个问题：所有页面长得又开始一样了，全变成了米白纸面极简风。后来在参考页里多给了几种不同的底色和纸感（摄影和游戏用暗房深底，请柬用整张色纸海报，数据研报用冷白网格，长文攻略用暖色棉纸，工具和桌游用带边框的器物外壳），让模型按题材自己挑，不同页面才真正拉开气质。</p>
-
-  <h2>2. 砍废话，但别砍真图、真地图和干货</h2>
-  <p>很多时候让 AI “精简一点”，它会顺手把有用的信息也砍掉。我们测东京三天咖啡攻略时，用户只给了一句话，模型为了简短，把行程写成了“上午表参道喝咖啡，下午逛代官山”——字是少了，但拿着根本没法出门。</p>
-  <p>真正要砍的是开头预告和复读的废话，每家店喝什么、人均多少、地铁哪个出口走几分钟、周几公休、官网和订票链接一个都不能少。攻略和选购页必须搜近期无水印的实景图，看一眼确认没问题再压成 WebP（封面 120 KB 以内，小图 60 KB 以内）；数据研报和财务模型则直接画 3–4 张不同维度的 SVG 图表，而不是只扔一张普通表格。</p>
+  <h2>案例 3：交互概念科普（Transformer Self-Attention）</h2>
+  <p>题目是做一篇可以上手点词看注意力权重的 Self-Attention 图解。</p>
 
   <figure>
-    <img src="img/showcase-pages.jpg" alt="成都四日游真地图攻略与单 SKU 盈亏平衡交互财务模型" width="1600" height="650" loading="lazy">
-    <figcaption>左：成都四日游，嵌入可缩放的高德地图、每日真实路线和对应景点实景图。右：单 SKU 盈亏平衡模型，左侧调参数，右侧瀑布图和退货率×ROI 热力矩阵实时联动。</figcaption>
+    <img src="img/zh/compare-attention.jpg" alt="Self-Attention 交互图解改前与改后对比：改前顶栏有假 macOS 三色圆点、满屏彩色胶囊与嵌套实验盒，改后首屏直接给出干净的可点注意力弧线图" width="1600" height="690" loading="lazy">
+    <figcaption>
+      <span><b>改前差在哪：</b>顶栏画了三个假的 macOS 窗口圆点，接着是英文副标、三颗彩色 Q/K/V 药丸、两段导语，往下又套了一层带绿色熵值诊断条的“实验室”白框——滚了一整屏还没见到注意力图，往下还把同一份权重重复画了弧线、条形图、热力矩阵三遍。</span>
+      <span><b>改后做了什么：</b>去掉顶栏、圆点、彩色胶囊和重复图表，标题下两句话直接进入可点击的句子和注意力弧线（点「它」立刻看到 63% 连向「动物」、17% 连向「累」），具体公式和矩阵计算收进默认折叠块里。</span>
+      <span class="demo-links">
+        <a href="demos/zh/attention-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
+        <a href="demos/zh/attention-after/" target="_blank" rel="noopener">打开改后版 ↗</a>
+      </span>
+    </figcaption>
   </figure>
 
-  <p>具体组件怎么给也很关键。如果把整页模板写死，所有产出都会撞脸；完全不给参考，模型每次从头手写又容易踩老坑——比如做海外地图还去连高德、用返回 418 的 OSM 瓦片、忘了把多途经点拼进 Google Maps 导航链接，或者导出日历文件漏写时区导致手机打不开。我们的做法是按题材拆出几份独立的 HTML 组件参考（出行地图和天气、选购对比与 3 年成本计算、财务沙盘与 SVG 图表、日历和名片导出），平时不占上下文，做到哪类页面再读哪一份。</p>
-
-  <h2>3. 页脚和互动功能不要焊死在宿主里</h2>
-  <p>之前我们给每个分享页自动拼了一段固定的页脚（品牌名加“保存长图”），放到图文报告里还凑合，放到深色小游戏或者朋友请柬里就非常突兀。后来干脆删掉了固定页脚，改成几个空的 HTML 属性——页面想放品牌标、存长图链接还是回链二维码，自己按当前配色和字号排版，系统只在发布时把 SVG 和链接填进去。</p>
-  <p>静态页面想加上群投票、预约回执、批注或者游戏排行榜时，我们也没有按场景去写一堆业务后端，只在服务端留了三个很小的基础接口：发一条消息叫醒 agent（<code>send</code>）、免登录的页面级数据表（<code>db</code>，带跨页记住访客昵称）、以及不存盘的实时广播房间（<code>room</code>）。模型自己就能用这三个接口把互动页面拼出来。</p>
-
-  <h2>4. 做小游戏单独看三件事：引擎、反馈和手机 60fps</h2>
-  <p>让 AI 写网页小游戏，最大的问题通常是玩起来发飘，而且在手机上掉帧。让它纯手写碰撞物理，东西堆在一起一定会穿模抖动；没有操作反馈，合成和得分就只是干巴巴地改个数字。</p>
+  <h2>案例 4：交互财务模型（单 SKU 盈亏平衡沙盘）</h2>
+  <p>题目是给电商品牌做一个能拖滑块看单笔净利、退货率和投放 ROI 敏感度的测算模型。</p>
 
   <figure>
-    <img src="img/showcase-games.jpg" alt="三款手机竖屏小游戏：合成大猫猫、夜宵摊保卫战、落日海岸公路" width="1560" height="960" loading="lazy">
-    <figcaption>左：《合成大猫猫》（Matter.js 2D 物理 + 代码分层绘制表情）。中：《夜宵摊保卫战》（Canvas 2D 单指浮动摇杆）。右：《落日海岸公路》（Three.js 3D WebGL 晚霞驾驶）。</figcaption>
+    <img src="img/zh/compare-pnl.jpg" alt="单 SKU 财务模型改前与改后对比：改前顶部黄色结论框与下方四张 KPI 卡片把同一组数字重复念了两遍，改后单屏实现左侧全部滑块与右侧瀑布图、热力矩阵实时联动" width="1600" height="690" loading="lazy">
+    <figcaption>
+      <span><b>改前差在哪：</b>顶部堆满了 <code>UNIT ECONOMICS</code>、<code>ASSUMPTIONS</code>、<code>CHART 1</code> 这类英文标签和操作提示废话，黄色结论框把 4 个数字完整念了一遍，紧接着下面 4 张大 KPI 卡原封不动再重复一遍；顶部占太高，拖左边滑块时根本看不到下面的敏感度热力图。</span>
+      <span><b>改后做了什么：</b>顶部收成一行标题加场景预设，KPI 只报一遍，10 个经营参数滑块固定在左侧，拖动时右侧的单笔 GMV 瀑布图和退货率×ROI 热力矩阵同屏一起跳。</span>
+      <span class="demo-links">
+        <a href="demos/zh/pnl-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
+        <a href="demos/zh/pnl-after/" target="_blank" rel="noopener">打开改后版 ↗</a>
+      </span>
+    </figcaption>
   </figure>
 
-  <p>我们后来把小游戏单独拆了一套 Skill：2D 刚体直接上 Matter.js，3D 上 Three.js，高频割草上 Canvas 加预分配对象池；首屏直接呈现活的游戏画面，不弹大段玩法说明书；每次碰撞和合成至少配上形变回弹、粒子飘字、3–5 帧顿帧、平方衰减震屏和五声音阶升调合成音效。美术上则看画风二选一：要表情生动、包体极轻就代码分层手绘；要复杂画风就一次性生成一张 2K 透明底 3×3 九宫格精灵图，按透明边缘切分成 WebP 贴进 Canvas。</p>
-  <p>性能上我们在 iOS 微信里踩过一个大坑：在电脑上满帧跑的小游戏，发到微信里直接掉到十几帧。查下来是因为 <code>requestAnimationFrame</code> 循环里给几十个角色每帧都调了 <code>ctx.shadowBlur</code> 和 <code>ctx.clip(new Path2D(...))</code>。改成启动时用离屏 Canvas 把复杂角色和光晕预渲染一次、每帧只做 <code>drawImage</code>，再把逻辑内联进单个 HTML 省掉多轮网络请求，手机上马上稳在 60fps。</p>
+  <h2>从这批对比里总结出的五条具体做法</h2>
+  <p><b>1. 用具体的正反例代替形容词。</b>模型不是不会写 CSS，是它的统计平均值刚好就是 SaaS 官网（套娃白卡、药丸标签、假窗口圆点、对仗口号、把 <code>.ics</code> 和 <code>WGS-84</code> 印在界面上）。我们把这批踩坑抽成了一份动手前必读的对照 HTML，并且明确给了 5 种源自真实物件的底色（暗房深底、色纸海报、冷白网格、暖色棉纸、器物外壳），避免删掉卡片后所有页面又变成清一色的米白极简。</p>
+  <p><b>2. 按题材给经过实测的组件参考，但不写死整页模板。</b>如果从零手写，模型很容易在高频细节上翻车——海外地图去连高德或被封的 OSM 瓦片、日历文件漏写时区、选购页忘了给实拍图。我们按题材拆出独立的组件参考（高德/Esri 双轨地图与多途经点导航、3 年 TCO 比价、瀑布/热力/散点 SVG 图表、日历与名片导出），做到哪一类再读哪一份；图片全部搜无水印实景并压成 WebP（封面 ≤120 KB，卡片图 ≤60 KB）。</p>
+  <p><b>3. 页脚和互动接口不要焊死在宿主里。</b>之前我们给所有分享页硬拼了统一底部栏，放到请柬和小游戏里非常突兀。后来改成了几个 HTML 属性，放不放品牌标、存长图还是二维码，都由页面按自身配色决定。互动能力也只留三个极简接口：<code>send</code>（回传叫醒 agent）、<code>db</code>（无登录小表，做排行榜和投票）和 <code>room</code>（不存盘的实时广播房间）。</p>
+  <p><b>4. 做小游戏单独看引擎、反馈和手机 60fps。</b>让 AI 纯手写碰撞物理一定会穿模，没有操作反馈玩起来就发飘，而很多在电脑上流畅的 Canvas 写法一进手机 WebView 就掉帧。下面三款都是按这套游戏 Skill 做出来的，你可以直接点开试玩：</p>
 
-  <h2>5. 写完一定要渲染出图，让模型自己看一眼</h2>
-  <p>模型只读自己生成的 HTML 源代码，几乎发现不了图片挂了、窄屏挤折行、WebGL 忘了开 <code>preserveDrawingBuffer</code> 导致截图黑屏，或者游戏 HUD 把主角挡住了。</p>
-  <p>现在我们的固定收尾步骤是：先抽内联 JS 跑 <code>node --check</code>，再用无头浏览器分别按手机宽度和桌面宽度截屏，把图片直接喂回给模型看，修完视觉毛病再交付。前面几条规则也都是这么来的——拿一批真实题目逐个跑、逐个挑刺，把反复撞上的问题补进对照页和组件里，再拿新题验证。</p>
+  <figure>
+    <img src="img/zh/showcase-games.jpg" alt="三款可直接试玩的手机竖屏小游戏：合成大猫猫、夜宵摊保卫战、落日海岸公路" width="1560" height="960" loading="lazy">
+    <figcaption>
+      <span>2D 刚体直接用 Matter.js，3D 用 Three.js，高频动作上 Canvas 加对象池；碰撞和合成配齐挤压回弹、粒子飘字、3–5 帧顿帧、平方衰减震屏和五声音阶合成音效。另外在 iOS 微信里踩过一个很惨的性能坑：循环里每帧调 <code>ctx.shadowBlur</code> 或 <code>ctx.clip(new Path2D(...))</code> 会直接掉到十几帧，改成启动时离屏 Canvas 预渲染、每帧只做 <code>drawImage</code>，再把逻辑内联进单文件，手机上就能稳跑 60fps。</span>
+      <span class="demo-links">
+        <a href="demos/zh/games/merge-cats/" target="_blank" rel="noopener">试玩《合成大猫猫》↗</a>
+        <a href="demos/zh/games/survivor/" target="_blank" rel="noopener">试玩《夜宵摊保卫战》↗</a>
+        <a href="demos/zh/games/coastal-drive/" target="_blank" rel="noopener">试玩《落日海岸公路》↗</a>
+      </span>
+    </figcaption>
+  </figure>
+
+  <p><b>5. 写完一定要截屏让模型自己看。</b>模型只读 HTML 源码几乎发现不了挂图、按钮溢出、窄屏挤折行，或者 WebGL 忘了开 <code>preserveDrawingBuffer</code> 导致截图黑屏。交付前先跑 <code>node --check</code> 查内联 JS，再用无头浏览器分别按手机和桌面宽度截屏喂回给模型自查，修完再交。</p>
 
   <h2>开源仓库</h2>
-  <p>我们把上面这些规则里和自有后端无关的部分全部剥离出来，整理成了开源仓库 <b>miu-artifacts</b>（MIT 协议，零依赖、零构建），包含 <code>artifact-page</code> 和 <code>artifact-game</code> 两套标准 Skill 以及 14 份可以直接拖进浏览器打开的 HTML 参考文件，Claude Code、Codex、Antigravity、Cursor 等支持 <code>SKILL.md</code> 的 Agent 都能直接装。</p>
+  <p>我们把这套规则和参考里和自有后端无关的部分全部脱耦，整理成了开源仓库 <b>miu-artifacts</b>（MIT 协议，零依赖），包含 <code>artifact-page</code> 和 <code>artifact-game</code> 两套标准 Skill 以及 14 份可直接打开预览的 HTML 参考文件，Claude Code、Codex、Antigravity、Cursor 等支持 <code>SKILL.md</code> 的 Agent 都能直接装。</p>
 
   <div class="repo">
     <div><b>miulab-ai/miu-artifacts</b> &nbsp; <a href="https://github.com/miulab-ai/miu-artifacts">github.com/miulab-ai/miu-artifacts ↗</a></div>
@@ -159,59 +194,91 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
   <h2 class="title" style="border:0;margin:0;padding:0;">How to Get AI to Build Good Artifacts</h2>
   <p class="date">Miu Lab · 2026-12-13</p>
 
-  <p>Over the past few weeks we built webpage and mini-game delivery for our personal agent (Miu) across a dozen everyday tasks: travel guides, espresso-machine buying decisions, group dining polls, unit-economics models, industry briefs, party invitations, personal bios, and mobile portrait games.</p>
-  <p>Here is what the same one-line prompt ("help me pick a home espresso machine in the ¥3,000–6,000 range") produced before and after we changed how we guide the model:</p>
+  <p>While building webpage and mini-game delivery for our personal agent (Miu), we ran through a dozen real everyday tasks: buying guides, party invitations, interactive ML explainers, financial sensitivity models, travel itineraries, and mobile portrait games. Early on we tried writing "keep it clean," "good taste," and "avoid AI slop" in the prompt—and almost nothing changed. What actually worked came from critiquing and rebuilding real outputs page by page.</p>
+  <p>Below are four real Before-and-After cases—not synthetic mockups. Both versions of every page are hosted live right here so you can open them, resize your window, drag sliders, and compare them directly.</p>
+
+  <h2>Case 1: Product Buying Guide (Home Espresso Machines)</h2>
+  <p>Prompt: "Help me pick a home espresso machine in the $450–$850 range."</p>
 
   <figure>
-    <img src="img/before-after-espresso.jpg" alt="Before and after comparison of an espresso machine buying guide: left shows a dark SaaS-style banner, pill links, and text-only cards; right opens straight into real product photos, prices, pros/cons, and a cost calculator" width="1600" height="690" fetchpriority="high">
-    <figcaption>Left: default AI output—half the screen spent on a dark banner, five pill buttons, four summary boxes, and text-only recommendation cards with no product photos. Right: straight into real machine photos, prices, one pro and one con each, store links, and a 3-year total-cost calculator.</figcaption>
+    <img src="img/en/compare-espresso.jpg" alt="Before and after comparison of an espresso machine buying guide: left shows a dark banner, pill nav links, and text-only cards; right opens directly into real product photos, prices, pros/cons, and a 3-year cost calculator" width="1600" height="680" fetchpriority="high">
+    <figcaption>
+      <span><b>What was wrong in Before:</b> Half the screen goes to a dark hero banner, five pill links, four summary stat boxes, <code>01 · CONCLUSION FIRST</code>, and two paragraphs of preamble. Worse, the two recommendation cards have no product photos at all—the photos were pushed down into a separate redundant section below.</span>
+      <span><b>What changed in After:</b> Cut the banner, pills, and preamble completely. Put real machine photos right inside the first-screen verdict cards with prices, one pro, one con, store links, a diff-only spec matrix, and a 3-year total-cost calculator.</span>
+      <span class="demo-links">
+        <a href="demos/en/espresso-before/" target="_blank" rel="noopener">Open Before ↗</a>
+        <a href="demos/en/espresso-after/" target="_blank" rel="noopener">Open After ↗</a>
+      </span>
+    </figcaption>
   </figure>
 
-  <p>Early on we tried writing "keep it clean," "good taste," and "avoid AI slop" in the prompt. Almost nothing changed. After critiquing real outputs page by page, five concrete practices made the actual difference.</p>
-
-  <h2>1. Show the bad patterns visually</h2>
-  <p>Models already know CSS well. Their default idea of a polished webpage just happens to look like a SaaS landing page: white cards nested inside white cards, purple gradient buttons, pill badges stamped over photos, slogan headlines, and implementation terms (<code>WGS-84</code>, <code>OSRM</code>, <code>Open-Meteo</code>, <code>localStorage</code>, <code>.ics</code>) printed straight into user-facing copy.</p>
-  <p>Telling the model "don't do that" barely moves the needle. Putting rendered bad-vs-good HTML examples side by side in a reference file it reads before coding works immediately:</p>
+  <h2>Case 2: Event Invitation (30th Birthday Winter Supper)</h2>
+  <p>Prompt: "Make an invitation page for a friend's 30th birthday dinner with a map, one-tap calendar export, and RSVP."</p>
 
   <figure>
-    <img src="img/before-after-ui.jpg" alt="Rendered bad vs good UI contrasts for invitations, buying guides, and interactive explainers" width="1480" height="1485" loading="lazy">
-    <figcaption>Our rendered contrast reference (<code>anti-ai-slop.html</code>): turning a dark popup card into a single sheet of invitation paper, putting real photos and diff-only tables above the fold, and stripping fake macOS traffic-light dots from interactive demos.</figcaption>
+    <img src="img/en/compare-invite.jpg" alt="Before and after comparison of a winter dinner invitation: left uses a dark pine background with nested rounded white cards, photo corner badges, and a fake red wax seal; right is one continuous warm cotton paper sheet with an unobstructed candlelit dinner photo" width="1600" height="690" loading="lazy">
+    <figcaption>
+      <span><b>What was wrong in Before:</b> Classic SaaS-modal aesthetics—four nested high-radius white cards floating on dark green, a translucent pill stamped over the top-left of the photo, a fake CSS red wax seal on the bottom-right, icon-prefixed buttons with raw technical jargon (<code>Add to Calendar (.ics)</code>), and helper hints taped onto every form field.</span>
+      <span><b>What changed in After:</b> Removed every nested card and turned the page into one continuous sheet of warm cotton paper: crisp hairline rules on the left, an unobstructed candlelit photo on the right, a plain 2px "Add to Calendar" button, and an underline RSVP form.</span>
+      <span class="demo-links">
+        <a href="demos/en/invite-before/" target="_blank" rel="noopener">Open Before ↗</a>
+        <a href="demos/en/invite-after/" target="_blank" rel="noopener">Open After ↗</a>
+      </span>
+    </figcaption>
   </figure>
 
-  <p>Once we removed nested cards, a second sameness appeared: every page turned into the same off-white minimal layout. Adding five distinct surface palettes tied to physical objects—darkroom ink for photography/games, dyed poster paper for invitations, cool-white Swiss grid for data briefs, warm cotton paper for travel reading, and framed hardware shells for utilities—gave each category its own look without hard-coding templates.</p>
-
-  <h2>2. Cut fluff, keep real photos, real maps, and usable detail</h2>
-  <p>When told to be concise, models often delete the exact facts a reader came for. On a one-line prompt for a 3-day Tokyo coffee guide, an over-trimmed draft read "Morning: coffee in Omotesando; afternoon: walk Daikanyama"—short, tidy, and useless on the street.</p>
-  <p>Cut preambles and repeated numbers, never practical details like prices, subway exits, walk times, closed days, and working booking or forecast links. Travel and buying pages need real, watermark-free photos inspected visually and compressed to WebP (≤120 KB for covers, ≤60 KB for thumbnails). Data briefs and financial models need 3–4 distinct SVG charts (waterfall, scatter, dumbbell, heatmap) rather than prose plus one plain table.</p>
+  <h2>Case 3: Interactive Concept Explainer (Transformer Self-Attention)</h2>
+  <p>Prompt: "Build an interactive explainer showing how Transformer self-attention resolves word ambiguity."</p>
 
   <figure>
-    <img src="img/showcase-pages.jpg" alt="Chengdu travel guide with interactive map and photo itinerary next to an interactive P&L waterfall and heatmap sandbox" width="1600" height="650" loading="lazy">
-    <figcaption>Left: a 4-day Chengdu guide with interactive Amap tiles, route pins, and real photos. Right: a single-SKU unit-economics sandbox where left-hand sliders update the GMV waterfall and return-rate × ROI heatmap live.</figcaption>
+    <img src="img/en/compare-attention.jpg" alt="Before and after comparison of a Transformer Self-Attention explainer: left has fake macOS traffic-light dots, colorful pills, and a nested lab box pushing the diagram off-screen; right puts interactive attention arcs immediately above the fold" width="1600" height="690" loading="lazy">
+    <figcaption>
+      <span><b>What was wrong in Before:</b> Fake macOS three-color dots in the topbar, an uppercase paper kicker, three colorful Q/K/V pill chips, two intro paragraphs, and a nested "Interactive Self-Attention Lab" card with green entropy badges—you scroll an entire viewport before seeing a single attention arc, and below the fold the same weights get drawn three separate times (arcs, bars, and a heatmap).</span>
+      <span><b>What changed in After:</b> Stripped the fake window chrome, pills, and duplicate plots. Two sentences after the title, the reader is clicking directly on "it" in <i>"The animal didn't cross the street because it was tired"</i> and watching 63% connect to "animal" and 17% to "tired." The matrix math lives in a collapsed <code>&lt;details&gt;</code> block.</span>
+      <span class="demo-links">
+        <a href="demos/en/attention-before/" target="_blank" rel="noopener">Open Before ↗</a>
+        <a href="demos/en/attention-after/" target="_blank" rel="noopener">Open After ↗</a>
+      </span>
+    </figcaption>
   </figure>
 
-  <p>Instead of rigid page templates (which make everything look identical) or blank slates (where the model forgets timezone headers in <code>.ics</code> exports or hits rate-limited OSM tiles that return 418), we keep small HTML component references per domain—dual-track maps for travel, diff matrices and TCO calculators for shopping, synced chart sandboxes for finance—and load only the one matching the current task.</p>
-
-  <h2>3. Keep footers and interactivity out of the host template</h2>
-  <p>At first our publishing pipeline appended a fixed footer ("MiuLab.ai · Save long image") to every page. It looked acceptable on reports and terrible bolted onto a dark game or a dinner invitation. We deleted it and switched to plain HTML attributes so each page places and styles its own mark, save link, or QR block—or leaves them out completely.</p>
-  <p>For interactive pages, we avoided writing custom backend endpoints for each use case. Three tiny server primitives cover polls, RSVPs, inline comments, and leaderboards: <code>send</code> (deliver a visitor action back to the agent), <code>db</code> (a zero-login per-page table with shared browser nickname memory), and <code>room</code> (an ephemeral SSE broadcast channel).</p>
-
-  <h2>4. Mini-games need engines, feedback, and mobile 60fps rules</h2>
-  <p>When AI writes browser games from scratch, the usual failure is floaty physics, flat feedback, and severe frame drops on phones.</p>
+  <h2>Case 4: Financial Sensitivity Sandbox (Single-SKU P&amp;L Model)</h2>
+  <p>Prompt: "Build an interactive break-even and return-rate sensitivity model for an e-commerce SKU."</p>
 
   <figure>
-    <img src="img/showcase-games.jpg" alt="Three playable mobile portrait games: 2D cat merge physics, one-thumb night-market survivor, and 3D sunset coastal driving" width="1560" height="960" loading="lazy">
-    <figcaption>Left: 2D cat merge (Matter.js rigid bodies + layered procedural expressions). Center: one-thumb night-market survivor (Canvas 2D floating joystick). Right: 3D sunset coastal run (Three.js WebGL).</figcaption>
+    <img src="img/en/compare-pnl.jpg" alt="Before and after comparison of a single-SKU P&L sandbox: left repeats the same 4 KPIs in a yellow banner and four cards below while pushing the sensitivity heatmap off-screen; right keeps all 10 sliders pinned beside both the live waterfall and heatmap" width="1600" height="690" loading="lazy">
+    <figcaption>
+      <span><b>What was wrong in Before:</b> Stacked kickers (<code>UNIT ECONOMICS</code>, <code>ASSUMPTIONS</code>, <code>CHART 1</code>), instructional hints, and a tall amber summary box repeating the exact same four numbers shown again in four KPI cards right below it. Because the top took so much vertical height, dragging a slider meant you couldn't see the sensitivity heatmap react.</span>
+      <span><b>What changed in After:</b> One compact header row with inline scenario presets, one 4-KPI strip with zero duplication, and all 10 sliders pinned on the left so the per-order GMV waterfall and Return Rate × Paid ROI heatmap update together on one screen.</span>
+      <span class="demo-links">
+        <a href="demos/en/pnl-before/" target="_blank" rel="noopener">Open Before ↗</a>
+        <a href="demos/en/pnl-after/" target="_blank" rel="noopener">Open After ↗</a>
+      </span>
+    </figcaption>
   </figure>
 
-  <p>We split games into their own skill: Matter.js for 2D rigid bodies, Three.js for 3D, Canvas 2D with pre-allocated object pools for high-frequency action; a live playable scene on frame 1 with no wall of instructions; and synchronized feedback on key hits (squash-and-stretch springs, pooled particles, 3–5 frames of hitstop, quadratic <code>trauma²</code> screen shake, and a Web Audio synth climbing a pentatonic scale). For art, the model chooses between lightweight procedural drawing (great for reactive faces) and a single 2K transparent 3×3 sprite sheet sliced into WebP sprites.</p>
-  <p>On mobile performance, we hit a painful WebView snag: games running smoothly on desktop dropped to 15fps inside iOS WeChat. The culprit was calling <code>ctx.shadowBlur</code> and <code>ctx.clip(new Path2D(...))</code> per character inside <code>requestAnimationFrame</code>. Pre-rendering complex sprites and glows once onto offscreen canvases at startup and blitting with <code>drawImage</code>—plus inlining game code into a single HTML file—brought them back to a steady 60fps.</p>
+  <h2>Five concrete habits behind the difference</h2>
+  <p><b>1. Show concrete bad-vs-good patterns instead of writing aesthetic adjectives.</b> Models already know CSS; their statistical average simply looks like a SaaS landing page (nested white cards, pill badges, fake window dots, slogan headlines, raw <code>.ics</code> or <code>WGS-84</code> jargon in user copy). Giving the agent a rendered anti-pattern reference before it writes code fixes the defaults immediately—and giving it five distinct surface palettes (darkroom ink, dyed poster paper, cool Swiss grid, warm cotton paper, framed hardware shell) keeps pages from collapsing into the same off-white minimalism once the cards are removed.</p>
+  <p><b>2. Load verified domain components on demand instead of fixed templates.</b> Rigid page templates make every artifact look identical; starting from scratch causes repeated bugs (hitting OSM tiles that return 418, missing timezone headers in calendar files, forgetting real photos). We keep small HTML component references per domain—dual-track maps (Amap GCJ-02 for China, Esri + OSRM + Google Maps multi-waypoint links for overseas), diff-only comparison tables, SVG waterfall/scatter charts, calendar/vCard exports—and load only the file matching the current task. Real photos are inspected visually and compressed to WebP (≤120 KB covers, ≤60 KB thumbnails).</p>
+  <p><b>3. Keep footers and interactivity out of the host template.</b> Early on our publishing pipeline appended a fixed footer to every page, which clashed badly with games and invitations. Replacing it with optional HTML attributes let each page style or omit its own mark, save link, and QR code. For interactivity (polls, RSVPs, comments, leaderboards), three tiny server primitives—<code>send</code> (wake the agent), <code>db</code> (zero-login per-page table with shared nickname memory), and <code>room</code> (ephemeral SSE broadcast)—let the agent compose interactive flows without custom backend endpoints.</p>
+  <p><b>4. Treat mobile mini-games as their own discipline: real engines, game feel, and 60fps redlines.</b> Hand-rolled physics clip when objects stack, missing feedback makes scoring feel dead, and Canvas calls that run smoothly on laptops stutter in mobile WebViews. All three games below were built with our <code>artifact-game</code> skill and are playable right now:</p>
 
-  <h2>5. Render screenshots so the model checks its own output</h2>
-  <p>A model reading its own HTML source will rarely catch a broken image, awkward mobile wrapping, a blank WebGL frame missing <code>preserveDrawingBuffer</code>, or a HUD overlapping the playfield.</p>
-  <p>Before delivering any page, we syntax-check inline JS with <code>node --check</code>, render screenshots at both mobile and desktop widths in headless Chrome, and pass those screenshots back to the model to inspect and fix. Everything in these skills came from running real prompts, grading the rendered output by hand, folding recurring mistakes into the references, and checking whether unseen prompts actually improved.</p>
+  <figure>
+    <img src="img/en/showcase-games.jpg" alt="Three playable mobile portrait games: Merge Cats (Matter.js 2D physics), Midnight Ramen Stand (Canvas 2D survivor), and Golden Hour Coastal Run (Three.js 3D driving)" width="1560" height="960" loading="lazy">
+    <figcaption>
+      <span>Use Matter.js for 2D rigid bodies, Three.js for 3D WebGL, and Canvas 2D with pre-allocated object pools for high-frequency action; wire up squash-and-stretch springs, pooled particles, 3–5 frames of hitstop, quadratic <code>trauma²</code> screen shake, and a pentatonic Web Audio synth. On mobile performance, calling <code>ctx.shadowBlur</code> or <code>ctx.clip(new Path2D(...))</code> per sprite inside <code>requestAnimationFrame</code> drags iOS WebViews down to ~15fps—pre-rendering complex sprites and glows onto offscreen canvases at startup and blitting via <code>drawImage</code> (with game logic inlined into one HTML file) locks them at 60fps.</span>
+      <span class="demo-links">
+        <a href="demos/en/games/merge-cats/" target="_blank" rel="noopener">Play Merge Cats ↗</a>
+        <a href="demos/en/games/survivor/" target="_blank" rel="noopener">Play Midnight Ramen Stand ↗</a>
+        <a href="demos/en/games/coastal-drive/" target="_blank" rel="noopener">Play Golden Hour Coastal Run ↗</a>
+      </span>
+    </figcaption>
+  </figure>
+
+  <p><b>5. Always render screenshots so the model checks its own work.</b> Reading HTML source will almost never catch a broken image, clipped English button labels inside a narrow card, awkward mobile wrapping, or a blank WebGL frame missing <code>preserveDrawingBuffer</code>. Before delivering, syntax-check inline JS with <code>node --check</code>, capture both mobile and desktop screenshots in headless Chrome, pass them back to the model to inspect, and fix what's broken.</p>
 
   <h2>Open-source repository</h2>
-  <p>We decoupled everything that does not depend on our own backend into <b>miu-artifacts</b> (MIT license, zero dependencies, zero build step). It ships two standalone skills (<code>artifact-page</code> and <code>artifact-game</code>) plus 14 HTML reference files you can open directly in any browser, ready for Claude Code, Codex, Antigravity, Cursor, and any agent supporting <code>SKILL.md</code>.</p>
+  <p>We stripped out everything specific to our own backend and published <b>miu-artifacts</b> (MIT license, zero dependencies, zero build step). It includes two standalone skills (<code>artifact-page</code> and <code>artifact-game</code>) plus 14 HTML reference files you can open directly in a browser, ready for Claude Code, Codex, Antigravity, Cursor, and any agent supporting <code>SKILL.md</code>.</p>
 
   <div class="repo">
     <div><b>miulab-ai/miu-artifacts</b> &nbsp; <a href="https://github.com/miulab-ai/miu-artifacts">github.com/miulab-ai/miu-artifacts ↗</a></div>

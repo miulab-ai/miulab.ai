@@ -1,0 +1,3946 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14151B">
+<title>夜宵摊保卫战 · Midnight Stall Survivor</title>
+<style>
+  :root {
+    --bg: #14151B;
+    --panel: rgba(20, 21, 27, 0.88);
+    --panel-solid: #1B1D26;
+    --border: rgba(245, 158, 11, 0.26);
+    --border-soft: rgba(255, 255, 255, 0.1);
+    --amber: #F59E0B;
+    --amber-hi: #FDE68A;
+    --danger: #E0523C;
+    --danger-hi: #FCA5A5;
+    --xp: #34D399;
+    --xp-hi: #A7F3D0;
+    --ink: #F8F5EE;
+    --dim: #9CA3B4;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  #game-wrap {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  #game {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* ── Top XP Bar ── */
+  #xp-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: rgba(10, 11, 15, 0.85);
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  body.playing #xp-track, body.levelup #xp-track, body.paused #xp-track {
+    opacity: 1;
+  }
+  #xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10B981, #34D399 70%, #A7F3D0);
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.65);
+    transition: width 0.08s linear;
+  }
+
+  /* ── Gameplay HUD ── */
+  #hud {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    z-index: 18;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  body.playing #hud, body.levelup #hud, body.paused #hud {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .hud-left {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .hp-wrap {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 5px;
+    background: rgba(20, 21, 27, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 3px 8px 3px 6px;
+    backdrop-filter: blur(6px);
+  }
+  .hp-bar {
+    position: relative;
+    width: 62px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #hp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #E0523C, #F97316);
+    border-radius: 999px;
+    transition: width 0.12s ease-out;
+  }
+  #hp-text {
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    min-width: 26px;
+    text-align: right;
+  }
+
+  .hud-weapons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .w-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(20, 21, 27, 0.8);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 8px;
+    padding: 2px 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber-hi);
+  }
+  .w-badge span.lv {
+    font-size: 10px;
+    color: var(--xp);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  #timer {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 12px rgba(245, 158, 11, 0.28);
+    line-height: 1;
+  }
+  .lvl-pill {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #0B1914;
+    background: var(--xp);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-content: flex-end;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .stat-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    background: rgba(20, 21, 27, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 3px 8px;
+    line-height: 1.15;
+    backdrop-filter: blur(6px);
+  }
+  #score-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--amber-hi);
+    font-variant-numeric: tabular-nums;
+  }
+  #kills-val {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon-btn {
+    pointer-events: auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(20, 21, 27, 0.82);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    backdrop-filter: blur(6px);
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .icon-btn:active {
+    transform: scale(0.92);
+  }
+  .icon-btn.muted {
+    color: var(--dim);
+    border-color: rgba(255, 255, 255, 0.07);
+  }
+
+  /* ── Boss HP Bar ── */
+  #boss-bar-wrap {
+    display: none;
+    max-width: 340px;
+    width: 88%;
+    margin: 2px auto 0;
+    background: rgba(20, 21, 27, 0.88);
+    border: 1px solid rgba(224, 82, 60, 0.55);
+    border-radius: 12px;
+    padding: 5px 10px 7px;
+    box-shadow: 0 6px 20px rgba(224, 82, 60, 0.22);
+  }
+  #boss-bar-wrap.show {
+    display: block;
+  }
+  .boss-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FCA5A5;
+    margin-bottom: 4px;
+  }
+  .boss-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #boss-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #E0523C, #F59E0B);
+    transition: width 0.08s linear;
+  }
+
+  /* ── Wave Alert Toast ── */
+  #toast {
+    position: fixed;
+    top: calc(96px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translate(-50%, -8px);
+    z-index: 22;
+    pointer-events: none;
+    background: rgba(20, 21, 27, 0.92);
+    border: 1px solid var(--amber);
+    color: var(--amber-hi);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 7px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(245, 158, 11, 0.25);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  #toast.danger {
+    border-color: var(--danger);
+    color: #FECACA;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 20px rgba(224, 82, 60, 0.35);
+  }
+
+  /* ── Overlays ── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
+    pointer-events: auto;
+  }
+  .overlay.show {
+    display: flex;
+  }
+
+  /* Start Screen: transparent over live animated world! */
+  #start-overlay {
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(20, 21, 27, 0.55) 0%, rgba(20, 21, 27, 0.08) 38%, rgba(20, 21, 27, 0.12) 60%, rgba(20, 21, 27, 0.82) 100%);
+    pointer-events: none;
+  }
+  #start-overlay > * {
+    pointer-events: auto;
+  }
+
+  .title-block {
+    text-align: center;
+    margin-top: min(3vh, 20px);
+    pointer-events: none;
+  }
+  .title-lantern-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(20, 21, 27, 0.72);
+    border: 1px solid rgba(245, 158, 11, 0.42);
+    color: var(--amber-hi);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    backdrop-filter: blur(6px);
+  }
+  .title-main {
+    margin: 0;
+    font-size: clamp(32px, 8.5vw, 48px);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #FFF8EB;
+    text-shadow: 0 4px 0 #7C2D12, 0 8px 26px rgba(0, 0, 0, 0.85), 0 0 28px rgba(245, 158, 11, 0.45);
+    line-height: 1.1;
+  }
+  .title-sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(253, 230, 138, 0.88);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    letter-spacing: 0.08em;
+  }
+
+  .start-bottom {
+    width: min(370px, 94vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cta-btn {
+    width: 100%;
+    max-width: 280px;
+    height: 54px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 55%, #D97706 100%);
+    color: #18130B;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #92400E, 0 12px 30px rgba(245, 158, 11, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+    animation: ctaShine 2.8s ease-in-out infinite;
+  }
+  @keyframes ctaShine {
+    0%, 60% { left: -60%; }
+    100% { left: 130%; }
+  }
+  .cta-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #92400E, 0 6px 16px rgba(245, 158, 11, 0.35);
+  }
+
+  .cta-btn.secondary {
+    height: 44px;
+    font-size: 15px;
+    background: rgba(34, 37, 48, 0.92);
+    color: var(--amber-hi);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+  }
+  .cta-btn.secondary::after { display: none; }
+
+  .ctrl-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 11px;
+    color: rgba(248, 245, 238, 0.76);
+  }
+  .ctrl-strip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ── Compact Leaderboard Card ── */
+  .lb-card {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 12px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .lb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .lb-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--amber-hi);
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nick-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nick-input {
+    width: 102px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(14, 15, 20, 0.85);
+    color: var(--ink);
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .nick-input:focus {
+    border-color: var(--amber);
+  }
+
+  .lb-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 10px;
+    font-size: 11.5px;
+  }
+  .lb-list.single {
+    grid-template-columns: 1fr;
+  }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 3px 6px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.03);
+    min-width: 0;
+  }
+  .lb-row.mine {
+    background: rgba(52, 211, 153, 0.13);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+  }
+  .lb-rank {
+    font-weight: 800;
+    color: var(--dim);
+    width: 15px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-row:nth-child(1) .lb-rank { color: #FBBF24; }
+  .lb-row:nth-child(2) .lb-rank { color: #E2E8F0; }
+  .lb-row:nth-child(3) .lb-rank { color: #D97706; }
+  .lb-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .lb-meta {
+    font-size: 10px;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .lb-score {
+    font-weight: 800;
+    color: var(--amber-hi);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .lb-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--dim);
+    padding: 6px 0;
+    font-size: 11.5px;
+  }
+
+  /* ── Level-Up 3-Choice Draft Overlay ── */
+  #levelup-overlay {
+    background: rgba(12, 13, 18, 0.72);
+    backdrop-filter: blur(5px);
+  }
+  .draft-wrap {
+    width: min(400px, 94vw);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .draft-head {
+    text-align: center;
+  }
+  .draft-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #0B1914;
+    background: var(--xp);
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .draft-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--amber-hi);
+    text-shadow: 0 2px 12px rgba(245, 158, 11, 0.35);
+  }
+
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .upg-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    background: linear-gradient(135deg, rgba(30, 32, 43, 0.96), rgba(22, 23, 31, 0.98));
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .upg-card:hover {
+    border-color: var(--amber);
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.22);
+  }
+  .upg-card:active {
+    transform: scale(0.97);
+  }
+  .upg-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .upg-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .upg-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .upg-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .upg-lv {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--xp);
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.32);
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .upg-lv.new {
+    color: var(--amber-hi);
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+  .upg-desc {
+    font-size: 12.5px;
+    color: var(--dim);
+    line-height: 1.35;
+  }
+  .upg-pips {
+    display: flex;
+    gap: 3px;
+    margin-top: 5px;
+  }
+  .pip {
+    width: 12px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .pip.on { background: var(--amber); }
+  .pip.next { background: var(--xp); box-shadow: 0 0 6px var(--xp); }
+
+  /* ── Game Over / Victory / Pause Overlay ── */
+  #end-overlay, #pause-overlay {
+    background: rgba(12, 13, 18, 0.78);
+    backdrop-filter: blur(6px);
+  }
+  .modal-card {
+    width: min(390px, 94vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--panel-solid);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    animation: popIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  .end-badge {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(224, 82, 60, 0.2);
+    border: 1px solid rgba(224, 82, 60, 0.5);
+    color: #FCA5A5;
+  }
+  .end-badge.win {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: rgba(52, 211, 153, 0.5);
+    color: var(--xp-hi);
+  }
+  .end-title {
+    margin: -4px 0 0;
+    font-size: 26px;
+    font-weight: 900;
+    color: #FFF8EB;
+  }
+  .end-score-big {
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--amber-hi);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
+  }
+  .end-new-rec {
+    display: none;
+    font-size: 11px;
+    font-weight: 800;
+    color: #18130B;
+    background: var(--amber);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-top: -6px;
+  }
+  .end-new-rec.show { display: inline-block; }
+
+  .end-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .end-stat {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .end-stat b {
+    display: block;
+    font-size: 17px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .end-stat span {
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  .end-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #save-status {
+    font-size: 11px;
+    color: var(--dim);
+    min-height: 15px;
+    text-align: center;
+  }
+
+  /* Miu footer: stays cleanly tucked at very bottom when idle, hidden during live play */
+  #miu-foot {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    pointer-events: auto;
+  }
+  #miu-foot:empty,
+  body.playing #miu-foot,
+  body.levelup #miu-foot {
+    display: none;
+  }
+
+  @media (min-width: 760px) {
+    .hud-row { padding: 0 8px; }
+    .hp-bar { width: 104px; }
+    #timer { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="game"></canvas>
+</div>
+
+<!-- Top XP bar -->
+<div id="xp-track"><div id="xp-fill"></div></div>
+
+<!-- Active Gameplay HUD -->
+<div id="hud">
+  <div class="hud-row">
+    <div class="hud-left">
+      <div class="hp-wrap">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="#E0523C"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <div class="hp-bar"><div id="hp-fill"></div></div>
+        <span id="hp-text">100</span>
+      </div>
+      <div class="hud-weapons" id="hud-weapons"></div>
+    </div>
+
+    <div class="hud-center">
+      <div id="timer">00:00</div>
+      <div class="lvl-pill" id="lvl-pill">LV 1</div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stat-pill">
+        <span id="score-val">0</span>
+        <span id="kills-val">击退 0</span>
+      </div>
+      <button class="icon-btn" id="btn-mute" aria-label="音效开关" title="音效">
+        <svg id="ico-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="ico-sound-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-pause" aria-label="暂停" title="暂停">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="boss-bar-wrap">
+    <div class="boss-head">
+      <span id="boss-name">巨型外卖 Boss</span>
+      <span id="boss-hp-num">100%</span>
+    </div>
+    <div class="boss-track"><div id="boss-fill"></div></div>
+  </div>
+</div>
+
+<!-- Event Toast -->
+<div id="toast"></div>
+
+<!-- Start Screen Overlay (transparent over live animated alley) -->
+<div id="start-overlay" class="overlay show">
+  <div class="title-block">
+    <div class="title-lantern-tag">🏮 深夜食堂 · 2分钟生存</div>
+    <h1 class="title-main">夜宵摊保卫战</h1>
+    <p class="title-sub">单指划动走位 · 自动瞄准 · 守住最后一口热汤</p>
+  </div>
+
+  <div class="start-bottom">
+    <button class="cta-btn" id="btn-start">点击开始</button>
+    <div class="ctrl-strip">
+      <span>👆 单指任意处划动</span>
+      <span>⌨️ WASD / 方向键</span>
+      <span>✨ 吸取绿宝石升级</span>
+    </div>
+    <div class="lb-card">
+      <div class="lb-head">
+        <span class="lb-title">🏆 守摊高手榜</span>
+        <div class="nick-box">
+          <input class="nick-input" id="nick-start" maxlength="16" placeholder="写个昵称">
+        </div>
+      </div>
+      <ol class="lb-list" id="lb-start"><li class="lb-empty">加载榜单…</li></ol>
+    </div>
+  </div>
+</div>
+
+<!-- Level-Up 3-Choice Draft -->
+<div id="levelup-overlay" class="overlay">
+  <div class="draft-wrap">
+    <div class="draft-head">
+      <span class="draft-kicker" id="draft-kicker">LEVEL UP · LV 2</span>
+      <h2 class="draft-title">挑选一项夜宵绝活</h2>
+    </div>
+    <div class="card-list" id="draft-cards"></div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div id="pause-overlay" class="overlay">
+  <div class="modal-card" style="max-width:300px">
+    <h2 class="end-title" style="margin:0">歇口气</h2>
+    <div class="end-actions">
+      <button class="cta-btn" id="btn-resume">继续守摊</button>
+      <button class="cta-btn secondary" id="btn-pause-restart">重新开张</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Over / Victory Overlay -->
+<div id="end-overlay" class="overlay">
+  <div class="modal-card">
+    <span class="end-badge" id="end-badge">打烊收摊</span>
+    <h2 class="end-title" id="end-title">夜宵摊被吃光啦</h2>
+    <div class="end-score-big" id="end-score">0</div>
+    <span class="end-new-rec" id="end-new-rec">✨ 个人新纪录</span>
+
+    <div class="end-grid">
+      <div class="end-stat"><b id="end-time">00:00</b><span>坚持时间</span></div>
+      <div class="end-stat"><b id="end-kills">0</b><span>击退馋鬼</span></div>
+      <div class="end-stat"><b id="end-lv">LV 1</b><span>最高等级</span></div>
+    </div>
+
+    <div class="end-actions">
+      <button class="cta-btn" id="btn-restart">再来一局</button>
+      <button class="cta-btn secondary" id="btn-endless" style="display:none">继续无尽加班 🔥</button>
+    </div>
+
+    <div id="save-status"></div>
+
+    <div class="lb-card" style="box-shadow:none;padding:9px 10px">
+      <div class="lb-head">
+        <span class="lb-title">🏆 守摊高手榜</span>
+        <div class="nick-box">
+          <input class="nick-input" id="nick-end" maxlength="16" placeholder="写个昵称">
+        </div>
+      </div>
+      <ol class="lb-list" id="lb-end"><li class="lb-empty">加载榜单…</li></ol>
+    </div>
+  </div>
+</div>
+
+<div id="miu-foot" data-save="long"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. CANVAS & VIEWPORT SETUP
+  // =========================================================================
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  let W = 390, H = 844, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // =========================================================================
+  // 2. PROCEDURAL WEB AUDIO SFX (Zero external audio files)
+  // =========================================================================
+  const AudioSFX = (() => {
+    let ac = null;
+    let muted = false;
+    let xpCombo = 0;
+    let lastXpTime = 0;
+    const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
+
+    function ensure() {
+      if (muted) return null;
+      if (!ac) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        ac = new Ctx();
+      }
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+      return ac;
+    }
+
+    function tone(freq, dur, type, vol, slideTo, delay) {
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime + (delay || 0);
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type || "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    function noise(dur, vol, freq, q) {
+      const c = ensure();
+      if (!c) return;
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filt = c.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.frequency.value = freq || 1200;
+      filt.Q.value = q || 1.2;
+      const gain = c.createGain();
+      const t = c.currentTime;
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(c.destination);
+      src.start(t);
+    }
+
+    let lastHitSfx = 0;
+    let lastThrowSfx = 0;
+
+    return {
+      unlock() { ensure(); },
+      setMuted(m) { muted = m; },
+      isMuted() { return muted; },
+      skewer() {
+        const now = performance.now();
+        if (now - lastThrowSfx < 65) return;
+        lastThrowSfx = now;
+        noise(0.055, 0.055, 2200, 1.8);
+        tone(540, 0.045, "triangle", 0.045, 260);
+      },
+      hit(crit) {
+        const now = performance.now();
+        if (now - lastHitSfx < 35) return;
+        lastHitSfx = now;
+        if (crit) {
+          tone(340, 0.075, "sawtooth", 0.085, 110);
+          tone(1080, 0.09, "triangle", 0.07, 1520);
+        } else {
+          tone(210 + Math.random() * 40, 0.055, "triangle", 0.065, 85);
+        }
+      },
+      garlic() {
+        tone(280, 0.045, "sine", 0.05, 150);
+      },
+      zap() {
+        noise(0.09, 0.075, 3400, 2.4);
+        tone(960, 0.09, "sawtooth", 0.055, 280);
+        tone(1420, 0.06, "square", 0.035, 580, 0.02);
+      },
+      oil() {
+        noise(0.24, 0.09, 950, 0.8);
+        tone(150, 0.19, "sine", 0.11, 52);
+      },
+      xp() {
+        const now = performance.now();
+        if (now - lastXpTime < 380) xpCombo = Math.min(PENTATONIC.length - 1, xpCombo + 1);
+        else xpCombo = 0;
+        lastXpTime = now;
+        const f = PENTATONIC[xpCombo];
+        tone(f, 0.11, "sine", 0.075, f * 1.02);
+        tone(f * 2, 0.07, "triangle", 0.025);
+      },
+      heal() {
+        tone(523.25, 0.12, "sine", 0.09);
+        tone(659.25, 0.14, "sine", 0.09, null, 0.07);
+        tone(783.99, 0.2, "sine", 0.1, null, 0.14);
+      },
+      hurt() {
+        tone(140, 0.16, "sawtooth", 0.14, 52);
+        noise(0.14, 0.11, 420, 1.0);
+      },
+      levelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1174.66];
+        notes.forEach((f, i) => tone(f, 0.26, "triangle", 0.09, null, i * 0.055));
+      },
+      bossWarn() {
+        tone(110, 0.25, "sine", 0.18, 55, 0);
+        tone(110, 0.35, "sine", 0.2, 48, 0.24);
+        tone(220, 0.22, "sawtooth", 0.06, 165, 0.24);
+      },
+      bossDie() {
+        noise(0.45, 0.15, 600, 0.6);
+        tone(160, 0.4, "sawtooth", 0.15, 42);
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.35, "triangle", 0.09, null, 0.12 + i * 0.07));
+      },
+      victory() {
+        const seq = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+        seq.forEach((f, i) => tone(f, 0.34, "triangle", 0.1, null, i * 0.075));
+      }
+    };
+  })();
+
+  // =========================================================================
+  // 3. UPGRADE DEFINITIONS (6 Core Tactile Upgrades)
+  // =========================================================================
+  const UPGRADES = {
+    skewer: {
+      id: "skewer",
+      name: "贯穿竹签",
+      short: "竹签",
+      maxLv: 5,
+      color: "#F59E0B",
+      descs: [
+        "自动连发炙热竹签，穿透沿途馋鬼",
+        "齐射 +1 根竹签，穿透 +1，射速提升",
+        "伤害 +32%，齐射 3 根扇形穿透",
+        "射速大幅提升，齐射 4 根炙烤签",
+        "满级·暴雨烧烤签：5 根连射高贯穿！"
+      ]
+    },
+    garlic: {
+      id: "garlic",
+      name: "飞旋蒜瓣",
+      short: "蒜瓣",
+      maxLv: 5,
+      color: "#FDE68A",
+      descs: [
+        "召唤 2 瓣烤蒜环绕护体，击退近身敌人",
+        "蒜瓣增至 3 瓣，旋转加速且范围扩大",
+        "蒜瓣增至 4 瓣，伤害 +35% 击退增强",
+        "蒜瓣增至 5 瓣，形成密不透风蒜墙",
+        "满级·黄金蒜阵：6 瓣极速旋风护盾！"
+      ]
+    },
+    lightning: {
+      id: "lightning",
+      name: "连锁椒麻电弧",
+      short: "椒麻",
+      maxLv: 5,
+      color: "#FBBF24",
+      descs: [
+        "释放椒麻电弧，在 3 个敌人间连锁跳跃",
+        "连锁增至 4 目标，伤害提升并短暂麻痹",
+        "冷却缩短，连锁 5 目标且伤害 +35%",
+        "连锁 6 目标，双道雷弧高频清群",
+        "满级·十万伏花椒：8 连跳跃麻痹全场！"
+      ]
+    },
+    oil: {
+      id: "oil",
+      name: "滚烫辣油环",
+      short: "辣油",
+      maxLv: 5,
+      color: "#E0523C",
+      descs: [
+        "周期喷发滚烫辣油火圈，灼烧四周敌群",
+        "火圈半径 +22%，落地留存滚烫辣油池",
+        "冷却缩短，爆发与持续灼烧伤害 +38%",
+        "超大辣油冲击波 + 强力击退效果",
+        "满级·沸腾红油锅：高频巨环焚尽宵夜街！"
+      ]
+    },
+    magnet: {
+      id: "magnet",
+      name: "强力磁铁",
+      short: "磁铁",
+      maxLv: 5,
+      color: "#34D399",
+      descs: [
+        "吸取范围 +45%，移速 +8%",
+        "吸取范围 +85%，移速 +14%，经验 +10%",
+        "全屏近半吸金，移速 +20%，经验 +18%",
+        "超强引力场，移速 +26%，经验 +25%",
+        "满级·夜宵引力王：全屏爆吸 +32% 移速！"
+      ]
+    },
+    crit: {
+      id: "crit",
+      name: "秘制暴击辣粉",
+      short: "暴击",
+      maxLv: 5,
+      color: "#FB923C",
+      descs: [
+        "暴击率 +14%，全武器伤害 +16%",
+        "暴击率 +26%，暴击倍率 2.2x，全伤 +32%",
+        "暴击率 +38%，暴击倍率 2.5x，全伤 +48%",
+        "暴击率 +50%，暴击倍率 2.8x，全伤 +66%",
+        "满级·爆辣秘方：62% 暴击 × 3.1 倍炸裂伤害！"
+      ]
+    }
+  };
+  const UPGRADE_IDS = Object.keys(UPGRADES);
+
+  function renderUpgradeIconSVG(id) {
+    switch (id) {
+      case "skewer":
+        return `<svg width="30" height="30" viewBox="0 0 32 32"><line x1="5" y1="27" x2="27" y2="5" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="18" r="3.4" fill="#E0523C"/><circle cx="19" cy="13" r="3.4" fill="#F59E0B"/><circle cx="24" cy="8" r="2.6" fill="#34D399"/></svg>`;
+      case "garlic":
+        return `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M16 7 C12 11 10 15 11 20 C12 24 20 24 21 20 C22 15 20 11 16 7Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/><path d="M16 9 C15 14 15 19 16 22" stroke="#F59E0B" stroke-width="1.2" fill="none"/></svg>`;
+      case "lightning":
+        return `<svg width="30" height="30" viewBox="0 0 32 32"><polygon points="18,3 7,17 15,17 13,29 25,14 17,14" fill="#FBBF24" stroke="#FEF3C7" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+      case "oil":
+        return `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="rgba(224,82,60,0.28)" stroke="#E0523C" stroke-width="2.4"/><circle cx="16" cy="16" r="6" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3 2"/><circle cx="12" cy="13" r="1.8" fill="#FDE68A"/><circle cx="20" cy="19" r="1.5" fill="#FDE68A"/></svg>`;
+      case "magnet":
+        return `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M8 7 v9 a8 8 0 0 0 16 0 V7 h-4.5 v9 a3.5 3.5 0 0 1 -7 0 V7 Z" fill="#34D399" stroke="#A7F3D0" stroke-width="1.3"/><rect x="8" y="6" width="4.5" height="4" fill="#F8F5EE"/><rect x="19.5" y="6" width="4.5" height="4" fill="#F8F5EE"/></svg>`;
+      case "crit":
+        return `<svg width="30" height="30" viewBox="0 0 32 32"><polygon points="16,3 19.5,11.5 29,12 21.5,18 24,27.5 16,22.2 8,27.5 10.5,18 3,12 12.5,11.5" fill="#FB923C" stroke="#FDE68A" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+      default:
+        return "";
+    }
+  }
+
+  // =========================================================================
+  // 4. PRE-ALLOCATED OBJECT POOLS (Zero GC stutter at 60fps)
+  // =========================================================================
+  const MAX_ENEMIES = 190;
+  const MAX_PROJS = 260;
+  const MAX_GEMS = 320;
+  const MAX_PARTICLES = 420;
+  const MAX_DMGS = 120;
+  const MAX_LIGHTNING = 44;
+  const MAX_OILS = 24;
+
+  const enemies = Array.from({ length: MAX_ENEMIES }, () => ({
+    active: false, type: 0, x: 0, y: 0, vx: 0, vy: 0,
+    kbx: 0, kby: 0, hp: 10, maxHp: 10, speed: 60, r: 16,
+    dmg: 10, xp: 10, score: 20, phase: 0, hitFlash: 0,
+    stun: 0, facing: 1, elite: false, isBoss: false, bossKind: 0,
+    aiTimer: 0, aiState: 0, aimX: 0, aimY: 0, scaleX: 1, scaleY: 1,
+    garlicCd: 0, oilCd: 0
+  }));
+
+  const projs = Array.from({ length: MAX_PROJS }, () => ({
+    active: false, kind: 0, x: 0, y: 0, vx: 0, vy: 0,
+    angle: 0, r: 7, dmg: 15, crit: false, pierce: 1, life: 1,
+    enemySide: false, hitIds: new Uint16Array(12), hitCount: 0
+  }));
+
+  const gems = Array.from({ length: MAX_GEMS }, () => ({
+    active: false, kind: 0, x: 0, y: 0, vx: 0, vy: 0,
+    val: 10, magnet: false, phase: 0, age: 0
+  }));
+
+  const particles = Array.from({ length: MAX_PARTICLES }, () => ({
+    active: false, kind: 0, x: 0, y: 0, vx: 0, vy: 0,
+    size: 4, life: 0, maxLife: 0.4, color: "#F59E0B", rot: 0, vrot: 0
+  }));
+
+  const dmgNums = Array.from({ length: MAX_DMGS }, () => ({
+    active: false, x: 0, y: 0, vx: 0, vy: 0,
+    text: "", color: "#FEF3C7", scale: 1, life: 0, maxLife: 0.65, crit: false
+  }));
+
+  const lightnings = Array.from({ length: MAX_LIGHTNING }, () => ({
+    active: false, x1: 0, y1: 0, x2: 0, y2: 0, life: 0, maxLife: 0.22, seed: 0
+  }));
+
+  const oils = Array.from({ length: MAX_OILS }, () => ({
+    active: false, x: 0, y: 0, r: 20, maxR: 120, life: 0, maxLife: 0.5,
+    isPool: false, dmg: 10, tickTimer: 0
+  }));
+
+  let activeEnemyCount = 0;
+
+  // =========================================================================
+  // 5. GAME STATE
+  // =========================================================================
+  // States: "title" | "playing" | "levelup" | "paused" | "gameover" | "victory"
+  let gameState = "title";
+  let worldTime = 0;       // always ticking for live background animation
+  let runTime = 0;         // gameplay seconds
+  let endlessMode = false;
+  let victoryTriggered = false;
+  let hitstop = 0;
+  let trauma = 0;
+  let shakeX = 0, shakeY = 0;
+
+  let score = 0;
+  let kills = 0;
+  let waveStage = 0;
+  let spawnTimer = 0;
+  let ring45Done = false;
+  let boss60Done = false;
+  let ring95Done = false;
+  let boss120Done = false;
+  let nextEndlessBoss = 180;
+  let activeBossIdx = -1;
+
+  // Player state
+  const hero = {
+    x: 0, y: 24, vx: 0, vy: 0,
+    facing: 1, walkPhase: 0, blinkTimer: 2.5,
+    hp: 100, maxHp: 100, invuln: 0, hurtFlash: 0,
+    panSwing: 0,
+    xp: 0, xpNext: 30, level: 1,
+    weapons: { skewer: 1, garlic: 0, lightning: 0, oil: 0, magnet: 0, crit: 0 },
+    skewerCd: 0,
+    lightningCd: 0,
+    oilCd: 0,
+    garlicAngle: 0,
+    bandanaPhase: 0
+  };
+
+  // Camera
+  const cam = { x: 0, y: -12 };
+
+  // Input (Floating virtual joystick + WASD/Arrows)
+  const keys = { up: false, down: false, left: false, right: false };
+  const joy = {
+    active: false,
+    pointerId: -1,
+    ox: 0, oy: 0,
+    cx: 0, cy: 0,
+    dx: 0, dy: 0,
+    maxR: 52
+  };
+
+  // =========================================================================
+  // 6. DOM REFERENCES & TOAST
+  // =========================================================================
+  const elXpFill = document.getElementById("xp-fill");
+  const elHpFill = document.getElementById("hp-fill");
+  const elHpText = document.getElementById("hp-text");
+  const elHudWeapons = document.getElementById("hud-weapons");
+  const elTimer = document.getElementById("timer");
+  const elLvlPill = document.getElementById("lvl-pill");
+  const elScoreVal = document.getElementById("score-val");
+  const elKillsVal = document.getElementById("kills-val");
+  const elBossWrap = document.getElementById("boss-bar-wrap");
+  const elBossName = document.getElementById("boss-name");
+  const elBossHpNum = document.getElementById("boss-hp-num");
+  const elBossFill = document.getElementById("boss-fill");
+  const elToast = document.getElementById("toast");
+
+  const elStartOv = document.getElementById("start-overlay");
+  const elLevelOv = document.getElementById("levelup-overlay");
+  const elPauseOv = document.getElementById("pause-overlay");
+  const elEndOv = document.getElementById("end-overlay");
+  const elDraftKicker = document.getElementById("draft-kicker");
+  const elDraftCards = document.getElementById("draft-cards");
+
+  const elBtnStart = document.getElementById("btn-start");
+  const elBtnRestart = document.getElementById("btn-restart");
+  const elBtnEndless = document.getElementById("btn-endless");
+  const elBtnMute = document.getElementById("btn-mute");
+  const elBtnPause = document.getElementById("btn-pause");
+  const elBtnResume = document.getElementById("btn-resume");
+  const elBtnPauseRestart = document.getElementById("btn-pause-restart");
+  const elIcoOn = document.getElementById("ico-sound-on");
+  const elIcoOff = document.getElementById("ico-sound-off");
+
+  const elEndBadge = document.getElementById("end-badge");
+  const elEndTitle = document.getElementById("end-title");
+  const elEndScore = document.getElementById("end-score");
+  const elEndNewRec = document.getElementById("end-new-rec");
+  const elEndTime = document.getElementById("end-time");
+  const elEndKills = document.getElementById("end-kills");
+  const elEndLv = document.getElementById("end-lv");
+  const elSaveStatus = document.getElementById("save-status");
+
+  const elNickStart = document.getElementById("nick-start");
+  const elNickEnd = document.getElementById("nick-end");
+  const elLbStart = document.getElementById("lb-start");
+  const elLbEnd = document.getElementById("lb-end");
+
+  let toastTimer = 0;
+  function showToast(text, danger) {
+    elToast.textContent = text;
+    elToast.className = danger ? "show danger" : "show";
+    toastTimer = 2.4;
+  }
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function addTrauma(amount) {
+    trauma = Math.min(1, trauma + amount);
+  }
+
+  // =========================================================================
+  // 7. POOL SPAWNERS
+  // =========================================================================
+  function spawnParticle(kind, x, y, vx, vy, size, life, color) {
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particles[i];
+      if (!p.active) {
+        p.active = true;
+        p.kind = kind; // 0=spark, 1=comic puff, 2=ring, 3=steam/ember, 4=star
+        p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+        p.size = size; p.life = life; p.maxLife = life;
+        p.color = color;
+        p.rot = Math.random() * Math.PI * 2;
+        p.vrot = (Math.random() - 0.5) * 6;
+        return;
+      }
+    }
+  }
+
+  function spawnPuffBurst(x, y, color, count, radiusScale) {
+    const n = count || 7;
+    const sc = radiusScale || 1;
+    // Center puff ring
+    spawnParticle(2, x, y, 0, 0, 14 * sc, 0.24, color || "#FEF3C7");
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+      const spd = (45 + Math.random() * 85) * sc;
+      spawnParticle(1, x, y, Math.cos(a) * spd, Math.sin(a) * spd, (5 + Math.random() * 6) * sc, 0.28 + Math.random() * 0.16, i % 2 === 0 ? "#F8F5EE" : (color || "#F59E0B"));
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = (80 + Math.random() * 110) * sc;
+      spawnParticle(4, x, y, Math.cos(a) * spd, Math.sin(a) * spd, 4.5 * sc, 0.34, "#FDE68A");
+    }
+  }
+
+  function spawnDmgNum(x, y, text, color, crit) {
+    for (let i = 0; i < MAX_DMGS; i++) {
+      const d = dmgNums[i];
+      if (!d.active) {
+        d.active = true;
+        d.x = x + (Math.random() - 0.5) * 14;
+        d.y = y - 10;
+        d.vx = (Math.random() - 0.5) * 32;
+        d.vy = crit ? -96 : -68;
+        d.text = text;
+        d.color = color;
+        d.crit = !!crit;
+        d.scale = crit ? 1.45 : 1.0;
+        d.life = crit ? 0.78 : 0.56;
+        d.maxLife = d.life;
+        return;
+      }
+    }
+  }
+
+  function spawnGem(x, y, val, kind) {
+    // kind: 0=emerald xp, 1=bright big emerald, 2=gold crystal, 3=heal skewer, 4=chest/magnet
+    let free = -1;
+    for (let i = 0; i < MAX_GEMS; i++) {
+      if (!gems[i].active) { free = i; break; }
+    }
+    if (free === -1) {
+      // Merge into farthest small gem so XP is never lost
+      let best = -1, maxDist = -1;
+      for (let i = 0; i < MAX_GEMS; i++) {
+        const g = gems[i];
+        if (g.kind <= 1 && !g.magnet) {
+          const dd = (g.x - hero.x) ** 2 + (g.y - hero.y) ** 2;
+          if (dd > maxDist) { maxDist = dd; best = i; }
+        }
+      }
+      if (best >= 0) {
+        gems[best].val += val;
+        gems[best].kind = 2;
+      }
+      return;
+    }
+    const g = gems[free];
+    g.active = true;
+    g.kind = kind != null ? kind : (val >= 40 ? 2 : val >= 18 ? 1 : 0);
+    g.x = x; g.y = y;
+    const a = Math.random() * Math.PI * 2;
+    const pop = 30 + Math.random() * 45;
+    g.vx = Math.cos(a) * pop;
+    g.vy = Math.sin(a) * pop;
+    g.val = val;
+    g.magnet = false;
+    g.phase = Math.random() * Math.PI * 2;
+    g.age = 0;
+  }
+
+  function spawnLightning(x1, y1, x2, y2) {
+    for (let i = 0; i < MAX_LIGHTNING; i++) {
+      const l = lightnings[i];
+      if (!l.active) {
+        l.active = true;
+        l.x1 = x1; l.y1 = y1; l.x2 = x2; l.y2 = y2;
+        l.life = 0.22; l.maxLife = 0.22;
+        l.seed = Math.random() * 1000;
+        return;
+      }
+    }
+  }
+
+  function spawnOil(x, y, maxR, dmg, isPool) {
+    for (let i = 0; i < MAX_OILS; i++) {
+      const o = oils[i];
+      if (!o.active) {
+        o.active = true;
+        o.x = x; o.y = y;
+        o.r = isPool ? maxR : 18;
+        o.maxR = maxR;
+        o.isPool = isPool;
+        o.life = isPool ? 3.2 : 0.34;
+        o.maxLife = o.life;
+        o.dmg = dmg;
+        o.tickTimer = 0;
+        return;
+      }
+    }
+  }
+
+  function spawnProj(kind, x, y, vx, vy, r, dmg, crit, pierce, life, enemySide) {
+    for (let i = 0; i < MAX_PROJS; i++) {
+      const p = projs[i];
+      if (!p.active) {
+        p.active = true;
+        p.kind = kind; // 0=bamboo skewer, 1=boss red dumpling shot
+        p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+        p.angle = Math.atan2(vy, vx);
+        p.r = r; p.dmg = dmg; p.crit = crit;
+        p.pierce = pierce; p.life = life;
+        p.enemySide = !!enemySide;
+        p.hitCount = 0;
+        return;
+      }
+    }
+  }
+
+  // Enemy types:
+  // 0: 饥饿野猫 (fast swarm cat)
+  // 1: 馋嘴小鬼 (stocky rascal with chopsticks)
+  // 2: 抢食乌鸦 (swooping fast crow)
+  // 3: 巨型外卖Boss (bossKind 1 = 60s 狂飙外卖王, bossKind 2 = 120s 夜市大胃王)
+  function spawnEnemy(type, x, y, elite, bossKind) {
+    if (activeEnemyCount >= 180 && type !== 3) return -1;
+    let idx = -1;
+    for (let i = 0; i < MAX_ENEMIES; i++) {
+      if (!enemies[i].active) { idx = i; break; }
+    }
+    if (idx === -1) return -1;
+
+    const e = enemies[idx];
+    const scaleT = 1 + runTime * 0.0115 + (endlessMode ? (runTime - 120) * 0.016 : 0);
+    e.active = true;
+    e.type = type;
+    e.x = x; e.y = y;
+    e.vx = 0; e.vy = 0;
+    e.kbx = 0; e.kby = 0;
+    e.phase = Math.random() * Math.PI * 2;
+    e.hitFlash = 0;
+    e.stun = 0;
+    e.facing = x < hero.x ? 1 : -1;
+    e.elite = !!elite;
+    e.isBoss = type === 3;
+    e.bossKind = bossKind || 0;
+    e.aiTimer = 1.6 + Math.random() * 1.2;
+    e.aiState = 0;
+    e.aimX = 0; e.aimY = 0;
+    e.scaleX = 1; e.scaleY = 1;
+    e.garlicCd = 0; e.oilCd = 0;
+
+    if (type === 0) {
+      e.maxHp = Math.round(22 * scaleT * (elite ? 2.6 : 1));
+      e.speed = (84 + Math.random() * 14) * (elite ? 1.1 : 1);
+      e.r = elite ? 18 : 14;
+      e.dmg = elite ? 14 : 9;
+      e.xp = elite ? 32 : 10;
+      e.score = elite ? 90 : 25;
+    } else if (type === 1) {
+      e.maxHp = Math.round(44 * scaleT * (elite ? 2.5 : 1));
+      e.speed = (58 + Math.random() * 8) * (elite ? 1.08 : 1);
+      e.r = elite ? 21 : 16.5;
+      e.dmg = elite ? 17 : 12;
+      e.xp = elite ? 45 : 16;
+      e.score = elite ? 120 : 40;
+    } else if (type === 2) {
+      e.maxHp = Math.round(28 * scaleT * (elite ? 2.4 : 1));
+      e.speed = (108 + Math.random() * 16);
+      e.r = elite ? 17 : 13.5;
+      e.dmg = elite ? 15 : 11;
+      e.xp = elite ? 38 : 14;
+      e.score = elite ? 100 : 35;
+    } else {
+      // Boss
+      const isFinal = bossKind === 2;
+      e.maxHp = Math.round((isFinal ? 2600 : 980) * (endlessMode ? scaleT * 0.85 : 1));
+      e.speed = isFinal ? 68 : 74;
+      e.r = isFinal ? 38 : 31;
+      e.dmg = isFinal ? 22 : 16;
+      e.xp = isFinal ? 180 : 120;
+      e.score = isFinal ? 2500 : 800;
+      e.aiTimer = 2.0;
+      activeBossIdx = idx;
+    }
+    e.hp = e.maxHp;
+    activeEnemyCount++;
+    return idx;
+  }
+
+  function spawnOutsideView(type, elite, bossKind) {
+    const halfW = W * 0.5 + 56;
+    const halfH = H * 0.5 + 56;
+    const rad = Math.hypot(halfW, halfH) * (0.85 + Math.random() * 0.15);
+    const a = Math.random() * Math.PI * 2;
+    const sx = hero.x + Math.cos(a) * Math.min(rad, halfW + 70);
+    const sy = hero.y + Math.sin(a) * Math.min(rad, halfH + 70);
+    // Ensure strictly outside viewport
+    let x = sx, y = sy;
+    if (Math.abs(x - cam.x) < W * 0.5 + 32 && Math.abs(y - cam.y) < H * 0.5 + 32) {
+      if (Math.abs(Math.cos(a)) > Math.abs(Math.sin(a))) {
+        x = cam.x + Math.sign(Math.cos(a)) * (W * 0.5 + 48);
+      } else {
+        y = cam.y + Math.sign(Math.sin(a)) * (H * 0.5 + 48);
+      }
+    }
+    return spawnEnemy(type, x, y, elite, bossKind);
+  }
+
+  function spawnEncirclementRing(count, type) {
+    const r = Math.min(Math.max(W, H) * 0.44, 340);
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      spawnEnemy(type, hero.x + Math.cos(a) * r, hero.y + Math.sin(a) * r, i % 6 === 0, 0);
+    }
+  }
+
+  // =========================================================================
+  // 8. COMBAT & DAMAGE HELPERS
+  // =========================================================================
+  function getCritStats() {
+    const lv = hero.weapons.crit;
+    const chance = 0.08 + lv * 0.11;
+    const mult = 1.85 + lv * 0.25;
+    const dmgMult = 1 + lv * 0.16;
+    return { chance, mult, dmgMult };
+  }
+
+  function getMagnetStats() {
+    const lv = hero.weapons.magnet;
+    return {
+      radius: 82 + lv * 42,
+      speedMult: 1 + lv * 0.065,
+      xpMult: 1 + lv * 0.06
+    };
+  }
+
+  function damageEnemy(idx, baseDmg, kbX, kbY, forceCrit) {
+    const e = enemies[idx];
+    if (!e.active) return;
+    const cs = getCritStats();
+    const isCrit = forceCrit || Math.random() < cs.chance;
+    const finalDmg = Math.max(1, Math.round(baseDmg * cs.dmgMult * (isCrit ? cs.mult : 1)));
+
+    e.hp -= finalDmg;
+    e.hitFlash = 0.065; // crisp 65ms solid white flash
+    e.scaleX = 1.24;
+    e.scaleY = 0.78;
+    const kbResist = e.isBoss ? 0.08 : (e.elite ? 0.35 : 1.0);
+    e.kbx += (kbX || 0) * kbResist;
+    e.kby += (kbY || 0) * kbResist;
+
+    spawnDmgNum(
+      e.x, e.y - e.r * 0.6,
+      isCrit ? finalDmg + "!" : String(finalDmg),
+      isCrit ? "#FBBF24" : "#FEF3C7",
+      isCrit
+    );
+    AudioSFX.hit(isCrit);
+
+    // Hit sparks
+    for (let i = 0; i < (isCrit ? 4 : 2); i++) {
+      const a = Math.random() * Math.PI * 2;
+      spawnParticle(0, e.x, e.y, Math.cos(a) * 110, Math.sin(a) * 110, isCrit ? 3.5 : 2.5, 0.2, isCrit ? "#FDE68A" : "#F59E0B");
+    }
+
+    if (e.hp <= 0) killEnemy(idx);
+  }
+
+  function killEnemy(idx) {
+    const e = enemies[idx];
+    if (!e.active) return;
+    e.active = false;
+    activeEnemyCount = Math.max(0, activeEnemyCount - 1);
+    kills++;
+    score += e.score;
+
+    const puffCol = e.type === 1 ? "#E0523C" : e.type === 2 ? "#818CF8" : "#F59E0B";
+    spawnPuffBurst(e.x, e.y, puffCol, e.isBoss ? 18 : (e.elite ? 11 : 6), e.isBoss ? 2.1 : (e.elite ? 1.35 : 1));
+
+    if (e.isBoss) {
+      hitstop = 0.085; // 5-frame juicy freeze
+      addTrauma(0.85);
+      AudioSFX.bossDie();
+      if (activeBossIdx === idx) activeBossIdx = -1;
+
+      // Fountain of gold gems + Treasure Chest + Healing Skewer
+      for (let i = 0; i < 12; i++) {
+        spawnGem(e.x + (Math.random() - 0.5) * 44, e.y + (Math.random() - 0.5) * 44, Math.round(e.xp / 10), 2);
+      }
+      spawnGem(e.x, e.y, 0, 4); // Magnet/Chest orb that vacuums all XP!
+      spawnGem(e.x + 18, e.y - 10, 35, 3); // Big heal skewer
+
+      if (e.bossKind === 2 && !victoryTriggered) {
+        victoryTriggered = true;
+        score += 2000;
+        showToast("🎉 守摊大捷！击退夜市大胃王！", false);
+        setTimeout(() => {
+          if (gameState === "playing") endGame(true);
+        }, 1250);
+      } else {
+        showToast("🎁 外卖王击破！全屏吸金宝箱掉落！", false);
+      }
+    } else {
+      // Drop XP gem
+      spawnGem(e.x, e.y, e.xp, e.elite ? 2 : (e.xp >= 15 ? 1 : 0));
+      // Occasional heal skewer drop from elites or low HP luck
+      if (e.elite || (hero.hp < hero.maxHp * 0.65 && Math.random() < 0.025)) {
+        spawnGem(e.x + 8, e.y - 6, 22, 3);
+      }
+      if (e.elite) addTrauma(0.24);
+    }
+  }
+
+  function hurtHero(dmg) {
+    if (hero.invuln > 0 || gameState !== "playing") return;
+    hero.hp = Math.max(0, hero.hp - dmg);
+    hero.invuln = 0.65;
+    hero.hurtFlash = 0.25;
+    hitstop = 0.055; // 3-4 frame impact hitstop
+    addTrauma(0.58);
+    AudioSFX.hurt();
+    spawnDmgNum(hero.x, hero.y - 26, "-" + dmg, "#E0523C", false);
+    spawnPuffBurst(hero.x, hero.y, "#E0523C", 8, 1.1);
+
+    if (hero.hp <= 0) {
+      endGame(false);
+    }
+  }
+
+  // =========================================================================
+  // 9. WEAPON SYSTEMS (Auto-aim & Distinct Effects)
+  // =========================================================================
+  function findNearestEnemy(maxRange) {
+    let best = -1, bestD2 = maxRange * maxRange;
+    for (let i = 0; i < MAX_ENEMIES; i++) {
+      const e = enemies[i];
+      if (!e.active) continue;
+      const d2 = (e.x - hero.x) ** 2 + (e.y - hero.y) ** 2;
+      if (d2 < bestD2) { bestD2 = d2; best = i; }
+    }
+    return best;
+  }
+
+  function updateWeapons(dt) {
+    // 1) 贯穿竹签 (Piercing Bamboo Skewers)
+    const skLv = hero.weapons.skewer;
+    if (skLv > 0) {
+      hero.skewerCd -= dt;
+      if (hero.skewerCd <= 0) {
+        const target = findNearestEnemy(440);
+        if (target >= 0) {
+          const t = enemies[target];
+          const baseAng = Math.atan2(t.y - hero.y, t.x - hero.x);
+          const count = [0, 1, 2, 3, 4, 5][skLv];
+          const pierce = [0, 2, 3, 4, 5, 7][skLv];
+          const dmg = [0, 18, 22, 29, 34, 42][skLv];
+          const cd = [0, 0.72, 0.64, 0.56, 0.48, 0.40][skLv];
+          const spread = 0.14;
+          const speed = 470;
+
+          for (let k = 0; k < count; k++) {
+            const offset = (k - (count - 1) * 0.5) * spread;
+            const ang = baseAng + offset;
+            spawnProj(0, hero.x + Math.cos(ang) * 14, hero.y + Math.sin(ang) * 14,
+              Math.cos(ang) * speed, Math.sin(ang) * speed, 9, dmg, false, pierce, 1.15, false);
+          }
+          hero.skewerCd = cd;
+          hero.panSwing = 1.0;
+          AudioSFX.skewer();
+        } else {
+          hero.skewerCd = 0.15;
+        }
+      }
+    }
+
+    // 2) 飞旋蒜瓣 (Orbiting Garlic Cloves)
+    const gLv = hero.weapons.garlic;
+    if (gLv > 0) {
+      const count = [0, 2, 3, 4, 5, 6][gLv];
+      const orbitR = [0, 56, 66, 74, 82, 92][gLv];
+      const omega = [0, 2.9, 3.4, 3.8, 4.3, 4.9][gLv];
+      const dmg = [0, 13, 17, 23, 28, 36][gLv];
+      hero.garlicAngle += omega * dt;
+
+      for (let k = 0; k < count; k++) {
+        const a = hero.garlicAngle + (k / count) * Math.PI * 2;
+        const gx = hero.x + Math.cos(a) * orbitR;
+        const gy = hero.y + Math.sin(a) * orbitR;
+        for (let i = 0; i < MAX_ENEMIES; i++) {
+          const e = enemies[i];
+          if (!e.active || e.garlicCd > 0) continue;
+          const dx = e.x - gx, dy = e.y - gy;
+          const rr = e.r + 13;
+          if (dx * dx + dy * dy < rr * rr) {
+            e.garlicCd = 0.28;
+            const d = Math.hypot(e.x - hero.x, e.y - hero.y) || 1;
+            const kb = 170 + gLv * 25;
+            damageEnemy(i, dmg, ((e.x - hero.x) / d) * kb, ((e.y - hero.y) / d) * kb, false);
+            AudioSFX.garlic();
+          }
+        }
+      }
+    }
+
+    // 3) 连锁椒麻电弧 (Sichuan Peppercorn Chain Lightning)
+    const lLv = hero.weapons.lightning;
+    if (lLv > 0) {
+      hero.lightningCd -= dt;
+      if (hero.lightningCd <= 0) {
+        const startIdx = findNearestEnemy(330);
+        if (startIdx >= 0) {
+          const chains = [0, 3, 4, 5, 6, 8][lLv];
+          const dmg = [0, 20, 25, 34, 40, 52][lLv];
+          const cd = [0, 1.85, 1.65, 1.42, 1.2, 0.98][lLv];
+          const volleys = lLv >= 4 ? 2 : 1;
+
+          for (let v = 0; v < volleys; v++) {
+            const visited = new Set();
+            let curr = v === 0 ? startIdx : -1;
+            if (v > 0) {
+              // Pick another nearby enemy
+              for (let i = 0; i < MAX_ENEMIES; i++) {
+                if (enemies[i].active && i !== startIdx) {
+                  const d2 = (enemies[i].x - hero.x) ** 2 + (enemies[i].y - hero.y) ** 2;
+                  if (d2 < 320 * 320) { curr = i; break; }
+                }
+              }
+            }
+            let prevX = hero.x, prevY = hero.y - 10;
+            for (let hop = 0; hop < chains && curr >= 0; hop++) {
+              const e = enemies[curr];
+              if (!e || !e.active) break;
+              visited.add(curr);
+              spawnLightning(prevX, prevY, e.x, e.y - 6);
+              e.stun = Math.max(e.stun, 0.16 + lLv * 0.03);
+              damageEnemy(curr, dmg, 0, 0, false);
+              prevX = e.x; prevY = e.y - 6;
+
+              // Jump to closest unvisited within 190px
+              let next = -1, bestD2 = 190 * 190;
+              for (let j = 0; j < MAX_ENEMIES; j++) {
+                if (!enemies[j].active || visited.has(j)) continue;
+                const d2 = (enemies[j].x - prevX) ** 2 + (enemies[j].y - prevY) ** 2;
+                if (d2 < bestD2) { bestD2 = d2; next = j; }
+              }
+              curr = next;
+            }
+          }
+          hero.lightningCd = cd;
+          AudioSFX.zap();
+          addTrauma(0.14);
+        } else {
+          hero.lightningCd = 0.2;
+        }
+      }
+    }
+
+    // 4) 滚烫辣油火圈 (Sizzling Chili-Oil Ring)
+    const oLv = hero.weapons.oil;
+    if (oLv > 0) {
+      hero.oilCd -= dt;
+      if (hero.oilCd <= 0) {
+        const radius = [0, 96, 118, 134, 152, 175][oLv];
+        const dmg = [0, 22, 28, 38, 46, 58][oLv];
+        const cd = [0, 2.6, 2.35, 2.0, 1.75, 1.45][oLv];
+        spawnOil(hero.x, hero.y, radius, dmg, false);
+        if (oLv >= 2) {
+          spawnOil(hero.x, hero.y, radius * 0.72, Math.round(dmg * 0.36), true);
+        }
+        // Instant shockwave hit
+        for (let i = 0; i < MAX_ENEMIES; i++) {
+          const e = enemies[i];
+          if (!e.active) continue;
+          const dx = e.x - hero.x, dy = e.y - hero.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < radius + e.r) {
+            const kb = (150 + oLv * 35) / (dist || 1);
+            damageEnemy(i, dmg, dx * kb, dy * kb, false);
+          }
+        }
+        for (let k = 0; k < 14; k++) {
+          const a = (k / 14) * Math.PI * 2;
+          spawnParticle(0, hero.x + Math.cos(a) * 20, hero.y + Math.sin(a) * 20,
+            Math.cos(a) * (140 + Math.random() * 60), Math.sin(a) * (140 + Math.random() * 60),
+            4.5, 0.36, k % 2 ? "#F59E0B" : "#E0523C");
+        }
+        hero.oilCd = cd;
+        AudioSFX.oil();
+        addTrauma(0.22);
+      }
+    }
+  }
+
+  // =========================================================================
+  // 10. LEVEL-UP DRAFT & HUD UPDATES
+  // =========================================================================
+  function gainXp(amount) {
+    const ms = getMagnetStats();
+    hero.xp += Math.round(amount * ms.xpMult);
+    score += Math.round(amount * 0.6);
+    if (hero.xp >= hero.xpNext) {
+      hero.xp -= hero.xpNext;
+      hero.level++;
+      hero.xpNext = Math.round(30 + hero.level * 22 + hero.level * hero.level * 4.5);
+      triggerLevelUp();
+    }
+  }
+
+  function triggerLevelUp() {
+    gameState = "levelup";
+    document.body.className = "levelup";
+    joy.active = false;
+    joy.dx = 0; joy.dy = 0;
+    AudioSFX.levelUp();
+    addTrauma(0.32);
+
+    // Subtle shockwave clears immediate personal space
+    for (let i = 0; i < MAX_ENEMIES; i++) {
+      const e = enemies[i];
+      if (!e.active || e.isBoss) continue;
+      const dx = e.x - hero.x, dy = e.y - hero.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 130 && d > 0.1) {
+        e.kbx += (dx / d) * 210;
+        e.kby += (dy / d) * 210;
+      }
+    }
+
+    // Pick 3 clean choices
+    const avail = UPGRADE_IDS.filter((id) => hero.weapons[id] < UPGRADES[id].maxLv);
+    // Shuffle
+    for (let i = avail.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = avail[i]; avail[i] = avail[j]; avail[j] = tmp;
+    }
+    const choices = avail.slice(0, 3);
+    // If fewer than 3 (all maxed in deep endless), add bonus Feast heal/score cards
+    while (choices.length < 3) choices.push("feast");
+
+    elDraftKicker.textContent = "LEVEL UP · LV " + hero.level;
+    elDraftCards.innerHTML = "";
+
+    choices.forEach((id) => {
+      const btn = document.createElement("button");
+      btn.className = "upg-card";
+
+      if (id === "feast") {
+        btn.innerHTML = `
+          <div class="upg-icon"><svg width="30" height="30" viewBox="0 0 32 32"><path d="M7 18 C7 24 25 24 25 18 Z" fill="#F59E0B" stroke="#FDE68A" stroke-width="1.5"/><path d="M12 13 Q13 9 11 7 M16 12 Q17 8 15 6 M20 13 Q21 9 19 7" stroke="#F8F5EE" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
+          <div class="upg-body">
+            <div class="upg-top"><span class="upg-name">加餐拉面碗</span><span class="upg-lv new">补给</span></div>
+            <div class="upg-desc">立刻回复 40 生命，并获得 +400 守摊积分</div>
+          </div>`;
+        btn.addEventListener("click", () => {
+          hero.hp = Math.min(hero.maxHp, hero.hp + 40);
+          score += 400;
+          AudioSFX.heal();
+          resumeFromDraft();
+        });
+      } else {
+        const u = UPGRADES[id];
+        const curLv = hero.weapons[id];
+        const nextLv = curLv + 1;
+        let pips = "";
+        for (let p = 1; p <= u.maxLv; p++) {
+          pips += `<span class="pip ${p <= curLv ? "on" : (p === nextLv ? "next" : "")}"></span>`;
+        }
+        btn.innerHTML = `
+          <div class="upg-icon">${renderUpgradeIconSVG(id)}</div>
+          <div class="upg-body">
+            <div class="upg-top">
+              <span class="upg-name">${u.name}</span>
+              <span class="upg-lv ${curLv === 0 ? "new" : ""}">${curLv === 0 ? "新绝活" : "LV " + curLv + " → " + nextLv}</span>
+            </div>
+            <div class="upg-desc">${u.descs[nextLv - 1]}</div>
+            <div class="upg-pips">${pips}</div>
+          </div>`;
+        btn.addEventListener("click", () => {
+          hero.weapons[id] = nextLv;
+          // Immediate fire feel when picking a brand new weapon
+          if (id === "lightning") hero.lightningCd = 0.05;
+          if (id === "oil") hero.oilCd = 0.05;
+          if (id === "skewer") hero.skewerCd = 0.05;
+          AudioSFX.xp();
+          updateWeaponHud();
+          resumeFromDraft();
+        });
+      }
+      elDraftCards.appendChild(btn);
+    });
+
+    elLevelOv.classList.add("show");
+  }
+
+  function resumeFromDraft() {
+    elLevelOv.classList.remove("show");
+    gameState = "playing";
+    document.body.className = "playing";
+    // Check if overflow XP triggers another level up on next frame
+    if (hero.xp >= hero.xpNext) {
+      hero.xp -= hero.xpNext;
+      hero.level++;
+      hero.xpNext = Math.round(30 + hero.level * 22 + hero.level * hero.level * 4.5);
+      triggerLevelUp();
+    }
+  }
+
+  function updateWeaponHud() {
+    elHudWeapons.innerHTML = "";
+    for (const id of UPGRADE_IDS) {
+      const lv = hero.weapons[id];
+      if (lv > 0) {
+        const el = document.createElement("span");
+        el.className = "w-badge";
+        el.innerHTML = `${UPGRADES[id].short}<span class="lv">${lv}</span>`;
+        elHudWeapons.appendChild(el);
+      }
+    }
+  }
+
+  // =========================================================================
+  // 11. WAVE DIRECTOR (2–3 Min Escalating Arc)
+  // =========================================================================
+  function updateWaveDirector(dt) {
+    // Milestone events
+    if (!ring45Done && runTime >= 45) {
+      ring45Done = true;
+      spawnEncirclementRing(18, 1);
+      showToast("⚠️ 馋嘴包围圈！杀出一条血路！", true);
+      AudioSFX.bossWarn();
+    }
+    if (!boss60Done && runTime >= 60) {
+      boss60Done = true;
+      spawnOutsideView(3, false, 1);
+      showToast("🛵 60s Boss「狂飙外卖王」来袭！", true);
+      AudioSFX.bossWarn();
+      addTrauma(0.45);
+    }
+    if (!ring95Done && runTime >= 95) {
+      ring95Done = true;
+      spawnEncirclementRing(24, 0);
+      spawnEncirclementRing(10, 2);
+      showToast("⚠️ 深夜抢食潮！全员突围！", true);
+      AudioSFX.bossWarn();
+    }
+    if (!boss120Done && runTime >= 120) {
+      boss120Done = true;
+      spawnOutsideView(3, false, 2);
+      showToast("🔥 终极Boss「夜市大胃王」降临！", true);
+      AudioSFX.bossWarn();
+      addTrauma(0.6);
+    }
+    if (endlessMode && runTime >= nextEndlessBoss) {
+      nextEndlessBoss += 60;
+      spawnOutsideView(3, false, 2);
+      showToast("🔥 无尽加班 · 新大胃王来袭！", true);
+      AudioSFX.bossWarn();
+    }
+
+    // Wave announcements every 20s
+    const newWave = Math.floor(runTime / 20);
+    if (newWave > waveStage && runTime > 5) {
+      waveStage = newWave;
+      if (newWave === 1) showToast("🐦 抢食乌鸦与馋嘴小鬼加入夜市！", false);
+      else if (newWave === 2) showToast("🔥 深夜高峰将至，注意走位！", false);
+      else if (newWave === 4) showToast("⚡ 馋鬼大军压境！冲刺终局！", true);
+    }
+
+    // Continuous spawner
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      let interval = 0.82;
+      let batch = 2;
+      if (runTime < 20) { interval = 0.85; batch = 2; }
+      else if (runTime < 40) { interval = 0.72; batch = 3; }
+      else if (runTime < 60) { interval = 0.62; batch = 4; }
+      else if (runTime < 90) { interval = 0.56; batch = 4; }
+      else if (runTime < 120) { interval = 0.48; batch = 5; }
+      else { interval = 0.42; batch = 6; }
+
+      spawnTimer = interval;
+
+      for (let b = 0; b < batch; b++) {
+        let type = 0;
+        const r = Math.random();
+        if (runTime < 18) {
+          type = r < 0.82 ? 0 : 1;
+        } else if (runTime < 40) {
+          type = r < 0.48 ? 0 : (r < 0.78 ? 1 : 2);
+        } else {
+          type = r < 0.40 ? 0 : (r < 0.70 ? 1 : 2);
+        }
+        const isElite = runTime > 25 && Math.random() < (runTime > 80 ? 0.08 : 0.045);
+        spawnOutsideView(type, isElite, 0);
+      }
+    }
+  }
+
+  // =========================================================================
+  // 12. CORE SIMULATION UPDATE (60fps Fixed-Feel)
+  // =========================================================================
+  function updateSim(dt) {
+    worldTime += dt;
+
+    // Ambient stall steam wisps & warm drifting lantern embers even on title screen!
+    if (Math.random() < dt * 7.5) {
+      spawnParticle(3, -18 + Math.random() * 36, -98, (Math.random() - 0.5) * 14, -22 - Math.random() * 18, 6 + Math.random() * 6, 1.3 + Math.random() * 0.7, "rgba(253,230,138,0.28)");
+    }
+    if (Math.random() < dt * 4.5) {
+      const ex = cam.x + (Math.random() - 0.5) * W * 0.9;
+      const ey = cam.y + (Math.random() - 0.5) * H * 0.9;
+      spawnParticle(0, ex, ey, (Math.random() - 0.5) * 12, -16 - Math.random() * 14, 2.2 + Math.random() * 1.4, 1.6 + Math.random() * 1.2, Math.random() < 0.7 ? "rgba(251,191,36,0.55)" : "rgba(224,82,60,0.45)");
+    }
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) elToast.classList.remove("show");
+    }
+
+    // Trauma decay (runs even during hitstop for punchy vibration!)
+    if (trauma > 0) {
+      trauma = Math.max(0, trauma - dt * 2.4);
+      const s = trauma * trauma * 16;
+      shakeX = (Math.random() * 2 - 1) * s;
+      shakeY = (Math.random() * 2 - 1) * s;
+    } else {
+      shakeX = 0; shakeY = 0;
+    }
+
+    if (gameState !== "playing") {
+      // Gently update ambient steam particles on title screen
+      updateParticlesOnly(dt);
+      hero.bandanaPhase += dt * 3.2;
+      hero.blinkTimer -= dt;
+      if (hero.blinkTimer < -0.14) hero.blinkTimer = 2.4 + Math.random() * 2.5;
+      return;
+    }
+
+    // Hitstop freeze frames
+    if (hitstop > 0) {
+      hitstop -= dt;
+      return;
+    }
+
+    runTime += dt;
+    score += dt * 4;
+
+    // Hero movement input (Virtual Joystick + Keyboard)
+    let mx = 0, my = 0;
+    if (joy.active) {
+      mx = joy.dx;
+      my = joy.dy;
+    } else {
+      if (keys.left) mx -= 1;
+      if (keys.right) mx += 1;
+      if (keys.up) my -= 1;
+      if (keys.down) my += 1;
+      const len = Math.hypot(mx, my);
+      if (len > 1) { mx /= len; my /= len; }
+    }
+
+    const ms = getMagnetStats();
+    const moveSpd = 176 * ms.speedMult;
+    hero.vx = mx * moveSpd;
+    hero.vy = my * moveSpd;
+    hero.x += hero.vx * dt;
+    hero.y += hero.vy * dt;
+
+    // Soft collision around the Night Stall cart at (0, -96) so hero glides naturally around it
+    const stDx = hero.x - 0, stDy = hero.y - (-102);
+    const stRx = 58, stRy = 34;
+    if (Math.abs(stDx) < stRx && Math.abs(stDy) < stRy) {
+      const penX = stRx - Math.abs(stDx);
+      const penY = stRy - Math.abs(stDy);
+      if (penX < penY) hero.x += Math.sign(stDx || 1) * penX;
+      else hero.y += Math.sign(stDy || 1) * penY;
+    }
+
+    const moving = Math.hypot(mx, my);
+    if (Math.abs(mx) > 0.08) hero.facing = mx > 0 ? 1 : -1;
+    if (moving > 0.05) {
+      hero.walkPhase += dt * 13 * moving;
+      if (Math.random() < dt * 12) {
+        spawnParticle(1, hero.x - mx * 8, hero.y + 12, -mx * 24 + (Math.random() - 0.5) * 14, -my * 24, 3.5, 0.25, "rgba(255,245,230,0.3)");
+      }
+    } else {
+      hero.walkPhase *= 0.85;
+    }
+    hero.bandanaPhase += dt * (4 + moving * 7);
+    if (hero.invuln > 0) hero.invuln -= dt;
+    if (hero.hurtFlash > 0) hero.hurtFlash -= dt;
+    if (hero.panSwing > 0) hero.panSwing = Math.max(0, hero.panSwing - dt * 5.5);
+    hero.blinkTimer -= dt;
+    if (hero.blinkTimer < -0.13) hero.blinkTimer = 2.2 + Math.random() * 2.8;
+
+    // Smooth camera follow
+    cam.x += (hero.x - cam.x) * Math.min(1, dt * 8.5);
+    cam.y += (hero.y - cam.y) * Math.min(1, dt * 8.5);
+
+    // Wave spawning & weapons
+    updateWaveDirector(dt);
+    updateWeapons(dt);
+
+    // Update Oils (rings & scorching pools)
+    for (let i = 0; i < MAX_OILS; i++) {
+      const o = oils[i];
+      if (!o.active) continue;
+      o.life -= dt;
+      if (o.life <= 0) { o.active = false; continue; }
+      if (!o.isPool) {
+        const t = 1 - o.life / o.maxLife;
+        o.r = 18 + (o.maxR - 18) * (1 - (1 - t) * (1 - t));
+      } else {
+        o.tickTimer -= dt;
+        if (Math.random() < dt * 14) {
+          const a = Math.random() * Math.PI * 2;
+          const rr = Math.random() * o.r * 0.85;
+          spawnParticle(0, o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr, 0, -25, 3, 0.3, "#F59E0B");
+        }
+        if (o.tickTimer <= 0) {
+          o.tickTimer = 0.42;
+          for (let j = 0; j < MAX_ENEMIES; j++) {
+            const e = enemies[j];
+            if (!e.active) continue;
+            const d2 = (e.x - o.x) ** 2 + (e.y - o.y) ** 2;
+            if (d2 < (o.r + e.r) ** 2) {
+              damageEnemy(j, o.dmg, 0, 0, false);
+            }
+          }
+        }
+      }
+    }
+
+    // Update Projectiles
+    for (let i = 0; i < MAX_PROJS; i++) {
+      const p = projs[i];
+      if (!p.active) continue;
+      p.life -= dt;
+      if (p.life <= 0) { p.active = false; continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      if (p.enemySide) {
+        const dx = p.x - hero.x, dy = p.y - hero.y;
+        if (dx * dx + dy * dy < (p.r + 12) ** 2) {
+          p.active = false;
+          hurtHero(p.dmg);
+        }
+      } else {
+        for (let j = 0; j < MAX_ENEMIES; j++) {
+          const e = enemies[j];
+          if (!e.active) continue;
+          const dx = e.x - p.x, dy = e.y - p.y;
+          const rr = e.r + p.r;
+          if (dx * dx + dy * dy < rr * rr) {
+            // Check already hit
+            let dup = false;
+            for (let h = 0; h < p.hitCount; h++) {
+              if (p.hitIds[h] === j) { dup = true; break; }
+            }
+            if (dup) continue;
+            if (p.hitCount < p.hitIds.length) p.hitIds[p.hitCount++] = j;
+            const spd = Math.hypot(p.vx, p.vy) || 1;
+            damageEnemy(j, p.dmg, (p.vx / spd) * 140, (p.vy / spd) * 140, p.crit);
+            p.pierce--;
+            if (p.pierce <= 0) { p.active = false; break; }
+          }
+        }
+      }
+    }
+
+    // Update Enemies (movement, boss attacks, soft separation, hero contact)
+    for (let i = 0; i < MAX_ENEMIES; i++) {
+      const e = enemies[i];
+      if (!e.active) continue;
+      e.phase += dt * (e.type === 2 ? 14 : 9);
+      if (e.hitFlash > 0) e.hitFlash -= dt;
+      if (e.garlicCd > 0) e.garlicCd -= dt;
+      if (e.oilCd > 0) e.oilCd -= dt;
+      if (e.stun > 0) e.stun -= dt;
+
+      // Elastic squash-stretch recovery
+      e.scaleX += (1 - e.scaleX) * Math.min(1, dt * 14);
+      e.scaleY += (1 - e.scaleY) * Math.min(1, dt * 14);
+
+      const dx = hero.x - e.x;
+      const dy = hero.y - e.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      e.facing = dx >= 0 ? 1 : -1;
+
+      // Teleport non-boss stragglers who fell way offscreen back ahead of player
+      if (!e.isBoss && dist > 860) {
+        const a = Math.atan2(hero.vy || dy, hero.vx || dx) + (Math.random() - 0.5) * 1.4;
+        e.x = hero.x + Math.cos(a) * (Math.max(W, H) * 0.55 + 60);
+        e.y = hero.y + Math.sin(a) * (Math.max(W, H) * 0.55 + 60);
+        continue;
+      }
+
+      if (e.isBoss) {
+        updateBossAI(e, dt, dx, dy, dist);
+      } else if (e.stun <= 0) {
+        if (e.type === 2) {
+          // Crow weaves slightly for swoopy feel
+          const perpX = -dy / dist, perpY = dx / dist;
+          const wave = Math.sin(e.phase * 0.5) * 0.42;
+          e.vx = ((dx / dist) + perpX * wave) * e.speed;
+          e.vy = ((dy / dist) + perpY * wave) * e.speed;
+        } else {
+          e.vx = (dx / dist) * e.speed;
+          e.vy = (dy / dist) * e.speed;
+        }
+      } else {
+        e.vx *= 0.7; e.vy *= 0.7;
+      }
+
+      // Apply knockback decay
+      e.x += (e.vx + e.kbx) * dt;
+      e.y += (e.vy + e.kby) * dt;
+      const kbDecay = Math.exp(-10 * dt);
+      e.kbx *= kbDecay;
+      e.kby *= kbDecay;
+
+      // Contact damage with hero
+      const contactR = e.r + 12;
+      if (dist < contactR) {
+        hurtHero(e.dmg);
+        // Gentle bounce back
+        if (!e.isBoss) {
+          e.kbx -= (dx / dist) * 120;
+          e.kby -= (dy / dist) * 120;
+        }
+      }
+    }
+
+    // Light O(n) neighborhood separation (sampled stride for 60fps with 180 enemies)
+    for (let i = 0; i < MAX_ENEMIES; i++) {
+      const a = enemies[i];
+      if (!a.active) continue;
+      for (let j = i + 1; j < MAX_ENEMIES; j++) {
+        const b = enemies[j];
+        if (!b.active) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const minD = (a.r + b.r) * 0.78;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 0.01 && d2 < minD * minD) {
+          const d = Math.sqrt(d2);
+          const push = (minD - d) * 0.35;
+          const nx = dx / d, ny = dy / d;
+          if (!a.isBoss) { a.x -= nx * push; a.y -= ny * push; }
+          if (!b.isBoss) { b.x += nx * push; b.y += ny * push; }
+        }
+      }
+    }
+
+    // Update XP Gems & Magnetic Vacuum
+    const magR = ms.radius;
+    const magR2 = magR * magR;
+    for (let i = 0; i < MAX_GEMS; i++) {
+      const g = gems[i];
+      if (!g.active) continue;
+      g.age += dt;
+      g.phase += dt * 5;
+      const dx = hero.x - g.x, dy = hero.y - g.y;
+      const d2 = dx * dx + dy * dy;
+
+      if (!g.magnet && g.age > 0.16 && d2 < magR2) {
+        g.magnet = true;
+      }
+
+      if (g.magnet) {
+        const d = Math.sqrt(d2) || 1;
+        const pullSpd = 380 + Math.min(340, g.age * 160);
+        g.vx += ((dx / d) * pullSpd - g.vx) * Math.min(1, dt * 11);
+        g.vy += ((dy / d) * pullSpd - g.vy) * Math.min(1, dt * 11);
+      } else {
+        g.vx *= Math.exp(-6 * dt);
+        g.vy *= Math.exp(-6 * dt);
+      }
+
+      g.x += g.vx * dt;
+      g.y += g.vy * dt;
+
+      if (d2 < 24 * 24) {
+        g.active = false;
+        if (g.kind === 3) {
+          // Healing grilled skewer
+          const heal = g.val;
+          hero.hp = Math.min(hero.maxHp, hero.hp + heal);
+          spawnDmgNum(hero.x, hero.y - 24, "+" + heal + " HP", "#34D399", false);
+          AudioSFX.heal();
+        } else if (g.kind === 4) {
+          // Boss Treasure Chest / Mega Vacuum!
+          AudioSFX.levelUp();
+          addTrauma(0.35);
+          spawnPuffBurst(hero.x, hero.y, "#FBBF24", 14, 1.6);
+          for (let k = 0; k < MAX_GEMS; k++) {
+            if (gems[k].active && gems[k].kind <= 2) gems[k].magnet = true;
+          }
+          gainXp(55);
+        } else {
+          AudioSFX.xp();
+          gainXp(g.val);
+        }
+      }
+    }
+
+    // Update Lightnings, Damage Numbers, Particles
+    for (let i = 0; i < MAX_LIGHTNING; i++) {
+      if (lightnings[i].active) {
+        lightnings[i].life -= dt;
+        if (lightnings[i].life <= 0) lightnings[i].active = false;
+      }
+    }
+    for (let i = 0; i < MAX_DMGS; i++) {
+      const d = dmgNums[i];
+      if (!d.active) continue;
+      d.life -= dt;
+      if (d.life <= 0) { d.active = false; continue; }
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vy += 170 * dt;
+    }
+    updateParticlesOnly(dt);
+
+    // Sync HUD
+    syncHUD();
+  }
+
+  function updateBossAI(e, dt, dx, dy, dist) {
+    // aiState: 0=chase, 1=telegraph dash, 2=dashing, 3=telegraph radial slam
+    e.aiTimer -= dt;
+    if (e.aiState === 0) {
+      e.vx = (dx / dist) * e.speed;
+      e.vy = (dy / dist) * e.speed;
+      if (e.aiTimer <= 0) {
+        if (Math.random() < 0.55) {
+          // Prepare dash
+          e.aiState = 1;
+          e.aiTimer = 0.75;
+          e.aimX = dx / dist;
+          e.aimY = dy / dist;
+          e.vx = 0; e.vy = 0;
+        } else {
+          // Prepare radial projectile burst
+          e.aiState = 3;
+          e.aiTimer = 0.72;
+          e.vx = 0; e.vy = 0;
+        }
+      }
+    } else if (e.aiState === 1) {
+      e.vx = 0; e.vy = 0;
+      if (e.aiTimer <= 0) {
+        e.aiState = 2;
+        e.aiTimer = 0.55;
+        const dashSpd = e.bossKind === 2 ? 360 : 320;
+        e.vx = e.aimX * dashSpd;
+        e.vy = e.aimY * dashSpd;
+        addTrauma(0.2);
+      }
+    } else if (e.aiState === 2) {
+      if (Math.random() < dt * 28) {
+        spawnParticle(1, e.x, e.y + 10, -e.vx * 0.2, -e.vy * 0.2, 8, 0.3, "rgba(245,158,11,0.45)");
+      }
+      if (e.aiTimer <= 0) {
+        e.aiState = 0;
+        e.aiTimer = e.bossKind === 2 ? 2.1 : 2.6;
+      }
+    } else if (e.aiState === 3) {
+      e.vx = 0; e.vy = 0;
+      if (e.aiTimer <= 0) {
+        // Fire radial terracotta dumpling fireballs
+        const count = e.bossKind === 2 ? 12 : 8;
+        const baseA = Math.atan2(dy, dx);
+        for (let k = 0; k < count; k++) {
+          const a = baseA + (k / count) * Math.PI * 2;
+          spawnProj(1, e.x, e.y, Math.cos(a) * 195, Math.sin(a) * 195, 8, e.bossKind === 2 ? 15 : 12, false, 1, 2.4, true);
+        }
+        AudioSFX.oil();
+        addTrauma(0.28);
+        e.aiState = 0;
+        e.aiTimer = e.bossKind === 2 ? 2.2 : 2.8;
+      }
+    }
+  }
+
+  function updateParticlesOnly(dt) {
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particles[i];
+      if (!p.active) continue;
+      p.life -= dt;
+      if (p.life <= 0) { p.active = false; continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.kind === 1) {
+        p.vx *= Math.exp(-5 * dt);
+        p.vy *= Math.exp(-5 * dt);
+      }
+      p.rot += p.vrot * dt;
+    }
+  }
+
+  function syncHUD() {
+    elXpFill.style.width = Math.min(100, (hero.xp / hero.xpNext) * 100) + "%";
+    elHpFill.style.width = Math.max(0, (hero.hp / hero.maxHp) * 100) + "%";
+    elHpText.textContent = Math.ceil(hero.hp);
+    elTimer.textContent = fmtTime(runTime);
+    elLvlPill.textContent = "LV " + hero.level;
+    elScoreVal.textContent = Math.floor(score).toLocaleString();
+    elKillsVal.textContent = "击退 " + kills;
+
+    if (activeBossIdx >= 0 && enemies[activeBossIdx].active) {
+      const b = enemies[activeBossIdx];
+      elBossWrap.classList.add("show");
+      elBossName.textContent = b.bossKind === 2 ? "🔥 夜市大胃王" : "🛵 狂飙外卖王";
+      const pct = Math.max(0, Math.round((b.hp / b.maxHp) * 100));
+      elBossHpNum.textContent = pct + "%";
+      elBossFill.style.width = pct + "%";
+    } else {
+      elBossWrap.classList.remove("show");
+    }
+  }
+
+  // =========================================================================
+  // 13. HANDCRAFTED CANVAS 2D RENDERER
+  // =========================================================================
+  function hash2(ix, iy) {
+    let n = (ix * 374761393 + iy * 668265263) ^ 0x5bf03635;
+    n = (n ^ (n >> 13)) * 1274126177;
+    return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+  }
+
+  function render() {
+    // Base asphalt fill
+    ctx.fillStyle = "#14151B";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    const ox = W * 0.5 - cam.x + shakeX;
+    const oy = H * 0.5 - cam.y + shakeY;
+    ctx.translate(ox, oy);
+
+    drawAlleyFloor();
+    drawOilZones();
+    drawNightStallBack();
+
+    // Gems on ground
+    drawGems();
+
+    // Boss telegraphs under sprites
+    drawBossTelegraphs();
+
+    // Depth-sorted entities (enemies + hero)
+    drawEntitiesSorted();
+
+    // Orbiting garlic cloves
+    if (hero.weapons.garlic > 0 && gameState !== "title") {
+      drawGarlicCloves();
+    }
+
+    // Projectiles & Chain Lightning
+    drawProjectiles();
+    drawLightnings();
+
+    // Particles & Damage Numbers
+    drawParticles();
+    drawDmgNums();
+
+    ctx.restore();
+
+    // Warm streetlamp vignette overlay (screen-space)
+    drawVignette();
+
+    // Floating virtual joystick (only while dragging!)
+    if (joy.active && gameState === "playing") {
+      drawJoystick();
+    }
+
+    // Red hurt screen flash
+    if (hero.hurtFlash > 0) {
+      ctx.fillStyle = `rgba(224, 82, 60, ${hero.hurtFlash * 0.7})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function drawAlleyFloor() {
+    const tile = 68;
+    const minX = Math.floor((cam.x - W * 0.5) / tile) - 1;
+    const maxX = Math.ceil((cam.x + W * 0.5) / tile) + 1;
+    const minY = Math.floor((cam.y - H * 0.5) / tile) - 1;
+    const maxY = Math.ceil((cam.y + H * 0.5) / tile) + 1;
+
+    // Subtle procedural stone paving grid
+    ctx.lineWidth = 1;
+    for (let gy = minY; gy <= maxY; gy++) {
+      for (let gx = minX; gx <= maxX; gx++) {
+        const x = gx * tile;
+        const y = gy * tile;
+        const h = hash2(gx, gy);
+
+        // Subtle stone variation
+        if (h > 0.72) {
+          ctx.fillStyle = "#181A22";
+          ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
+        } else if (h < 0.18) {
+          ctx.fillStyle = "#111218";
+          ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
+        }
+
+        // Paving seams
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.032)";
+        ctx.strokeRect(x + 0.5, y + 0.5, tile, tile);
+
+        // Occasional wet rain puddle with warm amber streetlamp reflection!
+        if (h > 0.91 && !(Math.abs(gx) <= 1 && Math.abs(gy + 1) <= 1)) {
+          const px = x + tile * 0.5;
+          const py = y + tile * 0.5;
+          const prx = 20 + (h * 100 % 14);
+          const pry = 11 + (h * 50 % 7);
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(px, py, prx, pry, (h - 0.9) * 4, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(10, 12, 18, 0.72)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.14)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Shimmering warm amber specular glint
+          const shimmer = 0.5 + 0.5 * Math.sin(worldTime * 2.2 + gx * 1.7 + gy);
+          ctx.beginPath();
+          ctx.ellipse(px - prx * 0.25, py - pry * 0.2, prx * 0.35, pry * 0.22, -0.2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 158, 11, ${0.09 + shimmer * 0.09})`;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Occasional round Tokyo street manhole cover
+        if (h > 0.48 && h < 0.495) {
+          ctx.beginPath();
+          ctx.arc(x + tile * 0.5, y + tile * 0.5, 15, 0, Math.PI * 2);
+          ctx.fillStyle = "#1E202B";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.06)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x + tile * 0.5, y + tile * 0.5, 9, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Subtle warm alley streetlamp pools spaced every 380px
+    const lampStep = 380;
+    const lx0 = Math.floor((cam.x - W * 0.6) / lampStep);
+    const lx1 = Math.ceil((cam.x + W * 0.6) / lampStep);
+    const ly0 = Math.floor((cam.y - H * 0.6) / lampStep);
+    const ly1 = Math.ceil((cam.y + H * 0.6) / lampStep);
+    for (let ly = ly0; ly <= ly1; ly++) {
+      for (let lx = lx0; lx <= lx1; lx++) {
+        const cx = lx * lampStep + (ly % 2 ? 190 : 0);
+        const cy = ly * lampStep;
+        const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 135);
+        g.addColorStop(0, "rgba(245, 158, 11, 0.105)");
+        g.addColorStop(0.55, "rgba(245, 158, 11, 0.035)");
+        g.addColorStop(1, "rgba(245, 158, 11, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 135, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Cozy Midnight Ramen/Skewer Stall centerpiece at (0, -104)
+  function drawNightStallBack() {
+    if (Math.abs(cam.x) > W * 0.7 + 160 || Math.abs(cam.y + 104) > H * 0.7 + 160) return;
+    const sx = 0, sy = -104;
+
+    // Warm golden lantern floor glow around the stall
+    const pulse = 0.94 + 0.06 * Math.sin(worldTime * 2.8);
+    const glow = ctx.createRadialGradient(sx, sy + 18, 12, sx, sy + 18, 185 * pulse);
+    glow.addColorStop(0, "rgba(245, 158, 11, 0.28)");
+    glow.addColorStop(0.45, "rgba(245, 158, 11, 0.11)");
+    glow.addColorStop(1, "rgba(245, 158, 11, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(sx, sy + 18, 185 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stall drop shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.beginPath();
+    ctx.roundRect(sx - 64, sy - 16, 128, 54, 10);
+    ctx.fill();
+
+    // Wooden cart counter
+    ctx.fillStyle = "#3E2723";
+    ctx.strokeStyle = "#78350F";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(sx - 56, sy - 22, 112, 46, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Counter top plank
+    ctx.fillStyle = "#92400E";
+    ctx.fillRect(sx - 58, sy - 24, 116, 10);
+
+    // Steaming broth pot & glowing skewer grill on counter
+    ctx.fillStyle = "#27272A";
+    ctx.beginPath();
+    ctx.ellipse(sx - 24, sy - 19, 14, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#F59E0B";
+    ctx.beginPath();
+    ctx.ellipse(sx - 24, sy - 20, 10, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Charcoal grill glow
+    ctx.fillStyle = "#451A03";
+    ctx.fillRect(sx + 6, sy - 23, 36, 9);
+    ctx.fillStyle = `rgba(224, 82, 60, ${0.65 + 0.3 * Math.sin(worldTime * 7)})`;
+    ctx.fillRect(sx + 9, sy - 21, 30, 5);
+
+    // Noren curtain awning (striped terracotta & dark indigo)
+    const norenY = sy - 50;
+    ctx.fillStyle = "#231B26";
+    ctx.beginPath();
+    ctx.roundRect(sx - 62, norenY - 12, 124, 24, 6);
+    ctx.fill();
+    for (let i = 0; i < 4; i++) {
+      const fx = sx - 54 + i * 28;
+      const sway = Math.sin(worldTime * 2.4 + i) * 1.5;
+      ctx.fillStyle = i % 2 === 0 ? "#B93827" : "#D97706";
+      ctx.beginPath();
+      ctx.roundRect(fx, norenY + 4, 24, 18 + sway, [0, 0, 4, 4]);
+      ctx.fill();
+    }
+
+    // Center signboard "夜宵"
+    ctx.fillStyle = "#FEF3C7";
+    ctx.font = "900 13px 'PingFang SC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("深夜夜宵摊", sx, norenY - 1);
+
+    // Wooden ramen stools in front of the stall & red plastic milk crate on side
+    [-34, 0, 34].forEach((ox) => {
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath(); ctx.ellipse(sx + ox, sy + 42, 10, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#5D3A24";
+      ctx.strokeStyle = "#27170E";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(sx + ox, sy + 37, 9.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#8C5835";
+      ctx.beginPath(); ctx.ellipse(sx + ox, sy + 36, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    // Side beer crate
+    ctx.fillStyle = "#991B1B";
+    ctx.strokeStyle = "#450A0A";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(sx + 68, sy + 2, 20, 18, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#34D399";
+    ctx.beginPath(); ctx.arc(sx + 74, sy + 7, 2.5, 0, Math.PI * 2); ctx.arc(sx + 82, sy + 7, 2.5, 0, Math.PI * 2); ctx.fill();
+
+    // Two swaying warm paper lanterns hanging on left & right
+    [-64, 64].forEach((lx, idx) => {
+      const sw = Math.sin(worldTime * 2.2 + idx * 1.6) * 2.5;
+      const px = sx + lx + sw, py = norenY + 14;
+      const lg = ctx.createRadialGradient(px, py, 2, px, py, 24);
+      lg.addColorStop(0, "rgba(251, 191, 36, 0.7)");
+      lg.addColorStop(1, "rgba(245, 158, 11, 0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(px, py, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#E0523C";
+      ctx.beginPath();
+      ctx.ellipse(px, py, 7, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FDE68A";
+      ctx.beginPath();
+      ctx.ellipse(px, py, 4, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1F2028";
+      ctx.fillRect(px - 4, py - 10, 8, 2.5);
+      ctx.fillRect(px - 4, py + 8.5, 8, 2.5);
+    });
+  }
+
+  function drawOilZones() {
+    for (let i = 0; i < MAX_OILS; i++) {
+      const o = oils[i];
+      if (!o.active) continue;
+      const t = o.life / o.maxLife;
+      if (o.isPool) {
+        const a = Math.min(1, t * 2.2) * 0.42;
+        const g = ctx.createRadialGradient(o.x, o.y, o.r * 0.2, o.x, o.y, o.r);
+        g.addColorStop(0, `rgba(224, 82, 60, ${a})`);
+        g.addColorStop(0.75, `rgba(245, 158, 11, ${a * 0.75})`);
+        g.addColorStop(1, "rgba(224, 82, 60, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(251, 191, 36, ${a * 1.1})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r * 0.92, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Expanding fiery chili-oil shockwave ring
+        ctx.save();
+        ctx.strokeStyle = `rgba(224, 82, 60, ${t * 0.95})`;
+        ctx.lineWidth = 8 * t + 2;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(253, 230, 138, ${t * 0.85})`;
+        ctx.lineWidth = 2.5 * t + 1;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r * 0.92, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawGems() {
+    for (let i = 0; i < MAX_GEMS; i++) {
+      const g = gems[i];
+      if (!g.active) continue;
+      if (Math.abs(g.x - cam.x) > W * 0.55 + 30 || Math.abs(g.y - cam.y) > H * 0.55 + 30) continue;
+
+      const bob = Math.sin(g.phase) * 2.2;
+      const x = g.x, y = g.y + bob;
+
+      // Ground shadow
+      ctx.fillStyle = "rgba(0,0,0,0.4)";
+      ctx.beginPath();
+      ctx.ellipse(g.x, g.y + 6, 5.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (g.kind === 3) {
+        // Steaming heal skewer
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.6);
+        ctx.strokeStyle = "#FDE68A";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
+        ctx.fillStyle = "#E0523C";
+        ctx.beginPath(); ctx.arc(-3, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#34D399";
+        ctx.beginPath(); ctx.arc(4, 0, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (g.kind === 4) {
+        // Golden boss chest / magnet orb
+        const pulse = 1 + 0.14 * Math.sin(worldTime * 8);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+        ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F59E0B";
+        ctx.strokeStyle = "#FEF3C7";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-10, -8, 20, 16, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FEF3C7";
+        ctx.fillRect(-10, -1, 20, 3);
+        ctx.fillRect(-2.5, -3, 5, 6);
+        ctx.restore();
+      } else {
+        // Crisp emerald / gold diamond gem
+        const sz = g.kind === 2 ? 7.5 : (g.kind === 1 ? 6.2 : 4.8);
+        const col = g.kind === 2 ? "#FBBF24" : (g.kind === 1 ? "#10B981" : "#34D399");
+        const hi = g.kind === 2 ? "#FEF3C7" : "#A7F3D0";
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(x, y - sz * 1.25);
+        ctx.lineTo(x + sz, y);
+        ctx.lineTo(x, y + sz * 1.15);
+        ctx.lineTo(x - sz, y);
+        ctx.closePath();
+        ctx.fill();
+        // Facet highlight
+        ctx.fillStyle = hi;
+        ctx.beginPath();
+        ctx.moveTo(x, y - sz * 1.1);
+        ctx.lineTo(x + sz * 0.45, y - sz * 0.1);
+        ctx.lineTo(x, y + sz * 0.1);
+        ctx.lineTo(x - sz * 0.45, y - sz * 0.1);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawBossTelegraphs() {
+    if (activeBossIdx < 0) return;
+    const b = enemies[activeBossIdx];
+    if (!b.active) return;
+    if (b.aiState === 1) {
+      // Dash lane telegraph in terracotta red
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(Math.atan2(b.aimY, b.aimX));
+      ctx.fillStyle = "rgba(224, 82, 60, 0.22)";
+      ctx.strokeStyle = "rgba(224, 82, 60, 0.78)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.roundRect(0, -b.r * 0.72, 230, b.r * 1.44, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else if (b.aiState === 3) {
+      // Radial burst telegraph ring
+      const p = 1 - b.aiTimer / 0.72;
+      ctx.save();
+      ctx.strokeStyle = "rgba(224, 82, 60, 0.78)";
+      ctx.fillStyle = "rgba(224, 82, 60, 0.14)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r + 24 + p * 36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Draw enemies & hero sorted loosely by Y (bosses on top)
+  const renderOrder = [];
+  function drawEntitiesSorted() {
+    renderOrder.length = 0;
+    for (let i = 0; i < MAX_ENEMIES; i++) {
+      const e = enemies[i];
+      if (!e.active) continue;
+      if (Math.abs(e.x - cam.x) > W * 0.58 + 50 || Math.abs(e.y - cam.y) > H * 0.58 + 50) continue;
+      renderOrder.push(i);
+    }
+    renderOrder.push(-1); // hero sentinel
+    renderOrder.sort((a, b) => {
+      const ya = a === -1 ? hero.y : enemies[a].y;
+      const yb = b === -1 ? hero.y : enemies[b].y;
+      return ya - yb;
+    });
+
+    for (let k = 0; k < renderOrder.length; k++) {
+      const id = renderOrder[k];
+      if (id === -1) drawHero();
+      else drawEnemy(enemies[id]);
+    }
+  }
+
+  // ── Hero: Midnight Chef Cat with Bandana & Frying Pan ──
+  function drawHero() {
+    const x = hero.x, y = hero.y;
+    const bob = Math.abs(Math.sin(hero.walkPhase)) * 3.8;
+    const tilt = Math.sin(hero.walkPhase) * 0.08;
+    const blinkHide = hero.invuln > 0 && Math.floor(hero.invuln * 20) % 2 === 0;
+
+    // Subtle magnet ring hint when magnet >= 2
+    if (hero.weapons.magnet >= 2 && gameState === "playing") {
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.1)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(x, y + 4, getMagnetStats().radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Warm subtle hero spotlight
+    const aura = ctx.createRadialGradient(x, y + 6, 4, x, y + 6, 36);
+    aura.addColorStop(0, "rgba(245, 158, 11, 0.22)");
+    aura.addColorStop(1, "rgba(245, 158, 11, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(x, y + 6, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ground drop shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 15, 16 - bob * 0.4, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (blinkHide) return;
+
+    ctx.save();
+    ctx.translate(x, y - bob);
+    ctx.scale(hero.facing, 1);
+    ctx.rotate(tilt);
+
+    // Swishing ginger tail
+    const tailW = Math.sin(worldTime * 7) * 5;
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-10, 8);
+    ctx.quadraticCurveTo(-20, 4 + tailW, -18, -4 + tailW);
+    ctx.stroke();
+
+    // Fluttering bandana tails (terracotta red)
+    const bWave = Math.sin(hero.bandanaPhase) * 4;
+    ctx.fillStyle = "#E0523C";
+    ctx.beginPath();
+    ctx.moveTo(-9, -12);
+    ctx.lineTo(-22, -14 + bWave);
+    ctx.lineTo(-19, -8 + bWave);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-9, -10);
+    ctx.lineTo(-20, -6 - bWave * 0.6);
+    ctx.lineTo(-16, -2 - bWave * 0.6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Little pattering paws
+    const pOff = Math.sin(hero.walkPhase) * 4;
+    ctx.fillStyle = "#FEF3C7";
+    ctx.beginPath(); ctx.ellipse(-5 + pOff, 14, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(5 - pOff, 14, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Body + dark charcoal chef apron
+    ctx.fillStyle = "#F59E0B";
+    ctx.strokeStyle = "#181920";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-11, -3, 22, 17, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Apron front
+    ctx.fillStyle = "#262936";
+    ctx.beginPath();
+    ctx.roundRect(-7, 1, 15, 12, 4);
+    ctx.fill();
+    ctx.fillStyle = "#E0523C";
+    ctx.fillRect(-8, 2, 17, 2.2);
+
+    // Head
+    ctx.fillStyle = "#FBBF24";
+    ctx.strokeStyle = "#181920";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 12.5, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cream muzzle patch
+    ctx.fillStyle = "#FEF3C7";
+    ctx.beginPath();
+    ctx.ellipse(3, -6.5, 6.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pointed cat ears
+    ctx.fillStyle = "#F59E0B";
+    ctx.beginPath();
+    ctx.moveTo(-10, -16); ctx.lineTo(-11, -25); ctx.lineTo(-3, -20); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(3, -20); ctx.lineTo(10, -25); ctx.lineTo(10, -16); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Inner pink ears
+    ctx.fillStyle = "#FCA5A5";
+    ctx.beginPath(); ctx.moveTo(-8.5, -18); ctx.lineTo(-9.3, -22.5); ctx.lineTo(-5, -19.5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(5, -19.5); ctx.lineTo(8.5, -22.5); ctx.lineTo(8.3, -18); ctx.closePath(); ctx.fill();
+
+    // Terracotta Chef Bandana wrapped across forehead
+    ctx.fillStyle = "#E0523C";
+    ctx.strokeStyle = "#181920";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-12.5, -18, 25, 6, 3);
+    ctx.fill();
+    ctx.stroke();
+    // Tiny white emblem dot on bandana
+    ctx.fillStyle = "#FEF3C7";
+    ctx.beginPath(); ctx.arc(4, -15, 2, 0, Math.PI * 2); ctx.fill();
+
+    // Eyes (blink periodically)
+    if (hero.blinkTimer < 0) {
+      ctx.strokeStyle = "#181920";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-3, -9.5); ctx.lineTo(0.5, -9.5);
+      ctx.moveTo(5.5, -9.5); ctx.lineTo(9, -9.5);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#181920";
+      ctx.beginPath(); ctx.arc(-1, -9.5, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7, -9.5, 2.2, 0, Math.PI * 2); ctx.fill();
+      // Eye sparkle
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.arc(-0.3, -10.3, 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7.7, -10.3, 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+    // Cute nose
+    ctx.fillStyle = "#E0523C";
+    ctx.beginPath(); ctx.arc(3.5, -7, 1.4, 0, Math.PI * 2); ctx.fill();
+
+    // Cast-iron Frying Pan held in right paw (swings on skewer throw!)
+    ctx.save();
+    ctx.translate(10, 4);
+    ctx.rotate(-0.45 + hero.panSwing * 0.95);
+    // Handle
+    ctx.strokeStyle = "#3F3F46";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, -2); ctx.stroke();
+    // Pan head
+    ctx.fillStyle = "#27272A";
+    ctx.strokeStyle = "#71717A";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(15, -3, 7.5, 6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Specular shine on pan
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.beginPath(); ctx.ellipse(13, -5, 3, 1.5, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // ── 4 Handcrafted Enemy Sprites + Crisp 60ms White Hit-Flash ──
+  function drawEnemy(e) {
+    const bob = Math.abs(Math.sin(e.phase)) * (e.isBoss ? 5 : 3.2);
+    const flash = e.hitFlash > 0;
+
+    // Ground drop shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(e.x, e.y + e.r * 0.85, e.r * 0.92, e.r * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Elite golden ring on ground
+    if (e.elite && !e.isBoss) {
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(e.x, e.y + e.r * 0.82, e.r * 1.15, e.r * 0.48, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(e.x, e.y - bob);
+    ctx.scale(e.facing * e.scaleX, e.scaleY);
+
+    if (e.type === 0) {
+      // ── 饥饿野猫 (Hungry Alley Cat) ──
+      const sc = e.elite ? 1.24 : 1;
+      ctx.scale(sc, sc);
+      // Tail
+      ctx.strokeStyle = flash ? "#FFFFFF" : "#52525B";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-11, 2);
+      ctx.quadraticCurveTo(-18, -6 + Math.sin(e.phase) * 3, -15, -12);
+      ctx.stroke();
+      // Hunched body
+      ctx.fillStyle = flash ? "#FFFFFF" : "#3F3F46";
+      ctx.strokeStyle = flash ? "#FFFFFF" : "#18181B";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 13, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Stripes
+      if (!flash) {
+        ctx.strokeStyle = "#27272A";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(-3, 2); ctx.moveTo(1, -6); ctx.lineTo(1, 2); ctx.stroke();
+      }
+      // Head + ears
+      ctx.fillStyle = flash ? "#FFFFFF" : "#52525B";
+      ctx.beginPath(); ctx.arc(8, -5, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(3, -10); ctx.lineTo(2, -17); ctx.lineTo(8, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(9, -12); ctx.lineTo(14, -17); ctx.lineTo(14, -9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Glowing hungry amber eyes
+      if (!flash) {
+        ctx.fillStyle = "#F59E0B";
+        ctx.beginPath(); ctx.arc(10.5, -5.5, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#18181B";
+        ctx.fillRect(10.2, -7, 0.9, 3);
+      }
+    } else if (e.type === 1) {
+      // ── 馋嘴小鬼 (Gluttonous Night-Market Rascal with Chopsticks) ──
+      const sc = e.elite ? 1.24 : 1;
+      ctx.scale(sc, sc);
+      ctx.fillStyle = flash ? "#FFFFFF" : "#B93827";
+      ctx.strokeStyle = flash ? "#FFFFFF" : "#18181B";
+      ctx.lineWidth = 2;
+      // Round stocky body
+      ctx.beginPath(); ctx.ellipse(0, 1, 14, 13.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (!flash) {
+        // Bib / belly apron
+        ctx.fillStyle = "#FEF3C7";
+        ctx.beginPath(); ctx.ellipse(2, 5, 8.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+        // Little topknot / tuft
+        ctx.fillStyle = "#27272A";
+        ctx.beginPath(); ctx.arc(-1, -13, 4.5, 0, Math.PI * 2); ctx.fill();
+        // Rosy cheeks + hungry open mouth
+        ctx.fillStyle = "#FCA5A5";
+        ctx.beginPath(); ctx.arc(-1, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#18181B";
+        ctx.beginPath(); ctx.arc(4, -1, 3.6, 0, Math.PI); ctx.fill();
+        // Fierce eyes
+        ctx.fillStyle = "#18181B";
+        ctx.beginPath(); ctx.arc(0, -5.5, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(7.5, -5.5, 2, 0, Math.PI * 2); ctx.fill();
+        // Wooden chopsticks waving forward
+        ctx.strokeStyle = "#FDE68A";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(10, 2); ctx.lineTo(22, -4 + Math.sin(e.phase) * 3);
+        ctx.moveTo(10, 4); ctx.lineTo(22, 2 + Math.sin(e.phase) * 3);
+        ctx.stroke();
+      }
+    } else if (e.type === 2) {
+      // ── 抢食乌鸦 (Food-Snatching Crow with Animated Wingbeat) ──
+      const sc = e.elite ? 1.24 : 1;
+      ctx.scale(sc, sc);
+      const wing = Math.sin(e.phase * 1.4) * 11;
+      // Back wing
+      ctx.fillStyle = flash ? "#FFFFFF" : "#312E81";
+      ctx.beginPath();
+      ctx.moveTo(-2, -2); ctx.lineTo(-14, -10 + wing); ctx.lineTo(-10, 4); ctx.closePath();
+      ctx.fill();
+      // Sleek crow body
+      ctx.fillStyle = flash ? "#FFFFFF" : "#1E1B4B";
+      ctx.strokeStyle = flash ? "#FFFFFF" : "#0F0D26";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, 0, 12, 8, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Front flapping wing
+      ctx.fillStyle = flash ? "#FFFFFF" : "#4338CA";
+      ctx.beginPath();
+      ctx.moveTo(-1, -1); ctx.lineTo(-12, -14 - wing); ctx.lineTo(3, -5); ctx.closePath();
+      ctx.fill();
+      // Sharp amber beak & eye
+      if (!flash) {
+        ctx.fillStyle = "#F59E0B";
+        ctx.beginPath(); ctx.moveTo(10, -4); ctx.lineTo(19, -1); ctx.lineTo(10, 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FDE68A";
+        ctx.beginPath(); ctx.arc(8, -3, 2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      // ── 巨型外卖 Boss (60s Delivery Box Golem / 120s Night-Market Sumo Feast King) ──
+      const isFinal = e.bossKind === 2;
+      const r = e.r;
+      // Spinning scooter wheels underneath
+      if (!flash) {
+        ctx.fillStyle = "#18181B";
+        ctx.beginPath(); ctx.arc(-r * 0.52, r * 0.72, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * 0.52, r * 0.72, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F59E0B";
+        ctx.beginPath(); ctx.arc(-r * 0.52, r * 0.72, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * 0.52, r * 0.72, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Main armored chassis
+      ctx.fillStyle = flash ? "#FFFFFF" : (isFinal ? "#991B1B" : "#D97706");
+      ctx.strokeStyle = flash ? "#FFFFFF" : "#18181B";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-r * 0.92, -r * 0.88, r * 1.84, r * 1.56, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      if (!flash) {
+        // Lid / golden trim
+        ctx.fillStyle = isFinal ? "#F59E0B" : "#FBBF24";
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.98, -r * 0.96, r * 1.96, r * 0.36, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Angry glowing LED visor face
+        ctx.fillStyle = "#181920";
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.68, -r * 0.35, r * 1.36, r * 0.52, 7);
+        ctx.fill();
+
+        // Glowing angry eyes
+        ctx.fillStyle = isFinal ? "#FDE68A" : "#E0523C";
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.45, -r * 0.2); ctx.lineTo(-r * 0.12, -r * 0.06); ctx.lineTo(-r * 0.42, r * 0.05); ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(r * 0.45, -r * 0.2); ctx.lineTo(r * 0.12, -r * 0.06); ctx.lineTo(r * 0.42, r * 0.05); ctx.closePath();
+        ctx.fill();
+
+        // Crown / antennae on final boss
+        if (isFinal) {
+          ctx.fillStyle = "#FDE68A";
+          ctx.beginPath();
+          ctx.moveTo(-16, -r * 0.96); ctx.lineTo(-12, -r * 1.32); ctx.lineTo(0, -r * 1.08);
+          ctx.lineTo(12, -r * 1.32); ctx.lineTo(16, -r * 0.96); ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Delivery flag
+          ctx.strokeStyle = "#F8F5EE"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(-r * 0.6, -r * 0.96); ctx.lineTo(-r * 0.6, -r * 1.45); ctx.stroke();
+          ctx.fillStyle = "#E0523C";
+          ctx.beginPath(); ctx.moveTo(-r * 0.6, -r * 1.45); ctx.lineTo(-r * 0.05, -r * 1.3); ctx.lineTo(-r * 0.6, -r * 1.12); ctx.closePath(); ctx.fill();
+        }
+      }
+    }
+
+    ctx.restore();
+
+    // Mini HP bar for damaged elites (non-boss)
+    if (e.elite && !e.isBoss && e.hp < e.maxHp) {
+      const bw = 28;
+      ctx.fillStyle = "rgba(0,0,0,0.65)";
+      ctx.fillRect(e.x - bw * 0.5, e.y - e.r - 12, bw, 4);
+      ctx.fillStyle = "#F59E0B";
+      ctx.fillRect(e.x - bw * 0.5, e.y - e.r - 12, bw * Math.max(0, e.hp / e.maxHp), 4);
+    }
+  }
+
+  function drawGarlicCloves() {
+    const lv = hero.weapons.garlic;
+    const count = [0, 2, 3, 4, 5, 6][lv];
+    const orbitR = [0, 56, 66, 74, 82, 92][lv];
+
+    // Faint warm orbit arc
+    ctx.strokeStyle = "rgba(253, 230, 138, 0.14)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(hero.x, hero.y, orbitR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (let k = 0; k < count; k++) {
+      const a = hero.garlicAngle + (k / count) * Math.PI * 2;
+      const gx = hero.x + Math.cos(a) * orbitR;
+      const gy = hero.y + Math.sin(a) * orbitR;
+
+      // Motion arc trail
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(hero.x, hero.y, orbitR, a - 0.38, a);
+      ctx.stroke();
+
+      // Roasted plump garlic clove sprite
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(a + Math.PI * 0.5);
+      ctx.fillStyle = "#FEF3C7";
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.bezierCurveTo(8, -4, 9, 6, 0, 8);
+      ctx.bezierCurveTo(-9, 6, -8, -4, 0, -10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(217,119,6,0.5)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, -7); ctx.quadraticCurveTo(2, 0, 0, 6); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawProjectiles() {
+    for (let i = 0; i < MAX_PROJS; i++) {
+      const p = projs[i];
+      if (!p.active) continue;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+
+      if (p.kind === 0) {
+        // Bamboo Skewer with glowing trail & chili/meat bits
+        const grad = ctx.createLinearGradient(-26, 0, 12, 0);
+        grad.addColorStop(0, "rgba(245, 158, 11, 0)");
+        grad.addColorStop(1, "rgba(253, 230, 138, 0.65)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(10, 0); ctx.stroke();
+
+        // Wood stick
+        ctx.strokeStyle = "#FDE68A";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.stroke();
+        // Grilled chunks
+        ctx.fillStyle = "#E0523C";
+        ctx.beginPath(); ctx.roundRect(-2, -3.5, 6, 7, 2); ctx.fill();
+        ctx.fillStyle = "#F59E0B";
+        ctx.beginPath(); ctx.roundRect(5, -3.2, 5.5, 6.4, 2); ctx.fill();
+      } else {
+        // Boss terracotta fireball shot
+        ctx.fillStyle = "rgba(224, 82, 60, 0.32)";
+        ctx.beginPath(); ctx.arc(0, 0, p.r + 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#E0523C";
+        ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FEF3C7";
+        ctx.beginPath(); ctx.arc(2, -1, p.r * 0.42, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawLightnings() {
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (let i = 0; i < MAX_LIGHTNING; i++) {
+      const l = lightnings[i];
+      if (!l.active) continue;
+      const a = l.life / l.maxLife;
+      const segs = 5;
+      const dx = l.x2 - l.x1, dy = l.y2 - l.y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      for (let s = 1; s < segs; s++) {
+        const f = s / segs;
+        const jit = (Math.sin(l.seed + s * 19.3) * 14);
+        ctx.lineTo(l.x1 + dx * f + nx * jit, l.y1 + dy * f + ny * jit);
+      }
+      ctx.lineTo(l.x2, l.y2);
+
+      // Outer amber glow
+      ctx.strokeStyle = `rgba(245, 158, 11, ${a * 0.7})`;
+      ctx.lineWidth = 6 * a;
+      ctx.stroke();
+      // Core ivory-gold bolt
+      ctx.strokeStyle = `rgba(254, 249, 195, ${a})`;
+      ctx.lineWidth = 2.2 * a;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particles[i];
+      if (!p.active) continue;
+      const t = p.life / p.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, t);
+      if (p.kind === 2) {
+        // Expanding puff ring
+        const rr = p.size * (1 + (1 - t) * 1.4);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.5 * t;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2); ctx.stroke();
+      } else if (p.kind === 1 || p.kind === 3) {
+        // Comic puff / steam cloud
+        const rr = p.size * (p.kind === 3 ? (1 + (1 - t) * 0.9) : (0.5 + t * 0.7));
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === 4) {
+        // 4-point comic star
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        const s = p.size * t;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 1.6); ctx.lineTo(s * 0.45, -s * 0.45);
+        ctx.lineTo(s * 1.6, 0); ctx.lineTo(s * 0.45, s * 0.45);
+        ctx.lineTo(0, s * 1.6); ctx.lineTo(-s * 0.45, s * 0.45);
+        ctx.lineTo(-s * 1.6, 0); ctx.lineTo(-s * 0.45, -s * 0.45);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Spark
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * t, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawDmgNums() {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < MAX_DMGS; i++) {
+      const d = dmgNums[i];
+      if (!d.active) continue;
+      const t = d.life / d.maxLife;
+      const pop = t > 0.8 ? 1 + (1 - t) * 2.2 : 1;
+      const sz = Math.round((d.crit ? 19 : 13.5) * pop);
+      ctx.globalAlpha = Math.min(1, t * 2.4);
+      ctx.font = `900 ${sz}px "PingFang SC", system-ui, sans-serif`;
+      ctx.strokeStyle = "rgba(15, 16, 22, 0.9)";
+      ctx.lineWidth = d.crit ? 4 : 3;
+      ctx.strokeText(d.text, d.x, d.y);
+      ctx.fillStyle = d.color;
+      ctx.fillText(d.text, d.x, d.y);
+    }
+    ctx.restore();
+  }
+
+  function drawVignette() {
+    const rOuter = Math.hypot(W, H) * 0.62;
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.24, W * 0.5, H * 0.5, rOuter);
+    g.addColorStop(0, "rgba(245, 158, 11, 0.03)");
+    g.addColorStop(0.65, "rgba(12, 13, 18, 0.16)");
+    g.addColorStop(1, "rgba(8, 9, 13, 0.68)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawJoystick() {
+    ctx.save();
+    // Subtle translucent outer base ring
+    ctx.beginPath();
+    ctx.arc(joy.ox, joy.oy, joy.maxR, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(20, 21, 27, 0.28)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.42)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner thumb knob
+    const kx = joy.ox + joy.dx * joy.maxR;
+    const ky = joy.oy + joy.dy * joy.maxR;
+    ctx.beginPath();
+    ctx.arc(kx, ky, 21, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(245, 158, 11, 0.45)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(253, 230, 138, 0.85)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 14. FLOATING VIRTUAL JOYSTICK & KEYBOARD CONTROLS
+  // =========================================================================
+  canvas.addEventListener("pointerdown", (e) => {
+    if (gameState !== "playing") return;
+    if (joy.active) return;
+    AudioSFX.unlock();
+    joy.active = true;
+    joy.pointerId = e.pointerId;
+    joy.ox = e.clientX;
+    joy.oy = e.clientY;
+    joy.cx = e.clientX;
+    joy.cy = e.clientY;
+    joy.dx = 0;
+    joy.dy = 0;
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!joy.active || e.pointerId !== joy.pointerId) return;
+    const dx = e.clientX - joy.ox;
+    const dy = e.clientY - joy.oy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 6) {
+      joy.dx = 0; joy.dy = 0;
+      return;
+    }
+    const nx = dx / dist, ny = dy / dist;
+    const mag = Math.min(1, dist / joy.maxR);
+    joy.dx = nx * mag;
+    joy.dy = ny * mag;
+    // Gently pull joystick anchor along if thumb travels far (ultra-responsive direction reversal!)
+    if (dist > joy.maxR * 1.45) {
+      joy.ox = e.clientX - nx * joy.maxR * 1.45;
+      joy.oy = e.clientY - ny * joy.maxR * 1.45;
+    }
+  });
+
+  function endJoy(e) {
+    if (!joy.active || e.pointerId !== joy.pointerId) return;
+    joy.active = false;
+    joy.pointerId = -1;
+    joy.dx = 0; joy.dy = 0;
+  }
+  canvas.addEventListener("pointerup", endJoy);
+  canvas.addEventListener("pointercancel", endJoy);
+
+  window.addEventListener("keydown", (e) => {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (e.code === "KeyW" || e.code === "ArrowUp") keys.up = true;
+    if (e.code === "KeyS" || e.code === "ArrowDown") keys.down = true;
+    if (e.code === "KeyA" || e.code === "ArrowLeft") keys.left = true;
+    if (e.code === "KeyD" || e.code === "ArrowRight") keys.right = true;
+    if (e.code === "Escape" && (gameState === "playing" || gameState === "paused")) {
+      togglePause();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.code === "KeyW" || e.code === "ArrowUp") keys.up = false;
+    if (e.code === "KeyS" || e.code === "ArrowDown") keys.down = false;
+    if (e.code === "KeyA" || e.code === "ArrowLeft") keys.left = false;
+    if (e.code === "KeyD" || e.code === "ArrowRight") keys.right = false;
+  });
+
+  // =========================================================================
+  // 15. RUN LIFECYCLE (Instant 0-Latency Start / Restart)
+  // =========================================================================
+  function clearPools() {
+    for (let i = 0; i < MAX_ENEMIES; i++) enemies[i].active = false;
+    for (let i = 0; i < MAX_PROJS; i++) projs[i].active = false;
+    for (let i = 0; i < MAX_GEMS; i++) gems[i].active = false;
+    for (let i = 0; i < MAX_PARTICLES; i++) particles[i].active = false;
+    for (let i = 0; i < MAX_DMGS; i++) dmgNums[i].active = false;
+    for (let i = 0; i < MAX_LIGHTNING; i++) lightnings[i].active = false;
+    for (let i = 0; i < MAX_OILS; i++) oils[i].active = false;
+    activeEnemyCount = 0;
+    activeBossIdx = -1;
+  }
+
+  function startRun() {
+    AudioSFX.unlock();
+    clearPools();
+
+    runTime = 0;
+    endlessMode = false;
+    victoryTriggered = false;
+    hitstop = 0;
+    trauma = 0;
+    score = 0;
+    kills = 0;
+    waveStage = 0;
+    spawnTimer = 0.25;
+    ring45Done = false;
+    boss60Done = false;
+    ring95Done = false;
+    boss120Done = false;
+    nextEndlessBoss = 180;
+
+    hero.x = 0; hero.y = 24;
+    hero.vx = 0; hero.vy = 0;
+    hero.facing = 1; hero.walkPhase = 0;
+    hero.hp = 100; hero.maxHp = 100;
+    hero.invuln = 0; hero.hurtFlash = 0; hero.panSwing = 0;
+    hero.xp = 0; hero.xpNext = 28; hero.level = 1;
+    hero.weapons = { skewer: 1, garlic: 0, lightning: 0, oil: 0, magnet: 0, crit: 0 };
+    hero.skewerCd = 0.15;
+    hero.lightningCd = 0.4;
+    hero.oilCd = 0.6;
+    hero.garlicAngle = 0;
+
+    cam.x = 0; cam.y = 6;
+    joy.active = false; joy.dx = 0; joy.dy = 0;
+
+    elStartOv.classList.remove("show");
+    elEndOv.classList.remove("show");
+    elLevelOv.classList.remove("show");
+    elPauseOv.classList.remove("show");
+    elBossWrap.classList.remove("show");
+
+    gameState = "playing";
+    document.body.className = "playing";
+    updateWeaponHud();
+    syncHUD();
+
+    // Opening greeting puff & immediate first pack so action begins on second 1!
+    spawnPuffBurst(hero.x, hero.y, "#F59E0B", 10, 1.2);
+    for (let i = 0; i < 4; i++) spawnOutsideView(0, false, 0);
+    showToast("🏮 夜宵开张！坚持 2 分钟击退大胃王！", false);
+  }
+
+  function togglePause() {
+    if (gameState === "playing") {
+      gameState = "paused";
+      document.body.className = "paused";
+      joy.active = false; joy.dx = 0; joy.dy = 0;
+      elPauseOv.classList.add("show");
+    } else if (gameState === "paused") {
+      gameState = "playing";
+      document.body.className = "playing";
+      elPauseOv.classList.remove("show");
+    }
+  }
+
+  function endGame(isVictory) {
+    gameState = isVictory ? "victory" : "gameover";
+    document.body.className = "";
+    joy.active = false; joy.dx = 0; joy.dy = 0;
+
+    const finalScore = Math.floor(score);
+    const sec = Math.floor(runTime);
+
+    if (isVictory) {
+      AudioSFX.victory();
+      elEndBadge.textContent = "守摊大捷";
+      elEndBadge.className = "end-badge win";
+      elEndTitle.textContent = "今夜夜宵摊守住了！";
+      elBtnEndless.style.display = "block";
+    } else {
+      elEndBadge.textContent = "打烊收摊";
+      elEndBadge.className = "end-badge";
+      elEndTitle.textContent = sec >= 60 ? "虽败犹荣 · 战至深夜" : "夜宵摊被吃光啦";
+      elBtnEndless.style.display = "none";
+    }
+
+    elEndScore.textContent = finalScore.toLocaleString();
+    elEndTime.textContent = fmtTime(sec);
+    elEndKills.textContent = String(kills);
+    elEndLv.textContent = "LV " + hero.level;
+
+    // Local personal best check
+    let localBest = 0;
+    try { localBest = Number(localStorage.getItem("g3_best_score") || "0"); } catch {}
+    const isNewBest = finalScore > localBest;
+    if (isNewBest) {
+      try {
+        localStorage.setItem("g3_best_score", String(finalScore));
+        localStorage.setItem("g3_best_meta", JSON.stringify({ score: finalScore, time: sec, kills, level: hero.level, win: isVictory }));
+      } catch {}
+    }
+    elEndNewRec.classList.toggle("show", isNewBest && finalScore > 0);
+    elEndOv.classList.add("show");
+
+    saveAndRefreshLeaderboard(finalScore, sec, kills, hero.level, isVictory);
+  }
+
+  // =========================================================================
+  // 16. LIVE SOCIAL LEADERBOARD (miu.js with graceful offline fallback)
+  // =========================================================================
+  const LB_TABLE = "scores";
+  let lastSavedRow = null;
+
+  function syncNickInputs(val) {
+    if (elNickStart.value !== val) elNickStart.value = val;
+    if (elNickEnd.value !== val) elNickEnd.value = val;
+  }
+
+  function handleNickChange(val) {
+    const clean = val.trim().slice(0, 16);
+    syncNickInputs(clean);
+    try {
+      if (clean) localStorage.setItem("g3_nick", clean);
+      else localStorage.removeItem("g3_nick");
+    } catch {}
+    if (window.miu && typeof window.miu.setName === "function") {
+      // Synchronous call — never .catch()!
+      window.miu.setName(clean);
+    }
+    // If we already saved a personal best row, update its name cleanly
+    if (window.miu && lastSavedRow) {
+      window.miu.db.set(LB_TABLE, lastSavedRow).then(loadLeaderboard).catch(() => {});
+    }
+  }
+
+  elNickStart.addEventListener("change", () => handleNickChange(elNickStart.value));
+  elNickEnd.addEventListener("change", () => handleNickChange(elNickEnd.value));
+
+  function renderLeaderboardList(ol, rows, offlineMsg) {
+    ol.innerHTML = "";
+    if (!rows || rows.length === 0) {
+      ol.classList.add("single");
+      const li = document.createElement("li");
+      li.className = "lb-empty";
+      li.textContent = offlineMsg || "还没人守摊，快拿下榜一！";
+      ol.appendChild(li);
+      return;
+    }
+    ol.classList.toggle("single", rows.length <= 2);
+    rows.slice(0, 8).forEach((r, idx) => {
+      const li = document.createElement("li");
+      li.className = "lb-row" + (r.mine ? " mine" : "");
+
+      const rank = document.createElement("span");
+      rank.className = "lb-rank";
+      rank.textContent = String(idx + 1);
+
+      const nm = document.createElement("span");
+      nm.className = "lb-name";
+      nm.textContent = (r.miu ? "Miu" : (r.name || "匿名摊主")) + (r.mine ? "·你" : "");
+
+      const meta = document.createElement("span");
+      meta.className = "lb-meta";
+      const d = r.data || {};
+      meta.textContent = fmtTime(d.time || 0);
+
+      const sc = document.createElement("span");
+      sc.className = "lb-score";
+      sc.textContent = Number(d.score || 0).toLocaleString();
+
+      li.append(rank, nm, meta, sc);
+      ol.appendChild(li);
+    });
+  }
+
+  function showOfflineLeaderboard() {
+    let best = null;
+    try { best = JSON.parse(localStorage.getItem("g3_best_meta") || "null"); } catch {}
+    let nick = "";
+    try { nick = localStorage.getItem("g3_nick") || ""; } catch {}
+    if (best && best.score > 0) {
+      const rows = [{ name: nick || "本机最高", mine: true, data: best }];
+      renderLeaderboardList(elLbStart, rows);
+      renderLeaderboardList(elLbEnd, rows);
+    } else {
+      renderLeaderboardList(elLbStart, [], "本地试玩模式 · 分享链接开启在线榜");
+      renderLeaderboardList(elLbEnd, [], "本地试玩模式 · 分享链接开启在线榜");
+    }
+  }
+
+  async function loadLeaderboard() {
+    if (!window.miu || !window.miu.db) {
+      showOfflineLeaderboard();
+      return;
+    }
+    try {
+      const rows = await window.miu.db.list(LB_TABLE, { sort: "-score", limit: 8 });
+      renderLeaderboardList(elLbStart, rows);
+      renderLeaderboardList(elLbEnd, rows);
+    } catch {
+      showOfflineLeaderboard();
+    }
+  }
+
+  async function saveAndRefreshLeaderboard(finalScore, sec, runKills, lv, isWin) {
+    if (!window.miu || !window.miu.db) {
+      elSaveStatus.textContent = "已保存本机最佳成绩";
+      showOfflineLeaderboard();
+      return;
+    }
+    elSaveStatus.textContent = "正在同步排行榜…";
+    try {
+      const existing = await window.miu.db.mine(LB_TABLE);
+      const prevBest = existing && existing.data ? Number(existing.data.score || 0) : 0;
+      const payload = { score: finalScore, time: sec, kills: runKills, level: lv, win: !!isWin };
+
+      if (!existing || finalScore >= prevBest) {
+        await window.miu.db.set(LB_TABLE, payload);
+        lastSavedRow = payload;
+        elSaveStatus.textContent = finalScore > prevBest ? "✨ 新纪录已登上守摊榜！" : "成绩已同步至守摊榜";
+        // Notify Miu on victory or strong score
+        if (isWin || finalScore >= 1500) {
+          window.miu.send(payload, {
+            text: `《夜宵摊保卫战》${isWin ? "通关" : "结算"} ${finalScore} 分（坚持 ${fmtTime(sec)}，击退 ${runKills}）`
+          }).catch(() => {});
+        }
+      } else {
+        lastSavedRow = existing.data;
+        elSaveStatus.textContent = `历史最佳 ${prevBest.toLocaleString()} 分保持在榜`;
+      }
+      await loadLeaderboard();
+    } catch (err) {
+      const code = err && err.code;
+      elSaveStatus.textContent = code === "rate_limited" ? "提交太快，稍后再试" : "离线保存本机成绩";
+      showOfflineLeaderboard();
+    }
+  }
+
+  // Initialize name + leaderboard on load
+  (function initSocial() {
+    let savedNick = "";
+    try { savedNick = localStorage.getItem("g3_nick") || ""; } catch {}
+    if (savedNick) syncNickInputs(savedNick);
+
+    if (window.miu && typeof window.miu.me === "function") {
+      window.miu.me().then((m) => {
+        if (m && m.name) syncNickInputs(m.name);
+        else if (savedNick) window.miu.setName(savedNick);
+      }).catch(() => {});
+    }
+    loadLeaderboard();
+  })();
+
+  // =========================================================================
+  // 17. BUTTON WIRING
+  // =========================================================================
+  elBtnStart.addEventListener("click", startRun);
+  elBtnRestart.addEventListener("click", startRun);
+  elBtnPauseRestart.addEventListener("click", startRun);
+  elBtnPause.addEventListener("click", togglePause);
+  elBtnResume.addEventListener("click", togglePause);
+
+  elBtnEndless.addEventListener("click", () => {
+    endlessMode = true;
+    hero.hp = hero.maxHp;
+    elEndOv.classList.remove("show");
+    gameState = "playing";
+    document.body.className = "playing";
+    showToast("🔥 无尽加班开启！挑战极限高分！", false);
+  });
+
+  elBtnMute.addEventListener("click", () => {
+    const next = !AudioSFX.isMuted();
+    AudioSFX.setMuted(next);
+    elBtnMute.classList.toggle("muted", next);
+    elIcoOn.style.display = next ? "none" : "block";
+    elIcoOff.style.display = next ? "block" : "none";
+  });
+
+  // =========================================================================
+  // 18. MAIN 60FPS LOOP (Live Animated World from Frame 1!)
+  // =========================================================================
+  let lastNow = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - lastNow) / 1000, 0.05);
+    lastNow = now;
+    updateSim(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  // Seed initial subtle warm steam wisps on frame 1 so even immediate screenshots look alive!
+  for (let i = 0; i < 6; i++) {
+    spawnParticle(3, -18 + Math.random() * 36, -104 - Math.random() * 24, (Math.random() - 0.5) * 10, -20, 7 + Math.random() * 5, 1.4, "rgba(253,230,138,0.26)");
+  }
+  // Seed a couple decorative atmospheric background enemies lurking far off on title screen?
+  // Better: keep hero clean in front of their warm glowing ramen stall on title screen with crisp live steam & swaying lanterns!
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

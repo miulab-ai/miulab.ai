@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Attention: How Models Read Context</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --subtle: #F7F7F8;
+    --ink: #111113;
+    --ink-2: #4A4A52;
+    --muted: #7C7C86;
+    --line: #E6E6EA;
+    --q: #1D4ED8;
+    --k: #B45309;
+    --v: #047857;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { overflow-x: clip; background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.8 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  .article {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 56px 24px 88px;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Clean Editorial Header */
+  header {
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 {
+    margin: 0 0 12px;
+    font-family: var(--serif);
+    font-size: clamp(28px, 4.2vw, 38px);
+    font-weight: 600;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+  }
+  header p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink-2);
+    max-width: 42em;
+  }
+
+  /* Inline Glossary Term */
+  .term {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    border-bottom: 1.5px dotted #9A9AA6;
+    cursor: help;
+  }
+  .term:hover, .term:focus-visible {
+    color: var(--q);
+    border-bottom-color: var(--q);
+    outline: none;
+  }
+
+  /* Section Spine */
+  section {
+    padding: 44px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  section:last-of-type { border-bottom: 0; padding-bottom: 12px; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+  .lead {
+    margin: 0 0 24px;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+
+  /* Interactive Stage — Pure Flat Surface, Zero Card Nesting */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 8px 0 10px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.on {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom-color: var(--ink);
+  }
+
+  .arc-stage {
+    position: relative;
+    padding: 8px 0 6px;
+  }
+  #arc-svg {
+    display: block;
+    width: 100%;
+    height: 128px;
+    overflow: visible;
+  }
+  .tokens {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .tok {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 10px 2px 8px;
+    text-align: center;
+    cursor: pointer;
+    font: inherit;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .tok:hover { border-color: #9CA3AF; }
+  .tok-w {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .tok-p {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.1;
+  }
+  .tok.is-q {
+    background: var(--q);
+    border-color: var(--q);
+    color: #FFFFFF;
+  }
+  .tok.is-q .tok-p { color: rgba(255,255,255,.85); }
+  .tok.is-masked {
+    opacity: 0.34;
+    border-style: dashed;
+  }
+
+  /* Minimal Control Strip Below Sentence */
+  .ctrl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .ctrl-label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .seg-flat {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .seg-flat button {
+    appearance: none;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 12px;
+    min-height: 36px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg-flat button:last-child { border-right: 0; }
+  .seg-flat button.on {
+    background: var(--ink);
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+  .tau-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tau-wrap input[type=range] {
+    width: 120px;
+    accent-color: var(--q);
+    margin: 0;
+  }
+  .tau-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+    min-width: 60px;
+  }
+  .mask-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .mask-chk input { width: 15px; height: 15px; accent-color: var(--ink); margin: 0; }
+
+  .stage-caption {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .stage-caption b { color: var(--ink); }
+
+  /* Q/K/V Intuition — Crisp 3-Row Definition List + Collapsible Math */
+  .qkv-list {
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .qkv-list li {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .qkv-tag {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .qkv-tag.q { color: var(--q); }
+  .qkv-tag.k { color: var(--k); }
+  .qkv-tag.v { color: var(--v); }
+  .qkv-text {
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  .qkv-text b { color: var(--ink); }
+
+  .formula {
+    padding: 18px 20px;
+    background: var(--subtle);
+    border-left: 3px solid var(--ink);
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--ink);
+    overflow-x: auto;
+    margin: 0 0 18px;
+  }
+  .formula .cq { color: var(--q); font-weight: 700; }
+  .formula .ck { color: var(--k); font-weight: 700; }
+  .formula .cv { color: var(--v); font-weight: 700; }
+
+  details.math-drawer {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  details.math-drawer summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--q);
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  details.math-drawer summary::-webkit-details-marker { display: none; }
+  details.math-drawer summary::before { content: "▸"; font-size: 13px; }
+  details.math-drawer[open] summary::before { content: "▾"; }
+  .math-table-wrap {
+    margin-top: 14px;
+    overflow-x: auto;
+  }
+  table.math {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 520px;
+  }
+  table.math th, table.math td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  table.math th {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  table.math td.mono { font-family: var(--mono); font-size: 13px; }
+
+  /* Paper Benchmark Chart — Single Crisp Evidence Plot */
+  .bench-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .bench-foot {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bench-foot a {
+    color: var(--q);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .bench-foot a:hover { border-bottom-color: var(--q); }
+
+  /* Floating Glossary Tooltip */
+  .gloss-pop {
+    position: fixed;
+    z-index: 100;
+    max-width: 300px;
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 12px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.6;
+    box-shadow: 0 10px 28px rgba(0,0,0,.22);
+    display: none;
+  }
+  .gloss-pop b { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  @media (max-width: 680px) {
+    .article { padding: 32px 16px 64px; }
+    .tokens { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    #arc-svg { height: 96px; }
+    .qkv-list li { grid-template-columns: 1fr; gap: 4px; }
+    .ctrl-bar { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<article class="article">
+  <header>
+    <h1>Self-Attention: How Models Read Context</h1>
+    <p>The same word can mean entirely different things depending on its surroundings. Self-attention lets every <button type="button" class="term" data-term="token">token</button> look directly at every other word in the sentence and gather context weighted by relevance.</p>
+  </header>
+
+  <section>
+    <div class="tabs" id="sent-tabs" role="tablist">
+      <button type="button" class="tab-btn on" data-s="0">Animal &amp; "it"</button>
+      <button type="button" class="tab-btn" data-s="1">Apple &amp; "it"</button>
+      <button type="button" class="tab-btn" data-s="2">Bank &amp; river</button>
+    </div>
+
+    <div class="arc-stage">
+      <svg id="arc-svg" aria-label="Attention weight arc diagram"></svg>
+      <div class="tokens" id="tokens"></div>
+    </div>
+
+    <p class="stage-caption" id="stage-caption"></p>
+
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Head</span>
+        <div class="seg-flat" id="head-seg">
+          <button type="button" class="on" data-h="0">Coreference</button>
+          <button type="button" data-h="1">Syntax</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Scale τ</span>
+        <label class="tau-wrap">
+          <input type="range" id="tau-slider" min="0.25" max="2.6" step="0.05" value="1.0">
+          <span class="tau-val num" id="tau-val">τ = 1.00</span>
+        </label>
+        <label class="mask-chk">
+          <input type="checkbox" id="mask-chk">
+          <button type="button" class="term" data-term="mask">Causal mask</button>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>One attention pass takes three steps</h2>
+    <p class="lead">Picture the sentence as a row of bookshelves: the current word brings a question, checks every spine label, and copies content in proportion to how well each book matches:</p>
+
+    <ul class="qkv-list">
+      <li>
+        <span class="qkv-tag q">Query (Q)</span>
+        <span class="qkv-text"><b>What the current word is looking for</b> — "it" holds a query card asking: which earlier subject do I refer to?</span>
+      </li>
+      <li>
+        <span class="qkv-tag k">Key (K)</span>
+        <span class="qkv-text"><b>The spine label on each word</b> — "animal" is tagged as a living subject, while "street" is tagged as a place or object.</span>
+      </li>
+      <li>
+        <span class="qkv-tag v">Value (V)</span>
+        <span class="qkv-text"><b>The actual meaning a word carries</b> — higher-matching words contribute more of their value to build the new contextual representation.</span>
+      </li>
+    </ul>
+
+    <div class="formula">
+      Attention(<span class="cq">Q</span>, <span class="ck">K</span>, <span class="cv">V</span>) = <button type="button" class="term" data-term="softmax">softmax</button>( (<span class="cq">Q</span> · <span class="ck">K</span>ᵀ) / √d_k ) · <span class="cv">V</span>
+    </div>
+
+    <p class="lead" style="margin-bottom:14px">As the dimension d_k grows, <button type="button" class="term" data-term="dot">dot-product</button> magnitudes spread out and push softmax toward near-binary 0/1 spikes (like dragging τ down to 0.25 above); dividing by √d_k keeps the variance steady.</p>
+
+    <details class="math-drawer">
+      <summary>Show a worked decimal example (Query = "it", d_k = 4)</summary>
+      <div class="math-table-wrap">
+        <table class="math">
+          <thead>
+            <tr>
+              <th>Target token (Key)</th>
+              <th>Q · Kᵀ dot product</th>
+              <th>÷ √4 scaled</th>
+              <th>Softmax weight</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>animal</strong></td><td class="mono num">4.04</td><td class="mono num">2.02</td><td class="mono num"><strong>45.2%</strong></td></tr>
+            <tr><td>cross</td><td class="mono num">1.08</td><td class="mono num">0.54</td><td class="mono num">10.3%</td></tr>
+            <tr><td>street</td><td class="mono num">1.32</td><td class="mono num">0.66</td><td class="mono num">11.6%</td></tr>
+            <tr><td>it (self)</td><td class="mono num">3.40</td><td class="mono num">1.70</td><td class="mono num">32.9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2>Why the original paper dropped RNNs: higher quality, less compute</h2>
+    <p class="lead">In 2017, Google introduced the Transformer, replacing recurrence with parallel <button type="button" class="term" data-term="multihead">multi-head self-attention</button> and beating prior ensembles on WMT 2014 English-to-German translation at roughly 1/7 the compute.</p>
+
+    <svg class="bench-svg" id="bench-svg" viewBox="0 0 720 300" aria-label="WMT 2014 English-to-German BLEU vs training compute"></svg>
+
+    <div class="bench-foot">
+      <span>Source: Vaswani et al. (2017) Table 2 · WMT 2014 EN-DE (horizontal axis: training FLOPs, log scale)</span>
+      <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">Read the paper (arXiv:1706.03762) ↗</a>
+    </div>
+  </section>
+</article>
+
+<div class="gloss-pop" id="gloss-pop" role="tooltip"></div>
+<div id="miu-foot" data-save="long cards"></div>
+
+<script>
+const SENTENCES = [
+  {
+    tokens: ["The", "animal", "didn't", "cross", "the", "street", "because", "it", "was", "tired"],
+    defaultQ: 7,
+    heads: [
+      {
+        name: "Coreference",
+        note: "pulls the pronoun \"it\" toward the subject \"animal\" while using \"tired\" to disambiguate.",
+        scores: [
+          [1.5, 3.1, 0.3, 0.5, 0.2, 0.2, 0.1, 0.4, 0.1, 0.2],
+          [1.1, 1.6, 0.3, 0.6, 0.1, 0.3, 0.2, 2.8, 0.2, 2.0],
+          [0.2, 0.5, 1.4, 2.7, 0.1, 0.4, 1.2, 0.2, 0.2, 0.3],
+          [0.2, 1.8, 1.5, 1.1, 0.3, 2.6, 0.2, 0.3, 0.1, 0.2],
+          [0.2, 0.2, 0.1, 0.5, 1.4, 3.2, 0.2, 0.2, 0.1, 0.1],
+          [0.1, 0.4, 0.2, 2.8, 1.2, 1.7, 0.2, 0.5, 0.1, 0.2],
+          [0.1, 0.4, 1.6, 1.2, 0.1, 0.2, 1.1, 0.6, 0.3, 2.5],
+          [0.35, 4.15, 0.30, 0.35, 0.15, 0.95, 1.15, 1.90, 0.75, 2.85],
+          [0.1, 0.4, 0.2, 0.1, 0.1, 0.1, 0.2, 1.6, 1.2, 3.1],
+          [0.1, 2.6, 0.2, 0.2, 0.1, 0.2, 0.4, 2.9, 1.4, 1.2]
+        ]
+      },
+      {
+        name: "Syntax",
+        note: "focuses on local predicate and modifier links (\"it\" → \"tired / was\").",
+        scores: [
+          [1.2, 3.5, 0.3, 0.5, 0.1, 0.2, 0.1, 0.2, 0.1, 0.1],
+          [1.8, 1.4, 1.3, 2.7, 0.1, 0.5, 0.2, 0.5, 0.2, 1.3],
+          [0.2, 0.5, 1.2, 3.3, 0.1, 0.8, 0.3, 0.2, 0.2, 0.2],
+          [0.2, 1.2, 1.8, 1.0, 0.4, 3.3, 0.2, 0.2, 0.1, 0.2],
+          [0.1, 0.1, 0.1, 0.6, 1.2, 3.6, 0.2, 0.2, 0.1, 0.1],
+          [0.1, 0.2, 0.3, 3.1, 1.8, 1.4, 0.2, 0.2, 0.1, 0.1],
+          [0.1, 0.2, 0.6, 0.5, 0.1, 0.2, 1.2, 1.5, 0.9, 2.9],
+          [0.15, 1.25, 0.20, 0.25, 0.10, 0.35, 0.85, 1.40, 2.25, 3.50],
+          [0.1, 0.2, 0.1, 0.1, 0.1, 0.1, 0.3, 1.5, 1.1, 3.6],
+          [0.1, 0.8, 0.2, 0.2, 0.1, 0.1, 0.7, 2.1, 2.9, 1.3]
+        ]
+      }
+    ]
+  },
+  {
+    tokens: ["Apple", "shipped", "a", "new", "phone", "but", "users", "found", "it", "pricey"],
+    defaultQ: 8,
+    heads: [
+      {
+        name: "Coreference",
+        note: "locks \"it\" onto \"phone\" while tying \"Apple\" to \"shipped / phone\" to rule out the fruit.",
+        scores: [
+          [1.6, 2.9, 0.2, 1.2, 2.8, 0.1, 0.2, 0.2, 0.6, 0.3],
+          [2.7, 1.2, 0.2, 1.1, 2.6, 0.1, 0.2, 0.3, 0.3, 0.2],
+          [0.3, 0.4, 1.2, 2.3, 3.1, 0.1, 0.1, 0.1, 0.2, 0.1],
+          [0.6, 0.8, 0.6, 1.2, 3.2, 0.1, 0.1, 0.1, 0.5, 0.4],
+          [1.9, 1.4, 0.3, 2.2, 1.5, 0.1, 0.2, 0.2, 2.7, 1.6],
+          [0.2, 0.4, 0.1, 0.2, 1.1, 1.5, 1.6, 0.8, 0.3, 0.5],
+          [0.2, 0.2, 0.1, 0.1, 0.3, 0.2, 1.5, 2.9, 0.5, 0.4],
+          [0.2, 0.3, 0.1, 0.1, 0.4, 0.2, 2.5, 1.2, 1.9, 2.2],
+          [1.10, 0.35, 0.15, 2.15, 3.65, 0.15, 0.35, 0.65, 1.55, 1.85],
+          [0.6, 0.2, 0.1, 1.0, 2.5, 0.1, 0.3, 1.2, 2.4, 1.3]
+        ]
+      },
+      {
+        name: "Syntax",
+        note: "tracks predicate chains (\"found\" → \"pricey\", \"Apple\" → \"shipped\").",
+        scores: [
+          [1.4, 3.3, 0.2, 0.8, 2.1, 0.1, 0.2, 0.2, 0.3, 0.2],
+          [2.7, 1.1, 0.3, 1.3, 3.0, 0.1, 0.2, 0.2, 0.2, 0.1],
+          [0.1, 0.4, 1.0, 2.5, 3.4, 0.1, 0.1, 0.1, 0.2, 0.1],
+          [0.3, 0.6, 0.7, 1.0, 3.5, 0.1, 0.1, 0.1, 0.3, 0.3],
+          [1.1, 2.4, 0.8, 2.8, 1.3, 0.1, 0.2, 0.2, 0.8, 0.9],
+          [0.2, 0.5, 0.1, 0.2, 1.2, 1.5, 1.6, 0.9, 0.2, 0.4],
+          [0.2, 0.2, 0.1, 0.1, 0.2, 0.2, 1.3, 3.3, 0.4, 0.3],
+          [0.2, 0.2, 0.1, 0.1, 0.3, 0.2, 2.5, 1.1, 2.0, 2.9],
+          [0.45, 0.25, 0.10, 0.65, 1.35, 0.15, 0.35, 2.35, 1.25, 3.45],
+          [0.3, 0.2, 0.1, 0.5, 1.3, 0.1, 0.3, 2.6, 2.2, 1.2]
+        ]
+      }
+    ]
+  },
+  {
+    tokens: ["He", "cashed", "checks", "at", "the", "bank", "by", "the", "windy", "river"],
+    defaultQ: 5,
+    heads: [
+      {
+        name: "Coreference",
+        note: "\"bank\" attends to \"checks / cashed\" to lock in the financial sense; \"river\" focuses on \"windy / by\".",
+        scores: [
+          [1.5, 2.9, 1.9, 0.4, 0.1, 0.9, 0.1, 0.1, 0.1, 0.2],
+          [2.1, 1.3, 3.2, 0.6, 0.2, 2.5, 0.1, 0.1, 0.1, 0.2],
+          [1.3, 3.1, 1.5, 0.4, 0.2, 2.9, 0.1, 0.1, 0.1, 0.2],
+          [0.4, 1.4, 0.5, 1.1, 1.6, 3.0, 0.4, 0.2, 0.1, 0.2],
+          [0.1, 0.3, 0.2, 1.5, 1.2, 3.3, 0.3, 0.2, 0.1, 0.2],
+          [0.45, 3.25, 3.55, 0.95, 0.65, 1.65, 0.55, 0.15, 0.20, 0.50],
+          [0.1, 0.2, 0.1, 0.5, 0.3, 2.4, 1.2, 1.4, 0.8, 2.8],
+          [0.1, 0.1, 0.1, 0.2, 0.2, 0.4, 1.3, 1.2, 2.2, 3.2],
+          [0.1, 0.1, 0.1, 0.1, 0.1, 0.3, 0.5, 0.8, 1.4, 3.5],
+          [0.1, 0.1, 0.1, 0.1, 0.1, 0.7, 1.8, 1.2, 3.4, 1.6]
+        ]
+      },
+      {
+        name: "Syntax",
+        note: "separates the two prepositional phrases (\"at the bank\" / \"by the windy river\").",
+        scores: [
+          [1.3, 3.2, 1.6, 0.4, 0.1, 0.6, 0.1, 0.1, 0.1, 0.1],
+          [2.3, 1.2, 3.5, 1.1, 0.2, 1.4, 0.1, 0.1, 0.1, 0.1],
+          [0.9, 3.5, 1.4, 0.4, 0.2, 1.5, 0.1, 0.1, 0.1, 0.1],
+          [0.3, 1.8, 0.4, 1.0, 1.7, 3.2, 0.4, 0.1, 0.1, 0.1],
+          [0.1, 0.2, 0.2, 1.7, 1.1, 3.6, 0.2, 0.1, 0.1, 0.1],
+          [0.25, 1.75, 1.10, 2.65, 3.25, 1.45, 2.15, 0.25, 0.15, 0.45],
+          [0.1, 0.2, 0.1, 0.4, 0.2, 2.5, 1.1, 1.7, 0.9, 3.2],
+          [0.1, 0.1, 0.1, 0.1, 0.1, 0.3, 1.5, 1.1, 2.4, 3.5],
+          [0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.4, 1.2, 1.3, 3.6],
+          [0.1, 0.1, 0.1, 0.1, 0.1, 0.5, 2.1, 1.9, 3.4, 1.3]
+        ]
+      }
+    ]
+  }
+];
+
+const GLOSSARY = {
+  token: ["Token", "The smallest text unit a model reads. In English, a token is usually a whole word or a common subword piece."],
+  softmax: ["Softmax", "Turns any list of raw scores into non-negative weights that sum to 100%, amplifying the highest-scoring items."],
+  dot: ["Dot Product", "Multiplies matching entries of two vectors and sums them up to measure how closely their directions align in semantic space."],
+  multihead: ["Multi-Head Attention", "Runs several independent Q/K/V attention heads in parallel so each head can specialize in coreference, syntax, or local phrasing."],
+  mask: ["Causal Mask", "Used by autoregressive models like GPT to zero out weights on future tokens to the right so the model cannot peek ahead."]
+};
+
+const st = { s: 0, h: 0, q: SENTENCES[0].defaultQ, tau: 1.0, mask: false };
+
+function softmaxRow(raw, tau, qIdx, mask) {
+  const vals = raw.map((v, i) => (mask && i > qIdx) ? -Infinity : v / tau);
+  const mx = Math.max(...vals.filter(Number.isFinite));
+  const exps = vals.map(v => Number.isFinite(v) ? Math.exp(v - mx) : 0);
+  const sum = exps.reduce((a, b) => a + b, 0) || 1;
+  return exps.map(e => e / sum);
+}
+
+function renderLab() {
+  const sent = SENTENCES[st.s];
+  const head = sent.heads[st.h];
+  const weights = softmaxRow(head.scores[st.q], st.tau, st.q, st.mask);
+  const box = document.getElementById("tokens");
+  box.textContent = "";
+
+  sent.tokens.forEach((w, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const masked = st.mask && i > st.q;
+    btn.className = "tok" + (i === st.q ? " is-q" : "") + (masked ? " is-masked" : "");
+    if (i !== st.q && !masked) {
+      const alpha = Math.min(0.42, weights[i] * 0.72);
+      if (alpha > 0.04) {
+        btn.style.background = `rgba(180, 83, 9, ${alpha.toFixed(3)})`;
+        btn.style.borderColor = `rgba(180, 83, 9, ${Math.min(0.85, alpha * 1.9).toFixed(3)})`;
+      }
+    }
+    const sw = document.createElement("span"); sw.className = "tok-w"; sw.textContent = w;
+    const sp = document.createElement("span"); sp.className = "tok-p num";
+    sp.textContent = masked ? "—" : Math.round(weights[i] * 100) + "%";
+    btn.append(sw, sp);
+    btn.addEventListener("click", () => { st.q = i; renderLab(); });
+    box.appendChild(btn);
+  });
+
+  // Top attended partner summary (1 crisp line)
+  const ranked = weights
+    .map((w, i) => ({ w, i, t: sent.tokens[i] }))
+    .filter(x => x.i !== st.q && x.w > 0.02)
+    .sort((a, b) => b.w - a.w)
+    .slice(0, 3);
+  const cap = document.getElementById("stage-caption");
+  cap.textContent = "";
+  const b1 = document.createElement("b");
+  b1.textContent = `"${sent.tokens[st.q]}"`;
+  if (ranked.length) {
+    cap.append(b1, " attends most to ");
+    ranked.forEach((r, idx) => {
+      const b = document.createElement("b");
+      b.textContent = `"${r.t}" (${Math.round(r.w * 100)}%)`;
+      cap.append(idx ? ", " : "", b);
+    });
+  } else {
+    cap.append(b1, " attends only to itself (future tokens masked)");
+  }
+  cap.append(" — " + head.note);
+
+  document.getElementById("tau-val").textContent = "τ = " + st.tau.toFixed(2);
+  requestAnimationFrame(() => drawArcs(weights));
+}
+
+function drawArcs(weights) {
+  const svg = document.getElementById("arc-svg");
+  const btns = Array.from(document.querySelectorAll("#tokens .tok"));
+  if (!btns.length) return;
+  const sRect = svg.getBoundingClientRect();
+  const w = Math.max(260, Math.round(sRect.width));
+  const h = Math.round(sRect.height) || 120;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.textContent = "";
+
+  const ns = "http://www.w3.org/2000/svg";
+  const xs = btns.map(b => {
+    const r = b.getBoundingClientRect();
+    return r.left - sRect.left + r.width / 2;
+  });
+  const qx = xs[st.q];
+
+  weights.forEach((wt, i) => {
+    if (i === st.q || wt < 0.03) return;
+    const kx = xs[i];
+    const dist = Math.abs(kx - qx);
+    const lift = Math.min(h - 18, Math.max(24, dist * 0.26 + wt * 46));
+    const midX = (qx + kx) / 2;
+    const ctrlY = h - lift;
+
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", `M ${qx.toFixed(1)} ${h} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${kx.toFixed(1)} ${h}`);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", wt > 0.25 ? "#1D4ED8" : "#B45309");
+    path.setAttribute("stroke-width", (1.2 + wt * 6.5).toFixed(2));
+    path.setAttribute("stroke-opacity", Math.min(0.92, 0.18 + wt * 1.15).toFixed(2));
+    path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(path);
+
+    if (wt >= 0.14) {
+      const peakY = h - lift * 0.52;
+      const lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", midX.toFixed(1));
+      lbl.setAttribute("y", Math.max(14, peakY - 4).toFixed(1));
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("font-size", "13");
+      lbl.setAttribute("font-weight", "600");
+      lbl.setAttribute("fill", wt > 0.25 ? "#1D4ED8" : "#92400E");
+      lbl.textContent = Math.round(wt * 100) + "%";
+      svg.appendChild(lbl);
+    }
+  });
+}
+
+/* Paper Benchmark Plot (Vaswani et al. 2017, Table 2) */
+function drawBench() {
+  const svg = document.getElementById("bench-svg");
+  const ns = "http://www.w3.org/2000/svg";
+  svg.textContent = "";
+  const pts = [
+    { name: "Transformer Base", flops: 3.3e18, bleu: 27.3, hi: true, dx: 10, dy: -8 },
+    { name: "Transformer Big",  flops: 2.3e19, bleu: 28.4, hi: true, dx: 10, dy: -6 },
+    { name: "ConvS2S",          flops: 9.6e18, bleu: 25.16, hi: false, dx: 10, dy: 5 },
+    { name: "MoE",              flops: 2.0e19, bleu: 26.03, hi: false, dx: 10, dy: 4 },
+    { name: "GNMT+RL",          flops: 2.3e19, bleu: 24.6, hi: false, dx: 10, dy: 5 },
+    { name: "ConvS2S Ensemble", flops: 7.7e19, bleu: 26.36, hi: false, dx: -10, dy: -10, anchor: "end" },
+    { name: "GNMT+RL Ensemble", flops: 1.8e20, bleu: 26.30, hi: false, dx: -10, dy: 18, anchor: "end" }
+  ];
+  const pad = { l: 56, r: 28, t: 24, b: 44 };
+  const W = 720, H = 300;
+  const minX = Math.log10(2e18), maxX = Math.log10(3e20);
+  const minY = 23.5, maxY = 29.2;
+  const sx = f => pad.l + ((Math.log10(f) - minX) / (maxX - minX)) * (W - pad.l - pad.r);
+  const sy = b => H - pad.b - ((b - minY) / (maxY - minY)) * (H - pad.t - pad.b);
+
+  const el = (tag, attrs, text) => {
+    const e = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e);
+  };
+
+  // Grid Y
+  [24, 25, 26, 27, 28, 29].forEach(v => {
+    const y = sy(v);
+    el("line", { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: "#ECECF0" });
+    el("text", { x: pad.l - 10, y: y + 4, "text-anchor": "end", "font-size": 13, fill: "#7C7C86" }, String(v));
+  });
+  // Grid X
+  [[3e18, "3×10¹⁸"], [1e19, "10¹⁹"], [3e19, "3×10¹⁹"], [1e20, "10²⁰"]].forEach(([f, lbl]) => {
+    const x = sx(f);
+    el("line", { x1: x, x2: x, y1: pad.t, y2: H - pad.b, stroke: "#F2F2F5" });
+    el("text", { x, y: H - pad.b + 20, "text-anchor": "middle", "font-size": 13, fill: "#7C7C86" }, lbl);
+  });
+  el("text", { x: pad.l, y: 14, "font-size": 13, fill: "#7C7C86" }, "BLEU ↑");
+  el("text", { x: W - pad.r, y: H - 4, "text-anchor": "end", "font-size": 13, fill: "#7C7C86" }, "Training compute (FLOPs, further left = cheaper) →");
+
+  // Points
+  pts.forEach(p => {
+    const cx = sx(p.flops), cy = sy(p.bleu);
+    el("circle", { cx, cy, r: p.hi ? 6.5 : 5, fill: p.hi ? "#1D4ED8" : "#9CA3AF" });
+    el("text", {
+      x: cx + p.dx,
+      y: cy + p.dy,
+      "text-anchor": p.anchor || "start",
+      "font-size": 13,
+      "font-weight": p.hi ? "700" : "400",
+      fill: p.hi ? "#111113" : "#52525B"
+    }, `${p.name} (${p.bleu})`);
+  });
+}
+
+/* Events */
+document.querySelectorAll("#sent-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    st.s = parseInt(btn.dataset.s, 10);
+    st.q = SENTENCES[st.s].defaultQ;
+    document.querySelectorAll("#sent-tabs button").forEach(b => b.classList.toggle("on", b === btn));
+    renderLab();
+  });
+});
+
+document.querySelectorAll("#head-seg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    st.h = parseInt(btn.dataset.h, 10);
+    document.querySelectorAll("#head-seg button").forEach(b => b.classList.toggle("on", b === btn));
+    renderLab();
+  });
+});
+
+document.getElementById("tau-slider").addEventListener("input", e => {
+  st.tau = parseFloat(e.target.value);
+  renderLab();
+});
+
+document.getElementById("mask-chk").addEventListener("change", e => {
+  st.mask = e.target.checked;
+  renderLab();
+});
+
+window.addEventListener("resize", () => {
+  const sent = SENTENCES[st.s];
+  drawArcs(softmaxRow(sent.heads[st.h].scores[st.q], st.tau, st.q, st.mask));
+});
+
+/* Inline Glossary Popover */
+const pop = document.getElementById("gloss-pop");
+function showGloss(btn) {
+  const g = GLOSSARY[btn.dataset.term];
+  if (!g) return;
+  pop.textContent = "";
+  const b = document.createElement("b"); b.textContent = g[0];
+  const s = document.createElement("span"); s.textContent = g[1];
+  pop.append(b, s);
+  pop.style.display = "block";
+  const r = btn.getBoundingClientRect();
+  const left = Math.min(Math.max(12, r.left), window.innerWidth - pop.offsetWidth - 12);
+  const top = r.bottom + 8 + pop.offsetHeight < window.innerHeight ? r.bottom + 8 : Math.max(12, r.top - pop.offsetHeight - 8);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+document.querySelectorAll(".term").forEach(btn => {
+  btn.addEventListener("mouseenter", () => showGloss(btn));
+  btn.addEventListener("click", (e) => { e.stopPropagation(); showGloss(btn); });
+  btn.addEventListener("mouseleave", () => { pop.style.display = "none"; });
+});
+document.addEventListener("click", () => { pop.style.display = "none"; });
+
+renderLab();
+drawBench();
+</script>
+</body>
+</html>

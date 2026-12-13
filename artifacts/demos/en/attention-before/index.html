@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transformer Self-Attention Interactive Visual Explainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #F4F2EC;
+      --border: #E6E2D8;
+      --border-strong: #D3CEC2;
+
+      --ink: #18191C;
+      --ink-secondary: #4B505C;
+      --ink-muted: #7C818E;
+
+      /* Semantic Q / K / V palette — consistent across every diagram */
+      --q: #2563EB;
+      --q-dark: #1D4ED8;
+      --q-soft: #EFF6FF;
+      --q-border: #BFDBFE;
+
+      --k: #D97706;
+      --k-dark: #B45309;
+      --k-soft: #FFFBEB;
+      --k-border: #FDE68A;
+
+      --v: #059669;
+      --v-dark: #047857;
+      --v-soft: #ECFDF5;
+      --v-border: #A7F3D0;
+
+      --accent-purple: #6D28D9;
+      --warn: #DC2626;
+      --warn-soft: #FEF2F2;
+
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 1px 2px rgba(24, 25, 28, 0.04), 0 8px 24px rgba(24, 25, 28, 0.04);
+      --shadow-float: 0 10px 30px rgba(24, 25, 28, 0.14), 0 2px 6px rgba(24, 25, 28, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+      font-size: 16px;
+    }
+
+    /* Top subtle editorial bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 249, 246, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+    }
+    .topbar-brand {
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .brand-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .brand-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .topbar-nav {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topbar-nav::-webkit-scrollbar { display: none; }
+    .topbar-nav a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .topbar-nav a:hover { color: var(--q); }
+
+    /* Layout containers: Distill-style prose vs wide figure */
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 44px 20px 72px;
+    }
+    .prose {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .figure-wide {
+      max-width: 980px;
+      margin: 28px auto 40px;
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 760px;
+      margin: 0 auto 38px;
+      text-align: left;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--q);
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kicker::before {
+      content: '';
+      width: 18px;
+      height: 2px;
+      background: var(--q);
+      border-radius: 2px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4.4vw, 42px);
+      line-height: 1.24;
+      font-weight: 700;
+      margin: 0 0 14px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      margin: 0 0 22px;
+    }
+
+    /* Semantic Q/K/V Pill Legend */
+    .qkv-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+    }
+    .qkv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .qkv-pill .tag {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .pill-q { background: var(--q-soft); color: var(--q-dark); border: 1px solid var(--q-border); }
+    .pill-k { background: var(--k-soft); color: var(--k-dark); border: 1px solid var(--k-border); }
+    .pill-v { background: var(--v-soft); color: var(--v-dark); border: 1px solid var(--v-border); }
+
+    /* Section Headings */
+    section {
+      margin-top: 56px;
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(22px, 3vw, 28px);
+      line-height: 1.3;
+      margin: 0 0 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+    p {
+      margin: 0 0 14px;
+      color: var(--ink-secondary);
+    }
+    .c-q { color: var(--q-dark); font-weight: 600; }
+    .c-k { color: var(--k-dark); font-weight: 600; }
+    .c-v { color: var(--v-dark); font-weight: 600; }
+
+    /* Inline Hoverable / Tappable Glossary Term */
+    .gloss {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0 1px;
+      margin: 0;
+      font: inherit;
+      color: var(--ink);
+      font-weight: 500;
+      border-bottom: 1.5px dotted var(--ink-muted);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      border-radius: 2px;
+      display: inline;
+    }
+    .gloss:hover,
+    .gloss:focus-visible,
+    .gloss[aria-expanded="true"] {
+      color: var(--q-dark);
+      border-bottom-color: var(--q);
+      background: var(--q-soft);
+      outline: none;
+    }
+
+    /* Floating Glossary Card */
+    .glossary-popover {
+      position: fixed;
+      z-index: 100;
+      width: min(320px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      padding: 14px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .glossary-popover.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .glossary-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .glossary-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .glossary-en {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--q);
+      background: var(--q-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .glossary-body {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin: 0 0 8px;
+    }
+    .glossary-ex {
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      line-height: 1.5;
+    }
+    .glossary-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 14px;
+      line-height: 1;
+      display: none;
+    }
+    @media (hover: none) {
+      .glossary-close { display: inline-flex; align-items: center; justify-content: center; }
+    }
+
+    /* Interactive Card Shell */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #FCFBF8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .card-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       STAR COMPONENT: SELF-ATTENTION VISUALIZER
+       ============================================================ */
+    .viz-controls {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--surface);
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .control-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+      min-width: 68px;
+    }
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .seg-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+    .seg-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+    .seg-btn.head-btn.active {
+      background: var(--q);
+      border-color: var(--q);
+      color: #FFFFFF;
+    }
+
+    /* Temperature Slider Bar */
+    .temp-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .temp-slider-wrap {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .temp-val {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--q-dark);
+      background: var(--surface);
+      border: 1px solid var(--q-border);
+      padding: 3px 9px;
+      border-radius: 6px;
+      min-width: 74px;
+      text-align: center;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--q);
+      height: 6px;
+      cursor: pointer;
+    }
+    .temp-presets {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .preset-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.15s;
+    }
+    .preset-chip:hover {
+      border-color: var(--q);
+      color: var(--q-dark);
+    }
+    .temp-status {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .status-sharp { background: var(--warn-soft); color: var(--warn); }
+    .status-balanced { background: var(--v-soft); color: var(--v-dark); }
+    .status-flat { background: var(--k-soft); color: var(--k-dark); }
+
+    .mask-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .mask-toggle input { accent-color: var(--ink); cursor: pointer; }
+
+    /* Arc Stage */
+    .arc-stage {
+      padding: 18px 20px 22px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 100%);
+      position: relative;
+    }
+    .stage-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .head-insight {
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .insight-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--q);
+      flex-shrink: 0;
+    }
+    .stage-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .arc-canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .arc-inner {
+      position: relative;
+      min-width: 640px;
+    }
+    #arc-svg {
+      display: block;
+      width: 100%;
+      height: 158px;
+      overflow: visible;
+    }
+    .token-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 6px;
+      padding: 4px 6px 2px;
+    }
+    .token-btn {
+      flex: 1 1 0;
+      min-width: 52px;
+      position: relative;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 4px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      font-family: var(--sans);
+    }
+    .token-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--q-border);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+    .token-btn.is-query {
+      background: var(--q);
+      border-color: var(--q-dark);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+      transform: translateY(-2px);
+    }
+    .token-btn.is-masked {
+      opacity: 0.42;
+      background: #F3F2EE;
+      border-style: dashed;
+    }
+    .token-text {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .token-weight {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .token-btn.is-query .token-weight {
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .token-badge {
+      position: absolute;
+      top: -9px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--q-dark);
+      color: #FFFFFF;
+      letter-spacing: 0.04em;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3);
+    }
+
+    /* Bottom Split: Softmax Bars + Heatmap */
+    .viz-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 0;
+    }
+    @media (max-width: 820px) {
+      .viz-split { grid-template-columns: 1fr; }
+    }
+    .viz-pane {
+      padding: 18px 20px 20px;
+    }
+    .viz-pane + .viz-pane {
+      border-left: 1px solid var(--border);
+    }
+    @media (max-width: 820px) {
+      .viz-pane + .viz-pane {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+    .pane-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pane-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .pane-sub {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Softmax Bar List */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .bar-item {
+      display: grid;
+      grid-template-columns: 62px 1fr 56px 52px;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: background 0.12s;
+    }
+    .bar-item:hover {
+      background: var(--surface-subtle);
+    }
+    .bar-item.top-hit {
+      background: #FFFDF5;
+    }
+    .bar-tok {
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .bar-track {
+      height: 14px;
+      background: #F1EFE9;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--q), var(--k));
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-item.is-masked .bar-fill {
+      background: #CBD5E1;
+    }
+    .bar-score {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: right;
+    }
+    .bar-pct {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+    }
+    .blend-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--v-soft);
+      border: 1px solid var(--v-border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--v-dark);
+      line-height: 1.55;
+    }
+    .blend-box code {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Heatmap Matrix */
+    .heatmap-wrap {
+      overflow-x: auto;
+    }
+    .heatmap-table {
+      border-collapse: separate;
+      border-spacing: 2px;
+      width: 100%;
+      min-width: 420px;
+      table-layout: fixed;
+    }
+    .heatmap-table th {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 2px;
+      text-align: center;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .heatmap-table th.col-k {
+      color: var(--k-dark);
+    }
+    .heatmap-table th.row-q {
+      text-align: right;
+      padding-right: 6px;
+      color: var(--q-dark);
+      cursor: pointer;
+      width: 58px;
+    }
+    .heatmap-table tr.active-row th.row-q {
+      font-weight: 700;
+      color: var(--q);
+    }
+    .hm-cell {
+      height: 28px;
+      border-radius: 4px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, outline 0.1s;
+      user-select: none;
+    }
+    .hm-cell:hover {
+      outline: 2px solid var(--ink);
+      z-index: 2;
+      position: relative;
+    }
+    .heatmap-table tr.active-row .hm-cell {
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.35);
+    }
+    .hm-cell.masked-cell {
+      background: repeating-linear-gradient(
+        -45deg,
+        #F3F2EE,
+        #F3F2EE 4px,
+        #E7E4DC 4px,
+        #E7E4DC 8px
+      ) !important;
+      color: #9CA3AF !important;
+    }
+    .heatmap-legend {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      gap: 10px;
+    }
+    .grad-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .grad-strip {
+      width: 96px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #F8FAFC, #BFDBFE, #3B82F6, #1E3A8A);
+      border: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       SECTION 2: LIBRARY ANALOGY & 4D PIPELINE
+       ============================================================ */
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0 28px;
+    }
+    @media (max-width: 720px) {
+      .analogy-grid { grid-template-columns: 1fr; }
+    }
+    .analogy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .analogy-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3.5px;
+    }
+    .analogy-q::before { background: var(--q); }
+    .analogy-k::before { background: var(--k); }
+    .analogy-v::before { background: var(--v); }
+    .analogy-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .analogy-q .analogy-icon { background: var(--q-soft); color: var(--q-dark); border: 1px solid var(--q-border); }
+    .analogy-k .analogy-icon { background: var(--k-soft); color: var(--k-dark); border: 1px solid var(--k-border); }
+    .analogy-v .analogy-icon { background: var(--v-soft); color: var(--v-dark); border: 1px solid var(--v-border); }
+    .analogy-card h3 {
+      font-size: 15.5px;
+      margin-bottom: 6px;
+    }
+    .analogy-card p {
+      font-size: 13.5px;
+      line-height: 1.62;
+      margin: 0;
+    }
+
+    /* Formula Strip */
+    .formula-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      margin: 0 auto 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: clamp(13.5px, 2vw, 16px);
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .formula-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      margin: 0 3px;
+    }
+    .formula-frac .num {
+      border-bottom: 1.5px solid var(--ink);
+      padding: 0 6px 2px;
+    }
+    .formula-frac .den {
+      padding-top: 2px;
+      font-size: 0.88em;
+      color: var(--ink-secondary);
+    }
+
+    /* Interactive Stepper Pipeline */
+    .pipeline-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #FCFBF8;
+    }
+    .step-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .step-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .step-tab:hover { border-color: var(--border-strong); color: var(--ink); }
+    .step-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-tab.active .step-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      user-select: none;
+    }
+    .mode-switch input { accent-color: var(--q); cursor: pointer; }
+
+    .pipeline-body {
+      padding: 20px;
+    }
+    .pipe-query-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+    .mini-tok-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 4px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.14s;
+    }
+    .mini-tok-btn.active {
+      background: var(--q);
+      border-color: var(--q-dark);
+      color: #FFFFFF;
+    }
+
+    .vec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .vec-q { background: var(--q-soft); color: var(--q-dark); border: 1px solid var(--q-border); }
+    .vec-k { background: var(--k-soft); color: var(--k-dark); border: 1px solid var(--k-border); }
+    .vec-v { background: var(--v-soft); color: var(--v-dark); border: 1px solid var(--v-border); }
+    .vec-out { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-weight: 700; }
+
+    .pipe-step-caption {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--q);
+      border-radius: 0 8px 8px 0;
+    }
+    .pipe-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pipe-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pipe-row.highlight {
+      border-color: var(--q-border);
+      background: #FAFDFE;
+    }
+    .pipe-expr {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+    .pipe-res {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .pipe-summary {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--v-soft);
+      border: 1px solid var(--v-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--v-dark);
+    }
+
+    /* Conceptual visual flow (when numeric mode is toggled off) */
+    .concept-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .concept-flow { grid-template-columns: 1fr 1fr; }
+    }
+    .concept-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface);
+      transition: all 0.15s;
+    }
+    .concept-box.is-current {
+      border-color: var(--q);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      background: #FAFDFE;
+    }
+    .concept-box .c-step {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--q);
+      margin-bottom: 4px;
+    }
+    .concept-box h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .concept-box p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    /* ============================================================
+       SECTION 3: COMPANION CONCEPTS (MULTI-HEAD & POSITIONAL)
+       ============================================================ */
+    .companion-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 720px) {
+      .companion-grid { grid-template-columns: 1fr; }
+    }
+    .companion-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+    .companion-card p {
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .mini-svg-box {
+      background: #FCFBF8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    /* ============================================================
+       SECTION 4: PAPER BENCHMARK CHART (VASWANI ET AL. 2017)
+       ============================================================ */
+    .bench-body {
+      padding: 18px 20px 16px;
+    }
+    .bench-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    #bench-svg {
+      display: block;
+      width: 100%;
+      min-width: 580px;
+      height: auto;
+    }
+    .bench-tooltip {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bench-citation {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: #FCFBF8;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bench-citation a {
+      color: var(--q-dark);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid var(--q-border);
+    }
+    .bench-citation a:hover {
+      border-bottom-color: var(--q);
+    }
+
+    /* Glossary quick index */
+    .glossary-index {
+      margin-top: 48px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .glossary-index-head {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .glossary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .glossary-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .glossary-pill-btn:hover {
+      border-color: var(--q);
+      background: var(--q-soft);
+      color: var(--q-dark);
+    }
+
+    /* Colophon / Footer */
+    .colophon {
+      max-width: 720px;
+      margin: 44px auto 0;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Editorial Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <span class="brand-dots" aria-hidden="true">
+          <span style="background: var(--q)"></span>
+          <span style="background: var(--k)"></span>
+          <span style="background: var(--v)"></span>
+        </span>
+        Self-Attention Interactive Explainer
+      </div>
+      <nav class="topbar-nav" aria-label="Section navigation">
+        <a href="#visualizer">① Visualizer</a>
+        <a href="#qkv-pipeline">② Q/K/V &amp; 4-Step Math</a>
+        <a href="#companions">③ Multi-Head &amp; Position</a>
+        <a href="#benchmark">④ Paper Benchmark</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="kicker">Interactive Paper Explainer · Vaswani et al., 2017</div>
+      <h1>Self-Attention:<br />How Models Read Context</h1>
+      <p class="hero-sub">
+        The same word in a sentence can mean completely different things depending on context. Self-attention lets every
+        <button type="button" class="gloss" data-term="token">Token</button>
+        look directly at every other word and dynamically gather relevant context — the core mechanism powering modern large language models.
+      </p>
+
+      <div class="qkv-legend" aria-label="Consistent color legend">
+        <span class="qkv-pill pill-q"><span class="tag">Q</span> Query · What the current token seeks</span>
+        <span class="qkv-pill pill-k"><span class="tag">K</span> Key · Each token's index label</span>
+        <span class="qkv-pill pill-v"><span class="tag">V</span> Value · The meaning it carries</span>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SECTION 1: INTERACTIVE MECHANISM VISUALIZER (STAR)
+         ============================================================ -->
+    <section id="visualizer">
+      <div class="prose">
+        <div class="section-num">PART 01 · INTERACTIVE MECHANISM</div>
+        <h2>Probe Self-Attention Hands-On: Watch Disambiguation Happen</h2>
+        <p>
+          Click any word in the sentence below to set it as the active <span class="c-q">Query (Q)</span> and see which <span class="c-k">Keys (K)</span> it attends to. Switch between
+          <button type="button" class="gloss" data-term="multihead">Multi-Head</button> perspectives, or drag the scaling factor <code>τ</code> to watch the
+          <button type="button" class="gloss" data-term="softmax">Softmax</button>
+          distribution shift between overly sharp spikes and washed-out uniformity.
+        </p>
+      </div>
+
+      <div class="figure-wide card" aria-label="Interactive Self-Attention Visualizer">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-kicker">Interactive Self-Attention Lab</span>
+            <span class="card-title">Live Attention Arcs, Softmax Distribution &amp; N×N Weight Matrix</span>
+          </div>
+          <label class="mask-toggle" title="Simulates decoder models like GPT by preventing tokens from attending to future positions">
+            <input type="checkbox" id="causal-mask-toggle" />
+            <span>Enable <button type="button" class="gloss" data-term="mask" onclick="event.stopPropagation()">Causal Mask</button></span>
+          </label>
+        </div>
+
+        <!-- Controls -->
+        <div class="viz-controls">
+          <div class="control-row">
+            <div class="control-group">
+              <span class="control-label">Sentence</span>
+              <div class="seg-group" id="sentence-tabs" role="tablist" aria-label="Choose an ambiguous sentence"></div>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-group">
+              <span class="control-label">Head</span>
+              <div class="seg-group" id="head-tabs" role="tablist" aria-label="Choose an attention head"></div>
+            </div>
+          </div>
+
+          <!-- Temperature / Scaling Slider -->
+          <div class="temp-panel">
+            <span class="control-label" style="min-width: auto;">√d_k Scaling Factor τ</span>
+            <div class="temp-slider-wrap">
+              <input type="range" id="temp-slider" min="0.2" max="3.0" step="0.05" value="1.0" aria-label="Temperature scaling factor tau" />
+              <span class="temp-val" id="temp-readout">τ = 1.00</span>
+            </div>
+            <div class="temp-presets" aria-label="Scaling presets">
+              <button type="button" class="preset-chip" data-tau="0.25">0.25 Sharp</button>
+              <button type="button" class="preset-chip" data-tau="1.0">1.00 Balanced</button>
+              <button type="button" class="preset-chip" data-tau="2.6">2.60 Flat</button>
+            </div>
+            <span class="temp-status status-balanced" id="temp-status">Entropy H = 1.62 · Balanced focus</span>
+          </div>
+        </div>
+
+        <!-- Token Arcs Stage -->
+        <div class="arc-stage">
+          <div class="stage-meta">
+            <div class="head-insight">
+              <span class="insight-dot" aria-hidden="true"></span>
+              <span id="head-insight-text"></span>
+            </div>
+            <span class="stage-hint" id="sentence-hint">Click any token to switch Query (Q)</span>
+          </div>
+
+          <div class="arc-canvas-wrap">
+            <div class="arc-inner" id="arc-inner">
+              <svg id="arc-svg" aria-label="Attention weight arc diagram"></svg>
+              <div class="token-row" id="token-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split Bottom: Softmax Distribution + Heatmap -->
+        <div class="viz-split">
+          <div class="viz-pane">
+            <div class="pane-head">
+              <span class="pane-title" id="dist-title">Softmax Weight Distribution</span>
+              <span class="pane-sub">score / τ → softmax</span>
+            </div>
+            <div class="bar-list" id="bar-list"></div>
+            <div class="blend-box" id="blend-summary"></div>
+          </div>
+
+          <div class="viz-pane">
+            <div class="pane-head">
+              <span class="pane-title">Full Attention Heatmap (Row = Q, Col = K)</span>
+              <span class="pane-sub">Click any row to switch Q</span>
+            </div>
+            <div class="heatmap-wrap">
+              <table class="heatmap-table" id="heatmap-table" aria-label="Attention weight matrix"></table>
+            </div>
+            <div class="heatmap-legend">
+              <span id="heatmap-hover-info">Hover any cell for exact weight</span>
+              <span class="grad-bar">
+                <span>0%</span>
+                <span class="grad-strip" aria-hidden="true"></span>
+                <span>100%</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>
+          <strong>Why divide by <code>√d_k</code>?</strong> Try dragging the slider to <code>τ = 0.25</code>: as vector dimension grows and
+          <button type="button" class="gloss" data-term="dotproduct">Dot Product</button>
+          values spread wider, Softmax collapses into near-binary 0/1 spikes — gradients vanish during backpropagation and learning stalls. Conversely, at <code>τ = 2.60</code>, weights flatten uniformly across all tokens and key semantics wash out. Dividing by <code>√d_k</code> keeps dot-product variance near 1.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: Q/K/V LIBRARY ANALOGY + 4D PIPELINE
+         ============================================================ -->
+    <section id="qkv-pipeline">
+      <div class="prose">
+        <div class="section-num">PART 02 · Q / K / V INTUITION &amp; MATH</div>
+        <h2>What Are Q, K, and V? A Three-Step Library Lookup</h2>
+        <p>
+          Each token entering a self-attention layer passes through three learned linear projections to produce its own <span class="c-q">Q</span>, <span class="c-k">K</span>, and <span class="c-v">V</span> vectors. Think of it like looking up references in a library:
+        </p>
+
+        <div class="analogy-grid">
+          <div class="analogy-card analogy-q">
+            <div class="analogy-icon">Q</div>
+            <h3>Query · Your Question Card</h3>
+            <p>When reading "it", you hold up a question card: <em>"Who couldn't keep going? Which living subject do I refer to?"</em></p>
+          </div>
+          <div class="analogy-card analogy-k">
+            <div class="analogy-icon">K</div>
+            <h3>Key · Spine Labels on Books</h3>
+            <p>Every word wears an index label on its spine: "animal" is tagged <em>living / subject</em>, while "street" is tagged <em>place / object</em>.</p>
+          </div>
+          <div class="analogy-card analogy-v">
+            <div class="analogy-icon">V</div>
+            <h3>Value · Content Inside Each Book</h3>
+            <p>Match your question against every spine label, then copy notes from each book in proportion to its match score to form a new contextual meaning.</p>
+          </div>
+        </div>
+
+        <div class="formula-banner" aria-label="Scaled Dot-Product Attention formula">
+          <span>Attention(<span class="c-q">Q</span>, <span class="c-k">K</span>, <span class="c-v">V</span>) = softmax</span>
+          <span>(</span>
+          <span class="formula-frac">
+            <span class="num"><span class="c-q">Q</span> · <span class="c-k">K</span><sup>T</sup></span>
+            <span class="den">√d<sub>k</sub></span>
+          </span>
+          <span>) · <span class="c-v">V</span></span>
+        </div>
+      </div>
+
+      <!-- Interactive Step-by-Step 4D Pipeline -->
+      <div class="figure-wide card" aria-label="Four-step numerical computation pipeline">
+        <div class="pipeline-bar">
+          <div class="step-tabs" id="pipe-steps" role="tablist" aria-label="Select computation step">
+            <button type="button" class="step-tab active" data-step="0"><span class="step-num">1</span>Dot Product Q·Kᵀ</button>
+            <button type="button" class="step-tab" data-step="1"><span class="step-num">2</span>Scale ÷√d_k</button>
+            <button type="button" class="step-tab" data-step="2"><span class="step-num">3</span>Softmax</button>
+            <button type="button" class="step-tab" data-step="3"><span class="step-num">4</span>Weighted Sum ×V</button>
+          </div>
+          <label class="mode-switch">
+            <input type="checkbox" id="numeric-mode-toggle" checked />
+            <span>Expand live 4D numbers (d_k = 4)</span>
+          </label>
+        </div>
+
+        <div class="pipeline-body">
+          <div class="pipe-query-row">
+            <span>Active <span class="c-q">Query (Q)</span> token:</span>
+            <div id="pipe-token-btns" style="display:inline-flex; gap:6px; flex-wrap:wrap;"></div>
+            <span id="pipe-q-vec" style="margin-left:auto;"></span>
+          </div>
+
+          <div class="pipe-step-caption" id="pipe-caption"></div>
+          <div id="pipe-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: MULTI-HEAD & POSITIONAL ENCODING (CONCISE)
+         ============================================================ -->
+    <section id="companions">
+      <div class="prose">
+        <div class="section-num">PART 03 · TWO ESSENTIAL COMPANIONS</div>
+        <h2>Two Pieces That Make Self-Attention Actually Work</h2>
+        <p>
+          A single attention pass is not enough on its own: it can only track one type of relationship at a time, and it has no built-in sense of word order. The Transformer solves both limitations with two clean additions.
+        </p>
+
+        <div class="companion-grid">
+          <div class="companion-card">
+            <h3>
+              <button type="button" class="gloss" data-term="multihead">Multi-Head Attention</button>
+            </h3>
+            <p>
+              Instead of forcing one head to juggle coreference, syntax, and phrasing at once, split the vectors into <code>h</code> subspaces (<code>h = 8</code> in the paper), run attention in parallel, and concatenate the outputs — just like Head 1 (Coreference), Head 2 (Syntax), and Head 3 (Local Order) above.
+            </p>
+            <div class="mini-svg-box">
+              <svg viewBox="0 0 300 92" width="100%" height="92" aria-label="Multi-head attention split and concatenate diagram">
+                <rect x="6" y="32" width="54" height="28" rx="6" fill="#EFF6FF" stroke="#BFDBFE" />
+                <text x="33" y="50" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1D4ED8">Input X</text>
+
+                <path d="M60 46 C82 46, 82 18, 102 18" fill="none" stroke="#94A3B8" stroke-width="1.5" />
+                <path d="M60 46 L102 46" fill="none" stroke="#94A3B8" stroke-width="1.5" />
+                <path d="M60 46 C82 46, 82 74, 102 74" fill="none" stroke="#94A3B8" stroke-width="1.5" />
+
+                <rect x="102" y="6" width="94" height="24" rx="5" fill="#EFF6FF" stroke="#2563EB" />
+                <text x="149" y="22" text-anchor="middle" font-size="10" font-weight="600" fill="#1D4ED8">Head 1 · Coref</text>
+
+                <rect x="102" y="34" width="94" height="24" rx="5" fill="#FFFBEB" stroke="#D97706" />
+                <text x="149" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">Head 2 · Syntax</text>
+
+                <rect x="102" y="62" width="94" height="24" rx="5" fill="#ECFDF5" stroke="#059669" />
+                <text x="149" y="78" text-anchor="middle" font-size="10" font-weight="600" fill="#047857">Head 3 · Local</text>
+
+                <path d="M196 18 C214 18, 214 46, 232 46" fill="none" stroke="#94A3B8" stroke-width="1.5" />
+                <path d="M196 46 L232 46" fill="none" stroke="#94A3B8" stroke-width="1.5" />
+                <path d="M196 74 C214 74, 214 46, 232 46" fill="none" stroke="#94A3B8" stroke-width="1.5" />
+
+                <rect x="232" y="30" width="62" height="32" rx="6" fill="#18191C" />
+                <text x="263" y="45" text-anchor="middle" font-size="10" font-weight="600" fill="#FFFFFF">Concat</text>
+                <text x="263" y="56" text-anchor="middle" font-size="9" fill="#CBD5E1">× Wᴼ</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="companion-card">
+            <h3>
+              <button type="button" class="gloss" data-term="posenc">Positional Encoding</button>
+            </h3>
+            <p>
+              Dot products are permutation-invariant — shuffling "dog bites man" into "man bites dog" yields the exact same pairwise matches. Adding multi-frequency sine/cosine waves (or modern RoPE rotations) lets the model see token order and distance immediately.
+            </p>
+            <div class="mini-svg-box">
+              <svg id="posenc-svg" viewBox="0 0 300 92" width="100%" height="92" aria-label="Sinusoidal positional encoding wave diagram"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: REAL PAPER BENCHMARK REPRODUCTION
+         ============================================================ -->
+    <section id="benchmark">
+      <div class="prose">
+        <div class="section-num">PART 04 · EMPIRICAL BREAKTHROUGH</div>
+        <h2>Original Paper Results: Why Pure Attention Beat RNNs &amp; CNNs</h2>
+        <p>
+          In 2017, Google researchers published <em>Attention Is All You Need</em>, dropping recurrence (RNNs) and convolutions (CNNs) entirely in favor of self-attention. On the classic <strong>WMT 2014 English-to-German (EN-DE)</strong> benchmark, the Transformer set a new BLEU record over both single models and large ensembles at a fraction of the training compute (FLOPs).
+        </p>
+      </div>
+
+      <div class="figure-wide card" aria-label="WMT 2014 EN-DE paper benchmark chart">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-kicker">Vaswani et al., 2017 · Table 2 Reproduction</span>
+            <span class="card-title">WMT 2014 EN-DE: Translation Quality (BLEU) vs. Training Cost (FLOPs)</span>
+          </div>
+          <div class="seg-group" id="bench-view-tabs" role="tablist" aria-label="Switch chart view">
+            <button type="button" class="seg-btn active" data-view="scatter">Efficiency Frontier</button>
+            <button type="button" class="seg-btn" data-view="bar">BLEU Bar Chart</button>
+          </div>
+        </div>
+
+        <div class="bench-body">
+          <div class="bench-svg-wrap">
+            <svg id="bench-svg" viewBox="0 0 760 360" aria-label="WMT 2014 EN-DE benchmark comparison chart"></svg>
+          </div>
+          <div class="bench-tooltip" id="bench-info">
+            <span><strong>Key takeaway:</strong> Transformer (base) uses just <strong>1/7</strong> the training FLOPs of GNMT+RL yet scores <strong>+2.7 BLEU</strong> higher; Transformer (big) matches GNMT+RL's compute to reach <strong>28.4 BLEU</strong>, surpassing every prior ensemble.</span>
+          </div>
+        </div>
+
+        <div class="bench-citation">
+          <span>Numbers reproduced directly from Table 2 of the original paper (ByteNet reports BLEU = 23.75 with FLOPs omitted).</span>
+          <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">
+            Read arXiv:1706.03762 (Vaswani et al., 2017) ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Glossary Index -->
+      <div class="prose">
+        <div class="glossary-index">
+          <div class="glossary-index-head">
+            <span>Quick Glossary (hover or click any term)</span>
+            <span style="font-size:11.5px; color:var(--ink-muted); font-weight:400;">6 terms</span>
+          </div>
+          <div class="glossary-pills" id="glossary-index-pills"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <span>Transformer Self-Attention Interactive Explainer · Q (Cobalt) / K (Amber) / V (Emerald) color coding</span>
+      <span>All formulas and numbers are computed live in your browser</span>
+    </footer>
+  </main>
+
+  <!-- Floating Glossary Popover -->
+  <div class="glossary-popover" id="glossary-popover" role="dialog" aria-hidden="true">
+    <button type="button" class="glossary-close" id="glossary-close" aria-label="Close glossary popover">×</button>
+    <div class="glossary-head">
+      <span class="glossary-title" id="gp-title"></span>
+      <span class="glossary-en" id="gp-en"></span>
+    </div>
+    <p class="glossary-body" id="gp-body"></p>
+    <div class="glossary-ex" id="gp-ex"></div>
+  </div>
+
+  <div id="miu-foot" data-save="long cards"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. GLOSSARY DATA & POPOVER ENGINE (Desktop Hover + Touch Tap)
+         ============================================================ */
+      const GLOSSARY = {
+        token: {
+          title: 'Token',
+          en: 'Input Unit',
+          body: 'The smallest text unit processed by a language model. In English, a token is typically a common word or a subword stem. Every token is first mapped to a numeric embedding vector.',
+          ex: 'Example: "The animal didn\'t cross" splits into tokens like [The, animal, didn\'t, cross].'
+        },
+        softmax: {
+          title: 'Softmax',
+          en: 'exp / Σexp',
+          body: 'Converts any list of real-valued scores into a probability distribution where every entry is positive and the total equals 100%, amplifying the gap in favor of top scores.',
+          ex: 'Formula: softmax(zᵢ) = exp(zᵢ) / Σ exp(zⱼ).'
+        },
+        dotproduct: {
+          title: 'Dot Product',
+          en: 'q · k',
+          body: 'A fast measure of directional alignment between two vectors: multiply corresponding components and sum them up. Aligned vectors yield high scores; perpendicular vectors yield 0.',
+          ex: 'Example: [1, 2] · [3, 4] = 1×3 + 2×4 = 11.'
+        },
+        multihead: {
+          title: 'Multi-Head Attention',
+          en: 'h = 8 Heads',
+          body: 'Projects Q, K, and V into several smaller subspaces and runs self-attention in parallel. Each head learns a distinct role — such as coreference, syntax, or local phrasing.',
+          ex: 'Transformer Base uses 8 heads with per-head dimension d_k = 64.'
+        },
+        posenc: {
+          title: 'Positional Encoding',
+          en: 'PE / RoPE',
+          body: 'Because self-attention treats tokens as an unordered set, a position signal must be injected into the representations (sinusoidal waves in the original paper, or RoPE in modern LLMs).',
+          ex: 'Without positional encoding, "dog bites man" and "man bites dog" produce identical attention scores.'
+        },
+        mask: {
+          title: 'Causal Mask',
+          en: '-∞ Mask',
+          body: 'In autoregressive models like GPT, future token scores are set to -∞ before Softmax so the current token can only attend to itself and earlier words.',
+          ex: 'In the heatmap, the upper-right triangle is masked out, leaving only the lower-left triangle active.'
+        }
+      };
+
+      const popover = document.getElementById('glossary-popover');
+      const gpTitle = document.getElementById('gp-title');
+      const gpEn = document.getElementById('gp-en');
+      const gpBody = document.getElementById('gp-body');
+      const gpEx = document.getElementById('gp-ex');
+      const gpClose = document.getElementById('glossary-close');
+
+      // Populate glossary quick index pills
+      const glossaryIndexEl = document.getElementById('glossary-index-pills');
+      Object.keys(GLOSSARY).forEach(function (key) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'glossary-pill-btn gloss';
+        btn.dataset.term = key;
+        btn.style.borderBottomStyle = 'solid';
+        btn.textContent = GLOSSARY[key].title + ' · ' + GLOSSARY[key].en;
+        glossaryIndexEl.appendChild(btn);
+      });
+
+      let activeTrigger = null;
+      let hideTimer = null;
+      let pinnedByClick = false;
+
+      function positionPopover(trigger) {
+        const rect = trigger.getBoundingClientRect();
+        const popW = Math.min(320, window.innerWidth - 24);
+        popover.style.width = popW + 'px';
+        // Measure after content is set
+        const popH = popover.offsetHeight || 150;
+        let left = rect.left + rect.width / 2 - popW / 2;
+        left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+        let top = rect.bottom + 10;
+        if (top + popH > window.innerHeight - 12 && rect.top - popH - 10 > 12) {
+          top = rect.top - popH - 10;
+        }
+        popover.style.left = Math.round(left) + 'px';
+        popover.style.top = Math.round(top) + 'px';
+      }
+
+      function showGlossary(trigger, isClick) {
+        const key = trigger.dataset.term;
+        const item = GLOSSARY[key];
+        if (!item) return;
+        clearTimeout(hideTimer);
+        if (activeTrigger && activeTrigger !== trigger) {
+          activeTrigger.setAttribute('aria-expanded', 'false');
+        }
+        activeTrigger = trigger;
+        if (isClick) pinnedByClick = true;
+        trigger.setAttribute('aria-expanded', 'true');
+        gpTitle.textContent = item.title;
+        gpEn.textContent = item.en;
+        gpBody.textContent = item.body;
+        gpEx.textContent = item.ex;
+        popover.classList.add('visible');
+        popover.setAttribute('aria-hidden', 'false');
+        positionPopover(trigger);
+      }
+
+      function hideGlossary(immediate) {
+        clearTimeout(hideTimer);
+        const doHide = function () {
+          popover.classList.remove('visible');
+          popover.setAttribute('aria-hidden', 'true');
+          if (activeTrigger) {
+            activeTrigger.setAttribute('aria-expanded', 'false');
+            activeTrigger = null;
+          }
+          pinnedByClick = false;
+        };
+        if (immediate) doHide();
+        else hideTimer = setTimeout(doHide, 140);
+      }
+
+      document.querySelectorAll('.gloss').forEach(function (el) {
+        el.setAttribute('aria-expanded', 'false');
+        el.addEventListener('mouseenter', function () {
+          if (!pinnedByClick) showGlossary(el, false);
+        });
+        el.addEventListener('focus', function () {
+          showGlossary(el, false);
+        });
+        el.addEventListener('mouseleave', function () {
+          if (!pinnedByClick) hideGlossary(false);
+        });
+        el.addEventListener('blur', function () {
+          if (!pinnedByClick) hideGlossary(false);
+        });
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeTrigger === el && pinnedByClick) {
+            hideGlossary(true);
+          } else {
+            showGlossary(el, true);
+          }
+        });
+      });
+
+      popover.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
+      popover.addEventListener('mouseleave', function () { if (!pinnedByClick) hideGlossary(false); });
+      gpClose.addEventListener('click', function () { hideGlossary(true); });
+      document.addEventListener('click', function (e) {
+        if (!popover.contains(e.target) && !e.target.closest('.gloss')) {
+          hideGlossary(true);
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hideGlossary(true);
+      });
+      window.addEventListener('scroll', function () {
+        if (activeTrigger && popover.classList.contains('visible')) {
+          positionPopover(activeTrigger);
+        }
+      }, { passive: true });
+
+      /* ============================================================
+         2. SELF-ATTENTION INTERACTIVE VISUALIZER (STAR COMPONENT)
+         ============================================================ */
+      const HEADS = [
+        { id: 0, short: 'Head 1 · Coreference', role: 'Long-range coreference & disambiguation' },
+        { id: 1, short: 'Head 2 · Syntax', role: 'Predicate, object & modifier structure' },
+        { id: 2, short: 'Head 3 · Local Order', role: 'Adjacent phrasing & local word window' }
+      ];
+
+      // Build clean deterministic 10x10 raw pre-softmax score matrices per sentence & head
+      function buildMatrix(n, mode, edges, boundaryIdx) {
+        const mat = [];
+        for (let i = 0; i < n; i++) {
+          const row = [];
+          for (let j = 0; j < n; j++) {
+            let s = 0.25;
+            if (mode === 'local') {
+              const dist = Math.abs(i - j);
+              if (dist === 0) s = 2.0;
+              else if (dist === 1) s = (j < i ? 3.55 : 2.95);
+              else if (dist === 2) s = 1.45;
+              else s = Math.max(0.1, 0.85 - dist * 0.14);
+              // Slight dampening across clause boundary
+              if (boundaryIdx !== undefined && ((i < boundaryIdx && j > boundaryIdx) || (i > boundaryIdx && j < boundaryIdx))) {
+                s *= 0.55;
+              }
+            } else {
+              // Gentle self + proximity baseline before explicit linguistic anchors
+              if (i === j) s = 1.45;
+              else if (Math.abs(i - j) === 1) s = 0.85;
+              else s = 0.35;
+            }
+            row.push(Number(s.toFixed(2)));
+          }
+          mat.push(row);
+        }
+        (edges || []).forEach(function (e) {
+          mat[e[0]][e[1]] = e[2];
+        });
+        return mat;
+      }
+
+      const SENTENCES = [
+        {
+          id: 0,
+          tab: '① Animal & "it"',
+          hint: 'Ambiguity: does "it" refer to "animal" or "street"? Try clicking "it" or "tired"',
+          tokens: ['The', 'animal', "didn't", 'cross', 'the', 'street', 'because', 'it', 'was', 'tired'],
+          defaultQuery: 7,
+          boundaryIdx: 6,
+          insights: [
+            'Head 1 (Coreference): pulls "it" strongly to the subject "animal" while using "tired" to disambiguate.',
+            'Head 2 (Syntax): focuses on local predicate and modifier links such as "cross → street", "was → tired", and "it → tired".',
+            'Head 3 (Local Order): forms a tight band along the diagonal to track adjacent words and clause boundaries.'
+          ],
+          heads: [
+            // Head 0: Coreference
+            buildMatrix(10, 'semantic', [
+              [0, 1, 3.3], [0, 0, 1.8],
+              [1, 1, 2.5], [1, 7, 3.4], [1, 9, 2.7], [1, 3, 1.9], [1, 0, 1.6],
+              [2, 3, 3.2], [2, 1, 2.2], [2, 6, 2.0],
+              [3, 5, 3.2], [3, 1, 2.6], [3, 2, 2.3],
+              [4, 5, 3.4], [4, 4, 1.7],
+              [5, 3, 3.4], [5, 5, 2.4], [5, 4, 1.8], [5, 7, 1.1],
+              [6, 9, 3.3], [6, 2, 2.6], [6, 3, 2.1],
+              [7, 1, 4.15], [7, 9, 2.85], [7, 7, 1.9], [7, 5, 0.95], [7, 6, 1.25],
+              [8, 9, 3.5], [8, 7, 1.9],
+              [9, 1, 3.35], [9, 7, 3.65], [9, 8, 2.2], [9, 9, 2.0]
+            ]),
+            // Head 1: Predicate / Modifier
+            buildMatrix(10, 'semantic', [
+              [0, 1, 3.8], [0, 0, 1.5],
+              [1, 3, 3.4], [1, 0, 2.5], [1, 2, 2.2],
+              [2, 3, 4.0], [2, 5, 2.3], [2, 1, 1.9],
+              [3, 5, 4.1], [3, 2, 2.9], [3, 1, 2.1],
+              [4, 5, 3.9], [4, 3, 1.6],
+              [5, 3, 3.9], [5, 4, 2.6], [5, 2, 1.9],
+              [6, 9, 2.9], [6, 3, 2.4], [6, 7, 1.9],
+              [7, 9, 3.85], [7, 8, 2.65], [7, 6, 1.35], [7, 1, 1.25],
+              [8, 9, 4.25], [8, 7, 2.2],
+              [9, 8, 3.7], [9, 7, 2.85], [9, 6, 1.7]
+            ]),
+            // Head 2: Local window
+            buildMatrix(10, 'local', [], 6)
+          ]
+        },
+        {
+          id: 1,
+          tab: '② Apple & "it"',
+          hint: 'Ambiguity: is "Apple" a fruit or a brand? Does "it" mean the company or "phone"? Try clicking "Apple" and "it"',
+          tokens: ['Apple', 'shipped', 'a', 'new', 'phone', 'but', 'users', 'found', 'it', 'pricey'],
+          defaultQuery: 8,
+          boundaryIdx: 5,
+          insights: [
+            'Head 1 (Coreference): click "Apple" to see it lock onto "shipped / phone" (brand sense); click "it" to see it target "phone" rather than the company.',
+            'Head 2 (Syntax): captures core grammatical links — "shipped → phone", "new → phone", and "found → pricey".',
+            'Head 3 (Local Order): concentrates on tokens 1–2 steps away to preserve tight phrase structure.'
+          ],
+          heads: [
+            buildMatrix(10, 'semantic', [
+              [0, 1, 3.85], [0, 4, 3.75], [0, 3, 2.35], [0, 0, 2.0],
+              [1, 0, 3.3], [1, 4, 3.4], [1, 3, 2.2],
+              [2, 4, 3.5], [2, 3, 2.6],
+              [3, 4, 4.0], [3, 0, 2.4], [3, 8, 2.1],
+              [4, 3, 3.2], [4, 0, 3.0], [4, 8, 3.1], [4, 9, 2.6],
+              [5, 4, 2.0], [5, 6, 2.1], [5, 7, 1.8],
+              [6, 7, 3.5], [6, 9, 2.3],
+              [7, 6, 3.0], [7, 9, 3.2], [7, 8, 2.4],
+              [8, 4, 4.2], [8, 3, 2.95], [8, 9, 2.55], [8, 0, 1.35], [8, 6, 0.45],
+              [9, 4, 3.45], [9, 8, 3.55], [9, 7, 2.4], [9, 3, 2.2]
+            ]),
+            buildMatrix(10, 'semantic', [
+              [0, 1, 4.0], [0, 4, 2.3],
+              [1, 4, 4.1], [1, 0, 3.3], [1, 3, 2.4],
+              [2, 4, 3.8], [2, 3, 2.9],
+              [3, 4, 4.3], [3, 1, 1.9],
+              [4, 3, 3.9], [4, 1, 3.1], [4, 2, 2.2],
+              [5, 1, 2.1], [5, 7, 2.4],
+              [6, 7, 4.0], [6, 8, 1.8],
+              [7, 6, 3.4], [7, 9, 3.7], [7, 8, 2.6],
+              [8, 9, 3.9], [8, 7, 2.9], [8, 4, 1.4],
+              [9, 7, 3.8], [9, 8, 2.9], [9, 6, 2.1]
+            ]),
+            buildMatrix(10, 'local', [], 5)
+          ]
+        },
+        {
+          id: 2,
+          tab: '③ Bank & river',
+          hint: 'Ambiguity: "bank" sits right next to "river", yet "cashed checks" locks in the financial meaning! Try clicking "bank" and "river"',
+          tokens: ['He', 'cashed', 'checks', 'at', 'the', 'bank', 'by', 'the', 'windy', 'river'],
+          defaultQuery: 5,
+          boundaryIdx: 6,
+          insights: [
+            'Head 1 (Disambiguation): "bank" puts most of its weight on "checks" and "cashed", resisting interference from "river"; clicking "river" focuses on "windy".',
+            'Head 2 (Syntax): traces the prepositional and verb frames — "cashed → checks", "at the → bank", and "windy → river".',
+            'Head 3 (Local Order): stays tight to the diagonal to separate the two prepositional phrases cleanly.'
+          ],
+          heads: [
+            buildMatrix(10, 'semantic', [
+              [0, 1, 3.7], [0, 2, 3.2], [0, 5, 2.4],
+              [1, 2, 4.1], [1, 5, 3.2], [1, 0, 2.9],
+              [2, 1, 4.0], [2, 5, 3.65], [2, 0, 2.3],
+              [3, 5, 3.5], [3, 4, 2.8], [3, 1, 2.3],
+              [4, 5, 3.7], [4, 3, 2.4],
+              [5, 2, 4.15], [5, 1, 3.85], [5, 5, 2.1], [5, 3, 1.65], [5, 9, 0.7],
+              [6, 9, 3.4], [6, 5, 2.6], [6, 7, 2.2],
+              [7, 9, 3.6], [7, 8, 2.8],
+              [8, 9, 4.0], [8, 7, 2.4],
+              [9, 8, 4.1], [9, 6, 2.6], [9, 9, 2.1], [9, 5, 0.75]
+            ]),
+            buildMatrix(10, 'semantic', [
+              [0, 1, 3.9], [0, 2, 2.4],
+              [1, 2, 4.2], [1, 0, 3.2], [1, 3, 2.2],
+              [2, 1, 4.25], [2, 0, 2.2],
+              [3, 5, 3.9], [3, 4, 3.2], [3, 1, 2.6],
+              [4, 5, 4.1], [4, 3, 3.0],
+              [5, 4, 4.05], [5, 3, 3.45], [5, 6, 2.4], [5, 1, 1.9],
+              [6, 9, 3.7], [6, 5, 2.9], [6, 7, 2.6],
+              [7, 9, 4.0], [7, 8, 3.1],
+              [8, 9, 4.25], [8, 7, 2.5],
+              [9, 8, 4.2], [9, 7, 2.7], [9, 6, 2.4]
+            ]),
+            buildMatrix(10, 'local', [], 6)
+          ]
+        }
+      ];
+
+      const vizState = {
+        sentenceIdx: 0,
+        headIdx: 0,
+        queryIdx: SENTENCES[0].defaultQuery,
+        tau: 1.0,
+        causalMask: false
+      };
+
+      function softmaxRow(scores, tau, maskAfterIdx) {
+        const scaled = scores.map(function (s, idx) {
+          if (maskAfterIdx !== null && idx > maskAfterIdx) return -Infinity;
+          return s / tau;
+        });
+        let maxVal = -Infinity;
+        for (let i = 0; i < scaled.length; i++) {
+          if (scaled[i] > maxVal) maxVal = scaled[i];
+        }
+        const exps = scaled.map(function (v) {
+          return v === -Infinity ? 0 : Math.exp(v - maxVal);
+        });
+        const sum = exps.reduce(function (a, b) { return a + b; }, 0) || 1;
+        return exps.map(function (e) { return e / sum; });
+      }
+
+      function shannonEntropy(probs) {
+        let h = 0;
+        for (let i = 0; i < probs.length; i++) {
+          if (probs[i] > 1e-9) h -= probs[i] * Math.log2(probs[i]);
+        }
+        return h;
+      }
+
+      // Build Sentence & Head Tabs
+      const sentenceTabsEl = document.getElementById('sentence-tabs');
+      const headTabsEl = document.getElementById('head-tabs');
+      const tempSlider = document.getElementById('temp-slider');
+      const tempReadout = document.getElementById('temp-readout');
+      const tempStatus = document.getElementById('temp-status');
+      const maskToggle = document.getElementById('causal-mask-toggle');
+      const insightTextEl = document.getElementById('head-insight-text');
+      const sentenceHintEl = document.getElementById('sentence-hint');
+      const tokenRowEl = document.getElementById('token-row');
+      const arcSvgEl = document.getElementById('arc-svg');
+      const distTitleEl = document.getElementById('dist-title');
+      const barListEl = document.getElementById('bar-list');
+      const blendSummaryEl = document.getElementById('blend-summary');
+      const heatmapTableEl = document.getElementById('heatmap-table');
+      const heatmapHoverEl = document.getElementById('heatmap-hover-info');
+
+      SENTENCES.forEach(function (s, idx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'seg-btn' + (idx === 0 ? ' active' : '');
+        btn.textContent = s.tab;
+        btn.addEventListener('click', function () {
+          vizState.sentenceIdx = idx;
+          vizState.queryIdx = s.defaultQuery;
+          updateControlButtons();
+          renderVisualizer();
+        });
+        sentenceTabsEl.appendChild(btn);
+      });
+
+      HEADS.forEach(function (h, idx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'seg-btn head-btn' + (idx === 0 ? ' active' : '');
+        btn.textContent = h.short;
+        btn.addEventListener('click', function () {
+          vizState.headIdx = idx;
+          updateControlButtons();
+          renderVisualizer();
+        });
+        headTabsEl.appendChild(btn);
+      });
+
+      function updateControlButtons() {
+        Array.from(sentenceTabsEl.children).forEach(function (b, i) {
+          b.classList.toggle('active', i === vizState.sentenceIdx);
+        });
+        Array.from(headTabsEl.children).forEach(function (b, i) {
+          b.classList.toggle('active', i === vizState.headIdx);
+        });
+      }
+
+      tempSlider.addEventListener('input', function () {
+        vizState.tau = parseFloat(tempSlider.value);
+        renderVisualizer();
+      });
+
+      document.querySelectorAll('.preset-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          vizState.tau = parseFloat(chip.dataset.tau);
+          tempSlider.value = String(vizState.tau);
+          renderVisualizer();
+        });
+      });
+
+      maskToggle.addEventListener('change', function () {
+        vizState.causalMask = maskToggle.checked;
+        renderVisualizer();
+      });
+
+      function weightToColor(w) {
+        // Smooth perceptually clear alabaster -> soft blue -> cobalt -> deep navy
+        const clamped = Math.max(0, Math.min(1, w));
+        // Boost mid-range slightly so 0.15-0.45 differences read crisply
+        const t = Math.pow(clamped, 0.72);
+        const r = Math.round(248 - t * (248 - 29));
+        const g = Math.round(250 - t * (250 - 78));
+        const b = Math.round(252 - t * (252 - 216));
+        return 'rgb(' + r + ',' + g + ',' + b + ')';
+      }
+
+      function renderArcs(tokens, weights, qIdx) {
+        const inner = document.getElementById('arc-inner');
+        const btns = Array.from(tokenRowEl.querySelectorAll('.token-btn'));
+        if (!btns.length) return;
+        const innerRect = inner.getBoundingClientRect();
+        const width = Math.max(640, innerRect.width);
+        const height = 158;
+        arcSvgEl.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+
+        const centers = btns.map(function (b) {
+          const r = b.getBoundingClientRect();
+          return (r.left - innerRect.left) + r.width / 2;
+        });
+
+        const qX = centers[qIdx];
+        const baseY = height - 4;
+
+        // Sort indices so strongest arcs draw on top
+        const order = tokens.map(function (_, i) { return i; }).sort(function (a, b) {
+          return weights[a] - weights[b];
+        });
+
+        // Find top 3 non-trivial target indices for clean weight pill labels
+        const topTargets = order.slice(-3).filter(function (idx) { return weights[idx] >= 0.11; });
+
+        let svgHtml = '<defs>' +
+          '<linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
+          '<stop offset="0%" stop-color="#2563EB" />' +
+          '<stop offset="100%" stop-color="#D97706" />' +
+          '</linearGradient>' +
+          '<linearGradient id="arcGradRev" x1="100%" y1="0%" x2="0%" y2="0%">' +
+          '<stop offset="0%" stop-color="#2563EB" />' +
+          '<stop offset="100%" stop-color="#D97706" />' +
+          '</linearGradient>' +
+          '</defs>';
+
+        order.forEach(function (j) {
+          const w = weights[j];
+          if (w < 0.012) return;
+          const kX = centers[j];
+          const strokeW = Math.max(1.2, Math.min(8.5, 0.8 + w * 12));
+          const opacity = Math.max(0.14, Math.min(0.95, 0.12 + Math.pow(w, 0.65) * 0.92));
+
+          if (j === qIdx) {
+            // Clean self-attention loop right above the Q token
+            const loopH = 30 + w * 38;
+            const d = 'M ' + (qX - 10) + ' ' + baseY +
+              ' C ' + (qX - 24) + ' ' + (baseY - loopH) + ', ' +
+              (qX + 24) + ' ' + (baseY - loopH) + ', ' +
+              (qX + 10) + ' ' + baseY;
+            svgHtml += '<path d="' + d + '" fill="none" stroke="#2563EB" stroke-width="' + strokeW.toFixed(2) +
+              '" stroke-opacity="' + opacity.toFixed(2) + '" stroke-linecap="round" />';
+            if (topTargets.indexOf(j) !== -1) {
+              const ly = baseY - loopH * 0.78;
+              svgHtml += '<rect x="' + (qX - 19) + '" y="' + (ly - 10) + '" width="38" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" />' +
+                '<text x="' + qX + '" y="' + (ly + 2) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#1D4ED8">' +
+                Math.round(w * 100) + '%</text>';
+            }
+          } else {
+            const dist = Math.abs(kX - qX);
+            const arcH = Math.min(height - 24, Math.max(40, dist * 0.34 + 18));
+            const midX = (qX + kX) / 2;
+            const ctrlY = baseY - arcH * 1.45;
+            const d = 'M ' + qX.toFixed(1) + ' ' + baseY +
+              ' Q ' + midX.toFixed(1) + ' ' + ctrlY.toFixed(1) + ' ' + kX.toFixed(1) + ' ' + baseY;
+            const gradId = kX > qX ? 'url(#arcGrad)' : 'url(#arcGradRev)';
+            svgHtml += '<path d="' + d + '" fill="none" stroke="' + gradId + '" stroke-width="' + strokeW.toFixed(2) +
+              '" stroke-opacity="' + opacity.toFixed(2) + '" stroke-linecap="round" />';
+            // Small amber target dot at K
+            svgHtml += '<circle cx="' + kX.toFixed(1) + '" cy="' + (baseY - 1) + '" r="' + (2 + w * 4).toFixed(1) +
+              '" fill="#D97706" fill-opacity="' + Math.min(1, opacity + 0.1).toFixed(2) + '" />';
+
+            if (topTargets.indexOf(j) !== -1) {
+              // Quadratic Bézier midpoint at t = 0.5: 0.25*P0 + 0.5*P1 + 0.25*P2
+              const labelY = 0.5 * baseY + 0.5 * ctrlY;
+              svgHtml += '<rect x="' + (midX - 20).toFixed(1) + '" y="' + (labelY - 10).toFixed(1) +
+                '" width="40" height="18" rx="9" fill="#FFFFFF" stroke="#E6E2D8" />' +
+                '<text x="' + midX.toFixed(1) + '" y="' + (labelY + 2.5).toFixed(1) +
+                '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#18191C">' +
+                Math.round(w * 100) + '%</text>';
+            }
+          }
+        });
+
+        arcSvgEl.innerHTML = svgHtml;
+      }
+
+      function renderVisualizer() {
+        const sent = SENTENCES[vizState.sentenceIdx];
+        const tokens = sent.tokens;
+        const rawMat = sent.heads[vizState.headIdx];
+        const qIdx = vizState.queryIdx;
+        const tau = vizState.tau;
+        const causal = vizState.causalMask;
+
+        // Compute full softmax matrix live
+        const probMat = rawMat.map(function (row, rIdx) {
+          return softmaxRow(row, tau, causal ? rIdx : null);
+        });
+        const qProbs = probMat[qIdx];
+        const qRaw = rawMat[qIdx];
+
+        // Temperature readout & entropy diagnostics
+        tempReadout.textContent = 'τ = ' + tau.toFixed(2);
+        const H = shannonEntropy(qProbs);
+        const maxW = Math.max.apply(null, qProbs);
+        tempStatus.className = 'temp-status ';
+        if (tau <= 0.45 || maxW > 0.85) {
+          tempStatus.className += 'status-sharp';
+          tempStatus.textContent = 'Entropy H = ' + H.toFixed(2) + ' · Overly sharp (vanishing gradients)';
+        } else if (tau >= 1.85) {
+          tempStatus.className += 'status-flat';
+          tempStatus.textContent = 'Entropy H = ' + H.toFixed(2) + ' · Too flat (diluted focus)';
+        } else {
+          tempStatus.className += 'status-balanced';
+          tempStatus.textContent = 'Entropy H = ' + H.toFixed(2) + ' · Balanced focus (ideal range)';
+        }
+
+        // Insights
+        insightTextEl.textContent = sent.insights[vizState.headIdx];
+        sentenceHintEl.textContent = sent.hint;
+
+        // Render token pills
+        tokenRowEl.innerHTML = '';
+        tokens.forEach(function (tok, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isQ = idx === qIdx;
+          const isMasked = causal && idx > qIdx;
+          btn.className = 'token-btn' + (isQ ? ' is-query' : '') + (isMasked ? ' is-masked' : '');
+          if (!isQ && !isMasked) {
+            // Subtle warm amber tint proportional to attention received
+            const alpha = Math.min(0.32, qProbs[idx] * 0.72);
+            btn.style.background = 'rgba(217, 119, 6, ' + alpha.toFixed(3) + ')';
+            if (qProbs[idx] > 0.2) btn.style.borderColor = '#F59E0B';
+          }
+          btn.innerHTML = (isQ ? '<span class="token-badge">Q</span>' : '') +
+            '<span class="token-text">' + tok + '</span>' +
+            '<span class="token-weight">' + (isMasked ? 'MASK' : (qProbs[idx] * 100).toFixed(1) + '%') + '</span>';
+          btn.addEventListener('click', function () {
+            vizState.queryIdx = idx;
+            renderVisualizer();
+          });
+          tokenRowEl.appendChild(btn);
+        });
+
+        // Draw SVG arcs after DOM layout
+        requestAnimationFrame(function () {
+          renderArcs(tokens, qProbs, qIdx);
+        });
+
+        // Render Softmax Distribution Bars
+        distTitleEl.innerHTML = 'Softmax Weights for <span class="c-q">Q = "' + tokens[qIdx] + '"</span>';
+        barListEl.innerHTML = '';
+        const ranked = tokens.map(function (tok, idx) {
+          return { tok: tok, idx: idx, w: qProbs[idx], raw: qRaw[idx], masked: causal && idx > qIdx };
+        });
+
+        const top3 = ranked.slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 3);
+        const topSet = new Set(top3.filter(function (x) { return x.w >= 0.12; }).map(function (x) { return x.idx; }));
+
+        ranked.forEach(function (item) {
+          const row = document.createElement('div');
+          row.className = 'bar-item' + (topSet.has(item.idx) ? ' top-hit' : '') + (item.masked ? ' is-masked' : '');
+          const scaledStr = item.masked ? '-∞' : (item.raw / tau).toFixed(2);
+          const pctStr = item.masked ? '0.0%' : (item.w * 100).toFixed(1) + '%';
+          row.innerHTML =
+            '<span class="bar-tok">' + item.tok + '</span>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + (item.w * 100).toFixed(2) + '%"></div></div>' +
+            '<span class="bar-score">' + scaledStr + '</span>' +
+            '<span class="bar-pct">' + pctStr + '</span>';
+          barListEl.appendChild(row);
+        });
+
+        // Weighted V Output Summary
+        const blendTerms = top3.filter(function (x) { return x.w >= 0.04; }).map(function (x) {
+          return '<code>' + Math.round(x.w * 100) + '%·V(' + x.tok + ')</code>';
+        });
+        blendSummaryEl.innerHTML = '<strong>Contextual Output("' + tokens[qIdx] + '") ≈ </strong>' +
+          blendTerms.join(' + ') + ' + …';
+
+        // Render N x N Heatmap
+        let html = '<thead><tr><th>Q \\ K</th>';
+        tokens.forEach(function (tok) {
+          html += '<th class="col-k">' + tok + '</th>';
+        });
+        html += '</tr></thead><tbody>';
+
+        probMat.forEach(function (row, rIdx) {
+          html += '<tr class="' + (rIdx === qIdx ? 'active-row' : '') + '">';
+          html += '<th class="row-q" data-row="' + rIdx + '">' + tokens[rIdx] + '</th>';
+          row.forEach(function (w, cIdx) {
+            const isMasked = causal && cIdx > rIdx;
+            const bg = isMasked ? '' : weightToColor(w);
+            const fg = w > 0.36 ? '#FFFFFF' : '#18191C';
+            const label = isMasked ? '×' : (w >= 0.095 ? Math.round(w * 100) : '');
+            html += '<td class="hm-cell' + (isMasked ? ' masked-cell' : '') + '" data-r="' + rIdx + '" data-c="' + cIdx +
+              '" style="background:' + bg + ';color:' + fg + ';">' + label + '</td>';
+          });
+          html += '</tr>';
+        });
+        html += '</tbody>';
+        heatmapTableEl.innerHTML = html;
+
+        // Bind heatmap click & hover
+        heatmapTableEl.querySelectorAll('.row-q').forEach(function (th) {
+          th.addEventListener('click', function () {
+            vizState.queryIdx = parseInt(th.dataset.row, 10);
+            renderVisualizer();
+          });
+        });
+        heatmapTableEl.querySelectorAll('.hm-cell').forEach(function (td) {
+          const r = parseInt(td.dataset.r, 10);
+          const c = parseInt(td.dataset.c, 10);
+          td.addEventListener('click', function () {
+            vizState.queryIdx = r;
+            renderVisualizer();
+          });
+          td.addEventListener('mouseenter', function () {
+            const masked = causal && c > r;
+            heatmapHoverEl.innerHTML = 'Q=<strong>"' + tokens[r] + '"</strong> → K=<strong>"' + tokens[c] + '"</strong>: ' +
+              (masked ? 'causally masked (0.0%)' : 'weight <strong>' + (probMat[r][c] * 100).toFixed(1) + '%</strong> (raw dot product ' + rawMat[r][c].toFixed(2) + ')');
+          });
+        });
+      }
+
+      // Redraw arcs cleanly on resize
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(function () {
+          const sent = SENTENCES[vizState.sentenceIdx];
+          const rawMat = sent.heads[vizState.headIdx];
+          const qProbs = softmaxRow(rawMat[vizState.queryIdx], vizState.tau, vizState.causalMask ? vizState.queryIdx : null);
+          renderArcs(sent.tokens, qProbs, vizState.queryIdx);
+        });
+        ro.observe(document.getElementById('arc-inner'));
+      }
+
+      /* ============================================================
+         3. STEP-BY-STEP 4D NUMERICAL PIPELINE (d_k = 4)
+         ============================================================ */
+      const PIPE_TOKENS = [
+        {
+          tok: 'animal',
+          Q: [1.4, 0.2, 0.0, 0.8],
+          K: [1.6, 0.0, 0.2, 1.0],
+          V: [0.90, 0.10, 0.05, 0.80]
+        },
+        {
+          tok: 'cross',
+          Q: [0.4, 1.5, 1.2, 0.0],
+          K: [0.2, 1.6, 0.4, 0.2],
+          V: [0.15, 0.85, 0.40, 0.10]
+        },
+        {
+          tok: 'street',
+          Q: [0.0, 1.0, 1.6, 0.2],
+          K: [0.2, 0.4, 1.6, 0.2],
+          V: [0.05, 0.25, 0.95, 0.15]
+        },
+        {
+          tok: 'it',
+          Q: [1.6, 0.2, 0.4, 1.4],
+          K: [1.0, 0.2, 0.2, 1.2],
+          V: [0.60, 0.10, 0.15, 0.70]
+        }
+      ];
+
+      const pipeState = {
+        step: 0,
+        queryIdx: 3, // default "it"
+        numeric: true
+      };
+
+      const pipeStepsEl = document.getElementById('pipe-steps');
+      const numericToggle = document.getElementById('numeric-mode-toggle');
+      const pipeTokenBtnsEl = document.getElementById('pipe-token-btns');
+      const pipeQVecEl = document.getElementById('pipe-q-vec');
+      const pipeCaptionEl = document.getElementById('pipe-caption');
+      const pipeContentEl = document.getElementById('pipe-content');
+
+      function fmtVec(arr) {
+        return '[' + arr.map(function (v) { return v.toFixed(2); }).join(', ') + ']';
+      }
+
+      function dot(a, b) {
+        let sum = 0;
+        for (let i = 0; i < a.length; i++) sum += a[i] * b[i];
+        return sum;
+      }
+
+      PIPE_TOKENS.forEach(function (item, idx) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mini-tok-btn' + (idx === pipeState.queryIdx ? ' active' : '');
+        b.textContent = item.tok;
+        b.addEventListener('click', function () {
+          pipeState.queryIdx = idx;
+          Array.from(pipeTokenBtnsEl.children).forEach(function (c, i) {
+            c.classList.toggle('active', i === idx);
+          });
+          renderPipeline();
+        });
+        pipeTokenBtnsEl.appendChild(b);
+      });
+
+      pipeStepsEl.querySelectorAll('.step-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          pipeState.step = parseInt(tab.dataset.step, 10);
+          pipeStepsEl.querySelectorAll('.step-tab').forEach(function (t) {
+            t.classList.toggle('active', t === tab);
+          });
+          renderPipeline();
+        });
+      });
+
+      numericToggle.addEventListener('change', function () {
+        pipeState.numeric = numericToggle.checked;
+        renderPipeline();
+      });
+
+      function renderPipeline() {
+        const qItem = PIPE_TOKENS[pipeState.queryIdx];
+        const dk = 4;
+        const sqrtDk = Math.sqrt(dk); // 2.0
+        const rawScores = PIPE_TOKENS.map(function (kItem) { return dot(qItem.Q, kItem.K); });
+        const scaledScores = rawScores.map(function (s) { return s / sqrtDk; });
+        const weights = softmaxRow(scaledScores, 1.0, null);
+        const maxWIdx = weights.indexOf(Math.max.apply(null, weights));
+
+        // Weighted sum of V
+        const outVec = [0, 0, 0, 0];
+        PIPE_TOKENS.forEach(function (vItem, i) {
+          for (let d = 0; d < dk; d++) {
+            outVec[d] += weights[i] * vItem.V[d];
+          }
+        });
+
+        pipeQVecEl.innerHTML = '<span class="vec-chip vec-q">Q("' + qItem.tok + '") = ' + fmtVec(qItem.Q) + '</span>';
+
+        const captions = [
+          'Step 1 (Relevance Scoring): Take the dot product of the current token\'s Q vector with every token\'s K vector — higher scores indicate a stronger match.',
+          'Step 2 (Scale by √d_k): Here d_k = 4, so every score is divided by √4 = 2.0 to keep magnitudes stable and prevent Softmax saturation.',
+          'Step 3 (Softmax Normalization): Exponentiate each scaled score and divide by the sum, yielding attention weights that add up to 100%.',
+          'Step 4 (Weighted Sum of Values): Combine each token\'s V vector using the Step 3 weights to produce a new context-aware Output vector.'
+        ];
+        pipeCaptionEl.textContent = captions[pipeState.step];
+
+        if (!pipeState.numeric) {
+          const cards = [
+            { s: 'STEP 1 · Q·Kᵀ', t: 'Match Query to Keys', d: 'Dot "' + qItem.tok + '"\'s Q against every token\'s K. Top match: "' + PIPE_TOKENS[maxWIdx].tok + '" (' + rawScores[maxWIdx].toFixed(2) + ').' },
+            { s: 'STEP 2 · ÷√d_k', t: 'Stabilize Variance', d: 'Divide by √4 = 2.0 to pull scores back into a smooth regime with healthy training gradients.' },
+            { s: 'STEP 3 · Softmax', t: 'Convert to Weights', d: 'Turn scores into percentages: "' + PIPE_TOKENS[maxWIdx].tok + '" receives the highest weight at ' + (weights[maxWIdx] * 100).toFixed(1) + '%.' },
+            { s: 'STEP 4 · ×V Sum', t: 'Blend Value Vectors', d: 'Mix each token\'s V content by its weight to output the updated contextual vector for "' + qItem.tok + '".' }
+          ];
+          pipeContentEl.innerHTML = '<div class="concept-flow">' + cards.map(function (c, i) {
+            return '<div class="concept-box' + (i === pipeState.step ? ' is-current' : '') + '">' +
+              '<div class="c-step">' + c.s + '</div><h4>' + c.t + '</h4><p>' + c.d + '</p></div>';
+          }).join('') + '</div>';
+          return;
+        }
+
+        // Detailed d_k = 4 numeric views
+        let html = '<div class="pipe-rows">';
+        if (pipeState.step === 0) {
+          PIPE_TOKENS.forEach(function (kItem, i) {
+            const terms = qItem.Q.map(function (qv, d) {
+              return qv.toFixed(1) + '×' + kItem.K[d].toFixed(1);
+            }).join(' + ');
+            html += '<div class="pipe-row' + (i === maxWIdx ? ' highlight' : '') + '">' +
+              '<div><span class="vec-chip vec-k">K("' + kItem.tok + '") = ' + fmtVec(kItem.K) + '</span>' +
+              '<div class="pipe-expr" style="margin-top:5px;">Q · K = ' + terms + '</div></div>' +
+              '<div class="pipe-res">s = ' + rawScores[i].toFixed(2) + '</div></div>';
+          });
+        } else if (pipeState.step === 1) {
+          PIPE_TOKENS.forEach(function (kItem, i) {
+            html += '<div class="pipe-row' + (i === maxWIdx ? ' highlight' : '') + '">' +
+              '<div class="pipe-expr"><strong>"' + kItem.tok + '"</strong>: raw dot product ' + rawScores[i].toFixed(2) + ' ÷ √4 (2.00)</div>' +
+              '<div class="pipe-res">z = ' + scaledScores[i].toFixed(2) + '</div></div>';
+          });
+        } else if (pipeState.step === 2) {
+          const exps = scaledScores.map(function (z) { return Math.exp(z); });
+          const expSum = exps.reduce(function (a, b) { return a + b; }, 0);
+          PIPE_TOKENS.forEach(function (kItem, i) {
+            html += '<div class="pipe-row' + (i === maxWIdx ? ' highlight' : '') + '">' +
+              '<div class="pipe-expr"><strong>"' + kItem.tok + '"</strong>: exp(' + scaledScores[i].toFixed(2) + ') = ' +
+              exps[i].toFixed(2) + '  ÷  Σexp (' + expSum.toFixed(2) + ')</div>' +
+              '<div class="pipe-res" style="color:var(--q-dark);">w = ' + (weights[i] * 100).toFixed(1) + '%</div></div>';
+          });
+        } else {
+          PIPE_TOKENS.forEach(function (vItem, i) {
+            const contrib = vItem.V.map(function (vv) { return vv * weights[i]; });
+            html += '<div class="pipe-row' + (i === maxWIdx ? ' highlight' : '') + '">' +
+              '<div><span class="vec-chip vec-v">V("' + vItem.tok + '") = ' + fmtVec(vItem.V) + '</span>' +
+              '<div class="pipe-expr" style="margin-top:5px;">' + (weights[i] * 100).toFixed(1) + '% × V = ' + fmtVec(contrib) + '</div></div>' +
+              '<div class="pipe-res" style="color:var(--v-dark);">Weight ' + (weights[i] * 100).toFixed(1) + '%</div></div>';
+          });
+        }
+        html += '</div>';
+
+        if (pipeState.step === 3) {
+          html += '<div class="pipe-summary">' +
+            '<span><strong>Summing across dimensions yields the new contextual vector:</strong> "' + qItem.tok + '" absorbed ' +
+            (weights[maxWIdx] * 100).toFixed(1) + '% of its signal from "' + PIPE_TOKENS[maxWIdx].tok + '".</span>' +
+            '<span class="vec-chip vec-out">Output = ' + fmtVec(outVec) + '</span>' +
+            '</div>';
+        }
+        pipeContentEl.innerHTML = html;
+      }
+
+      /* ============================================================
+         4. MINI POSITIONAL ENCODING SINE WAVE SVG
+         ============================================================ */
+      function renderPosEncSvg() {
+        const svg = document.getElementById('posenc-svg');
+        const waves = [
+          { freq: 0.75, color: '#2563EB', label: 'Low-freq dim' },
+          { freq: 1.85, color: '#D97706', label: 'Mid-freq dim' },
+          { freq: 3.40, color: '#059669', label: 'High-freq dim' }
+        ];
+        let html = '<line x1="12" y1="46" x2="288" y2="46" stroke="#E6E2D8" stroke-width="1" />';
+        waves.forEach(function (w, wi) {
+          let pts = [];
+          for (let x = 12; x <= 288; x += 3) {
+            const pos = (x - 12) / 45;
+            const y = 46 - Math.sin(pos * w.freq + wi * 0.6) * 26;
+            pts.push(x + ',' + y.toFixed(1));
+          }
+          html += '<polyline fill="none" stroke="' + w.color + '" stroke-width="1.8" stroke-opacity="0.85" points="' + pts.join(' ') + '" />';
+        });
+        // Token position ticks
+        for (let p = 0; p < 6; p++) {
+          const x = 24 + p * 50;
+          html += '<line x1="' + x + '" y1="14" x2="' + x + '" y2="78" stroke="#CBD5E1" stroke-dasharray="2,3" />' +
+            '<text x="' + x + '" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#7C818E">pos ' + p + '</text>';
+        }
+        svg.innerHTML = html;
+      }
+
+      /* ============================================================
+         5. PAPER BENCHMARK CHART (Vaswani et al., 2017 - Table 2)
+         ============================================================ */
+      const BENCH_DATA = [
+        {
+          name: 'ByteNet',
+          family: 'CNN',
+          bleu: 23.75,
+          flops: null,
+          flopsLabel: 'Not reported',
+          note: 'Kalchbrenner et al., 2016 · Dilated convolutional sequence model; Table 2 omits FLOPs.'
+        },
+        {
+          name: 'GNMT + RL',
+          family: 'RNN',
+          bleu: 24.6,
+          flops: 2.3e19,
+          flopsLabel: '2.3 × 10¹⁹',
+          note: 'Google Neural Machine Translation (8-layer LSTM with reinforcement-learning fine-tuning).'
+        },
+        {
+          name: 'ConvS2S',
+          family: 'CNN',
+          bleu: 25.16,
+          flops: 9.6e18,
+          flopsLabel: '9.6 × 10¹⁸',
+          note: 'Facebook AI gated convolutional sequence-to-sequence model.'
+        },
+        {
+          name: 'MoE',
+          family: 'RNN+MoE',
+          bleu: 26.03,
+          flops: 2.0e19,
+          flopsLabel: '2.0 × 10¹⁹',
+          note: 'Sparsely-Gated Mixture of Experts layer atop recurrent models.'
+        },
+        {
+          name: 'ConvS2S Ensemble',
+          family: 'Ensemble',
+          bleu: 26.36,
+          flops: 7.7e19,
+          flopsLabel: '7.7 × 10¹⁹',
+          note: 'Ensemble of 8 ConvS2S models, multiplying training cost by 8×.'
+        },
+        {
+          name: 'GNMT + RL Ensemble',
+          family: 'Ensemble',
+          bleu: 26.30,
+          flops: 1.8e20,
+          flopsLabel: '1.8 × 10²⁰',
+          note: 'Ensemble of 8 GNMT+RL models with the highest total training compute.'
+        },
+        {
+          name: 'Transformer (base)',
+          family: 'Transformer',
+          bleu: 27.3,
+          flops: 3.3e18,
+          flopsLabel: '3.3 × 10¹⁸',
+          note: 'Trained for 12 hours on 8 P100 GPUs — beats every prior ensemble at 1/7 the compute of GNMT+RL.'
+        },
+        {
+          name: 'Transformer (big)',
+          family: 'Transformer',
+          bleu: 28.4,
+          flops: 2.3e19,
+          flopsLabel: '2.3 × 10¹⁹',
+          note: 'Trained for 3.5 days on 8 P100 GPUs, setting a new 28.4 BLEU record.'
+        }
+      ];
+
+      let benchView = 'scatter';
+      const benchSvg = document.getElementById('bench-svg');
+      const benchInfo = document.getElementById('bench-info');
+      const benchTabs = document.getElementById('bench-view-tabs');
+
+      benchTabs.querySelectorAll('.seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          benchView = btn.dataset.view;
+          benchTabs.querySelectorAll('.seg-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderBenchmark();
+        });
+      });
+
+      function familyColor(fam) {
+        if (fam === 'Transformer') return '#2563EB';
+        if (fam === 'CNN') return '#D97706';
+        if (fam === 'RNN' || fam === 'RNN+MoE') return '#059669';
+        return '#64748B';
+      }
+
+      function renderBenchmark() {
+        const W = 760, H = 360;
+        benchSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+        if (benchView === 'scatter') {
+          const pad = { top: 34, right: 34, bottom: 54, left: 66 };
+          const plotW = W - pad.left - pad.right;
+          const plotH = H - pad.top - pad.bottom;
+
+          // Log10 X range: 10^18.3 (~2e18) to 10^20.45 (~2.8e20)
+          const minLog = 18.3, maxLog = 20.45;
+          const minBleu = 23.2, maxBleu = 29.0;
+
+          const xScale = function (flops) {
+            return pad.left + ((Math.log10(flops) - minLog) / (maxLog - minLog)) * plotW;
+          };
+          const yScale = function (bleu) {
+            return pad.top + (1 - (bleu - minBleu) / (maxBleu - minBleu)) * plotH;
+          };
+
+          let svg = '';
+          // Highlight Pareto-optimal upper-left corner
+          svg += '<rect x="' + pad.left + '" y="' + pad.top + '" width="' + (plotW * 0.45) + '" height="' + (plotH * 0.36) +
+            '" fill="#EFF6FF" fill-opacity="0.65" rx="8" />';
+          svg += '<text x="' + (pad.left + 12) + '" y="' + (pad.top + 20) +
+            '" font-size="11.5" font-weight="600" fill="#1D4ED8">↖ Pareto frontier: lower FLOPs · higher BLEU</text>';
+
+          // Horizontal gridlines (BLEU 24..29)
+          for (let b = 24; b <= 29; b++) {
+            const y = yScale(b);
+            svg += '<line x1="' + pad.left + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + y.toFixed(1) +
+              '" stroke="#EAE6DC" stroke-width="1" />';
+            svg += '<text x="' + (pad.left - 10) + '" y="' + (y + 4).toFixed(1) +
+              '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#7C818E">' + b + '</text>';
+          }
+
+          // Vertical log gridlines (3e18, 1e19, 3e19, 1e20)
+          const xTicks = [
+            { v: 3e18, lbl: '3×10¹⁸' },
+            { v: 1e19, lbl: '10¹⁹' },
+            { v: 3e19, lbl: '3×10¹⁹' },
+            { v: 1e20, lbl: '10²⁰' },
+            { v: 2e20, lbl: '2×10²⁰' }
+          ];
+          xTicks.forEach(function (tk) {
+            const x = xScale(tk.v);
+            svg += '<line x1="' + x.toFixed(1) + '" y1="' + pad.top + '" x2="' + x.toFixed(1) + '" y2="' + (H - pad.bottom) +
+              '" stroke="#EAE6DC" stroke-width="1" stroke-dasharray="3,3" />';
+            svg += '<text x="' + x.toFixed(1) + '" y="' + (H - pad.bottom + 20) +
+              '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#7C818E">' + tk.lbl + '</text>';
+          });
+
+          // Axes
+          svg += '<line x1="' + pad.left + '" y1="' + (H - pad.bottom) + '" x2="' + (W - pad.right) + '" y2="' + (H - pad.bottom) + '" stroke="#9CA3AF" stroke-width="1.2" />';
+          svg += '<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (H - pad.bottom) + '" stroke="#9CA3AF" stroke-width="1.2" />';
+
+          // Axis labels
+          svg += '<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 12) +
+            '" text-anchor="middle" font-size="12" font-weight="600" fill="#4B505C">Training Cost (FLOPs, log scale · further left = cheaper)</text>';
+          svg += '<text x="18" y="' + (pad.top + plotH / 2) +
+            '" text-anchor="middle" font-size="12" font-weight="600" fill="#4B505C" transform="rotate(-90 18 ' + (pad.top + plotH / 2) + ')">WMT 2014 EN-DE BLEU (higher = better)</text>';
+
+          // ByteNet horizontal dashed reference line (FLOPs not reported in Table 2)
+          const byteY = yScale(23.75);
+          svg += '<line x1="' + pad.left + '" y1="' + byteY.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + byteY.toFixed(1) +
+            '" stroke="#D97706" stroke-width="1.4" stroke-dasharray="5,4" />';
+          svg += '<text x="' + (W - pad.right - 4) + '" y="' + (byteY - 6).toFixed(1) +
+            '" text-anchor="end" font-size="11" font-weight="600" fill="#B45309">ByteNet · 23.75 BLEU (FLOPs not reported in Table 2)</text>';
+
+          // Connect Transformer Base -> Big with crisp dashed frontier arc
+          const tBase = BENCH_DATA.find(function (d) { return d.name === 'Transformer (base)'; });
+          const tBig = BENCH_DATA.find(function (d) { return d.name === 'Transformer (big)'; });
+          svg += '<line x1="' + xScale(tBase.flops).toFixed(1) + '" y1="' + yScale(tBase.bleu).toFixed(1) +
+            '" x2="' + xScale(tBig.flops).toFixed(1) + '" y2="' + yScale(tBig.bleu).toFixed(1) +
+            '" stroke="#2563EB" stroke-width="1.8" stroke-dasharray="4,4" stroke-opacity="0.65" />';
+
+          // Label offsets to guarantee zero overlap
+          const offsets = {
+            'Transformer (base)': { dx: 12, dy: 4, anchor: 'start' },
+            'Transformer (big)': { dx: 12, dy: 4, anchor: 'start' },
+            'ConvS2S': { dx: 0, dy: -13, anchor: 'middle' },
+            'GNMT + RL': { dx: 12, dy: 4, anchor: 'start' },
+            'MoE': { dx: -12, dy: -8, anchor: 'end' },
+            'ConvS2S Ensemble': { dx: 0, dy: -13, anchor: 'middle' },
+            'GNMT + RL Ensemble': { dx: -12, dy: 16, anchor: 'end' }
+          };
+
+          BENCH_DATA.forEach(function (d, idx) {
+            if (!d.flops) return;
+            const cx = xScale(d.flops);
+            const cy = yScale(d.bleu);
+            const col = familyColor(d.family);
+            const isT = d.family === 'Transformer';
+            const r = isT ? 8 : 6;
+            const off = offsets[d.name] || { dx: 10, dy: 4, anchor: 'start' };
+
+            svg += '<g class="bench-pt" data-idx="' + idx + '" style="cursor:pointer;">';
+            if (isT) {
+              svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="14" fill="#2563EB" fill-opacity="0.14" />';
+            }
+            svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r + '" fill="' + col + '" stroke="#FFFFFF" stroke-width="2" />';
+            svg += '<text x="' + (cx + off.dx).toFixed(1) + '" y="' + (cy + off.dy).toFixed(1) +
+              '" text-anchor="' + off.anchor + '" font-size="' + (isT ? 12 : 11) + '" font-weight="' + (isT ? 700 : 600) +
+              '" fill="' + (isT ? '#1D4ED8' : '#374151') + '">' + d.name + ' (' + d.bleu + ')</text>';
+            svg += '</g>';
+          });
+
+          // Compact Legend top-right
+          const legendItems = [
+            { lbl: 'Transformer', col: '#2563EB' },
+            { lbl: 'CNN', col: '#D97706' },
+            { lbl: 'RNN / MoE', col: '#059669' },
+            { lbl: 'Ensemble', col: '#64748B' }
+          ];
+          let lx = W - pad.right - 332;
+          legendItems.forEach(function (it) {
+            svg += '<circle cx="' + lx + '" cy="16" r="4.5" fill="' + it.col + '" />' +
+              '<text x="' + (lx + 9) + '" y="20" font-size="11" fill="#4B505C">' + it.lbl + '</text>';
+            lx += (it.lbl.length * 7 + 28);
+          });
+
+          benchSvg.innerHTML = svg;
+        } else {
+          // Horizontal Bar Comparison (includes ByteNet directly!)
+          const pad = { top: 24, right: 150, bottom: 36, left: 168 };
+          const plotW = W - pad.left - pad.right;
+          const plotH = H - pad.top - pad.bottom;
+          const sorted = BENCH_DATA.slice().sort(function (a, b) { return b.bleu - a.bleu; });
+          const rowH = plotH / sorted.length;
+          const minB = 22.0, maxB = 29.0;
+
+          let svg = '';
+          for (let b = 22; b <= 29; b++) {
+            const x = pad.left + ((b - minB) / (maxB - minB)) * plotW;
+            svg += '<line x1="' + x.toFixed(1) + '" y1="' + pad.top + '" x2="' + x.toFixed(1) + '" y2="' + (H - pad.bottom) + '" stroke="#EAE6DC" />';
+            svg += '<text x="' + x.toFixed(1) + '" y="' + (H - pad.bottom + 18) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#7C818E">' + b + '</text>';
+          }
+
+          sorted.forEach(function (d, i) {
+            const origIdx = BENCH_DATA.indexOf(d);
+            const y = pad.top + i * rowH + 5;
+            const bh = rowH - 10;
+            const bw = ((d.bleu - minB) / (maxB - minB)) * plotW;
+            const col = familyColor(d.family);
+            const isT = d.family === 'Transformer';
+
+            svg += '<g class="bench-pt" data-idx="' + origIdx + '" style="cursor:pointer;">';
+            svg += '<text x="' + (pad.left - 10) + '" y="' + (y + bh / 2 + 4).toFixed(1) +
+              '" text-anchor="end" font-size="12" font-weight="' + (isT ? 700 : 500) +
+              '" fill="' + (isT ? '#1D4ED8' : '#18191C') + '">' + d.name + '</text>';
+            svg += '<rect x="' + pad.left + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) +
+              '" rx="5" fill="' + col + '" fill-opacity="' + (isT ? 0.92 : 0.72) + '" />';
+            svg += '<text x="' + (pad.left + bw + 8).toFixed(1) + '" y="' + (y + bh / 2 + 4).toFixed(1) +
+              '" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#18191C">' + d.bleu.toFixed(2).replace(/0$/, '') +
+              ' <tspan font-weight="400" fill="#7C818E">· ' + d.flopsLabel + '</tspan></text>';
+            svg += '</g>';
+          });
+
+          svg += '<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 4) +
+            '" text-anchor="middle" font-size="11.5" fill="#7C818E">WMT 2014 EN-DE BLEU Score (with training FLOPs on right)</text>';
+          benchSvg.innerHTML = svg;
+        }
+
+        // Interactive hover/click info
+        benchSvg.querySelectorAll('.bench-pt').forEach(function (g) {
+          const idx = parseInt(g.dataset.idx, 10);
+          const item = BENCH_DATA[idx];
+          const show = function () {
+            benchInfo.innerHTML = '<span><strong>' + item.name + '</strong> (' + item.family +
+              ') · BLEU = <strong>' + item.bleu + '</strong> · Training Cost = <strong>' + item.flopsLabel +
+              (item.flops ? ' FLOPs' : '') + '</strong> — ' + item.note + '</span>';
+          };
+          g.addEventListener('mouseenter', show);
+          g.addEventListener('click', show);
+        });
+      }
+
+      /* ============================================================
+         6. INITIAL RENDER
+         ============================================================ */
+      renderVisualizer();
+      renderPipeline();
+      renderPosEncSvg();
+      renderBenchmark();
+    })();
+  </script>
+</body>
+</html>

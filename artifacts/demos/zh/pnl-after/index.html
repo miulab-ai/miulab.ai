@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单 SKU 盈亏平衡与退货率敏感度模型</title>
+  <style>
+    :root {
+      --bg-canvas: #F6F4EE;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FAF9F5;
+      --bg-muted: #EFECE4;
+      --border-hairline: #E2DDD2;
+      --border-strong: #C9C2B3;
+
+      --ink-primary: #141923;
+      --ink-secondary: #465061;
+      --ink-muted: #6C7687;
+
+      --navy: #1B365D;
+      --navy-soft: #EBF0F7;
+      --editorial-red: #B83227;
+
+      --profit: #0E7750;
+      --profit-bg: #E7F5EE;
+      --profit-border: #A8DEC5;
+
+      --warn: #A85E08;
+      --warn-bg: #FEF5E6;
+      --warn-border: #F2CE94;
+
+      --loss: #BD2E22;
+      --loss-bg: #FDECEB;
+      --loss-border: #F0B4AE;
+
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 14px;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .top-rule {
+      height: 3px;
+      background: linear-gradient(90deg, var(--editorial-red) 0%, var(--editorial-red) 120px, var(--navy) 120px, var(--navy) 100%);
+    }
+
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px 36px;
+    }
+
+    /* Compact Header Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .sku-chip {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .formula-toggle {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .formula-toggle:hover,
+    .formula-toggle[aria-expanded="true"] {
+      background: var(--navy-soft);
+      border-color: var(--navy);
+    }
+
+    /* Preset Pills on Header */
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .preset-btn.reset-btn {
+      background: transparent;
+      color: var(--ink-muted);
+      border-style: dashed;
+    }
+
+    .preset-btn.reset-btn:hover {
+      color: var(--editorial-red);
+      border-color: var(--editorial-red);
+      background: var(--loss-bg);
+    }
+
+    /* Collapsible Formula Drawer (Hidden by default, zero upfront clutter) */
+    .formula-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .formula-panel[hidden] {
+      display: none;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .formula-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--bg-muted);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .formula-item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .formula-expr {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-secondary);
+      word-break: break-word;
+    }
+
+    .formula-rules {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      border-left: 3px solid var(--navy);
+      padding-left: 10px;
+      line-height: 1.55;
+    }
+
+    /* Compact Top KPI Strip (Single Source of Truth, Zero Repetition) */
+    .kpi-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .kpi-cell {
+      padding: 11px 16px 10px;
+      border-right: 1px solid var(--bg-muted);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-cell::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--navy);
+      opacity: 0.16;
+    }
+
+    .kpi-cell.accent-profit::before { background: var(--profit); opacity: 0.9; }
+    .kpi-cell.accent-warn::before { background: var(--warn); opacity: 0.9; }
+    .kpi-cell.accent-loss::before { background: var(--loss); opacity: 0.9; }
+
+    .kpi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .kpi-tag {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+
+    .tag-profit { background: var(--profit-bg); color: var(--profit); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-loss { background: var(--loss-bg); color: var(--loss); }
+    .tag-neutral { background: var(--bg-muted); color: var(--ink-secondary); }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .kpi-value.val-profit { color: var(--profit); }
+    .kpi-value.val-warn { color: var(--warn); }
+    .kpi-value.val-loss { color: var(--loss); }
+
+    .kpi-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub strong {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    /* Single 1-Line Dynamic Alert Strip (Zero Repeated KPI Numbers) */
+    .alert-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 16px;
+      border-top: 1px solid var(--bg-muted);
+      font-size: 13px;
+      transition: background-color 0.16s ease;
+    }
+
+    .alert-strip.status-green {
+      background: var(--profit-bg);
+      color: #0B5237;
+    }
+
+    .alert-strip.status-amber {
+      background: var(--warn-bg);
+      color: #7D4605;
+    }
+
+    .alert-strip.status-red {
+      background: var(--loss-bg);
+      color: #8A1E15;
+    }
+
+    .alert-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-green .status-dot { background: var(--profit); }
+    .status-amber .status-dot { background: var(--warn); }
+    .status-red .status-dot { background: var(--loss); }
+
+    .alert-right {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .alert-right strong {
+      color: var(--navy);
+    }
+
+    /* Main Split Sandbox: Sticky Left Sliders + Right Waterfall & Heatmap */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 344px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .sticky-controls {
+      position: sticky;
+      top: 12px;
+    }
+
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--bg-muted);
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .panel-meta {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Compact Sliders */
+    .slider-group {
+      padding-bottom: 9px;
+      margin-bottom: 9px;
+      border-bottom: 1px solid var(--bg-muted);
+    }
+
+    .slider-group:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .group-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 7px;
+    }
+
+    .group-hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .slider-row {
+      margin-bottom: 8px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .slider-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .slider-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .slider-val.is-danger {
+      color: var(--loss);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      outline: none;
+      cursor: pointer;
+      display: block;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(20, 25, 35, 0.3);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(20, 25, 35, 0.3);
+      cursor: pointer;
+    }
+
+    /* Waterfall Chart */
+    .waterfall-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .waterfall-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .wf-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 8px 20px rgba(20, 25, 35, 0.24);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 20;
+      width: 245px;
+    }
+
+    .wf-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .wf-tooltip-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: #F6F4EE;
+    }
+
+    .wf-tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #CFD6E2;
+    }
+
+    .wf-tooltip-row strong {
+      color: #FFFFFF;
+    }
+
+    .wf-tooltip-note {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      color: #CFD6E2;
+    }
+
+    .wf-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .wf-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wf-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .unit-ratios {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--bg-muted);
+    }
+
+    .ratio-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--bg-muted);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+    }
+
+    .ratio-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .ratio-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 1px;
+    }
+
+    /* Heatmap */
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: 0 1px 2px rgba(20, 25, 35, 0.08);
+    }
+
+    .heatmap-scroll {
+      overflow-x: auto;
+    }
+
+    .heatmap-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: separate;
+      border-spacing: 3px;
+      table-layout: fixed;
+    }
+
+    .heatmap-table th {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      padding: 4px 3px;
+      text-align: center;
+    }
+
+    .heatmap-table th.corner-th {
+      text-align: left;
+      padding-left: 6px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      width: 82px;
+    }
+
+    .heatmap-table th.row-th {
+      text-align: right;
+      padding-right: 8px;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .heatmap-table th.is-current-axis {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: 4px;
+    }
+
+    .hm-cell {
+      text-align: center;
+      padding: 6px 2px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      user-select: none;
+    }
+
+    .hm-cell:hover {
+      transform: scale(1.04);
+      z-index: 3;
+      box-shadow: 0 2px 8px rgba(20, 25, 35, 0.18);
+    }
+
+    .hm-cell.is-current {
+      outline: 2.5px solid var(--ink-primary);
+      outline-offset: -1px;
+      z-index: 4;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px #FFFFFF inset;
+    }
+
+    .heatmap-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .hm-scale-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hm-gradient {
+      width: 110px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #B83227 0%, #F4B9B3 32%, #F8F4EA 50%, #A9DEC6 68%, #0E7750 100%);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Bottom Split: Levers + Comparison Table */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* Lever Ranking */
+    .lever-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lever-item {
+      border: 1px solid var(--bg-muted);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .lever-item.is-top {
+      background: var(--profit-bg);
+      border-color: var(--profit-border);
+    }
+
+    .lever-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .lever-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .lever-rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .lever-item.is-top .lever-rank {
+      background: var(--profit);
+      color: #FFFFFF;
+    }
+
+    .lever-delta {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--profit);
+      white-space: nowrap;
+    }
+
+    .lever-track {
+      height: 6px;
+      background: rgba(20, 25, 35, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .lever-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--navy);
+      transition: width 0.2s ease;
+    }
+
+    .lever-item.is-top .lever-fill {
+      background: var(--profit);
+    }
+
+    .lever-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+      gap: 8px;
+    }
+
+    .lever-apply-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .lever-apply-btn:hover {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Comparison Table */
+    .comp-scroll {
+      overflow-x: auto;
+    }
+
+    .comp-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .comp-table th,
+    .comp-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--bg-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .comp-table th:first-child,
+    .comp-table td:first-child {
+      text-align: left;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      padding-left: 4px;
+    }
+
+    .comp-table thead th {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      border-bottom: 2px solid var(--border-strong);
+      padding-bottom: 8px;
+    }
+
+    .comp-col-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      text-align: right;
+      padding: 0;
+    }
+
+    .comp-col-btn:hover {
+      text-decoration: underline;
+    }
+
+    .comp-table .col-active {
+      background: #F4F7FB;
+    }
+
+    .comp-table tr.row-highlight td {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .comp-table tr.row-highlight td.col-active {
+      background: #EAF0F8;
+    }
+
+    .text-profit { color: var(--profit); font-weight: 700; }
+    .text-loss { color: var(--loss); font-weight: 700; }
+    .text-warn { color: var(--warn); font-weight: 700; }
+
+    .mini-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 959px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-cell:nth-child(2) {
+        border-right: none;
+      }
+      .kpi-cell:nth-child(1),
+      .kpi-cell:nth-child(2) {
+        border-bottom: 1px solid var(--bg-muted);
+      }
+      .sandbox-grid,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .sticky-controls {
+        position: static;
+      }
+      .alert-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .alert-right {
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page-wrap {
+        padding: 12px 12px 28px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--bg-muted);
+      }
+      .kpi-cell:last-child {
+        border-bottom: none;
+      }
+      .unit-ratios {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-rule"></div>
+  <main class="page-wrap">
+    <!-- Compact Header Row: Title + Formula Drawer Toggle + Scenario Presets -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>单 SKU 盈亏平衡与退货率敏感度模型</h1>
+        <span class="sku-chip">防风软壳外套</span>
+        <button type="button" id="btn-formula" class="formula-toggle" aria-expanded="false" aria-controls="formula-panel">口径说明 ▾</button>
+      </div>
+      <div class="preset-bar" id="preset-bar" role="group" aria-label="场景预设">
+        <button type="button" class="preset-btn active" data-preset="baseline">基准</button>
+        <button type="button" class="preset-btn" data-preset="douyinPromo">抖音大促</button>
+        <button type="button" class="preset-btn" data-preset="tmallSteady">天猫稳态</button>
+        <button type="button" class="preset-btn" data-preset="optimized">提价降退货</button>
+        <button type="button" class="preset-btn reset-btn" id="btn-reset" title="恢复基准参数">重置</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Formula & Accounting Drawer -->
+    <section id="formula-panel" class="formula-panel" hidden>
+      <div id="formula-live-list" class="formula-grid num"></div>
+      <div class="formula-rules">
+        口径规则：① 投流广告费按成交 GMV 消耗，退货不退广告费；② 正向履约（快递/运费险/包装）按总发货单发生；③ 裸品 COGS 仅按留存有效单扣减，退货件计入逆向质检折损；④ 平台与达人佣金按有效确认收入结算；⑤ 未含企业所得税及跨季库存跌价准备。
+      </div>
+    </section>
+
+    <!-- Unified Top KPI Strip + 1-Line Dynamic Alert Tag -->
+    <section class="kpi-strip" aria-label="核心经营指标">
+      <div class="kpi-grid">
+        <div id="kpi-card-unit" class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">单笔净利</span>
+            <span id="kpi-unit-margin" class="kpi-tag tag-neutral num">--</span>
+          </div>
+          <div id="kpi-unit-val" class="kpi-value num">--</div>
+          <div id="kpi-unit-sub" class="kpi-sub num">--</div>
+        </div>
+
+        <div id="kpi-card-roi" class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">保本付费 ROI</span>
+            <span id="kpi-roi-tag" class="kpi-tag tag-neutral num">--</span>
+          </div>
+          <div id="kpi-roi-val" class="kpi-value num">--</div>
+          <div id="kpi-roi-sub" class="kpi-sub num">--</div>
+        </div>
+
+        <div id="kpi-card-beo" class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">月盈亏平衡单量</span>
+            <span id="kpi-beo-tag" class="kpi-tag tag-neutral num">--</span>
+          </div>
+          <div id="kpi-beo-val" class="kpi-value num">--</div>
+          <div id="kpi-beo-sub" class="kpi-sub num">--</div>
+        </div>
+
+        <div id="kpi-card-month" class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">月预估净利</span>
+            <span id="kpi-month-tag" class="kpi-tag tag-neutral num">--</span>
+          </div>
+          <div id="kpi-month-val" class="kpi-value num">--</div>
+          <div id="kpi-month-sub" class="kpi-sub num">--</div>
+        </div>
+      </div>
+
+      <div id="alert-strip" class="alert-strip status-amber" aria-live="polite">
+        <div class="alert-left">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="alert-tag" class="num">--</span>
+        </div>
+        <div id="alert-lever" class="alert-right num">--</div>
+      </div>
+    </section>
+
+    <!-- Main Side-by-Side Sandbox: Sticky Left Sliders + Right Live Waterfall & Heatmap -->
+    <section class="sandbox-grid">
+      <!-- Sticky Left Column: 10 Parameter Sliders -->
+      <aside class="panel sticky-controls" aria-label="核心经营参数">
+        <div class="panel-head">
+          <h2 class="panel-title">经营参数</h2>
+          <span id="ctrl-mode-badge" class="panel-meta">基准</span>
+        </div>
+
+        <div class="slider-group">
+          <div class="group-label">
+            <span>定价与商品成本</span>
+            <span id="hint-markup" class="group-hint num">加价 3.40x</span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-price">成交客单价 GMV</label>
+              <span id="val-price" class="slider-val num">¥299</span>
+            </div>
+            <input id="sl-price" type="range" min="99" max="699" step="1" value="299" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-cogs">裸品采购成本 COGS</label>
+              <span id="val-cogs" class="slider-val num">¥88</span>
+            </div>
+            <input id="sl-cogs" type="range" min="30" max="250" step="1" value="88" />
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="group-label">
+            <span>退货与履约损耗</span>
+            <span id="hint-keep" class="group-hint num">留存率 68%</span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-return">综合退货率</label>
+              <span id="val-return" class="slider-val num">32%</span>
+            </div>
+            <input id="sl-return" type="range" min="5" max="65" step="1" value="32" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-fulfill">正向履约（快递/险/包）</label>
+              <span id="val-fulfill" class="slider-val num">¥11.0</span>
+            </div>
+            <input id="sl-fulfill" type="range" min="4" max="30" step="0.5" value="11" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-retloss">退货逆向质检折损</label>
+              <span id="val-retloss" class="slider-val num">¥8.0</span>
+            </div>
+            <input id="sl-retloss" type="range" min="0" max="30" step="0.5" value="8" />
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="group-label">
+            <span>投放与渠道佣金</span>
+            <span id="hint-adrate" class="group-hint num">广告费率 26.9%</span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-paidshare">付费流量占比</label>
+              <span id="val-paidshare" class="slider-val num">70%</span>
+            </div>
+            <input id="sl-paidshare" type="range" min="0" max="100" step="5" value="70" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-roi">付费投流 ROI</label>
+              <span id="val-roi" class="slider-val num">2.60</span>
+            </div>
+            <input id="sl-roi" type="range" min="1.2" max="6.0" step="0.05" value="2.6" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-comm">平台 + 达人佣金</label>
+              <span id="val-comm" class="slider-val num">10.0%</span>
+            </div>
+            <input id="sl-comm" type="range" min="0" max="35" step="0.5" value="10" />
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="group-label">
+            <span>月度规模与固定费用</span>
+            <span id="hint-fixedrate" class="group-hint num">固定费率 5.0%</span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-orders">月成交单量</label>
+              <span id="val-orders" class="slider-val num">6,000 单</span>
+            </div>
+            <input id="sl-orders" type="range" min="500" max="25000" step="100" value="6000" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="slider-name" for="sl-fixed">月固定成本</label>
+              <span id="val-fixed" class="slider-val num">¥90,000</span>
+            </div>
+            <input id="sl-fixed" type="range" min="10000" max="400000" step="5000" value="90000" />
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Live Waterfall + Heatmap -->
+      <div class="right-stack">
+        <!-- Live Waterfall Chart -->
+        <section class="panel" aria-label="单笔 GMV 拆解瀑布图">
+          <div class="panel-head">
+            <h2 class="panel-title">单笔 GMV 拆解瀑布图</h2>
+            <div class="wf-legend">
+              <span class="wf-legend-item"><span class="wf-dot" style="background:#1B365D"></span>收入锚点</span>
+              <span class="wf-legend-item"><span class="wf-dot" style="background:#C86452"></span>退货与广告</span>
+              <span class="wf-legend-item"><span class="wf-dot" style="background:#7A8699"></span>成本与履约</span>
+              <span class="wf-legend-item"><span class="wf-dot" style="background:#0E7750"></span>盈利</span>
+              <span class="wf-legend-item"><span class="wf-dot" style="background:#BD2E22"></span>亏损</span>
+            </div>
+          </div>
+
+          <div class="waterfall-wrap" id="waterfall-wrap">
+            <svg id="waterfall-svg" class="waterfall-svg" viewBox="0 0 820 305" role="img" aria-label="单笔GMV拆解瀑布图"></svg>
+            <div id="wf-tooltip" class="wf-tooltip"></div>
+          </div>
+
+          <div class="unit-ratios num">
+            <div class="ratio-box">
+              <div class="ratio-label">有效毛利率</div>
+              <div class="ratio-val" id="ratio-gm">--</div>
+            </div>
+            <div class="ratio-box">
+              <div class="ratio-label">广告占有效实收</div>
+              <div class="ratio-val" id="ratio-ad-eff">--</div>
+            </div>
+            <div class="ratio-box">
+              <div class="ratio-label">履约 + 逆向损</div>
+              <div class="ratio-val" id="ratio-logi">--</div>
+            </div>
+            <div class="ratio-box">
+              <div class="ratio-label">退货每涨 +1pp</div>
+              <div class="ratio-val" id="ratio-ret-sens">--</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live 2D Sensitivity Heatmap -->
+        <section class="panel" aria-label="退货率与投流ROI敏感度热力矩阵">
+          <div class="panel-head">
+            <h2 class="panel-title">退货率 × 付费 ROI 敏感度热力矩阵</h2>
+            <div class="seg-control" id="hm-metric-toggle" role="group" aria-label="热力矩阵指标">
+              <button type="button" class="seg-btn active" data-metric="unitNet">单笔净利</button>
+              <button type="button" class="seg-btn" data-metric="monthlyProfit">月净利</button>
+              <button type="button" class="seg-btn" data-metric="gmvMargin">GMV净利率</button>
+            </div>
+          </div>
+
+          <div class="heatmap-scroll">
+            <table class="heatmap-table num" id="heatmap-table" aria-label="退货率与投流ROI敏感度热力矩阵"></table>
+          </div>
+
+          <div class="heatmap-foot">
+            <div class="hm-scale-bar">
+              <span>亏损</span>
+              <span class="hm-gradient" aria-hidden="true"></span>
+              <span>盈利</span>
+            </div>
+            <div id="hm-callout" class="num">--</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Bottom Side-by-Side: Marginal Lever Ranking + 4-Scenario Comparison Table -->
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">边际杠杆排序</h2>
+          <span class="panel-meta">单一动作月净利拉动</span>
+        </div>
+        <div id="lever-list" class="lever-list num"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">4 场景财务对比</h2>
+          <span class="panel-meta" id="comp-status-meta">全口径对比</span>
+        </div>
+        <div class="comp-scroll">
+          <table class="comp-table num" id="comp-table" aria-label="多场景财务指标横向对比"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="miu-foot" data-save="long cards"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+       * 1. PRESETS & DEFAULT ASSUMPTIONS
+       * ========================================================================= */
+      const PRESETS = {
+        baseline: {
+          key: "baseline",
+          name: "基准",
+          price: 299,
+          cogs: 88,
+          returnRate: 0.32,
+          fulfill: 11,
+          retLoss: 8,
+          paidShare: 0.70,
+          roi: 2.60,
+          commRate: 0.10,
+          monthlyOrders: 6000,
+          fixedCost: 90000
+        },
+        douyinPromo: {
+          key: "douyinPromo",
+          name: "抖音大促",
+          price: 279,
+          cogs: 88,
+          returnRate: 0.44,
+          fulfill: 11,
+          retLoss: 9,
+          paidShare: 0.80,
+          roi: 2.40,
+          commRate: 0.13,
+          monthlyOrders: 12000,
+          fixedCost: 120000
+        },
+        tmallSteady: {
+          key: "tmallSteady",
+          name: "天猫稳态",
+          price: 319,
+          cogs: 92,
+          returnRate: 0.26,
+          fulfill: 12,
+          retLoss: 7,
+          paidShare: 0.55,
+          roi: 2.90,
+          commRate: 0.08,
+          monthlyOrders: 4500,
+          fixedCost: 95000
+        },
+        optimized: {
+          key: "optimized",
+          name: "提价降退货",
+          price: 339,
+          cogs: 96,
+          returnRate: 0.24,
+          fulfill: 11,
+          retLoss: 8,
+          paidShare: 0.65,
+          roi: 2.70,
+          commRate: 0.10,
+          monthlyOrders: 5500,
+          fixedCost: 95000
+        }
+      };
+
+      const PRESET_ORDER = ["baseline", "douyinPromo", "tmallSteady", "optimized"];
+      const HEATMAP_RETURNS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55];
+      const HEATMAP_ROIS = [1.6, 1.9, 2.2, 2.5, 2.8, 3.1, 3.4, 3.7, 4.0];
+
+      /* =========================================================================
+       * 2. UNIT ECONOMICS ENGINE
+       * ========================================================================= */
+      function computeModel(p) {
+        const P = p.price;
+        const C = p.cogs;
+        const r = p.returnRate;
+        const keep = 1 - r;
+        const F = p.fulfill;
+        const retLoss = p.retLoss;
+        const paidShare = p.paidShare;
+        const roi = p.roi;
+        const commRate = p.commRate;
+        const Q = p.monthlyOrders;
+        const fixedCost = p.fixedCost;
+
+        const retRevLoss = P * r;
+        const effRev = P * keep;
+        const cogsCost = C * keep;
+        const commCost = effRev * commRate;
+        const adRateOfGMV = paidShare > 0 ? paidShare / roi : 0;
+        const adCost = P * adRateOfGMV;
+        const fulfillCost = F;
+        const revLossCost = retLoss * r;
+        const totalLogisticsCost = fulfillCost + revLossCost;
+
+        const preAdCM = effRev - cogsCost - commCost - totalLogisticsCost;
+        const cm = preAdCM - adCost;
+        const fixedPerOrder = fixedCost / Q;
+        const unitNet = cm - fixedPerOrder;
+
+        const gmvNetMargin = unitNet / P;
+        const effNetMargin = effRev > 0 ? unitNet / effRev : 0;
+        const effGrossMargin = effRev > 0 ? (effRev - cogsCost) / effRev : 0;
+        const adShareOfEffRev = effRev > 0 ? adCost / effRev : 0;
+
+        const monthlyGMV = P * Q;
+        const monthlyEffRev = effRev * Q;
+        const monthlyProfit = cm * Q - fixedCost;
+
+        const breakevenOrders = cm > 0 ? Math.ceil(fixedCost / cm) : Infinity;
+        const orderSafetyMargin = isFinite(breakevenOrders) ? (Q - breakevenOrders) / Q : -1;
+
+        const preAdNet = preAdCM - fixedPerOrder;
+        const breakevenPaidROI_cm = paidShare > 0 ? (preAdCM > 0 ? (P * paidShare) / preAdCM : Infinity) : 0;
+        const breakevenPaidROI_net = paidShare > 0 ? (preAdNet > 0 ? (P * paidShare) / preAdNet : Infinity) : 0;
+        const breakevenTotalROI_cm = preAdCM > 0 ? P / preAdCM : Infinity;
+        const breakevenTotalROI_net = preAdNet > 0 ? P / preAdNet : Infinity;
+
+        const slopeR = P * (1 - commRate) - C + retLoss;
+        const interceptNet = P * (1 - commRate) - C - adCost - F - fixedPerOrder;
+        const interceptCM = P * (1 - commRate) - C - adCost - F;
+
+        const breakevenReturnNet = slopeR > 0 ? interceptNet / slopeR : -1;
+        const breakevenReturnCM = slopeR > 0 ? interceptCM / slopeR : -1;
+
+        const returnBuffer = breakevenReturnNet - r;
+        const roiBuffer = paidShare > 0 && isFinite(breakevenPaidROI_net) ? roi - breakevenPaidROI_net : Infinity;
+
+        let health = "green";
+        let healthLabel = "健康盈利";
+        if (monthlyProfit < 0 || cm <= 0) {
+          health = "red";
+          healthLabel = "亏损击穿";
+        } else if (
+          gmvNetMargin < 0.08 ||
+          returnBuffer < 0.08 ||
+          (paidShare > 0 && roiBuffer < 0.45)
+        ) {
+          health = "amber";
+          healthLabel = "微利预警";
+        }
+
+        return {
+          params: p,
+          retRevLoss,
+          effRev,
+          cogsCost,
+          commCost,
+          adRateOfGMV,
+          adCost,
+          fulfillCost,
+          revLossCost,
+          totalLogisticsCost,
+          preAdCM,
+          cm,
+          fixedPerOrder,
+          unitNet,
+          gmvNetMargin,
+          effNetMargin,
+          effGrossMargin,
+          adShareOfEffRev,
+          monthlyGMV,
+          monthlyEffRev,
+          monthlyProfit,
+          breakevenOrders,
+          orderSafetyMargin,
+          breakevenPaidROI_cm,
+          breakevenPaidROI_net,
+          breakevenTotalROI_cm,
+          breakevenTotalROI_net,
+          slopeR,
+          breakevenReturnNet,
+          breakevenReturnCM,
+          returnBuffer,
+          roiBuffer,
+          health,
+          healthLabel
+        };
+      }
+
+      function computeLevers(p, baseRes) {
+        const candidates = [
+          {
+            id: "ret_down",
+            label: "退货率降 5pp",
+            nextParams: Object.assign({}, p, { returnRate: Math.max(0.05, +(p.returnRate - 0.05).toFixed(4)) }),
+            applyNote: function (np) { return Math.round(p.returnRate * 100) + "% → " + Math.round(np.returnRate * 100) + "%"; }
+          },
+          {
+            id: "price_up",
+            label: "成交价提 ¥20",
+            nextParams: Object.assign({}, p, { price: Math.min(699, p.price + 20) }),
+            applyNote: function (np) { return "¥" + p.price + " → ¥" + np.price; }
+          },
+          {
+            id: "roi_up",
+            label: "付费 ROI +0.40",
+            nextParams: Object.assign({}, p, { roi: Math.min(6.0, +(p.roi + 0.4).toFixed(2)) }),
+            applyNote: function (np) { return p.roi.toFixed(2) + " → " + np.roi.toFixed(2); }
+          },
+          {
+            id: "cogs_down",
+            label: "COGS 降 ¥10",
+            nextParams: Object.assign({}, p, { cogs: Math.max(30, p.cogs - 10) }),
+            applyNote: function (np) { return "¥" + p.cogs + " → ¥" + np.cogs; }
+          },
+          {
+            id: "comm_down",
+            label: "佣金率降 2pp",
+            nextParams: Object.assign({}, p, { commRate: Math.max(0, +(p.commRate - 0.02).toFixed(4)) }),
+            applyNote: function (np) { return (p.commRate * 100).toFixed(1) + "% → " + (np.commRate * 100).toFixed(1) + "%"; }
+          },
+          {
+            id: "fulfill_down",
+            label: "正向履约降 ¥3",
+            nextParams: Object.assign({}, p, { fulfill: Math.max(4, +(p.fulfill - 3).toFixed(1)) }),
+            applyNote: function (np) { return "¥" + p.fulfill.toFixed(1) + " → ¥" + np.fulfill.toFixed(1); }
+          }
+        ];
+
+        const evaluated = candidates.map(function (c) {
+          const nextRes = computeModel(c.nextParams);
+          return {
+            id: c.id,
+            label: c.label,
+            note: c.applyNote(c.nextParams),
+            nextParams: c.nextParams,
+            deltaUnit: nextRes.unitNet - baseRes.unitNet,
+            deltaMonthly: nextRes.monthlyProfit - baseRes.monthlyProfit
+          };
+        });
+
+        evaluated.sort(function (a, b) {
+          return b.deltaMonthly - a.deltaMonthly;
+        });
+
+        return evaluated;
+      }
+
+      /* =========================================================================
+       * 3. FORMATTING HELPERS
+       * ========================================================================= */
+      function fmtYuan(val, decimals, showPlus) {
+        const d = typeof decimals === "number" ? decimals : 2;
+        const sign = val < 0 ? "-" : (showPlus && val > 0 ? "+" : "");
+        const abs = Math.abs(val);
+        return sign + "¥" + abs.toLocaleString("zh-CN", {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d
+        });
+      }
+
+      function fmtWan(val, decimals, showPlus) {
+        const d = typeof decimals === "number" ? decimals : 2;
+        const sign = val < 0 ? "-" : (showPlus && val > 0 ? "+" : "");
+        const absWan = Math.abs(val) / 10000;
+        return sign + "¥" + absWan.toFixed(d) + "万";
+      }
+
+      function fmtPct(ratio, decimals, showPlus) {
+        const d = typeof decimals === "number" ? decimals : 1;
+        const sign = ratio < 0 ? "-" : (showPlus && ratio > 0 ? "+" : "");
+        return sign + (Math.abs(ratio) * 100).toFixed(d) + "%";
+      }
+
+      function fmtInt(n) {
+        return Math.round(n).toLocaleString("zh-CN");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function paintRangeTrack(input) {
+        const min = parseFloat(input.min);
+        const max = parseFloat(input.max);
+        const val = parseFloat(input.value);
+        const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        input.style.background = "linear-gradient(90deg, #1B365D 0%, #1B365D " + pct.toFixed(1) + "%, #E5E1D6 " + pct.toFixed(1) + "%, #E5E1D6 100%)";
+      }
+
+      /* =========================================================================
+       * 4. STATE & DOM
+       * ========================================================================= */
+      const state = Object.assign({}, PRESETS.baseline);
+      let activePresetKey = "baseline";
+      let heatmapMetric = "unitNet";
+
+      const el = {
+        btnFormula: document.getElementById("btn-formula"),
+        formulaPanel: document.getElementById("formula-panel"),
+        formulaLiveList: document.getElementById("formula-live-list"),
+
+        presetBar: document.getElementById("preset-bar"),
+        btnReset: document.getElementById("btn-reset"),
+
+        kpiCardUnit: document.getElementById("kpi-card-unit"),
+        kpiUnitVal: document.getElementById("kpi-unit-val"),
+        kpiUnitMargin: document.getElementById("kpi-unit-margin"),
+        kpiUnitSub: document.getElementById("kpi-unit-sub"),
+
+        kpiCardRoi: document.getElementById("kpi-card-roi"),
+        kpiRoiVal: document.getElementById("kpi-roi-val"),
+        kpiRoiTag: document.getElementById("kpi-roi-tag"),
+        kpiRoiSub: document.getElementById("kpi-roi-sub"),
+
+        kpiCardBeo: document.getElementById("kpi-card-beo"),
+        kpiBeoVal: document.getElementById("kpi-beo-val"),
+        kpiBeoTag: document.getElementById("kpi-beo-tag"),
+        kpiBeoSub: document.getElementById("kpi-beo-sub"),
+
+        kpiCardMonth: document.getElementById("kpi-card-month"),
+        kpiMonthVal: document.getElementById("kpi-month-val"),
+        kpiMonthTag: document.getElementById("kpi-month-tag"),
+        kpiMonthSub: document.getElementById("kpi-month-sub"),
+
+        alertStrip: document.getElementById("alert-strip"),
+        alertTag: document.getElementById("alert-tag"),
+        alertLever: document.getElementById("alert-lever"),
+
+        ctrlModeBadge: document.getElementById("ctrl-mode-badge"),
+        hintMarkup: document.getElementById("hint-markup"),
+        hintKeep: document.getElementById("hint-keep"),
+        hintAdrate: document.getElementById("hint-adrate"),
+        hintFixedrate: document.getElementById("hint-fixedrate"),
+
+        slPrice: document.getElementById("sl-price"),
+        slCogs: document.getElementById("sl-cogs"),
+        slReturn: document.getElementById("sl-return"),
+        slFulfill: document.getElementById("sl-fulfill"),
+        slRetloss: document.getElementById("sl-retloss"),
+        slPaidshare: document.getElementById("sl-paidshare"),
+        slRoi: document.getElementById("sl-roi"),
+        slComm: document.getElementById("sl-comm"),
+        slOrders: document.getElementById("sl-orders"),
+        slFixed: document.getElementById("sl-fixed"),
+
+        valPrice: document.getElementById("val-price"),
+        valCogs: document.getElementById("val-cogs"),
+        valReturn: document.getElementById("val-return"),
+        valFulfill: document.getElementById("val-fulfill"),
+        valRetloss: document.getElementById("val-retloss"),
+        valPaidshare: document.getElementById("val-paidshare"),
+        valRoi: document.getElementById("val-roi"),
+        valComm: document.getElementById("val-comm"),
+        valOrders: document.getElementById("val-orders"),
+        valFixed: document.getElementById("val-fixed"),
+
+        wfSvg: document.getElementById("waterfall-svg"),
+        wfWrap: document.getElementById("waterfall-wrap"),
+        wfTooltip: document.getElementById("wf-tooltip"),
+
+        ratioGm: document.getElementById("ratio-gm"),
+        ratioAdEff: document.getElementById("ratio-ad-eff"),
+        ratioLogi: document.getElementById("ratio-logi"),
+        ratioRetSens: document.getElementById("ratio-ret-sens"),
+
+        hmToggle: document.getElementById("hm-metric-toggle"),
+        hmTable: document.getElementById("heatmap-table"),
+        hmCallout: document.getElementById("hm-callout"),
+
+        leverList: document.getElementById("lever-list"),
+        compStatusMeta: document.getElementById("comp-status-meta"),
+        compTable: document.getElementById("comp-table")
+      };
+
+      const ALL_SLIDERS = [
+        el.slPrice, el.slCogs, el.slReturn, el.slFulfill, el.slRetloss,
+        el.slPaidshare, el.slRoi, el.slComm, el.slOrders, el.slFixed
+      ];
+
+      function detectMatchingPreset(s) {
+        for (let i = 0; i < PRESET_ORDER.length; i++) {
+          const key = PRESET_ORDER[i];
+          const p = PRESETS[key];
+          if (
+            p.price === s.price &&
+            p.cogs === s.cogs &&
+            Math.abs(p.returnRate - s.returnRate) < 1e-4 &&
+            Math.abs(p.fulfill - s.fulfill) < 1e-4 &&
+            Math.abs(p.retLoss - s.retLoss) < 1e-4 &&
+            Math.abs(p.paidShare - s.paidShare) < 1e-4 &&
+            Math.abs(p.roi - s.roi) < 1e-4 &&
+            Math.abs(p.commRate - s.commRate) < 1e-4 &&
+            p.monthlyOrders === s.monthlyOrders &&
+            p.fixedCost === s.fixedCost
+          ) {
+            return key;
+          }
+        }
+        return null;
+      }
+
+      function syncSlidersFromState() {
+        el.slPrice.value = state.price;
+        el.slCogs.value = state.cogs;
+        el.slReturn.value = Math.round(state.returnRate * 100);
+        el.slFulfill.value = state.fulfill;
+        el.slRetloss.value = state.retLoss;
+        el.slPaidshare.value = Math.round(state.paidShare * 100);
+        el.slRoi.value = state.roi;
+        el.slComm.value = +(state.commRate * 100).toFixed(1);
+        el.slOrders.value = state.monthlyOrders;
+        el.slFixed.value = state.fixedCost;
+        for (let i = 0; i < ALL_SLIDERS.length; i++) {
+          paintRangeTrack(ALL_SLIDERS[i]);
+        }
+      }
+
+      function updatePresetButtons() {
+        const btns = el.presetBar.querySelectorAll(".preset-btn[data-preset]");
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === activePresetKey);
+        }
+      }
+
+      /* =========================================================================
+       * 5. RENDERING
+       * ========================================================================= */
+      function renderControlsReadout(res) {
+        const p = res.params;
+        el.valPrice.textContent = "¥" + fmtInt(p.price);
+        el.valCogs.textContent = "¥" + fmtInt(p.cogs);
+        el.valReturn.textContent = Math.round(p.returnRate * 100) + "%";
+        el.valReturn.classList.toggle("is-danger", res.returnBuffer < 0);
+        el.valFulfill.textContent = "¥" + p.fulfill.toFixed(1);
+        el.valRetloss.textContent = "¥" + p.retLoss.toFixed(1);
+        el.valPaidshare.textContent = Math.round(p.paidShare * 100) + "%";
+        el.valRoi.textContent = p.roi.toFixed(2);
+        el.valRoi.classList.toggle("is-danger", p.paidShare > 0 && res.roiBuffer < 0);
+        el.valComm.textContent = (p.commRate * 100).toFixed(1) + "%";
+        el.valOrders.textContent = fmtInt(p.monthlyOrders) + " 单";
+        el.valFixed.textContent = "¥" + fmtInt(p.fixedCost);
+
+        el.ctrlModeBadge.textContent = activePresetKey ? PRESETS[activePresetKey].name : "自定义";
+        el.hintMarkup.textContent = "加价 " + (p.price / p.cogs).toFixed(2) + "x";
+        el.hintKeep.textContent = "留存率 " + Math.round((1 - p.returnRate) * 100) + "%";
+        el.hintAdrate.textContent = p.paidShare > 0
+          ? "广告费率 " + fmtPct(res.adRateOfGMV, 1)
+          : "纯自然流";
+        el.hintFixedrate.textContent = "固定费率 " + fmtPct(p.fixedCost / res.monthlyGMV, 1);
+      }
+
+      function renderKPIStrip(res, levers) {
+        const p = res.params;
+
+        // 1. Unit Net Profit
+        const unitAccent = res.unitNet < 0 ? "loss" : (res.gmvNetMargin < 0.08 ? "warn" : "profit");
+        el.kpiCardUnit.className = "kpi-cell accent-" + unitAccent;
+        el.kpiUnitVal.className = "kpi-value num " + (res.unitNet < 0 ? "val-loss" : "val-profit");
+        el.kpiUnitVal.textContent = fmtYuan(res.unitNet, 2, true);
+        el.kpiUnitMargin.className = "kpi-tag num tag-" + unitAccent;
+        el.kpiUnitMargin.textContent = "GMV " + fmtPct(res.gmvNetMargin, 1);
+        el.kpiUnitSub.innerHTML = "边际贡献 <strong>" + fmtYuan(res.cm, 2, true) + "</strong> · 实收净利 <strong>" + fmtPct(res.effNetMargin, 1) + "</strong>";
+
+        // 2. Breakeven Paid ROI
+        if (p.paidShare === 0) {
+          el.kpiCardRoi.className = "kpi-cell accent-profit";
+          el.kpiRoiVal.className = "kpi-value num";
+          el.kpiRoiVal.textContent = "纯自然流";
+          el.kpiRoiTag.className = "kpi-tag tag-profit";
+          el.kpiRoiTag.textContent = "无投放";
+          el.kpiRoiSub.innerHTML = "全店折算保本 <strong>" + (isFinite(res.breakevenTotalROI_net) ? res.breakevenTotalROI_net.toFixed(2) : "无解") + "</strong>";
+        } else if (!isFinite(res.breakevenPaidROI_net)) {
+          el.kpiCardRoi.className = "kpi-cell accent-loss";
+          el.kpiRoiVal.className = "kpi-value num val-loss";
+          el.kpiRoiVal.textContent = "无解";
+          el.kpiRoiTag.className = "kpi-tag tag-loss";
+          el.kpiRoiTag.textContent = "投流前即亏";
+          el.kpiRoiSub.innerHTML = "变动保本 <strong>" + (isFinite(res.breakevenPaidROI_cm) ? res.breakevenPaidROI_cm.toFixed(2) : "无解") + "</strong>";
+        } else {
+          const roiGap = p.roi - res.breakevenPaidROI_net;
+          const roiState = roiGap < 0 ? "loss" : (roiGap < 0.45 ? "warn" : "profit");
+          el.kpiCardRoi.className = "kpi-cell accent-" + roiState;
+          el.kpiRoiVal.className = "kpi-value num " + (roiGap < 0 ? "val-loss" : "");
+          el.kpiRoiVal.textContent = res.breakevenPaidROI_net.toFixed(2);
+          el.kpiRoiTag.className = "kpi-tag num tag-" + roiState;
+          el.kpiRoiTag.textContent = roiGap >= 0 ? ("余 +" + roiGap.toFixed(2)) : ("缺口 " + roiGap.toFixed(2));
+          el.kpiRoiSub.innerHTML = "变动保本 <strong>" + res.breakevenPaidROI_cm.toFixed(2) + "</strong> · 全店保本 <strong>" + res.breakevenTotalROI_net.toFixed(2) + "</strong>";
+        }
+
+        // 3. Monthly Breakeven Orders
+        if (!isFinite(res.breakevenOrders)) {
+          el.kpiCardBeo.className = "kpi-cell accent-loss";
+          el.kpiBeoVal.className = "kpi-value num val-loss";
+          el.kpiBeoVal.textContent = "无法回本";
+          el.kpiBeoTag.className = "kpi-tag tag-loss";
+          el.kpiBeoTag.textContent = "CM 为负";
+          el.kpiBeoSub.innerHTML = "月固定成本 <strong>¥" + fmtInt(p.fixedCost) + "</strong>";
+        } else {
+          const beoState = res.orderSafetyMargin < 0 ? "loss" : (res.orderSafetyMargin < 0.25 ? "warn" : "profit");
+          el.kpiCardBeo.className = "kpi-cell accent-" + beoState;
+          el.kpiBeoVal.className = "kpi-value num " + (res.orderSafetyMargin < 0 ? "val-loss" : "");
+          el.kpiBeoVal.textContent = fmtInt(res.breakevenOrders) + " 单";
+          el.kpiBeoTag.className = "kpi-tag num tag-" + beoState;
+          el.kpiBeoTag.textContent = res.orderSafetyMargin >= 0
+            ? ("安全边际 " + fmtPct(res.orderSafetyMargin, 1))
+            : ("缺 " + fmtInt(res.breakevenOrders - p.monthlyOrders) + " 单");
+          el.kpiBeoSub.innerHTML = "当前 <strong>" + fmtInt(p.monthlyOrders) + " 单</strong> · 固定摊 <strong>" + fmtYuan(res.fixedPerOrder, 1) + "/单</strong>";
+        }
+
+        // 4. Monthly Estimated Net Profit
+        const monthAccent = res.health === "green" ? "profit" : (res.health === "amber" ? "warn" : "loss");
+        el.kpiCardMonth.className = "kpi-cell accent-" + monthAccent;
+        el.kpiMonthVal.className = "kpi-value num " + (res.monthlyProfit < 0 ? "val-loss" : "val-profit");
+        el.kpiMonthVal.textContent = fmtYuan(res.monthlyProfit, 0, true);
+        el.kpiMonthTag.className = "kpi-tag tag-" + monthAccent;
+        el.kpiMonthTag.textContent = res.healthLabel;
+        el.kpiMonthSub.innerHTML = "月 GMV <strong>" + fmtWan(res.monthlyGMV, 1) + "</strong> · 实收 <strong>" + fmtWan(res.monthlyEffRev, 1) + "</strong>";
+
+        // Single 1-Line Dynamic Alert Tag (ZERO repeated KPI numbers)
+        el.alertStrip.className = "alert-strip status-" + res.health;
+        let alertMsg = "";
+        if (res.cm <= 0) {
+          alertMsg = res.breakevenReturnNet > 0
+            ? "单笔边际已击穿，放量将扩大亏损（退货须压至 " + fmtPct(res.breakevenReturnNet, 1) + " 以下）"
+            : "单笔边际为负，即使 0% 退货仍亏损，须先提价或降投流/成本";
+        } else if (res.monthlyProfit < 0) {
+          alertMsg = res.breakevenReturnNet > 0
+            ? "退货率已击穿 " + fmtPct(res.breakevenReturnNet, 1) + " 盈亏线（超出 " + (-res.returnBuffer * 100).toFixed(1) + "pp）"
+            : "当前单量不足覆盖固定成本，须放量或压缩退货率";
+        } else {
+          alertMsg = res.breakevenReturnNet >= 1
+            ? "退货安全垫充足，盈利结构稳健"
+            : "退货超 " + fmtPct(res.breakevenReturnNet, 1) + " 击穿盈亏线（当前缓冲 +" + (res.returnBuffer * 100).toFixed(1) + "pp）";
+        }
+        el.alertTag.textContent = alertMsg;
+
+        const top = levers[0];
+        if (top && top.deltaMonthly > 0) {
+          el.alertLever.innerHTML = "头号杠杆：<strong>" + escapeHtml(top.label) + "</strong>（月净利 <strong>" + fmtYuan(top.deltaMonthly, 0, true) + "</strong>）";
+        } else {
+          el.alertLever.textContent = "头号杠杆：需组合调优";
+        }
+      }
+
+      function renderFormulaDrawer(res) {
+        const p = res.params;
+        const rows = [
+          {
+            name: "1. 有效确认收入",
+            val: fmtYuan(res.effRev, 2),
+            expr: "¥" + p.price + " × (1 - " + fmtPct(p.returnRate, 0) + ")"
+          },
+          {
+            name: "2. 有效 COGS",
+            val: "-" + fmtYuan(res.cogsCost, 2),
+            expr: "¥" + p.cogs + " × " + fmtPct(1 - p.returnRate, 0)
+          },
+          {
+            name: "3. 平台与达人佣金",
+            val: "-" + fmtYuan(res.commCost, 2),
+            expr: fmtYuan(res.effRev, 2) + " × " + fmtPct(p.commRate, 1)
+          },
+          {
+            name: "4. 投流广告费",
+            val: "-" + fmtYuan(res.adCost, 2),
+            expr: p.paidShare > 0
+              ? "¥" + p.price + " × (" + fmtPct(p.paidShare, 0) + " / " + p.roi.toFixed(2) + ")"
+              : "付费占比 0% → ¥0.00"
+          },
+          {
+            name: "5. 履约与逆向折损",
+            val: "-" + fmtYuan(res.totalLogisticsCost, 2),
+            expr: "¥" + p.fulfill.toFixed(1) + " + ¥" + p.retLoss.toFixed(1) + " × " + fmtPct(p.returnRate, 0)
+          },
+          {
+            name: "6. 单笔净利 & 月净利",
+            val: fmtYuan(res.unitNet, 2, true) + " / " + fmtYuan(res.monthlyProfit, 0, true),
+            expr: "CM " + fmtYuan(res.cm, 2) + " - 固定分摊 ¥" + res.fixedPerOrder.toFixed(2)
+          }
+        ];
+
+        el.formulaLiveList.innerHTML = rows.map(function (r) {
+          return (
+            '<div class="formula-item">' +
+              '<div class="formula-item-head"><span>' + escapeHtml(r.name) + '</span><span>' + escapeHtml(r.val) + '</span></div>' +
+              '<div class="formula-expr">' + escapeHtml(r.expr) + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      /* =========================================================================
+       * 6. LIVE WATERFALL SVG (All text >= 13px)
+       * ========================================================================= */
+      function renderWaterfall(res) {
+        const p = res.params;
+        const steps = [
+          {
+            label: "成交价",
+            type: "total",
+            start: 0,
+            end: p.price,
+            delta: p.price,
+            color: "#1B365D",
+            note: "下单支付金额 GMV"
+          },
+          {
+            label: "退货冲减",
+            type: "step",
+            start: p.price,
+            end: res.effRev,
+            delta: -res.retRevLoss,
+            color: "#C86452",
+            note: "综合退货率 " + fmtPct(p.returnRate, 0) + " 退款冲减"
+          },
+          {
+            label: "有效收入",
+            type: "subtotal",
+            start: 0,
+            end: res.effRev,
+            delta: res.effRev,
+            color: "#385780",
+            note: "留存率 " + fmtPct(1 - p.returnRate, 0) + " 确认收货营收"
+          },
+          {
+            label: "有效COGS",
+            type: "step",
+            start: res.effRev,
+            end: res.effRev - res.cogsCost,
+            delta: -res.cogsCost,
+            color: "#768294",
+            note: "裸品成本 ¥" + p.cogs + " × 留存率 " + fmtPct(1 - p.returnRate, 0)
+          },
+          {
+            label: "渠道佣金",
+            type: "step",
+            start: res.effRev - res.cogsCost,
+            end: res.effRev - res.cogsCost - res.commCost,
+            delta: -res.commCost,
+            color: "#8D98A8",
+            note: "有效收入 × 佣金率 " + fmtPct(p.commRate, 1)
+          },
+          {
+            label: "投流广告",
+            type: "step",
+            start: res.effRev - res.cogsCost - res.commCost,
+            end: res.effRev - res.cogsCost - res.commCost - res.adCost,
+            delta: -res.adCost,
+            color: "#D05A47",
+            note: "退货不退广告费，占 GMV " + fmtPct(res.adRateOfGMV, 1)
+          },
+          {
+            label: "履约逆损",
+            type: "step",
+            start: res.effRev - res.cogsCost - res.commCost - res.adCost,
+            end: res.cm,
+            delta: -res.totalLogisticsCost,
+            color: "#9AA4B2",
+            note: "正向 " + fmtYuan(res.fulfillCost, 1) + " + 逆向折损 " + fmtYuan(res.revLossCost, 2)
+          },
+          {
+            label: "固定分摊",
+            type: "step",
+            start: res.cm,
+            end: res.unitNet,
+            delta: -res.fixedPerOrder,
+            color: "#A8B0BC",
+            note: "¥" + fmtInt(p.fixedCost) + " ÷ " + fmtInt(p.monthlyOrders) + " 单"
+          },
+          {
+            label: "单笔净利",
+            type: "result",
+            start: 0,
+            end: res.unitNet,
+            delta: res.unitNet,
+            color: res.unitNet >= 0 ? "#0E7750" : "#BD2E22",
+            note: "月预估净利 " + fmtYuan(res.monthlyProfit, 0, true)
+          }
+        ];
+
+        let maxVal = p.price;
+        let minVal = 0;
+        for (let i = 0; i < steps.length; i++) {
+          maxVal = Math.max(maxVal, steps[i].start, steps[i].end);
+          minVal = Math.min(minVal, steps[i].start, steps[i].end);
+        }
+        const padTop = Math.max(28, maxVal * 0.15);
+        const padBottom = minVal < 0 ? Math.max(28, Math.abs(minVal) * 0.28) : 0;
+        const yMax = Math.ceil((maxVal + padTop) / 10) * 10;
+        const yMin = minVal < 0 ? -Math.ceil((Math.abs(minVal) + padBottom) / 10) * 10 : 0;
+
+        const W = 820;
+        const H = 305;
+        const M = { top: 24, right: 14, bottom: 36, left: 60 };
+        const plotW = W - M.left - M.right;
+        const plotH = H - M.top - M.bottom;
+
+        function yPos(v) {
+          return M.top + ((yMax - v) / (yMax - yMin)) * plotH;
+        }
+
+        const rawSpan = yMax - yMin;
+        const rawStep = rawSpan / 4;
+        const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const niceSteps = [1, 2, 2.5, 5, 10];
+        let tickStep = mag;
+        for (let i = 0; i < niceSteps.length; i++) {
+          if (niceSteps[i] * mag >= rawStep) {
+            tickStep = niceSteps[i] * mag;
+            break;
+          }
+        }
+
+        const ticks = [];
+        const firstTick = Math.ceil(yMin / tickStep) * tickStep;
+        for (let t = firstTick; t <= yMax + 0.001; t += tickStep) {
+          ticks.push(Math.round(t));
+        }
+
+        const svgParts = [];
+
+        for (let i = 0; i < ticks.length; i++) {
+          const tv = ticks[i];
+          const ty = yPos(tv);
+          const isZero = tv === 0;
+          svgParts.push(
+            '<line x1="' + M.left + '" y1="' + ty.toFixed(1) + '" x2="' + (W - M.right) + '" y2="' + ty.toFixed(1) +
+            '" stroke="' + (isZero ? "#141923" : "#E8E4DA") + '" stroke-width="' + (isZero ? "1.4" : "1") +
+            '" ' + (isZero ? "" : 'stroke-dasharray="3,3"') + ' />'
+          );
+          svgParts.push(
+            '<text x="' + (M.left - 8) + '" y="' + (ty + 4.5).toFixed(1) + '" text-anchor="end" font-size="13" fill="' +
+            (isZero ? "#141923" : "#6C7687") + '" font-weight="' + (isZero ? "700" : "500") + '" class="num">¥' + tv + '</text>'
+          );
+        }
+
+        const colW = plotW / steps.length;
+        const barW = Math.min(54, colW * 0.62);
+
+        for (let i = 0; i < steps.length; i++) {
+          const s = steps[i];
+          const cx = M.left + colW * (i + 0.5);
+          const bx = cx - barW / 2;
+          const y1 = yPos(s.start);
+          const y2 = yPos(s.end);
+          const topY = Math.min(y1, y2);
+          const barH = Math.max(2, Math.abs(y2 - y1));
+
+          if (i > 0 && s.type === "step") {
+            const prevCx = M.left + colW * (i - 0.5);
+            const connY = yPos(s.start);
+            svgParts.push(
+              '<line x1="' + (prevCx + barW / 2).toFixed(1) + '" y1="' + connY.toFixed(1) +
+              '" x2="' + bx.toFixed(1) + '" y2="' + connY.toFixed(1) +
+              '" stroke="#B8B2A5" stroke-width="1" stroke-dasharray="2.5,2.5" />'
+            );
+          } else if (i > 0 && (s.type === "subtotal" || s.type === "result")) {
+            const prevCx = M.left + colW * (i - 0.5);
+            const connY = yPos(s.end);
+            svgParts.push(
+              '<line x1="' + (prevCx + barW / 2).toFixed(1) + '" y1="' + connY.toFixed(1) +
+              '" x2="' + bx.toFixed(1) + '" y2="' + connY.toFixed(1) +
+              '" stroke="#B8B2A5" stroke-width="1" stroke-dasharray="2.5,2.5" />'
+            );
+          }
+
+          svgParts.push(
+            '<g class="wf-bar-group" data-idx="' + i + '" style="cursor:pointer">' +
+              '<rect x="' + (cx - colW / 2).toFixed(1) + '" y="' + M.top + '" width="' + colW.toFixed(1) + '" height="' + plotH + '" fill="transparent" />' +
+              '<rect x="' + bx.toFixed(1) + '" y="' + topY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) +
+              '" rx="3" fill="' + s.color + '" ' + (s.type === "subtotal" ? 'fill-opacity="0.88"' : "") + ' />'
+          );
+
+          let labelY;
+          if (s.type === "result" && s.end < 0) {
+            labelY = topY + barH + 16;
+          } else if (s.type === "step" && s.end < s.start && s.start < 0) {
+            labelY = topY + barH + 16;
+          } else {
+            labelY = Math.max(15, topY - 7);
+          }
+
+          const valText = s.type === "result"
+            ? fmtYuan(s.delta, 1, true)
+            : fmtYuan(s.delta, 1, false);
+          const valFill = s.type === "result"
+            ? (s.delta >= 0 ? "#0E7750" : "#BD2E22")
+            : (s.type === "step" ? "#465061" : "#141923");
+
+          svgParts.push(
+            '<text x="' + cx.toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="700" fill="' + valFill + '" class="num">' +
+              escapeHtml(valText) +
+            '</text>'
+          );
+
+          svgParts.push(
+            '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="13" font-weight="' +
+            (s.type === "result" || s.type === "total" ? "700" : "600") + '" fill="#141923">' +
+              escapeHtml(s.label) +
+            '</text></g>'
+          );
+        }
+
+        el.wfSvg.innerHTML = svgParts.join("");
+
+        const groups = el.wfSvg.querySelectorAll(".wf-bar-group");
+        for (let i = 0; i < groups.length; i++) {
+          (function (g, step) {
+            g.addEventListener("mouseenter", function (evt) {
+              const pctGmv = fmtPct(step.delta / p.price, 1, step.type === "result");
+              const pctEff = res.effRev > 0 ? fmtPct(step.delta / res.effRev, 1, step.type === "result") : "--";
+              el.wfTooltip.innerHTML =
+                '<div class="wf-tooltip-title">' + escapeHtml(step.label) + '</div>' +
+                '<div class="wf-tooltip-row"><span>单笔金额</span><strong class="num">' + escapeHtml(fmtYuan(step.delta, 2, step.type === "result")) + '</strong></div>' +
+                '<div class="wf-tooltip-row"><span>占 GMV</span><strong class="num">' + escapeHtml(pctGmv) + '</strong></div>' +
+                '<div class="wf-tooltip-row"><span>占有效收入</span><strong class="num">' + escapeHtml(pctEff) + '</strong></div>' +
+                '<div class="wf-tooltip-note">' + escapeHtml(step.note) + '</div>';
+              el.wfTooltip.classList.add("visible");
+              positionTooltip(evt);
+            });
+            g.addEventListener("mousemove", positionTooltip);
+            g.addEventListener("mouseleave", function () {
+              el.wfTooltip.classList.remove("visible");
+            });
+          })(groups[i], steps[i]);
+        }
+
+        el.ratioGm.textContent = fmtPct(res.effGrossMargin, 1);
+        el.ratioAdEff.textContent = fmtPct(res.adShareOfEffRev, 1) + "（放大 " + (1 / (1 - p.returnRate)).toFixed(2) + "x）";
+        el.ratioLogi.textContent = fmtYuan(res.totalLogisticsCost, 2) + "/单";
+
+        const per1ppUnit = -(res.slopeR * 0.01);
+        el.ratioRetSens.textContent = fmtYuan(per1ppUnit, 2) + "/单";
+        el.ratioRetSens.style.color = "#BD2E22";
+      }
+
+      function positionTooltip(evt) {
+        const rect = el.wfWrap.getBoundingClientRect();
+        let left = evt.clientX - rect.left + 14;
+        let top = evt.clientY - rect.top - 12;
+        if (left + 250 > rect.width) {
+          left = evt.clientX - rect.left - 256;
+        }
+        if (left < 6) left = 6;
+        if (top < 6) top = 6;
+        el.wfTooltip.style.left = left + "px";
+        el.wfTooltip.style.top = top + "px";
+      }
+
+      /* =========================================================================
+       * 7. 2D SENSITIVITY HEATMAP (RETURN RATE × PAID ROI)
+       * ========================================================================= */
+      function heatmapColor(val, metric) {
+        let scale = 65;
+        if (metric === "monthlyProfit") scale = 400000;
+        if (metric === "gmvMargin") scale = 0.22;
+
+        const norm = Math.max(-1, Math.min(1, val / scale));
+
+        if (Math.abs(val) < (metric === "gmvMargin" ? 0.002 : 0.5)) {
+          return { bg: "#F8F4EA", fg: "#465061" };
+        }
+        if (norm > 0) {
+          const t = Math.pow(norm, 0.78);
+          const r = Math.round(231 + (14 - 231) * t);
+          const g = Math.round(245 + (119 - 245) * t);
+          const b = Math.round(238 + (80 - 238) * t);
+          return {
+            bg: "rgb(" + r + "," + g + "," + b + ")",
+            fg: t > 0.52 ? "#FFFFFF" : "#0B5136"
+          };
+        } else {
+          const t = Math.pow(-norm, 0.78);
+          const r = Math.round(253 + (184 - 253) * t);
+          const g = Math.round(236 + (50 - 236) * t);
+          const b = Math.round(235 + (39 - 235) * t);
+          return {
+            bg: "rgb(" + r + "," + g + "," + b + ")",
+            fg: t > 0.52 ? "#FFFFFF" : "#871E15"
+          };
+        }
+      }
+
+      function renderHeatmap(res) {
+        const p = res.params;
+        const evalPaidShare = p.paidShare > 0 ? p.paidShare : 1.0;
+
+        let closestRIdx = 0;
+        let minRDiff = Infinity;
+        for (let i = 0; i < HEATMAP_RETURNS.length; i++) {
+          const diff = Math.abs(HEATMAP_RETURNS[i] - p.returnRate);
+          if (diff < minRDiff) {
+            minRDiff = diff;
+            closestRIdx = i;
+          }
+        }
+        let closestRoiIdx = 0;
+        let minRoiDiff = Infinity;
+        for (let j = 0; j < HEATMAP_ROIS.length; j++) {
+          const diff = Math.abs(HEATMAP_ROIS[j] - p.roi);
+          if (diff < minRoiDiff) {
+            minRoiDiff = diff;
+            closestRoiIdx = j;
+          }
+        }
+
+        let html = "<thead><tr><th class='corner-th'>退货 \\ ROI</th>";
+        for (let j = 0; j < HEATMAP_ROIS.length; j++) {
+          const isColCur = j === closestRoiIdx;
+          html += "<th class='" + (isColCur ? "is-current-axis" : "") + "'>" + HEATMAP_ROIS[j].toFixed(1) + "</th>";
+        }
+        html += "</tr></thead><tbody>";
+
+        let profitCellCount = 0;
+        const totalCells = HEATMAP_RETURNS.length * HEATMAP_ROIS.length;
+
+        for (let i = 0; i < HEATMAP_RETURNS.length; i++) {
+          const rVal = HEATMAP_RETURNS[i];
+          const isRowCur = i === closestRIdx;
+          html += "<tr><th class='row-th " + (isRowCur ? "is-current-axis" : "") + "'>" + Math.round(rVal * 100) + "%</th>";
+
+          for (let j = 0; j < HEATMAP_ROIS.length; j++) {
+            const roiVal = HEATMAP_ROIS[j];
+            const cellRes = computeModel(Object.assign({}, p, {
+              returnRate: rVal,
+              roi: roiVal,
+              paidShare: evalPaidShare
+            }));
+
+            if (cellRes.monthlyProfit >= 0) profitCellCount++;
+
+            let rawVal, displayText;
+            if (heatmapMetric === "unitNet") {
+              rawVal = cellRes.unitNet;
+              displayText = (rawVal >= 0 ? "+" : "") + rawVal.toFixed(0);
+            } else if (heatmapMetric === "monthlyProfit") {
+              rawVal = cellRes.monthlyProfit;
+              const wan = rawVal / 10000;
+              displayText = (wan >= 0 ? "+" : "") + wan.toFixed(1) + "万";
+            } else {
+              rawVal = cellRes.gmvNetMargin;
+              displayText = fmtPct(rawVal, 1, true);
+            }
+
+            const colors = heatmapColor(rawVal, heatmapMetric);
+            const isCur = isRowCur && j === closestRoiIdx;
+            const titleText = "退货 " + Math.round(rVal * 100) + "% · ROI " + roiVal.toFixed(1) +
+              " → 单笔 " + fmtYuan(cellRes.unitNet, 2, true) +
+              " · 月净利 " + fmtYuan(cellRes.monthlyProfit, 0, true);
+
+            html +=
+              '<td class="hm-cell ' + (isCur ? "is-current" : "") + '" ' +
+              'data-r="' + rVal + '" data-roi="' + roiVal + '" ' +
+              'title="' + escapeHtml(titleText) + '" ' +
+              'style="background:' + colors.bg + ';color:' + colors.fg + '">' +
+              escapeHtml(displayText) +
+              '</td>';
+          }
+          html += "</tr>";
+        }
+        html += "</tbody>";
+        el.hmTable.innerHTML = html;
+
+        const safePct = Math.round((profitCellCount / totalCells) * 100);
+        const modeNote = p.paidShare === 0 ? "按 100% 付费演练 · " : "";
+        el.hmCallout.innerHTML = modeNote + "盈利工况 <strong>" + profitCellCount + " / " + totalCells + "（" + safePct + "%）</strong> · 黑框为当前近邻（" +
+          Math.round(HEATMAP_RETURNS[closestRIdx] * 100) + "% / ROI " + HEATMAP_ROIS[closestRoiIdx].toFixed(1) + "）";
+      }
+
+      /* =========================================================================
+       * 8. MARGINAL LEVER RANKING
+       * ========================================================================= */
+      function renderLevers(levers) {
+        const maxDelta = Math.max(1, levers[0] ? levers[0].deltaMonthly : 1);
+
+        el.leverList.innerHTML = levers.map(function (lv, idx) {
+          const pct = Math.max(0, Math.min(100, (lv.deltaMonthly / maxDelta) * 100));
+          const isTop = idx === 0 && lv.deltaMonthly > 0;
+          return (
+            '<div class="lever-item ' + (isTop ? "is-top" : "") + '">' +
+              '<div class="lever-head">' +
+                '<div class="lever-title">' +
+                  '<span class="lever-rank">' + (idx + 1) + '</span>' +
+                  '<span>' + escapeHtml(lv.label) + '</span>' +
+                '</div>' +
+                '<div class="lever-delta">' + escapeHtml(fmtYuan(lv.deltaMonthly, 0, true)) + '/月</div>' +
+              '</div>' +
+              '<div class="lever-track"><div class="lever-fill" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+              '<div class="lever-foot">' +
+                '<span>' + escapeHtml(lv.note) + ' · 单笔 ' + escapeHtml(fmtYuan(lv.deltaUnit, 2, true)) + '</span>' +
+                '<button type="button" class="lever-apply-btn" data-lever-idx="' + idx + '">应用</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        const applyBtns = el.leverList.querySelectorAll(".lever-apply-btn");
+        for (let i = 0; i < applyBtns.length; i++) {
+          (function (btn, lv) {
+            btn.addEventListener("click", function () {
+              Object.assign(state, lv.nextParams);
+              activePresetKey = detectMatchingPreset(state);
+              syncSlidersFromState();
+              updatePresetButtons();
+              renderAll();
+            });
+          })(applyBtns[i], levers[i]);
+        }
+      }
+
+      /* =========================================================================
+       * 9. 4-SCENARIO COMPARISON TABLE
+       * ========================================================================= */
+      function renderComparisonTable(curRes) {
+        const cols = PRESET_ORDER.map(function (key) {
+          const p = PRESETS[key];
+          return {
+            key: key,
+            name: p.name,
+            clickable: true,
+            isActive: activePresetKey === key,
+            res: computeModel(p)
+          };
+        });
+
+        if (!activePresetKey) {
+          cols.unshift({
+            key: "custom",
+            name: "当前沙盘",
+            clickable: false,
+            isActive: true,
+            res: curRes
+          });
+          el.compStatusMeta.textContent = "含当前自定义参数";
+        } else {
+          el.compStatusMeta.textContent = "当前：" + PRESETS[activePresetKey].name;
+        }
+
+        const rowDefs = [
+          {
+            label: "客单价 / COGS",
+            render: function (r) { return "¥" + r.params.price + " / ¥" + r.params.cogs; }
+          },
+          {
+            label: "综合退货率",
+            render: function (r) { return fmtPct(r.params.returnRate, 0); }
+          },
+          {
+            label: "付费占比 / ROI",
+            render: function (r) {
+              return r.params.paidShare > 0
+                ? fmtPct(r.params.paidShare, 0) + " / " + r.params.roi.toFixed(2)
+                : "纯自然流";
+            }
+          },
+          {
+            label: "综合广告费率",
+            render: function (r) { return fmtPct(r.adRateOfGMV, 1); }
+          },
+          {
+            label: "佣金 / 履约逆损",
+            render: function (r) { return fmtPct(r.params.commRate, 1) + " / ¥" + r.totalLogisticsCost.toFixed(1); }
+          },
+          {
+            label: "月单量 / 月 GMV",
+            render: function (r) { return fmtInt(r.params.monthlyOrders) + "单 / " + fmtWan(r.monthlyGMV, 1); }
+          },
+          {
+            label: "单笔边际贡献",
+            render: function (r) {
+              const cls = r.cm >= 0 ? "text-profit" : "text-loss";
+              return '<span class="' + cls + '">' + fmtYuan(r.cm, 2, true) + '</span>';
+            }
+          },
+          {
+            label: "单笔净利 (GMV%)",
+            highlight: true,
+            render: function (r) {
+              const cls = r.unitNet >= 0 ? "text-profit" : "text-loss";
+              return '<span class="' + cls + '">' + fmtYuan(r.unitNet, 2, true) + '</span> <span style="color:#6C7687;font-weight:500">(' + fmtPct(r.gmvNetMargin, 1) + ')</span>';
+            }
+          },
+          {
+            label: "保本付费 ROI",
+            render: function (r) {
+              if (r.params.paidShare === 0) return "纯自然流";
+              return isFinite(r.breakevenPaidROI_net) ? r.breakevenPaidROI_net.toFixed(2) : '<span class="text-loss">无解</span>';
+            }
+          },
+          {
+            label: "月盈亏平衡单量",
+            render: function (r) {
+              return isFinite(r.breakevenOrders) ? fmtInt(r.breakevenOrders) + " 单" : '<span class="text-loss">无法回本</span>';
+            }
+          },
+          {
+            label: "退货临界线",
+            render: function (r) {
+              return r.breakevenReturnNet > 0 ? fmtPct(r.breakevenReturnNet, 1) : '<span class="text-loss">0% 仍亏</span>';
+            }
+          },
+          {
+            label: "月预估净利",
+            highlight: true,
+            render: function (r) {
+              const cls = r.monthlyProfit >= 0 ? "text-profit" : "text-loss";
+              return '<span class="' + cls + '">' + fmtYuan(r.monthlyProfit, 0, true) + '</span>';
+            }
+          },
+          {
+            label: "状态",
+            render: function (r) {
+              const tagCls = r.health === "green" ? "tag-profit" : (r.health === "amber" ? "tag-warn" : "tag-loss");
+              return '<span class="mini-badge ' + tagCls + '">' + escapeHtml(r.healthLabel) + '</span>';
+            }
+          }
+        ];
+
+        let html = "<thead><tr><th>指标</th>";
+        for (let c = 0; c < cols.length; c++) {
+          const col = cols[c];
+          html += '<th class="' + (col.isActive ? "col-active" : "") + '">';
+          if (col.clickable) {
+            html += '<button type="button" class="comp-col-btn" data-comp-preset="' + col.key + '">' + escapeHtml(col.name) + '</button>';
+          } else {
+            html += '<span>' + escapeHtml(col.name) + '</span>';
+          }
+          html += "</th>";
+        }
+        html += "</tr></thead><tbody>";
+
+        for (let r = 0; r < rowDefs.length; r++) {
+          const def = rowDefs[r];
+          html += '<tr class="' + (def.highlight ? "row-highlight" : "") + '"><td>' + escapeHtml(def.label) + '</td>';
+          for (let c = 0; c < cols.length; c++) {
+            html += '<td class="' + (cols[c].isActive ? "col-active" : "") + '">' + def.render(cols[c].res) + '</td>';
+          }
+          html += "</tr>";
+        }
+        html += "</tbody>";
+        el.compTable.innerHTML = html;
+      }
+
+      /* =========================================================================
+       * 10. MASTER RENDER & EVENTS
+       * ========================================================================= */
+      function renderAll() {
+        const res = computeModel(state);
+        const levers = computeLevers(state, res);
+
+        renderControlsReadout(res);
+        renderKPIStrip(res, levers);
+        renderFormulaDrawer(res);
+        renderWaterfall(res);
+        renderHeatmap(res);
+        renderLevers(levers);
+        renderComparisonTable(res);
+      }
+
+      function applyPreset(key) {
+        if (!PRESETS[key]) return;
+        Object.assign(state, PRESETS[key]);
+        activePresetKey = key;
+        syncSlidersFromState();
+        updatePresetButtons();
+        renderAll();
+      }
+
+      function bindSlider(inputEl, prop, parser) {
+        inputEl.addEventListener("input", function () {
+          state[prop] = parser(inputEl.value);
+          paintRangeTrack(inputEl);
+          activePresetKey = detectMatchingPreset(state);
+          updatePresetButtons();
+          renderAll();
+        });
+      }
+
+      bindSlider(el.slPrice, "price", function (v) { return parseInt(v, 10); });
+      bindSlider(el.slCogs, "cogs", function (v) { return parseInt(v, 10); });
+      bindSlider(el.slReturn, "returnRate", function (v) { return parseInt(v, 10) / 100; });
+      bindSlider(el.slFulfill, "fulfill", function (v) { return parseFloat(v); });
+      bindSlider(el.slRetloss, "retLoss", function (v) { return parseFloat(v); });
+      bindSlider(el.slPaidshare, "paidShare", function (v) { return parseInt(v, 10) / 100; });
+      bindSlider(el.slRoi, "roi", function (v) { return parseFloat(v); });
+      bindSlider(el.slComm, "commRate", function (v) { return parseFloat(v) / 100; });
+      bindSlider(el.slOrders, "monthlyOrders", function (v) { return parseInt(v, 10); });
+      bindSlider(el.slFixed, "fixedCost", function (v) { return parseInt(v, 10); });
+
+      el.btnFormula.addEventListener("click", function () {
+        const isOpen = !el.formulaPanel.hidden;
+        el.formulaPanel.hidden = isOpen;
+        el.btnFormula.setAttribute("aria-expanded", String(!isOpen));
+        el.btnFormula.textContent = isOpen ? "口径说明 ▾" : "口径说明 ▴";
+      });
+
+      el.presetBar.addEventListener("click", function (evt) {
+        const btn = evt.target.closest(".preset-btn[data-preset]");
+        if (btn) applyPreset(btn.getAttribute("data-preset"));
+      });
+
+      el.btnReset.addEventListener("click", function () {
+        applyPreset("baseline");
+      });
+
+      el.hmToggle.addEventListener("click", function (evt) {
+        const btn = evt.target.closest(".seg-btn[data-metric]");
+        if (!btn) return;
+        heatmapMetric = btn.getAttribute("data-metric");
+        const all = el.hmToggle.querySelectorAll(".seg-btn");
+        for (let i = 0; i < all.length; i++) {
+          all[i].classList.toggle("active", all[i] === btn);
+        }
+        renderHeatmap(computeModel(state));
+      });
+
+      el.hmTable.addEventListener("click", function (evt) {
+        const cell = evt.target.closest(".hm-cell");
+        if (!cell) return;
+        const r = parseFloat(cell.getAttribute("data-r"));
+        const roi = parseFloat(cell.getAttribute("data-roi"));
+        if (!isNaN(r) && !isNaN(roi)) {
+          state.returnRate = r;
+          state.roi = roi;
+          if (state.paidShare === 0) state.paidShare = 1.0;
+          activePresetKey = detectMatchingPreset(state);
+          syncSlidersFromState();
+          updatePresetButtons();
+          renderAll();
+        }
+      });
+
+      el.compTable.addEventListener("click", function (evt) {
+        const btn = evt.target.closest(".comp-col-btn[data-comp-preset]");
+        if (btn) applyPreset(btn.getAttribute("data-comp-preset"));
+      });
+
+      window.__PNL_MODEL__ = {
+        PRESETS: PRESETS,
+        computeModel: computeModel,
+        computeLevers: computeLevers
+      };
+
+      syncSlidersFromState();
+      updatePresetButtons();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

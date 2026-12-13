@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lin's 30th · Winter Supper — An Unhurried Winter Dinner</title>
+  <meta name="description" content="Saturday, Dec 19, 2026 at 18:30 · La Pomme De Terre, 47-1 Yongfu Rd, Xuhui, Shanghai — Lin's 30th birthday dinner invitation and RSVP.">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css">
+<style>
+    /* Tone: warm, understated, tactile paper stock — an unhurried private winter supper
+       Metaphor: foil-stamped heavy dinner invitation card (deep pine envelope + cotton off-white inner card + fine brass rule)
+       Hero: candlelit winter dinner table photography paired with serif title and four key essentials
+       Palette & type: deep pine #162922, cotton paper #FBF7F0, warm sand #F2EBE0, brass #B38A4C, deep ink #1B2420; serif headings, clean sans body
+       Layout: desktop (980px) split hero + lower two-column grid (evening flow & map / RSVP & confirmed guests); mobile (375–430px) stacked single-column card */
+
+    :root {
+      --bg-forest: #14251f;
+      --bg-forest-deep: #0e1b16;
+      --bg-forest-soft: #1d352d;
+      --paper: #fbf7f0;
+      --paper-warm: #f3ece0;
+      --paper-tint: #efe6d6;
+      --ink: #1b2420;
+      --ink-muted: #525d57;
+      --ink-soft: #6e7771;
+      --brass: #a87f42;
+      --brass-light: #caa66c;
+      --brass-line: rgba(168, 127, 66, 0.34);
+      --brass-line-strong: rgba(168, 127, 66, 0.62);
+      --wine: #6f2d32;
+      --wine-soft: rgba(111, 45, 50, 0.1);
+      --forest-pill: rgba(22, 41, 34, 0.08);
+      --shadow-card: 0 24px 64px rgba(7, 15, 12, 0.42), 0 2px 10px rgba(7, 15, 12, 0.18);
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "Kaiti SC", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.72;
+      color: var(--ink);
+      background-color: var(--bg-forest);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(196, 154, 92, 0.16), transparent 62%),
+        radial-gradient(ellipse 65% 45% at 85% 100%, rgba(44, 78, 65, 0.35), transparent 65%),
+        linear-gradient(180deg, #162a23 0%, #11201a 55%, #0e1a15 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle cotton-paper & linen grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.045;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+
+    /* Top miniature envelope header */
+    .folio-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 0 4px;
+      color: rgba(243, 236, 224, 0.82);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+    }
+
+    .folio-topbar .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      font-family: var(--serif);
+    }
+
+    .folio-topbar .dot-brass {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brass-light);
+      display: inline-block;
+    }
+
+    .folio-topbar .quick-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    .folio-topbar .quick-nav a {
+      color: rgba(243, 236, 224, 0.85);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .folio-topbar .quick-nav a:hover {
+      color: #f9e6c4;
+      border-bottom-color: var(--brass-light);
+    }
+
+    /* Paper card base with subtle tactile grain & letterpress double rule */
+    .paper-card {
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.65), transparent 45%),
+        radial-gradient(circle at 88% 92%, rgba(202, 166, 108, 0.08), transparent 48%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(202, 166, 108, 0.42);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .paper-card::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid var(--brass-line);
+      border-radius: calc(var(--radius-lg) - 6px);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ================= HERO INVITATION CARD ================= */
+    .hero-card {
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      min-height: 540px;
+      margin-bottom: 24px;
+    }
+
+    .hero-photo-col {
+      position: relative;
+      background: #1a1714;
+      overflow: hidden;
+      min-height: 360px;
+    }
+
+    .hero-photo-col img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 54%;
+      display: block;
+      filter: contrast(1.03) saturate(0.95);
+    }
+
+    .hero-photo-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(16, 26, 22, 0.24) 0%, rgba(16, 26, 22, 0.04) 45%, rgba(16, 26, 22, 0.68) 100%);
+      pointer-events: none;
+    }
+
+    .hero-photo-badge {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(18, 33, 27, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(202, 166, 108, 0.48);
+      color: #f6ead6;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-photo-caption {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 20px;
+      z-index: 3;
+      color: rgba(251, 247, 240, 0.94);
+      font-family: var(--serif);
+      font-size: 14px;
+      line-height: 1.55;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-photo-caption small {
+      display: block;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: rgba(243, 232, 212, 0.8);
+      margin-top: 2px;
+    }
+
+    .wax-seal {
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #993f46 0%, #742930 58%, #541c21 100%);
+      border: 1.5px solid rgba(235, 198, 138, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 4px rgba(255, 224, 184, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f7e6c7;
+      font-family: var(--serif);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .wax-seal .seal-num {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .wax-seal .seal-sub {
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      margin-top: 2px;
+      opacity: 0.88;
+    }
+
+    .hero-content-col {
+      padding: 34px 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      z-index: 3;
+    }
+
+    .invite-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--brass);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .invite-eyebrow::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--brass-line-strong), transparent);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(27px, 3.2vw, 35px);
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--bg-forest);
+      letter-spacing: 0.03em;
+    }
+
+    .hero-subtitle {
+      margin: 8px 0 0;
+      font-family: var(--serif);
+      font-size: 17px;
+      color: var(--brass);
+      letter-spacing: 0.08em;
+    }
+
+    .hero-note {
+      margin: 16px 0 20px;
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--ink-muted);
+    }
+
+    /* Four essentials letterpress ledger */
+    .essentials-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-top: 1px solid var(--brass-line-strong);
+      border-bottom: 1px solid var(--brass-line-strong);
+      margin-bottom: 22px;
+    }
+
+    .essential-item {
+      padding: 13px 12px 13px 0;
+      border-bottom: 1px dashed var(--brass-line);
+    }
+
+    .essential-item:nth-child(even) {
+      padding-left: 16px;
+      padding-right: 0;
+      border-left: 1px solid var(--brass-line);
+    }
+
+    .essential-item:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    .essential-label {
+      display: block;
+      font-size: 13px;
+      color: var(--brass);
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .essential-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .essential-sub {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Action buttons */
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--bg-forest);
+      color: #fbf5ea;
+      border-color: var(--bg-forest);
+      box-shadow: 0 6px 18px rgba(20, 37, 31, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: #1f3930;
+      box-shadow: 0 8px 22px rgba(20, 37, 31, 0.28);
+    }
+
+    .btn-brass {
+      background: var(--brass);
+      color: #fffdf8;
+      border-color: var(--brass);
+      box-shadow: 0 6px 16px rgba(168, 127, 66, 0.25);
+    }
+
+    .btn-brass:hover {
+      background: #966f36;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--bg-forest);
+      border-color: var(--brass-line-strong);
+    }
+
+    .btn-outline:hover {
+      background: rgba(168, 127, 66, 0.1);
+      border-color: var(--brass);
+    }
+
+    .btn-soft {
+      background: var(--paper-warm);
+      color: var(--bg-forest);
+      border-color: var(--brass-line);
+    }
+
+    .btn-soft:hover {
+      background: var(--paper-tint);
+      border-color: var(--brass-line-strong);
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* WeChat calendar fallback hint (hidden unless WeChat UA or user clicks help) */
+    .wechat-ics-note {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--paper-warm);
+      border: 1px dashed var(--brass-line-strong);
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .wechat-ics-note.show {
+      display: block;
+    }
+
+    .wechat-ics-note button {
+      margin-top: 6px;
+      padding: 4px 10px;
+      min-height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--brass-line-strong);
+      background: var(--paper);
+      color: var(--bg-forest);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= LOWER TWO-COLUMN LAYOUT ================= */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-pad {
+      padding: 28px 30px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--brass-line);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--bg-forest);
+      letter-spacing: 0.04em;
+    }
+
+    .section-kicker {
+      font-size: 13px;
+      color: var(--brass);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* ================= EVENING TIMELINE & HOUSE NOTES ================= */
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 70px;
+      top: 12px;
+      bottom: 14px;
+      width: 1px;
+      background: linear-gradient(180deg, var(--brass-line-strong), var(--brass-line));
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 58px 24px 1fr;
+      align-items: start;
+      gap: 0;
+      padding-bottom: 16px;
+    }
+
+    .timeline-row:last-child {
+      padding-bottom: 0;
+    }
+
+    .tl-time {
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--bg-forest);
+      font-variant-numeric: tabular-nums;
+      padding-top: 1px;
+    }
+
+    .tl-node {
+      display: flex;
+      justify-content: center;
+      padding-top: 7px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tl-node span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 2px solid var(--brass);
+      box-shadow: 0 0 0 3px var(--paper);
+    }
+
+    .tl-body {
+      padding-left: 8px;
+    }
+
+    .tl-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .tl-desc {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.6;
+    }
+
+    .house-notes {
+      margin-top: 20px;
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      background: var(--paper-warm);
+      border: 1px solid var(--brass-line);
+      display: grid;
+      gap: 10px;
+    }
+
+    .house-note-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+    }
+
+    .house-note-tag {
+      flex-shrink: 0;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(22, 41, 34, 0.08);
+      color: var(--bg-forest);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .house-note-item strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ================= VENUE & REAL MAPLIBRE MAP ================= */
+    .venue-header-row {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .venue-thumb {
+      width: 112px;
+      height: 78px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--brass-line-strong);
+      background: #231e19;
+      flex-shrink: 0;
+    }
+
+    .venue-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .venue-name {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--bg-forest);
+      line-height: 1.3;
+    }
+
+    .venue-addr {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .venue-meta-line {
+      margin-top: 5px;
+      font-size: 13px;
+      color: var(--brass);
+      font-weight: 500;
+    }
+
+    .map-frame {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--brass-line-strong);
+      background: #e9e2d5;
+      margin-bottom: 14px;
+    }
+
+    #venue-map {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Warm editorial tint overlay over map canvas (pointer-events none) */
+    .map-warm-veil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(168, 127, 66, 0.06), rgba(22, 41, 34, 0.04));
+      box-shadow: inset 0 0 0 1px rgba(22, 41, 34, 0.08);
+      z-index: 2;
+    }
+
+    .map-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .map-ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--brass-line-strong);
+      background: rgba(251, 247, 240, 0.94);
+      color: var(--bg-forest);
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(14, 27, 22, 0.16);
+      padding: 0;
+    }
+
+    .map-ctrl-btn:hover {
+      background: #fff;
+    }
+
+    .map-ctrl-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .map-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: var(--paper-warm);
+      color: var(--ink-muted);
+      font-size: 14px;
+      z-index: 3;
+    }
+
+    .map-fallback.show {
+      display: flex;
+    }
+
+    /* Custom MapLibre markers */
+    .pin-venue-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .pin-venue-label {
+      background: var(--bg-forest);
+      color: #fbf5ea;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--brass-light);
+      box-shadow: 0 4px 12px rgba(14, 27, 22, 0.32);
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+
+    .pin-venue-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: linear-gradient(135deg, #c9a15c 0%, #9b7034 100%);
+      border: 2px solid #fbf7f0;
+      box-shadow: 0 4px 10px rgba(14, 27, 22, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pin-venue-dot::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fbf7f0;
+    }
+
+    .pin-metro {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(251, 247, 240, 0.94);
+      border: 1px solid rgba(22, 41, 34, 0.35);
+      color: var(--bg-forest);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(14, 27, 22, 0.16);
+    }
+
+    .pin-metro .metro-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--bg-forest);
+      color: #f6ead6;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .metro-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--paper-warm);
+      border: 1px solid var(--brass-line);
+    }
+
+    .metro-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .metro-badge {
+      flex-shrink: 0;
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--bg-forest);
+      color: #f6ead6;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .venue-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ================= TACTILE RSVP REPLY CARD ================= */
+    .rsvp-mode-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-sm);
+      background: var(--paper-warm);
+      border: 1px dashed var(--brass-line-strong);
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .rsvp-mode-banner .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brass);
+      flex-shrink: 0;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .rsvp-mode-banner.is-live .mode-dot {
+      background: #2f7d57;
+    }
+
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--bg-forest);
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .field-label small {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-soft);
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: #fffdf9;
+      border: 1px solid var(--brass-line-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      border-color: var(--bg-forest);
+      box-shadow: 0 0 0 3px rgba(22, 41, 34, 0.1);
+    }
+
+    .textarea-input {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    /* Segmented attendance cards */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-height: 48px;
+      padding: 9px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--brass-line-strong);
+      background: #fffdf9;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice-btn span.choice-sub {
+      font-size: 12px;
+      font-weight: 400;
+      opacity: 0.72;
+    }
+
+    .choice-btn[aria-pressed="true"] {
+      background: var(--bg-forest);
+      color: #fbf5ea;
+      border-color: var(--bg-forest);
+      box-shadow: 0 4px 12px rgba(20, 37, 31, 0.18);
+    }
+
+    .choice-btn[aria-pressed="true"] span.choice-sub {
+      opacity: 0.84;
+    }
+
+    .choice-btn[data-status="no"][aria-pressed="true"] {
+      background: var(--wine);
+      border-color: var(--wine);
+    }
+
+    /* Companion count toggle */
+    .guests-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-group.is-disabled {
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    /* Dietary & wine preference chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--brass-line-strong);
+      background: #fffdf9;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background: rgba(168, 127, 66, 0.16);
+      border-color: var(--brass);
+      color: var(--bg-forest);
+      font-weight: 600;
+    }
+
+    .rsvp-submit-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .rsvp-submit-row .btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 16px;
+    }
+
+    .form-feedback {
+      min-height: 22px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .form-feedback.is-error {
+      color: var(--wine);
+      font-weight: 600;
+    }
+
+    .form-feedback.is-ok {
+      color: #21593f;
+      font-weight: 600;
+    }
+
+    /* ================= LIVE CONFIRMED GUEST BOARD ================= */
+    .guest-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      padding: 12px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--paper-warm);
+      border: 1px solid var(--brass-line);
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--bg-forest);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .diet-tally {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .diet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(168, 127, 66, 0.12);
+      border: 1px solid var(--brass-line);
+      font-size: 13px;
+      color: var(--bg-forest);
+    }
+
+    .guest-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guest-pill-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #fffdf9;
+      border: 1px solid var(--brass-line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guest-pill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guest-pill-name-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guest-pill-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .guest-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .guest-badge.status-yes {
+      background: rgba(33, 89, 63, 0.12);
+      color: #1e523a;
+    }
+
+    .guest-badge.status-late {
+      background: rgba(168, 127, 66, 0.18);
+      color: #7d5922;
+    }
+
+    .guest-badge.status-no {
+      background: var(--wine-soft);
+      color: var(--wine);
+    }
+
+    .guest-badge.count-tag {
+      background: var(--paper-warm);
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .guest-badge.demo-tag {
+      background: transparent;
+      border: 1px dashed var(--brass-line-strong);
+      color: var(--ink-soft);
+      font-weight: 400;
+    }
+
+    .guest-pill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .guest-diet-tag {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--paper-warm);
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .guest-pill-msg {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      padding-left: 10px;
+      border-left: 2px solid var(--brass-line-strong);
+    }
+
+    .guest-remove-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-soft);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-decoration: underline;
+    }
+
+    .guest-remove-btn:hover {
+      color: var(--wine);
+    }
+
+    .empty-guests {
+      padding: 18px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      background: var(--paper-warm);
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    /* ================= TOAST FEEDBACK ================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(18px);
+      max-width: min(92vw, 440px);
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: rgba(18, 33, 27, 0.96);
+      color: #fbf5ea;
+      border: 1px solid rgba(202, 166, 108, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      font-size: 14px;
+      line-height: 1.55;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= FOOTER PLACEHOLDER ================= */
+    .footer-wrap {
+      margin-top: 28px;
+      color: rgba(243, 236, 224, 0.78);
+    }
+
+    /* ================= RESPONSIVE MOBILE (375px–430px) ================= */
+    @media (max-width: 820px) {
+      .page-shell {
+        padding: 14px 12px 28px;
+      }
+
+      .folio-topbar {
+        margin-bottom: 12px;
+      }
+
+      .folio-topbar .quick-nav {
+        gap: 12px;
+      }
+
+      .hero-card {
+        grid-template-columns: 1fr;
+        min-height: 0;
+        margin-bottom: 18px;
+      }
+
+      .hero-photo-col {
+        min-height: 220px;
+        max-height: 248px;
+      }
+
+      .hero-photo-badge {
+        top: 16px;
+        left: 16px;
+      }
+
+      .hero-photo-caption {
+        left: 16px;
+        right: 16px;
+        bottom: 14px;
+      }
+
+      .wax-seal {
+        width: 46px;
+        height: 46px;
+      }
+
+      .wax-seal .seal-num {
+        font-size: 16px;
+      }
+
+      .hero-content-col {
+        padding: 22px 20px 24px;
+      }
+
+      .hero-title {
+        font-size: 26px;
+      }
+
+      .hero-note {
+        margin: 12px 0 16px;
+        font-size: 15px;
+      }
+
+      .essentials-grid {
+        grid-template-columns: 1fr 1fr;
+        margin-bottom: 18px;
+      }
+
+      .essential-item {
+        padding: 11px 8px 11px 0;
+      }
+
+      .essential-item:nth-child(even) {
+        padding-left: 12px;
+      }
+
+      .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .hero-actions .btn {
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .col-stack {
+        gap: 18px;
+      }
+
+      .section-pad {
+        padding: 22px 20px;
+      }
+
+      .venue-header-row {
+        grid-template-columns: 92px 1fr;
+        gap: 12px;
+      }
+
+      .venue-thumb {
+        width: 92px;
+        height: 68px;
+      }
+
+      .map-frame {
+        height: 240px;
+      }
+
+      .venue-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .essentials-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .essential-item:nth-child(even) {
+        padding-left: 0;
+        border-left: none;
+      }
+
+      .essential-item:nth-last-child(2) {
+        border-bottom: 1px dashed var(--brass-line);
+      }
+
+      .hero-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="folio-topbar">
+      <div class="brand-mark">
+        <span class="dot-brass" aria-hidden="true"></span>
+        <span>SHANGHAI · WINTER SUPPER</span>
+      </div>
+      <nav class="quick-nav" aria-label="Quick navigation">
+        <a href="#flow">Schedule</a>
+        <a href="#venue">Map &amp; Transit</a>
+        <a href="#rsvp">RSVP</a>
+      </nav>
+    </header>
+
+    <!-- ================= HERO INVITATION FOLIO ================= -->
+    <main>
+      <section class="paper-card hero-card" aria-label="Digital invitation card">
+        <div class="hero-photo-col">
+          <img
+            src="../../assets/invite/hero-dinner.webp"
+            alt="Candlelit winter dinner table with wine glasses, pine sprigs, and warm evening light"
+            width="1800"
+            height="1200"
+            loading="eager"
+          >
+          <div class="hero-photo-scrim" aria-hidden="true"></div>
+          <div class="hero-photo-badge">
+            <span>Private Winter Dinner</span>
+          </div>
+          <div class="hero-photo-caption">
+            <div>
+              <div>&ldquo;Turning 30 &mdash; a slow, warm meal with favorite people.&rdquo;</div>
+              <small>La Pomme De Terre · Yongfu Rd, Shanghai</small>
+            </div>
+            <div class="wax-seal" aria-label="30th birthday wax seal">
+              <span class="seal-num">30</span>
+              <span class="seal-sub">LIN RAN</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-content-col">
+          <div>
+            <div class="invite-eyebrow">INVITATION · YOU ARE INVITED</div>
+            <h1 class="hero-title">Lin's 30th · Winter Supper</h1>
+            <p class="hero-subtitle">An unhurried winter dinner</p>
+            <p class="hero-note">
+              No big production for turning thirty—just a few close friends, old and new, gathered around one long table at a warm-lit bistro on Yongfu Rd, opening a few good bottles and lingering until closing.
+            </p>
+
+            <!-- 4 Essentials: Who / What / When / Where -->
+            <div class="essentials-grid" role="list" aria-label="Event essentials">
+              <div class="essential-item" role="listitem">
+                <span class="essential-label">HOST · WHO</span>
+                <div class="essential-value">Lin Ran<span class="essential-sub">Birthday host, welcoming early</span></div>
+              </div>
+              <div class="essential-item" role="listitem">
+                <span class="essential-label">OCCASION · WHAT</span>
+                <div class="essential-value">30th Birthday Dinner<span class="essential-sub">12–16 seat long-table gathering</span></div>
+              </div>
+              <div class="essential-item" role="listitem">
+                <span class="essential-label">TIME · WHEN</span>
+                <div class="essential-value">Sat, Dec 19<span class="essential-sub">2026 · 18:30 – 22:00</span></div>
+              </div>
+              <div class="essential-item" role="listitem">
+                <span class="essential-label">LOCATION · WHERE</span>
+                <div class="essential-value">La Pomme De Terre<span class="essential-sub">47-1 Yongfu Rd, Xuhui, Shanghai</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" id="btn-download-ics">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                  <line x1="12" y1="14" x2="12" y2="18"></line>
+                  <line x1="10" y1="16" x2="14" y2="16"></line>
+                </svg>
+                <span>Add to Calendar (.ics)</span>
+              </button>
+              <a href="#rsvp" class="btn btn-outline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>Fill Out RSVP</span>
+              </a>
+            </div>
+
+            <div class="wechat-ics-note" id="wechat-ics-note" role="status">
+              <div>Opened inside WeChat: if your calendar does not launch automatically, tap "···" in the top-right corner, choose "Open in Browser" to download, or copy the schedule text below.</div>
+              <button type="button" id="btn-copy-schedule">Copy Date &amp; Venue Text</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TWO-COLUMN DETAIL FOLIO ================= -->
+      <div class="content-grid">
+        <!-- LEFT COLUMN: Evening Flow + Real Venue Map -->
+        <div class="col-stack">
+          <!-- Evening Flow & Dress/Gift Note -->
+          <section class="paper-card" id="flow" aria-labelledby="flow-heading">
+            <div class="section-pad">
+              <div class="section-head">
+                <h2 id="flow-heading">Evening Rhythm</h2>
+                <span class="section-kicker">EVENING FLOW</span>
+              </div>
+
+              <ol class="timeline">
+                <li class="timeline-row">
+                  <div class="tl-time">18:30</div>
+                  <div class="tl-node" aria-hidden="true"><span></span></div>
+                  <div class="tl-body">
+                    <div class="tl-title">Drinks &amp; Welcomes</div>
+                    <div class="tl-desc">Arrive anytime—the bar will have welcome sparkling wine and warm spiced non-alcoholic apple cider while everyone trickles in.</div>
+                  </div>
+                </li>
+                <li class="timeline-row">
+                  <div class="tl-time">19:00</div>
+                  <div class="tl-node" aria-hidden="true"><span></span></div>
+                  <div class="tl-body">
+                    <div class="tl-title">Long Table Dinner</div>
+                    <div class="tl-desc">Shared winter French bistro dishes. I'll adjust the menu ahead of time based on everyone's dietary notes in the RSVP.</div>
+                  </div>
+                </li>
+                <li class="timeline-row">
+                  <div class="tl-time">21:00</div>
+                  <div class="tl-node" aria-hidden="true"><span></span></div>
+                  <div class="tl-body">
+                    <div class="tl-title">Cake &amp; Lingering</div>
+                    <div class="tl-desc">Candles, another glass of red wine or hot tea, and no rush to wrap up—we're welcome right up until closing at 23:00.</div>
+                  </div>
+                </li>
+              </ol>
+
+              <div class="house-notes" aria-label="Guest notes">
+                <div class="house-note-item">
+                  <span class="house-note-tag">Gifts</span>
+                  <div><strong>No gifts needed—just bring your appetite.</strong> If you'd really like to bring something, bring a favorite story or playlist from your year.</div>
+                </div>
+                <div class="house-note-item">
+                  <span class="house-note-tag">Attire</span>
+                  <div>Yongfu Rd gets chilly after dark, though the dining room is cozy and well-heated—<strong>wear whatever feels comfortable</strong>, no formal dress needed.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Real Venue Map + Navigation -->
+          <section class="paper-card" id="venue" aria-labelledby="venue-heading">
+            <div class="section-pad">
+              <div class="section-head">
+                <h2 id="venue-heading">Venue &amp; Directions</h2>
+                <span class="section-kicker">VENUE &amp; MAP</span>
+              </div>
+
+              <div class="venue-header-row">
+                <div class="venue-thumb">
+                  <img
+                    src="../../assets/invite/venue-bistro.webp"
+                    alt="Warm evening interior of La Pomme De Terre on Yongfu Rd"
+                    width="800"
+                    height="534"
+                    loading="lazy"
+                  >
+                </div>
+                <div>
+                  <h3 class="venue-name">La Pomme De Terre</h3>
+                  <p class="venue-addr">47-1 Yongfu Rd, Xuhui, Shanghai (near W. Fuxing Rd)</p>
+                  <div class="venue-meta-line">Long table reserved under "Lin Ran" · Dinner 18:00–23:00</div>
+                </div>
+              </div>
+
+              <div class="map-frame">
+                <div id="venue-map" role="region" aria-label="Interactive neighborhood map for La Pomme De Terre"></div>
+                <div class="map-warm-veil" aria-hidden="true"></div>
+                <div class="map-controls" aria-label="Map controls">
+                  <button type="button" class="map-ctrl-btn" id="map-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+                  <button type="button" class="map-ctrl-btn" id="map-zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+                  <button type="button" class="map-ctrl-btn" id="map-recenter" title="Recenter on venue" aria-label="Recenter on venue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div class="map-fallback" id="map-fallback">
+                  <strong>La Pomme De Terre · 47-1 Yongfu Rd, Xuhui</strong>
+                  <span>GCJ-02 Coordinates: 121.444010, 31.211600</span>
+                  <span>Use the buttons below to launch Amap navigation or copy the address</span>
+                </div>
+              </div>
+
+              <div class="metro-list" aria-label="Subway and taxi directions">
+                <div class="metro-item">
+                  <span class="metro-badge">Line 10</span>
+                  <div><strong>Shanghai Library Station, Exit 1</strong> — walk along Hunan Rd and turn onto Yongfu Rd (~5 min, 363 m).</div>
+                </div>
+                <div class="metro-item">
+                  <span class="metro-badge">Line 1 / 7</span>
+                  <div><strong>Changshu Rd Station, Exit 7</strong> — walk along Middle Huaihai / W. Fuxing Rd (~7 min, 511 m).</div>
+                </div>
+                <div class="metro-item">
+                  <span class="metro-badge">Taxi</span>
+                  <div>Set destination to <strong>47-1 Yongfu Rd</strong> — slow down past the corner and look for the warm-lit wooden door.</div>
+                </div>
+              </div>
+
+              <div class="venue-actions">
+                <a
+                  class="btn btn-primary"
+                  href="https://uri.amap.com/marker?position=121.444010,31.211600&name=La%20Pomme%20De%20Terre&src=miulab&coordinate=gaode&callnative=1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                  </svg>
+                  <span>Open in Amap</span>
+                </a>
+                <button type="button" class="btn btn-soft" id="btn-copy-address">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Copy Venue Address</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Tactile RSVP Reply Card + Live Guest Roster -->
+        <div class="col-stack">
+          <section class="paper-card" id="rsvp" aria-labelledby="rsvp-heading">
+            <div class="section-pad">
+              <div class="section-head">
+                <h2 id="rsvp-heading">RSVP Reply</h2>
+                <span class="section-kicker">R.S.V.P.</span>
+              </div>
+
+              <div class="rsvp-mode-banner" id="rsvp-mode-banner">
+                <div>
+                  <span class="mode-dot" aria-hidden="true"></span>
+                  <span id="rsvp-mode-text">Checking live sync status…</span>
+                </div>
+              </div>
+
+              <form id="rsvp-form" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="guest-name">
+                    <span>Your Name</span>
+                    <small>For seating &amp; ordering</small>
+                  </label>
+                  <input
+                    type="text"
+                    id="guest-name"
+                    name="name"
+                    class="text-input"
+                    maxlength="30"
+                    autocomplete="name"
+                    placeholder="What friends usually call you"
+                    required
+                  >
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label">
+                    <span>Can You Make It?</span>
+                    <small>Best to reply before Dec 17</small>
+                  </div>
+                  <div class="status-grid" role="group" aria-label="Attendance status">
+                    <button type="button" class="choice-btn" data-status="yes" aria-pressed="true">
+                      <span>I'll Be There</span>
+                      <span class="choice-sub">Right on time</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-status="late" aria-pressed="false">
+                      <span>Coming Late</span>
+                      <span class="choice-sub">Save my seat</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-status="no" aria-pressed="false">
+                      <span>Can't Make It</span>
+                      <span class="choice-sub">Next time</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field-group" id="guests-count-group">
+                  <div class="field-label">
+                    <span>Party Size</span>
+                    <small>Partners &amp; friends welcome</small>
+                  </div>
+                  <div class="guests-grid" role="group" aria-label="Party size">
+                    <button type="button" class="choice-btn" data-guests="1" aria-pressed="true">
+                      <span>1 Guest</span>
+                      <span class="choice-sub">Just me</span>
+                    </button>
+                    <button type="button" class="choice-btn" data-guests="2" aria-pressed="false">
+                      <span>+1 (2 Guests)</span>
+                      <span class="choice-sub">Bringing someone</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field-group" id="diet-group">
+                  <div class="field-label">
+                    <span>Dietary &amp; Wine Notes</span>
+                    <small>Select all that apply for the kitchen</small>
+                  </div>
+                  <div class="chip-list" role="group" aria-label="Dietary and wine preferences">
+                    <button type="button" class="chip-btn" data-diet="No spice" aria-pressed="false">No spice</button>
+                    <button type="button" class="chip-btn" data-diet="Seafood allergy" aria-pressed="false">Seafood allergy</button>
+                    <button type="button" class="chip-btn" data-diet="Vegetarian" aria-pressed="false">Vegetarian</button>
+                    <button type="button" class="chip-btn" data-diet="No alcohol" aria-pressed="false">No alcohol</button>
+                    <button type="button" class="chip-btn" data-diet="Red wine please" aria-pressed="false">Red wine please</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="guest-note">
+                    <span>Leave a Note</span>
+                    <small>Optional</small>
+                  </label>
+                  <textarea
+                    id="guest-note"
+                    name="note"
+                    class="textarea-input"
+                    maxlength="160"
+                    placeholder="Dish requests, rough arrival time, or an early birthday wish"
+                  ></textarea>
+                </div>
+
+                <div class="rsvp-submit-row">
+                  <button type="submit" class="btn btn-brass" id="btn-submit-rsvp">
+                    <span>Send RSVP to Lin</span>
+                  </button>
+                  <div class="form-feedback" id="form-feedback" role="status" aria-live="polite"></div>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Live Confirmed Guest Roster -->
+          <section class="paper-card" id="guest-roster" aria-labelledby="roster-heading">
+            <div class="section-pad">
+              <div class="section-head">
+                <h2 id="roster-heading">Confirmed Friends</h2>
+                <span class="section-kicker" id="roster-kicker">GUEST LIST</span>
+              </div>
+
+              <div class="guest-summary-strip" aria-label="Attendance summary">
+                <div class="stat-box">
+                  <div class="stat-num" id="stat-headcount">0</div>
+                  <div class="stat-label">Confirmed</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num" id="stat-late">0</div>
+                  <div class="stat-label">Arriving Late</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num" id="stat-replies">0</div>
+                  <div class="stat-label">Replies</div>
+                </div>
+              </div>
+
+              <div class="diet-tally" id="diet-tally" aria-label="Dietary preference summary"></div>
+
+              <div class="guest-pills" id="guest-pills" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="footer-wrap">
+      <div id="miu-foot" data-save="long"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      /* ================= CONSTANTS & VENUE FACTS ================= */
+      const EVENT = {
+        title: "Lin's 30th · Winter Supper — Birthday Dinner",
+        venueName: "La Pomme De Terre",
+        address: "47-1 Yongfu Rd, Xuhui, Shanghai (near W. Fuxing Rd)",
+        copyAddress: "La Pomme De Terre, 47-1 Yongfu Rd, Xuhui, Shanghai",
+        lng: 121.444010,
+        lat: 31.211600,
+        startLocal: "20261219T183000",
+        endLocal: "20261219T220000",
+        scheduleSummary:
+          "Lin's 30th · Winter Supper — An unhurried winter dinner\nTime: Sat, Dec 19, 2026 · 18:30–22:00\nVenue: La Pomme De Terre (47-1 Yongfu Rd, Xuhui, Shanghai)\nSubway: Line 10 Shanghai Library Exit 1 (~5 min walk) / Line 1 or 7 Changshu Rd Exit 7 (~7 min walk)\nNote: No gifts needed—just bring your appetite."
+      };
+
+      const METRO_EXITS = [
+        {
+          line: "Line 10",
+          name: "Shanghai Library Exit 1",
+          lng: 121.444470,
+          lat: 31.208358
+        },
+        {
+          line: "Line 1/7",
+          name: "Changshu Rd Exit 7",
+          lng: 121.449222,
+          lat: 31.212715
+        }
+      ];
+
+      const STATUS_LABELS = {
+        yes: "I'll Be There",
+        late: "Coming Late",
+        no: "Can't Make It"
+      };
+
+      const LOCAL_DEMO_KEY = "case06_linran30_rsvp_demo_en_v1";
+      const DEMO_SEED = [
+        {
+          id: "demo-1",
+          demo: true,
+          mine: false,
+          name: "Chen Zhou",
+          data: {
+            name: "Chen Zhou",
+            status: "yes",
+            guests: 2,
+            dietary: ["Red wine please"],
+            note: "Bringing my partner along—wishing you an easy, joyful thirty!"
+          }
+        },
+        {
+          id: "demo-2",
+          demo: true,
+          mine: false,
+          name: "Su Xiao",
+          data: {
+            name: "Su Xiao",
+            status: "yes",
+            guests: 1,
+            dietary: ["Seafood allergy", "No alcohol"],
+            note: "I'll be at the bar right at 18:30 for the warm spiced apple cider."
+          }
+        },
+        {
+          id: "demo-3",
+          demo: true,
+          mine: false,
+          name: "A-Zhe",
+          data: {
+            name: "A-Zhe",
+            status: "late",
+            guests: 1,
+            dietary: ["No spice", "Red wine please"],
+            note: "Heading straight over after work Saturday, should arrive around 19:15."
+          }
+        },
+        {
+          id: "demo-4",
+          demo: true,
+          mine: false,
+          name: "Zhou Min",
+          data: {
+            name: "Zhou Min",
+            status: "no",
+            guests: 0,
+            dietary: [],
+            note: "Stuck on a work trip in Hangzhou that day—dinner's on me once I'm back!"
+          }
+        }
+      ];
+
+      /* ================= TOAST & CLIPBOARD HELPERS ================= */
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(message, durationMs) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, durationMs || 3400);
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {
+            // Fall through to legacy execCommand copy
+          }
+        }
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      /* ================= RFC-5545 .ICS CALENDAR GENERATOR ================= */
+      function icsEscape(str) {
+        return String(str)
+          .replace(/\\/g, "\\\\")
+          .replace(/\r\n|\r|\n/g, "\\n")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,");
+      }
+
+      function formatUtcStamp(date) {
+        const pad = (n) => String(n).padStart(2, "0");
+        return (
+          date.getUTCFullYear() +
+          pad(date.getUTCMonth() + 1) +
+          pad(date.getUTCDate()) +
+          "T" +
+          pad(date.getUTCHours()) +
+          pad(date.getUTCMinutes()) +
+          pad(date.getUTCSeconds()) +
+          "Z"
+        );
+      }
+
+      function foldIcsLine(line) {
+        // RFC-5545 Section 3.1: fold lines longer than 75 octets using CRLF + single space
+        const encoder = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
+        if (!encoder) return line;
+        if (encoder.encode(line).length <= 75) return line;
+        const out = [];
+        let current = "";
+        let currentBytes = 0;
+        let limit = 75;
+        for (const ch of line) {
+          const chBytes = encoder.encode(ch).length;
+          if (currentBytes + chBytes > limit && current.length > 0) {
+            out.push(current);
+            current = " " + ch;
+            currentBytes = 1 + chBytes;
+            limit = 75;
+          } else {
+            current += ch;
+            currentBytes += chBytes;
+          }
+        }
+        if (current) out.push(current);
+        return out.join("\r\n");
+      }
+
+      function buildIcsContent() {
+        const dtstamp = formatUtcStamp(new Date());
+        const description =
+          "An unhurried winter dinner.\n" +
+          "18:30 Drinks & Welcomes / 19:00 Long Table Dinner / 21:00 Cake & Lingering.\n" +
+          "No gifts needed—just bring your appetite.\n" +
+          "Subway: Line 10 Shanghai Library Exit 1 (~5 min walk), or Line 1/7 Changshu Rd Exit 7 (~7 min walk).";
+
+        const rawLines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//LinRan30//WinterSupperInvite//EN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          "X-WR-CALNAME:" + icsEscape(EVENT.title),
+          "X-WR-TIMEZONE:Asia/Shanghai",
+          "BEGIN:VTIMEZONE",
+          "TZID:Asia/Shanghai",
+          "X-LIC-LOCATION:Asia/Shanghai",
+          "BEGIN:STANDARD",
+          "TZOFFSETFROM:+0800",
+          "TZOFFSETTO:+0800",
+          "TZNAME:CST",
+          "DTSTART:19700101T000000",
+          "END:STANDARD",
+          "END:VTIMEZONE",
+          "BEGIN:VEVENT",
+          "UID:linran-30-winter-supper-20261219@miulab.local",
+          "DTSTAMP:" + dtstamp,
+          "DTSTART;TZID=Asia/Shanghai:" + EVENT.startLocal,
+          "DTEND;TZID=Asia/Shanghai:" + EVENT.endLocal,
+          "SUMMARY:" + icsEscape(EVENT.title),
+          "LOCATION:" + icsEscape(EVENT.venueName + ", " + EVENT.address),
+          "GEO:" + EVENT.lat.toFixed(6) + ";" + EVENT.lng.toFixed(6),
+          "DESCRIPTION:" + icsEscape(description),
+          "STATUS:CONFIRMED",
+          "BEGIN:VALARM",
+          "ACTION:DISPLAY",
+          "TRIGGER:-PT2H",
+          "DESCRIPTION:" + icsEscape("In 2 hours: Lin's 30th Winter Supper at La Pomme De Terre (47-1 Yongfu Rd)"),
+          "END:VALARM",
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ];
+
+        return rawLines.map(foldIcsLine).join("\r\n") + "\r\n";
+      }
+
+      const isWeChat = /MicroMessenger/i.test(navigator.userAgent || "");
+      const wechatNoteEl = document.getElementById("wechat-ics-note");
+
+      function triggerIcsDownload() {
+        const icsText = buildIcsContent();
+        const blob = new Blob([icsText], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "birthday-dinner.ics";
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        if (isWeChat) {
+          if (wechatNoteEl) wechatNoteEl.classList.add("show");
+          showToast("If WeChat blocks the download, tap \"···\" in the top right and open in your default browser", 4600);
+        } else {
+          showToast("Downloaded birthday-dinner.ics (with a 2-hour reminder)—open to add to your calendar", 3800);
+        }
+      }
+
+      const btnIcs = document.getElementById("btn-download-ics");
+      if (btnIcs) {
+        btnIcs.addEventListener("click", triggerIcsDownload);
+      }
+
+      const btnCopySchedule = document.getElementById("btn-copy-schedule");
+      if (btnCopySchedule) {
+        btnCopySchedule.addEventListener("click", async () => {
+          const ok = await copyText(EVENT.scheduleSummary);
+          showToast(ok ? "Copied date and venue summary to clipboard" : "Copy failed—please select and copy the details manually");
+        });
+      }
+
+      const btnCopyAddress = document.getElementById("btn-copy-address");
+      if (btnCopyAddress) {
+        btnCopyAddress.addEventListener("click", async () => {
+          const ok = await copyText(EVENT.copyAddress);
+          showToast(ok ? "Copied address: " + EVENT.copyAddress : "Could not copy automatically—address: 47-1 Yongfu Rd, Xuhui, Shanghai");
+        });
+      }
+
+      /* ================= MAPLIBRE GL JS + KEYLESS AMAP TILES ================= */
+      function initVenueMap() {
+        const mapContainer = document.getElementById("venue-map");
+        const fallbackEl = document.getElementById("map-fallback");
+        if (!mapContainer || typeof window.maplibregl === "undefined") {
+          if (fallbackEl) fallbackEl.classList.add("show");
+          return;
+        }
+
+        let map = null;
+        try {
+          map = new window.maplibregl.Map({
+            container: "venue-map",
+            preserveDrawingBuffer: true,
+            attributionControl: { compact: true },
+            center: [121.4446, 31.2108],
+            zoom: 15.2,
+            minZoom: 12,
+            maxZoom: 18,
+            style: {
+              version: 8,
+              sources: {
+                amap: {
+                  type: "raster",
+                  tiles: [
+                    "https://webrd01.is.autonavi.com/appmaptile?lang=en&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+                    "https://webrd02.is.autonavi.com/appmaptile?lang=en&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+                    "https://webrd03.is.autonavi.com/appmaptile?lang=en&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+                    "https://webrd04.is.autonavi.com/appmaptile?lang=en&size=1&scale=1&style=8&x={x}&y={y}&z={z}"
+                  ],
+                  tileSize: 256,
+                  attribution: "© Amap"
+                }
+              },
+              layers: [
+                {
+                  id: "amap-base",
+                  type: "raster",
+                  source: "amap",
+                  paint: {
+                    "raster-saturation": -0.58,
+                    "raster-contrast": -0.04,
+                    "raster-brightness-min": 0.04,
+                    "raster-brightness-max": 0.96
+                  }
+                }
+              ]
+            }
+          });
+        } catch (_) {
+          if (fallbackEl) fallbackEl.classList.add("show");
+          return;
+        }
+
+        // Subtle metro exit pins
+        METRO_EXITS.forEach((exit) => {
+          const el = document.createElement("div");
+          el.className = "pin-metro";
+          const lineSpan = document.createElement("span");
+          lineSpan.className = "metro-line";
+          lineSpan.textContent = exit.line;
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = exit.name;
+          el.appendChild(lineSpan);
+          el.appendChild(nameSpan);
+
+          new window.maplibregl.Marker({ element: el, anchor: "center" })
+            .setLngLat([exit.lng, exit.lat])
+            .addTo(map);
+        });
+
+        // Custom brass venue pin
+        const venuePin = document.createElement("div");
+        venuePin.className = "pin-venue-wrap";
+        const label = document.createElement("div");
+        label.className = "pin-venue-label";
+        label.textContent = "La Pomme De Terre · 47-1 Yongfu Rd";
+        const dot = document.createElement("div");
+        dot.className = "pin-venue-dot";
+        venuePin.appendChild(label);
+        venuePin.appendChild(dot);
+
+        venuePin.addEventListener("click", () => {
+          map.easeTo({ center: [EVENT.lng, EVENT.lat], zoom: 16.2, duration: 420 });
+        });
+
+        new window.maplibregl.Marker({ element: venuePin, anchor: "bottom" })
+          .setLngLat([EVENT.lng, EVENT.lat])
+          .addTo(map);
+
+        const zoomInBtn = document.getElementById("map-zoom-in");
+        const zoomOutBtn = document.getElementById("map-zoom-out");
+        const recenterBtn = document.getElementById("map-recenter");
+
+        if (zoomInBtn) zoomInBtn.addEventListener("click", () => map.zoomIn({ duration: 240 }));
+        if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => map.zoomOut({ duration: 240 }));
+        if (recenterBtn) {
+          recenterBtn.addEventListener("click", () => {
+            map.easeTo({ center: [121.4446, 31.2108], zoom: 15.2, duration: 420 });
+          });
+        }
+      }
+
+      /* ================= LIVE RSVP & GUEST BOARD (miu.js) ================= */
+      const hasLiveMiu = Boolean(window.miu && window.miu.db && typeof window.miu.db.add === "function");
+
+      const state = {
+        status: "yes",
+        guests: 1,
+        dietary: new Set(),
+        rows: [],
+        submitting: false
+      };
+
+      const modeBannerEl = document.getElementById("rsvp-mode-banner");
+      const modeTextEl = document.getElementById("rsvp-mode-text");
+      const rosterKickerEl = document.getElementById("roster-kicker");
+      const nameInputEl = document.getElementById("guest-name");
+      const noteInputEl = document.getElementById("guest-note");
+      const guestsGroupEl = document.getElementById("guests-count-group");
+      const dietGroupEl = document.getElementById("diet-group");
+      const feedbackEl = document.getElementById("form-feedback");
+      const submitBtnEl = document.getElementById("btn-submit-rsvp");
+      const formEl = document.getElementById("rsvp-form");
+
+      const statHeadcountEl = document.getElementById("stat-headcount");
+      const statLateEl = document.getElementById("stat-late");
+      const statRepliesEl = document.getElementById("stat-replies");
+      const dietTallyEl = document.getElementById("diet-tally");
+      const guestPillsEl = document.getElementById("guest-pills");
+
+      function updateConditionalGroups() {
+        const isDeclined = state.status === "no";
+        if (guestsGroupEl) guestsGroupEl.classList.toggle("is-disabled", isDeclined);
+        if (dietGroupEl) dietGroupEl.classList.toggle("is-disabled", isDeclined);
+      }
+
+      // Attendance toggle
+      document.querySelectorAll(".choice-btn[data-status]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.status = btn.getAttribute("data-status") || "yes";
+          document.querySelectorAll(".choice-btn[data-status]").forEach((b) => {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          updateConditionalGroups();
+        });
+      });
+
+      // Companion count toggle
+      document.querySelectorAll(".choice-btn[data-guests]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.guests = Number(btn.getAttribute("data-guests")) === 2 ? 2 : 1;
+          document.querySelectorAll(".choice-btn[data-guests]").forEach((b) => {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+        });
+      });
+
+      // Dietary & wine preference chips
+      document.querySelectorAll(".chip-btn[data-diet]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-diet");
+          if (!val) return;
+          if (state.dietary.has(val)) {
+            state.dietary.delete(val);
+            btn.setAttribute("aria-pressed", "false");
+          } else {
+            state.dietary.add(val);
+            btn.setAttribute("aria-pressed", "true");
+          }
+        });
+      });
+
+      function setFeedback(text, kind) {
+        if (!feedbackEl) return;
+        feedbackEl.textContent = text || "";
+        feedbackEl.className = "form-feedback" + (kind ? " is-" + kind : "");
+      }
+
+      function normalizeRow(raw) {
+        const d = raw && typeof raw.data === "object" && raw.data !== null ? raw.data : {};
+        const status = d.status === "late" || d.status === "no" ? d.status : "yes";
+        const guests = status === "no" ? 0 : (Number(d.guests) === 2 ? 2 : 1);
+        const dietary = Array.isArray(d.dietary)
+          ? d.dietary.map((x) => String(x).slice(0, 20)).filter(Boolean)
+          : [];
+        const displayName = String(d.name || raw.name || "Anonymous Friend").trim().slice(0, 30) || "Anonymous Friend";
+        const note = String(d.note || "").trim().slice(0, 160);
+        return {
+          id: String(raw.id || ""),
+          at: raw.at || "",
+          mine: Boolean(raw.mine),
+          demo: Boolean(raw.demo),
+          name: displayName,
+          status,
+          guests,
+          dietary,
+          note
+        };
+      }
+
+      function renderGuestRoster() {
+        const rows = state.rows.map(normalizeRow);
+
+        let confirmedHeads = 0;
+        let lateHeads = 0;
+        const dietCounts = Object.create(null);
+
+        rows.forEach((r) => {
+          if (r.status === "yes") confirmedHeads += r.guests;
+          if (r.status === "late") {
+            confirmedHeads += r.guests;
+            lateHeads += r.guests;
+          }
+          if (r.status !== "no") {
+            r.dietary.forEach((tag) => {
+              dietCounts[tag] = (dietCounts[tag] || 0) + 1;
+            });
+          }
+        });
+
+        if (statHeadcountEl) statHeadcountEl.textContent = String(confirmedHeads);
+        if (statLateEl) statLateEl.textContent = String(lateHeads);
+        if (statRepliesEl) statRepliesEl.textContent = String(rows.length);
+
+        // Dietary tally strip (textContent ONLY)
+        if (dietTallyEl) {
+          dietTallyEl.replaceChildren();
+          const entries = Object.entries(dietCounts);
+          entries.forEach(([tag, count]) => {
+            const pill = document.createElement("span");
+            pill.className = "diet-pill";
+            pill.textContent = tag + " · " + String(count);
+            dietTallyEl.appendChild(pill);
+          });
+        }
+
+        // Guest list pills (textContent ONLY — zero innerHTML)
+        if (!guestPillsEl) return;
+        guestPillsEl.replaceChildren();
+
+        if (rows.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-guests";
+          empty.textContent = "No RSVPs yet—be the first friend to sign in.";
+          guestPillsEl.appendChild(empty);
+          return;
+        }
+
+        // Show newest first
+        const ordered = rows.slice().reverse();
+        ordered.forEach((row) => {
+          const card = document.createElement("article");
+          card.className = "guest-pill-card";
+
+          const top = document.createElement("div");
+          top.className = "guest-pill-top";
+
+          const nameWrap = document.createElement("div");
+          nameWrap.className = "guest-pill-name-wrap";
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "guest-pill-name";
+          nameEl.textContent = row.name;
+          nameWrap.appendChild(nameEl);
+
+          const statusBadge = document.createElement("span");
+          statusBadge.className = "guest-badge status-" + row.status;
+          statusBadge.textContent = STATUS_LABELS[row.status] || "I'll Be There";
+          nameWrap.appendChild(statusBadge);
+
+          if (row.status !== "no") {
+            const countBadge = document.createElement("span");
+            countBadge.className = "guest-badge count-tag";
+            countBadge.textContent = row.guests === 2 ? "2 Guests (+1)" : "1 Guest";
+            nameWrap.appendChild(countBadge);
+          }
+
+          if (row.demo) {
+            const demoBadge = document.createElement("span");
+            demoBadge.className = "guest-badge demo-tag";
+            demoBadge.textContent = "Sample";
+            nameWrap.appendChild(demoBadge);
+          }
+
+          top.appendChild(nameWrap);
+
+          if (row.mine && row.id) {
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "guest-remove-btn";
+            removeBtn.textContent = "Withdraw";
+            removeBtn.addEventListener("click", () => handleRemoveRow(row.id));
+            top.appendChild(removeBtn);
+          }
+
+          card.appendChild(top);
+
+          if (row.status !== "no" && row.dietary.length > 0) {
+            const tagsWrap = document.createElement("div");
+            tagsWrap.className = "guest-pill-tags";
+            row.dietary.forEach((t) => {
+              const tagEl = document.createElement("span");
+              tagEl.className = "guest-diet-tag";
+              tagEl.textContent = t;
+              tagsWrap.appendChild(tagEl);
+            });
+            card.appendChild(tagsWrap);
+          }
+
+          if (row.note) {
+            const msgEl = document.createElement("div");
+            msgEl.className = "guest-pill-msg";
+            msgEl.textContent = row.note;
+            card.appendChild(msgEl);
+          }
+
+          guestPillsEl.appendChild(card);
+        });
+      }
+
+      function loadLocalDemoRows() {
+        try {
+          const saved = localStorage.getItem(LOCAL_DEMO_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (_) {}
+        return DEMO_SEED.slice();
+      }
+
+      function saveLocalDemoRows(rows) {
+        try {
+          localStorage.setItem(LOCAL_DEMO_KEY, JSON.stringify(rows));
+        } catch (_) {}
+      }
+
+      async function handleRemoveRow(rowId) {
+        if (hasLiveMiu) {
+          try {
+            await window.miu.db.remove("rsvp", rowId);
+            await refreshLiveRows();
+            showToast("RSVP withdrawn—feel free to resubmit anytime");
+          } catch (err) {
+            showToast(mapMiuError(err));
+          }
+        } else {
+          state.rows = state.rows.filter((r) => String(r.id) !== String(rowId));
+          saveLocalDemoRows(state.rows);
+          renderGuestRoster();
+          showToast("Removed RSVP from local preview");
+        }
+      }
+
+      function mapMiuError(err) {
+        const code = err && err.code ? err.code : "";
+        switch (code) {
+          case "not_open":
+            return "RSVP is currently closed—feel free to message Lin directly.";
+          case "rate_limited":
+            return "Too many submissions—wait a few seconds and try again.";
+          case "too_big":
+            return "Your note is a bit too long—please shorten it and retry.";
+          case "full":
+            return "The RSVP list is full—please message Lin directly.";
+          case "gone":
+            return "This invitation link has expired—ask Lin for a fresh link.";
+          case "network":
+            return "Could not reach the server—check your connection and retry.";
+          default:
+            return (err && err.message) ? String(err.message) : "Something went wrong—please try again shortly.";
+        }
+      }
+
+      async function refreshLiveRows() {
+        if (!hasLiveMiu) return;
+        const rows = await window.miu.db.list("rsvp", { limit: 100 });
+        state.rows = Array.isArray(rows) ? rows : [];
+        renderGuestRoster();
+      }
+
+      async function initRsvp() {
+        if (hasLiveMiu) {
+          if (modeBannerEl) modeBannerEl.classList.add("is-live");
+          if (modeTextEl) modeTextEl.textContent = "Live RSVP connected · Submissions sync to the guest list and notify Lin";
+          if (rosterKickerEl) rosterKickerEl.textContent = "LIVE ROSTER";
+          try {
+            const me = await window.miu.me();
+            if (me && me.name && nameInputEl && !nameInputEl.value) {
+              nameInputEl.value = me.name;
+            }
+          } catch (_) {
+            // Non-blocking: guest can still type their name
+          }
+          try {
+            await refreshLiveRows();
+          } catch (err) {
+            setFeedback(mapMiuError(err), "error");
+            renderGuestRoster();
+          }
+        } else {
+          if (modeTextEl) modeTextEl.textContent = "Offline preview mode (with sample guests) · Live sync activates automatically on a shared Miu link";
+          if (rosterKickerEl) rosterKickerEl.textContent = "PREVIEW · SAMPLE";
+          state.rows = loadLocalDemoRows();
+          renderGuestRoster();
+        }
+      }
+
+      if (formEl) {
+        formEl.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (state.submitting) return;
+
+          const guestName = (nameInputEl ? nameInputEl.value : "").trim().slice(0, 30);
+          if (!guestName) {
+            setFeedback("Please enter your name so Lin can save your seat.", "error");
+            if (nameInputEl) nameInputEl.focus();
+            return;
+          }
+
+          const note = (noteInputEl ? noteInputEl.value : "").trim().slice(0, 160);
+          const guestsCount = state.status === "no" ? 0 : state.guests;
+          const dietaryList = state.status === "no" ? [] : Array.from(state.dietary);
+
+          const payload = {
+            name: guestName,
+            status: state.status,
+            guests: guestsCount,
+            dietary: dietaryList,
+            note: note
+          };
+
+          const summaryParts = [
+            guestName + ": " + (STATUS_LABELS[state.status] || "I'll Be There"),
+            guestsCount > 0 ? guestsCount + (guestsCount === 1 ? " guest" : " guests") : ""
+          ].filter(Boolean);
+          if (dietaryList.length > 0) summaryParts.push("Notes: " + dietaryList.join(", "));
+          if (note) summaryParts.push("Message: " + note);
+          const summaryText = "Birthday Dinner RSVP | " + summaryParts.join(" | ");
+
+          state.submitting = true;
+          if (submitBtnEl) submitBtnEl.disabled = true;
+          setFeedback("Sending RSVP…", "");
+
+          try {
+            if (hasLiveMiu) {
+              if (typeof window.miu.setName === "function") {
+                window.miu.setName(guestName);
+              }
+              await window.miu.db.add("rsvp", payload);
+              let notifyWarn = "";
+              try {
+                await window.miu.send(payload, { text: summaryText });
+              } catch (sendErr) {
+                notifyWarn = " (saved to guest list; notification will sync shortly)";
+              }
+              await refreshLiveRows();
+              setFeedback("Got it! " + guestName + "'s RSVP is recorded" + notifyWarn, "ok");
+              showToast(
+                state.status === "no"
+                  ? "RSVP received—let's catch up soon!"
+                  : "RSVP received—see you on Yongfu Rd on Dec 19!",
+                3600
+              );
+            } else {
+              const localRow = {
+                id: "local-" + Date.now(),
+                at: new Date().toISOString(),
+                mine: true,
+                demo: false,
+                name: guestName,
+                data: payload
+              };
+              state.rows.push(localRow);
+              saveLocalDemoRows(state.rows);
+              renderGuestRoster();
+              setFeedback("Saved to offline preview (live sync and host notification activate on a shared link).", "ok");
+              showToast("Recorded " + guestName + "'s RSVP in offline preview", 3400);
+            }
+
+            if (noteInputEl) noteInputEl.value = "";
+          } catch (err) {
+            setFeedback(mapMiuError(err), "error");
+          } finally {
+            state.submitting = false;
+            if (submitBtnEl) submitBtnEl.disabled = false;
+          }
+        });
+      }
+
+      /* ================= BOOT ================= */
+      updateConditionalGroups();
+      initVenueMap();
+      initRsvp();
+    })();
+  </script>
+</body>
+</html>

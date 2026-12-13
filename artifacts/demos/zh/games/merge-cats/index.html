@@ -1,0 +1,3446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>合成大猫猫 · 物理合成小游戏</title>
+  <style>
+    :root {
+      --paper-bg: #E7DCC8;
+      --paper-light: #F3EAD9;
+      --paper-card: #FBF6EC;
+      --felt-bg: #F7F1E3;
+      --cedar-dark: #54371F;
+      --cedar-mid: #6F4B2C;
+      --cedar-light: #8C623D;
+      --cedar-rim: #A87A50;
+      --brass: #C89F5D;
+      --ink: #3C2818;
+      --ink-soft: #7B6048;
+      --ink-faint: #A89077;
+      --accent: #D66B38;
+      --danger: #C94A38;
+      --gold: #D49A2A;
+      --shadow-wood: 0 14px 32px rgba(60, 38, 18, 0.22), 0 4px 10px rgba(60, 38, 18, 0.14);
+      --shadow-card: 0 4px 14px rgba(72, 48, 26, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 250, 240, 0.55) 0%, rgba(215, 198, 170, 0.35) 100%),
+        repeating-linear-gradient(0deg, rgba(111, 75, 44, 0.018) 0px, rgba(111, 75, 44, 0.018) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(111, 75, 44, 0.015) 0px, rgba(111, 75, 44, 0.015) 1px, transparent 1px, transparent 5px);
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Main responsive shell */
+    .app-shell {
+      width: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(6px, env(safe-area-inset-bottom));
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .stage-grid {
+      width: 100%;
+      max-width: 920px;
+      min-width: 0;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    /* Mobile top HUD (hidden on desktop where right sidebar holds it) */
+    .mobile-hud {
+      width: 100%;
+      max-width: 400px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 8px;
+      background: var(--paper-card);
+      border: 1.5px solid rgba(111, 75, 44, 0.22);
+      border-radius: 13px;
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
+    }
+
+    .brand-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .brand-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      background: #C8523B;
+      color: #FFF7EB;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px rgba(255, 245, 230, 0.35);
+      flex-shrink: 0;
+    }
+
+    .hud-scores {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .score-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.05;
+    }
+
+    .score-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: 0.03em;
+    }
+
+    .score-val {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .score-val.best {
+      font-size: 13px;
+      color: #A46A21;
+    }
+
+    .next-dish {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px 2px 5px;
+      background: var(--felt-bg);
+      border: 1.5px solid rgba(111, 75, 44, 0.24);
+      border-radius: 999px;
+      box-shadow: inset 0 1px 3px rgba(60, 38, 18, 0.08);
+      flex-shrink: 0;
+    }
+
+    .next-dish-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .next-canvas {
+      display: block;
+      width: 26px;
+      height: 26px;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(111, 75, 44, 0.26);
+      background: var(--paper-light);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: #FFF9EE;
+      border-color: var(--cedar-mid);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn.muted {
+      color: var(--ink-faint);
+    }
+
+    /* Main playfield column */
+    .play-column {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Handcrafted Cedar Wood Box Frame */
+    .cedar-frame-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cedar-box {
+      position: relative;
+      padding: 12px 12px 14px;
+      border-radius: 18px;
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 224, 185, 0.04) 0px,
+          rgba(255, 224, 185, 0.04) 3px,
+          rgba(42, 22, 8, 0.05) 3px,
+          rgba(42, 22, 8, 0.05) 7px
+        ),
+        linear-gradient(155deg, var(--cedar-light) 0%, var(--cedar-mid) 42%, var(--cedar-dark) 100%);
+      box-shadow:
+        var(--shadow-wood),
+        inset 0 2px 1px rgba(255, 228, 196, 0.34),
+        inset 0 -3px 4px rgba(38, 22, 10, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    /* Subtle brass corner pins on cedar frame */
+    .pin {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #F0D39A 0%, #B98E4B 68%, #6D4C20 100%);
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .pin.tl { top: 4px; left: 4px; }
+    .pin.tr { top: 4px; right: 4px; }
+    .pin.bl { bottom: 5px; left: 4px; }
+    .pin.br { bottom: 5px; right: 4px; }
+
+    .felt-well {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--felt-bg);
+      box-shadow:
+        inset 0 4px 12px rgba(68, 44, 22, 0.24),
+        inset 0 0 0 1.5px rgba(72, 46, 24, 0.36);
+      line-height: 0;
+    }
+
+    #game-canvas {
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* New Best floating ribbon inside box */
+    .best-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, #FFF7DF 0%, #F5DDA0 100%);
+      color: #6B4211;
+      border: 1.5px solid #C68E35;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.35;
+      box-shadow: 0 4px 12px rgba(96, 62, 18, 0.24);
+      white-space: nowrap;
+      transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1);
+      z-index: 6;
+    }
+
+    .best-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Game Over Overlay (Stationery Card) */
+    .gameover-overlay {
+      position: absolute;
+      inset: 0;
+      line-height: 1.4;
+      background: rgba(54, 36, 20, 0.44);
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      z-index: 10;
+    }
+
+    .gameover-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gameover-card {
+      width: 100%;
+      max-width: 284px;
+      background: var(--paper-card);
+      border: 2px solid var(--cedar-mid);
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      text-align: center;
+      box-shadow: 0 14px 34px rgba(42, 26, 12, 0.34);
+      transform: translateY(10px) scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+
+    .gameover-overlay.show .gameover-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .go-tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #F4E6CF;
+      color: var(--cedar-dark);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .go-tag.new-best {
+      background: #F9E2A2;
+      color: #7D4A0B;
+      border: 1px solid #D49A2A;
+    }
+
+    .go-title {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .go-cat-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .go-cat-canvas {
+      width: 72px;
+      height: 72px;
+      display: block;
+    }
+
+    .go-cat-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .go-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .go-stat {
+      background: var(--felt-bg);
+      border: 1px solid rgba(111, 75, 44, 0.18);
+      border-radius: 10px;
+      padding: 7px 6px;
+    }
+
+    .go-stat-k {
+      font-size: 10px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .go-stat-v {
+      font-size: 21px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin-top: 1px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #DC7642 0%, #C25A28 100%);
+      color: #FFF9F0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #8F3E18, 0 8px 16px rgba(130, 58, 22, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #8F3E18, 0 3px 8px rgba(130, 58, 22, 0.2);
+    }
+
+    .go-sub-actions {
+      margin-top: 9px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Slim Evolution Strip (9 Cats) */
+    .evo-strip {
+      width: 100%;
+      max-width: 400px;
+      min-width: 0;
+      background: var(--paper-card);
+      border: 1.5px solid rgba(111, 75, 44, 0.22);
+      border-radius: 13px;
+      padding: 4px 5px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      flex-shrink: 0;
+    }
+
+    .evo-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      position: relative;
+      padding: 2px 1px;
+      border-radius: 7px;
+      min-width: 0;
+      flex: 1 1 0;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .evo-item.reached {
+      background: rgba(214, 154, 42, 0.13);
+    }
+
+    .evo-item.latest {
+      background: rgba(214, 107, 56, 0.16);
+      box-shadow: inset 0 0 0 1px rgba(214, 107, 56, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .evo-canvas {
+      display: block;
+      width: 26px;
+      height: 26px;
+    }
+
+    .evo-name {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .evo-arrow {
+      font-size: 8px;
+      color: var(--ink-faint);
+      font-weight: 700;
+      margin: 0 -1px 8px;
+      flex-shrink: 0;
+    }
+
+    /* Desktop Right Panel (also functions as Mobile Drawer) */
+    .side-panel {
+      display: none;
+    }
+
+    .panel-card {
+      background: var(--paper-card);
+      border: 1.5px solid rgba(111, 75, 44, 0.24);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .desk-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .desk-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .desk-seal {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #C8523B;
+      color: #FFF8EC;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 245, 228, 0.35);
+    }
+
+    .desk-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+    }
+
+    .desk-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .metric-box {
+      background: var(--felt-bg);
+      border: 1px solid rgba(111, 75, 44, 0.18);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .metric-k {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .metric-v {
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .metric-v.gold {
+      color: #A46A21;
+    }
+
+    .desk-next-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--felt-bg);
+      border: 1px solid rgba(111, 75, 44, 0.18);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .desk-next-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .desk-next-k {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .desk-next-catname {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .desk-next-canvas {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
+
+    .key-hints {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--paper-light);
+      border: 1px solid rgba(111, 75, 44, 0.28);
+      box-shadow: 0 1px 0 rgba(111, 75, 44, 0.22);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Leaderboard Component */
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .lb-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lb-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #EFE4D0;
+      color: var(--ink-soft);
+    }
+
+    .lb-badge.live {
+      background: #E2EFE3;
+      color: #2D6A3E;
+    }
+
+    .lb-name-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .lb-name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(111, 75, 44, 0.24);
+      background: var(--felt-bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .lb-name-input:focus {
+      border-color: var(--cedar-mid);
+      background: #FFFDF8;
+    }
+
+    .lb-save-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(111, 75, 44, 0.3);
+      background: var(--paper-light);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lb-save-btn:hover {
+      background: #FFF8EC;
+    }
+
+    .lb-status {
+      font-size: 11px;
+      color: var(--danger);
+      background: rgba(201, 74, 56, 0.09);
+      border: 1px solid rgba(201, 74, 56, 0.25);
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      display: none;
+      line-height: 1.35;
+    }
+
+    .lb-status.show {
+      display: block;
+    }
+
+    .lb-status.info {
+      color: var(--ink-soft);
+      background: rgba(111, 75, 44, 0.07);
+      border-color: rgba(111, 75, 44, 0.18);
+    }
+
+    .lb-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: var(--felt-bg);
+      border: 1px solid rgba(111, 75, 44, 0.12);
+      font-size: 12px;
+    }
+
+    .lb-row.mine {
+      background: #FAF0D8;
+      border-color: rgba(212, 154, 42, 0.45);
+    }
+
+    .lb-rank {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      background: rgba(111, 75, 44, 0.08);
+      flex-shrink: 0;
+    }
+
+    .lb-rank.r1 { background: #F4CE6A; color: #6B4208; }
+    .lb-rank.r2 { background: #DDDAD3; color: #4A4844; }
+    .lb-rank.r3 { background: #E3B68F; color: #613514; }
+
+    .lb-cat-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .lb-player {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .lb-score {
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cedar-dark);
+      flex-shrink: 0;
+    }
+
+    .lb-empty {
+      text-align: center;
+      padding: 18px 8px;
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    /* Mobile Leaderboard Modal Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(48, 32, 18, 0.48);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--paper-card);
+      border-top: 2px solid var(--cedar-mid);
+      border-radius: 20px 20px 0 0;
+      padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(42, 24, 10, 0.26);
+      transform: translateY(24px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-backdrop.open .drawer-sheet {
+      transform: translateY(0);
+    }
+
+    .drawer-bar {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(111, 75, 44, 0.24);
+      margin: 0 auto 10px;
+    }
+
+    /* Footer */
+    .game-credit {
+      flex-shrink: 0;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--ink-faint);
+      text-align: center;
+      padding: 2px 0;
+      line-height: 1.3;
+    }
+
+    /* Desktop wide layout */
+    @media (min-width: 860px) {
+      .app-shell {
+        padding: 16px 24px 10px;
+      }
+
+      .mobile-hud {
+        display: none;
+      }
+
+      .stage-grid {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+      }
+
+      .play-column {
+        flex: 0 1 auto;
+        width: auto;
+        height: auto;
+        max-height: calc(100dvh - 56px);
+        gap: 12px;
+      }
+
+      .cedar-frame-wrap {
+        flex: 0 1 auto;
+        width: auto;
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .evo-strip {
+        width: 454px;
+        max-width: 454px;
+        padding: 6px 8px;
+      }
+
+      .evo-canvas {
+        width: 33px;
+        height: 33px;
+      }
+
+      .evo-name {
+        font-size: 10px;
+      }
+
+      .evo-arrow {
+        font-size: 10px;
+        margin: 0 0 10px;
+      }
+
+      .side-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 288px;
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="stage-grid">
+      <!-- Mobile Compact Top HUD -->
+      <header class="mobile-hud">
+        <div class="brand-mini">
+          <div class="brand-title"><span class="brand-seal">猫</span>合成大猫猫</div>
+        </div>
+        <div class="hud-scores">
+          <div class="score-chip">
+            <span class="score-label">得分</span>
+            <span class="score-val" id="m-score">0</span>
+          </div>
+          <div class="score-chip">
+            <span class="score-label">最高</span>
+            <span class="score-val best" id="m-best">0</span>
+          </div>
+          <div class="next-dish" title="下一只猫">
+            <span class="next-dish-label">下只</span>
+            <canvas class="next-canvas" id="m-next-canvas" width="56" height="56"></canvas>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button class="icon-btn" id="m-lb-btn" aria-label="排行榜" title="排行榜">
+            <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          </button>
+          <button class="icon-btn" id="m-sound-btn" aria-label="声音开关" title="声音开关">
+            <svg viewBox="0 0 24 24" class="ico-sound-on"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button class="icon-btn" id="m-restart-btn" aria-label="重来" title="重新开始">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Playfield + Evolution Strip -->
+      <main class="play-column">
+        <div class="cedar-frame-wrap" id="frame-wrap">
+          <div class="cedar-box" id="cedar-box">
+            <span class="pin tl"></span>
+            <span class="pin tr"></span>
+            <span class="pin bl"></span>
+            <span class="pin br"></span>
+            <div class="felt-well" id="felt-well">
+              <canvas id="game-canvas"></canvas>
+              <div class="best-toast" id="best-toast">★ 刷新个人最高分！</div>
+              <div class="gameover-overlay" id="gameover-overlay">
+                <div class="gameover-card">
+                  <div class="go-tag" id="go-tag">本局结束</div>
+                  <h2 class="go-title" id="go-title">猫盒满啦！</h2>
+                  <div class="go-cat-wrap">
+                    <canvas class="go-cat-canvas" id="go-cat-canvas" width="144" height="144"></canvas>
+                    <div class="go-cat-name" id="go-cat-name">最高合成：蓝猫</div>
+                  </div>
+                  <div class="go-stats">
+                    <div class="go-stat">
+                      <div class="go-stat-k">本局得分</div>
+                      <div class="go-stat-v" id="go-score">0</div>
+                    </div>
+                    <div class="go-stat">
+                      <div class="go-stat-k">历史最高</div>
+                      <div class="go-stat-v" id="go-best">0</div>
+                    </div>
+                  </div>
+                  <button class="btn-primary" id="go-restart-btn">再来一局</button>
+                  <div class="go-sub-actions" style="display:flex;justify-content:center;gap:18px;margin-top:8px;">
+                    <button class="btn-link" id="go-lb-btn">查看猫榜</button>
+                    <button class="btn-link" id="go-share-btn">保存战绩图</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9-Cat Slim Evolution Strip -->
+        <section class="evo-strip" id="evo-strip" aria-label="猫猫合成进化链"></section>
+      </main>
+
+      <!-- Desktop Right Sidebar -->
+      <aside class="side-panel">
+        <div class="panel-card">
+          <div class="desk-header">
+            <div class="desk-title-group">
+              <span class="desk-seal">猫</span>
+              <span class="desk-title">合成大猫猫</span>
+            </div>
+            <div class="hud-actions">
+              <button class="icon-btn" id="d-sound-btn" aria-label="声音开关" title="声音开关">
+                <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
+              <button class="icon-btn" id="d-restart-btn" aria-label="重新开始" title="重新开始">
+                <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="desk-metrics">
+            <div class="metric-box">
+              <div class="metric-k">当前得分</div>
+              <div class="metric-v" id="d-score">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-k">最高纪录</div>
+              <div class="metric-v gold" id="d-best">0</div>
+            </div>
+          </div>
+
+          <div class="desk-next-row">
+            <div class="desk-next-left">
+              <span class="desk-next-k">下一只登场</span>
+              <span class="desk-next-catname" id="d-next-name">三花</span>
+            </div>
+            <canvas class="desk-next-canvas" id="d-next-canvas" width="96" height="96"></canvas>
+          </div>
+
+          <div class="key-hints">
+            <span><span class="kbd">A</span> <span class="kbd">D</span> / <span class="kbd">←</span> <span class="kbd">→</span> 移动</span>
+            <span><span class="kbd">Space</span> 放下</span>
+          </div>
+        </div>
+
+        <div class="panel-card" id="desk-lb-slot">
+          <!-- Leaderboard body mounted/synced here -->
+        </div>
+      </aside>
+    </div>
+
+    <footer class="game-credit">MiuLab.ai</footer>
+  </div>
+
+  <!-- Dynamic Score Card Modal -->
+  <div class="gameover-overlay" id="share-card-overlay" style="position:fixed;inset:0;z-index:60;">
+    <div class="gameover-card" style="padding:14px 16px 12px;max-width:340px;">
+      <div style="font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">长按下方图片保存到相册</div>
+      <img id="share-card-img" alt="合成大猫猫战绩图" style="display:block;max-width:100%;max-height:70dvh;width:auto;height:auto;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px rgba(60,38,18,.18);" />
+      <button class="btn-link" id="share-card-close" style="margin-top:10px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- Mobile Leaderboard Drawer -->
+  <div class="drawer-backdrop" id="lb-drawer">
+    <div class="drawer-sheet" id="drawer-sheet">
+      <div class="drawer-bar"></div>
+      <div id="mobile-lb-slot"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. CAT TIER DEFINITIONS (9 Distinct Hand-Crafted Cats)
+    // =========================================================================
+    const CATS = [
+      { tier: 0, name: "毛球奶猫", short: "毛球", r: 18, score: 2,   burst: "#FFF3DC", ring: "#E8C99B" },
+      { tier: 1, name: "三花",     short: "三花", r: 24, score: 4,   burst: "#F4A460", ring: "#E68A3E" },
+      { tier: 2, name: "蓝猫",     short: "蓝猫", r: 31, score: 8,   burst: "#9EB2C9", ring: "#738AA6" },
+      { tier: 3, name: "奶牛",     short: "奶牛", r: 38, score: 16,  burst: "#EFECE6", ring: "#58534E" },
+      { tier: 4, name: "银渐层",   short: "银渐", r: 46, score: 32,  burst: "#DCE2EA", ring: "#5CB593" },
+      { tier: 5, name: "布偶",     short: "布偶", r: 55, score: 64,  burst: "#F6E7D5", ring: "#578ED9" },
+      { tier: 6, name: "金渐层小 miu", short: "小miu", r: 65, score: 128, burst: "#FBD082", ring: "#E09238" },
+      { tier: 7, name: "橘胖",     short: "橘胖", r: 75, score: 256, burst: "#F7A652", ring: "#D46E22" },
+      { tier: 8, name: "终极猫神王", short: "猫神王", r: 86, score: 512, burst: "#FFE28A", ring: "#D99A26" }
+    ];
+
+    const WORLD_W = 380;
+    const WORLD_H = 536;
+    const DROP_Y = 56;
+    const DANGER_Y = 114;
+    const DANGER_GRACE = 2.2;
+    const DROP_COOLDOWN = 0.38;
+    const FIXED_DT = 1 / 60;
+    const STORAGE_BEST_KEY = "miu_merge_cats_best_v1";
+    const STORAGE_TIER_KEY = "miu_merge_cats_best_tier_v1";
+    const STORAGE_MUTE_KEY = "miu_merge_cats_mute_v1";
+
+    // =========================================================================
+    // 2. WEB AUDIO PROCEDURAL MARIMBA / KALIMBA SYNTH
+    // =========================================================================
+    const Sound = (() => {
+      let ctx = null;
+      let muted = false;
+      let lastBumpTime = 0;
+      let lastDangerTick = 0;
+      try { muted = localStorage.getItem(STORAGE_MUTE_KEY) === "1"; } catch {}
+
+      function ensureCtx() {
+        if (muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function kalimbaNote(ac, freq, startTime, duration, gainPeak, warmMix = 0.28) {
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const g1 = ac.createGain();
+        const g2 = ac.createGain();
+
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, startTime);
+
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+        g1.gain.setValueAtTime(0.0001, startTime);
+        g1.gain.linearRampToValueAtTime(gainPeak, startTime + 0.007);
+        g1.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        g2.gain.setValueAtTime(0.0001, startTime);
+        g2.gain.linearRampToValueAtTime(gainPeak * warmMix, startTime + 0.004);
+        g2.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.36);
+
+        osc1.connect(g1).connect(ac.destination);
+        osc2.connect(g2).connect(ac.destination);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(startTime + duration + 0.02);
+        osc2.stop(startTime + duration + 0.02);
+      }
+
+      return {
+        isMuted() { return muted; },
+        toggleMute() {
+          muted = !muted;
+          try { localStorage.setItem(STORAGE_MUTE_KEY, muted ? "1" : "0"); } catch {}
+          if (!muted) {
+            const ac = ensureCtx();
+            if (ac) kalimbaNote(ac, 659.25, ac.currentTime, 0.16, 0.09);
+          }
+          return muted;
+        },
+        unlock() { ensureCtx(); },
+        playDrop() {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(320, t);
+          osc.frequency.exponentialRampToValueAtTime(165, t + 0.065);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.11, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+          osc.connect(g).connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.09);
+
+          // Tiny wooden mallet transient
+          kalimbaNote(ac, 540, t, 0.045, 0.04, 0.5);
+        },
+        playBump(strength) {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = performance.now();
+          if (now - lastBumpTime < 75) return;
+          lastBumpTime = now;
+          const t = ac.currentTime;
+          const vol = Math.min(0.08, 0.02 + strength * 0.007);
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(145, t);
+          osc.frequency.exponentialRampToValueAtTime(78, t + 0.06);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+          osc.connect(g).connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.08);
+        },
+        playMerge(tier, combo) {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
+          const base = pentatonic[Math.min(tier, pentatonic.length - 1)];
+          const comboLift = Math.pow(1.059463, Math.min(Math.max(0, combo - 1), 5));
+          const freq = base * comboLift;
+          const t = ac.currentTime;
+          const dur = 0.28 + tier * 0.045;
+          const peak = Math.min(0.18, 0.11 + tier * 0.008);
+
+          kalimbaNote(ac, freq, t, dur, peak, 0.34);
+          if (tier >= 2) {
+            kalimbaNote(ac, freq * 1.5, t + 0.028, dur * 0.92, peak * 0.55, 0.22);
+          }
+          if (tier >= 4) {
+            kalimbaNote(ac, freq * 1.25, t + 0.052, dur * 0.96, peak * 0.45, 0.2);
+          }
+          if (tier >= 6) {
+            kalimbaNote(ac, freq * 2.0, t + 0.082, dur * 1.1, peak * 0.42, 0.18);
+          }
+          if (tier >= 8) {
+            // Royal Cat King fanfare shimmer
+            [1, 1.25, 1.5, 2.0, 2.5].forEach((mult, idx) => {
+              kalimbaNote(ac, 523.25 * mult, t + idx * 0.065, 0.65, 0.12, 0.26);
+            });
+          }
+        },
+        playDangerTick() {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = performance.now();
+          if (now - lastDangerTick < 320) return;
+          lastDangerTick = now;
+          const t = ac.currentTime;
+          kalimbaNote(ac, 960, t, 0.055, 0.06, 0.15);
+        },
+        playNewBest() {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const t = ac.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => {
+            kalimbaNote(ac, n, t + i * 0.085, 0.45, 0.11, 0.25);
+          });
+        },
+        playGameOver() {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const t = ac.currentTime;
+          const notes = [440, 392, 329.63, 261.63];
+          notes.forEach((n, i) => {
+            kalimbaNote(ac, n, t + i * 0.11, 0.36, 0.09, 0.2);
+          });
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 3. HAND-CRAFTED CANVAS CAT RENDERER (9 Unique Illustrated Cats)
+    // =========================================================================
+    const INK = "rgba(66, 44, 28, 0.80)";
+    const INK_SOFT = "rgba(66, 44, 28, 0.55)";
+
+    function drawEar(ctx, x1, y1, tx, ty, x2, y2, outerColor, innerColor, outlineW) {
+      // Rounded-tip perky feline ear using two smooth curves meeting at a soft apex
+      const mx1 = (x1 + tx) * 0.5;
+      const my1 = (y1 + ty) * 0.5;
+      const mx2 = (x2 + tx) * 0.5;
+      const my2 = (y2 + ty) * 0.5;
+      const tipX1 = tx + (x1 - tx) * 0.18;
+      const tipY1 = ty + (y1 - ty) * 0.18;
+      const tipX2 = tx + (x2 - tx) * 0.18;
+      const tipY2 = ty + (y2 - ty) * 0.18;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(mx1, my1, tipX1, tipY1);
+      ctx.quadraticCurveTo(tx, ty, tipX2, tipY2);
+      ctx.quadraticCurveTo(mx2, my2, x2, y2);
+      ctx.closePath();
+      ctx.fillStyle = outerColor;
+      ctx.fill();
+      ctx.lineWidth = outlineW;
+      ctx.strokeStyle = INK;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      // Inner pink/warm ear triangle
+      const bx = (x1 + x2) * 0.5;
+      const by = (y1 + y2) * 0.5;
+      const ix1 = bx + (x1 - bx) * 0.52;
+      const iy1 = by + (y1 - by) * 0.52;
+      const ix2 = bx + (x2 - bx) * 0.52;
+      const iy2 = by + (y2 - by) * 0.52;
+      const itx = bx + (tx - bx) * 0.78;
+      const ity = by + (ty - by) * 0.78;
+      ctx.beginPath();
+      ctx.moveTo(ix1, iy1);
+      ctx.quadraticCurveTo(itx, ity, ix2, iy2);
+      ctx.closePath();
+      ctx.fillStyle = innerColor;
+      ctx.fill();
+    }
+
+    function drawCrown(ctx, r, outlineW) {
+      ctx.save();
+      ctx.translate(0, -r * 0.88);
+      const cw = r * 0.48;
+      const ch = r * 0.32;
+      ctx.beginPath();
+      ctx.moveTo(-cw * 0.72, ch * 0.25);
+      ctx.lineTo(-cw * 0.92, -ch * 0.62);
+      ctx.lineTo(-cw * 0.34, -ch * 0.18);
+      ctx.lineTo(0, -ch * 0.96);
+      ctx.lineTo(cw * 0.34, -ch * 0.18);
+      ctx.lineTo(cw * 0.92, -ch * 0.62);
+      ctx.lineTo(cw * 0.72, ch * 0.25);
+      ctx.closePath();
+
+      const cg = ctx.createLinearGradient(0, -ch, 0, ch * 0.3);
+      cg.addColorStop(0, "#FFF2AD");
+      cg.addColorStop(0.5, "#F2BE42");
+      cg.addColorStop(1, "#C6861E");
+      ctx.fillStyle = cg;
+      ctx.fill();
+      ctx.lineWidth = outlineW;
+      ctx.strokeStyle = INK;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      // Center ruby gem
+      ctx.beginPath();
+      ctx.arc(0, -ch * 0.12, r * 0.068, 0, Math.PI * 2);
+      ctx.fillStyle = "#D9463E";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(80,22,18,0.6)";
+      ctx.lineWidth = Math.max(0.8, outlineW * 0.6);
+      ctx.stroke();
+
+      // Gem catchlight
+      ctx.beginPath();
+      ctx.arc(-r * 0.02, -ch * 0.16, r * 0.022, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCat(ctx, tier, r, opts = {}) {
+      const mood = opts.mood || "normal"; // normal | blink | surprised | happy | danger
+      const lookX = opts.lookX || 0;
+      const lookY = opts.lookY || 0;
+      const mini = !!opts.mini;
+      const time = opts.time || 0;
+      const outlineW = mini ? Math.max(1.1, r * 0.08) : Math.max(1.5, Math.min(2.6, r * 0.048));
+
+      ctx.save();
+
+      // 1) Tier 8 Lion-Mane Fluffy Scallop Halo behind ears & face
+      if (tier === 8) {
+        const lobes = 16;
+        ctx.beginPath();
+        for (let i = 0; i < lobes; i++) {
+          const a = (i / lobes) * Math.PI * 2;
+          const aMid = ((i + 0.5) / lobes) * Math.PI * 2;
+          const rx = Math.cos(a) * r * 1.07;
+          const ry = Math.sin(a) * r * 1.07;
+          const cx = Math.cos(aMid) * r * 1.15;
+          const cy = Math.sin(aMid) * r * 1.15;
+          if (i === 0) ctx.moveTo(rx, ry);
+          ctx.quadraticCurveTo(cx, cy, Math.cos(((i + 1) / lobes) * Math.PI * 2) * r * 1.07, Math.sin(((i + 1) / lobes) * Math.PI * 2) * r * 1.07);
+        }
+        ctx.closePath();
+        const mg = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.2, 0, 0, r * 1.18);
+        mg.addColorStop(0, "#FFF4CE");
+        mg.addColorStop(0.6, "#F0C36A");
+        mg.addColorStop(1, "#C98C36");
+        ctx.fillStyle = mg;
+        ctx.fill();
+        ctx.lineWidth = outlineW;
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+      }
+
+      // 2) Distinct Perky Ears per Cat Tier
+      const earConfigs = [
+        // 0 毛球: perky fluffy kitten ears
+        { baseA: 0.66, spread: 0.50, tipR: 1.38, tipTilt: 0.04, leftC: "#F6EAD5", rightC: "#F6EAD5", inner: "#F4B4B8" },
+        // 1 三花: asymmetric orange left ear, charcoal right ear
+        { baseA: 0.64, spread: 0.52, tipR: 1.40, tipTilt: 0.03, leftC: "#E4863A", rightC: "#4D4039", inner: "#F2B2AE" },
+        // 2 蓝猫: plush rounded British Shorthair ears
+        { baseA: 0.72, spread: 0.48, tipR: 1.29, tipTilt: 0.06, leftC: "#7B8FA8", rightC: "#7B8FA8", inner: "#C6A5AE" },
+        // 3 奶牛: tall perky tuxedo cow ears
+        { baseA: 0.64, spread: 0.50, tipR: 1.40, tipTilt: 0.02, leftC: "#383534", rightC: "#383534", inner: "#EBAFB2" },
+        // 4 银渐层: sleek alert silver ears
+        { baseA: 0.65, spread: 0.50, tipR: 1.38, tipTilt: 0.03, leftC: "#B5BDC8", rightC: "#B5BDC8", inner: "#E9B5BA" },
+        // 5 布偶: plush seal-chocolate point ears
+        { baseA: 0.65, spread: 0.52, tipR: 1.39, tipTilt: 0.03, leftC: "#664C3E", rightC: "#664C3E", inner: "#D6A89D" },
+        // 6 金渐层小 miu: warm honey-gold ears
+        { baseA: 0.66, spread: 0.50, tipR: 1.36, tipTilt: 0.03, leftC: "#E4A04A", rightC: "#E4A04A", inner: "#F5B8AE" },
+        // 7 橘胖: chubby low-set tabby ears
+        { baseA: 0.74, spread: 0.46, tipR: 1.28, tipTilt: 0.07, leftC: "#E68934", rightC: "#E68934", inner: "#F4B4A2" },
+        // 8 终极猫神王: regal ears framing crown
+        { baseA: 0.74, spread: 0.44, tipR: 1.33, tipTilt: 0.05, leftC: "#F6CE7B", rightC: "#F6CE7B", inner: "#F2ADAC" }
+      ];
+      const ec = earConfigs[tier];
+
+      // Left ear
+      {
+        const aMid = -Math.PI / 2 - ec.baseA;
+        const a1 = aMid - ec.spread * 0.55;
+        const a2 = aMid + ec.spread * 0.55;
+        const aTip = aMid - ec.tipTilt;
+        drawEar(
+          ctx,
+          Math.cos(a1) * r * 0.88, Math.sin(a1) * r * 0.88,
+          Math.cos(aTip) * r * ec.tipR, Math.sin(aTip) * r * ec.tipR,
+          Math.cos(a2) * r * 0.90, Math.sin(a2) * r * 0.90,
+          ec.leftC, ec.inner, outlineW
+        );
+      }
+      // Right ear
+      {
+        const aMid = -Math.PI / 2 + ec.baseA;
+        const a1 = aMid - ec.spread * 0.55;
+        const a2 = aMid + ec.spread * 0.55;
+        const aTip = aMid + ec.tipTilt;
+        drawEar(
+          ctx,
+          Math.cos(a1) * r * 0.90, Math.sin(a1) * r * 0.90,
+          Math.cos(aTip) * r * ec.tipR, Math.sin(aTip) * r * ec.tipR,
+          Math.cos(a2) * r * 0.88, Math.sin(a2) * r * 0.88,
+          ec.rightC, ec.inner, outlineW
+        );
+      }
+
+      // 3) Main Spherical Head with Soft 3D Radial Shading
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      const coatPalettes = [
+        ["#FFFDF7", "#FBF0DC", "#E4D1B1"], // 0 毛球
+        ["#FFFDF9", "#FAF2E4", "#E6D7BE"], // 1 三花
+        ["#AEBFD4", "#869BB4", "#5C6F87"], // 2 蓝猫
+        ["#FFFFFF", "#F8F6F1", "#DDD7CC"], // 3 奶牛
+        ["#FFFFFF", "#EEF1F5", "#BCC4CF"], // 4 银渐层
+        ["#FFFBF4", "#F7EFE2", "#DFCEBA"], // 5 布偶
+        ["#FFE8B8", "#F4BF6B", "#CE8132"], // 6 金渐层小 miu
+        ["#FFC67E", "#F09440", "#C5631B"], // 7 橘胖
+        ["#FFFDF2", "#FBE4AD", "#DFAA4B"]  // 8 终极猫神王
+      ];
+      const pal = coatPalettes[tier];
+      const bodyGrad = ctx.createRadialGradient(-r * 0.30, -r * 0.34, r * 0.08, 0, 0, r * 1.08);
+      bodyGrad.addColorStop(0, pal[0]);
+      bodyGrad.addColorStop(0.62, pal[1]);
+      bodyGrad.addColorStop(1, pal[2]);
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(-r - 2, -r - 2, r * 2 + 4, r * 2 + 4);
+
+      // 4) Tier-Specific Fur Markings, Patches, Masks & Stripes (clipped cleanly to sphere!)
+      if (tier === 0) {
+        // Fluffy cream tuft at forehead & soft warm belly-chin
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.42, r * 0.58, r * 0.38, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (tier === 1) {
+        // 三花 Calico: warm orange forehead/left patch + dark charcoal right patch
+        ctx.fillStyle = "#E78A3E";
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.46, -r * 0.48, r * 0.58, r * 0.48, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#4B3E37";
+        ctx.beginPath();
+        ctx.ellipse(r * 0.52, -r * 0.44, r * 0.54, r * 0.46, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#E78A3E";
+        ctx.beginPath();
+        ctx.ellipse(r * 0.62, r * 0.46, r * 0.34, r * 0.28, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (tier === 2) {
+        // 蓝猫: plush lighter velvety muzzle & chin + subtle darker crown
+        ctx.fillStyle = "rgba(218, 228, 240, 0.52)";
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.34, r * 0.54, r * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (tier === 3) {
+        // 奶牛: crisp black hood parting symmetrically with cute asymmetry + cheek spot
+        ctx.fillStyle = "#353231";
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.48, -r * 0.50, r * 0.64, r * 0.54, -0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(r * 0.50, -r * 0.46, r * 0.60, r * 0.50, 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        // Cute little cow chin spot
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.38, r * 0.54, r * 0.20, r * 0.14, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (tier === 4) {
+        // 银渐层: soft charcoal tipped crown shading + forehead M tabby stripes + cheek bars
+        const tipGrad = ctx.createLinearGradient(0, -r, 0, r * 0.2);
+        tipGrad.addColorStop(0, "rgba(110, 122, 138, 0.42)");
+        tipGrad.addColorStop(0.55, "rgba(110, 122, 138, 0.10)");
+        tipGrad.addColorStop(1, "rgba(110, 122, 138, 0)");
+        ctx.fillStyle = tipGrad;
+        ctx.fillRect(-r, -r, r * 2, r * 1.3);
+
+        ctx.strokeStyle = "rgba(92, 102, 116, 0.62)";
+        ctx.lineWidth = Math.max(1.2, r * 0.055);
+        ctx.lineCap = "round";
+        // Forehead 3 tabby ticks
+        [-0.18, 0, 0.18].forEach((ox, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(ox * r, -r * 0.92);
+          ctx.lineTo(ox * r * 0.72, -r * (idx === 1 ? 0.58 : 0.64));
+          ctx.stroke();
+        });
+        // Cheek tabby bars
+        [-1, 1].forEach((s) => {
+          ctx.beginPath();
+          ctx.moveTo(s * r * 0.95, -r * 0.04);
+          ctx.lineTo(s * r * 0.68, -r * 0.01);
+          ctx.moveTo(s * r * 0.92, r * 0.14);
+          ctx.lineTo(s * r * 0.68, r * 0.12);
+          ctx.stroke();
+        });
+      } else if (tier === 5) {
+        // 布偶 Ragdoll: soft blurred chocolate-seal butterfly mask around eyes & nose bridge
+        const maskG = ctx.createRadialGradient(0, -r * 0.08, r * 0.05, 0, -r * 0.06, r * 0.72);
+        maskG.addColorStop(0, "rgba(112, 84, 68, 0.76)");
+        maskG.addColorStop(0.55, "rgba(122, 92, 74, 0.45)");
+        maskG.addColorStop(1, "rgba(122, 92, 74, 0)");
+        ctx.fillStyle = maskG;
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.34, -r * 0.12, r * 0.44, r * 0.30, -0.18, 0, Math.PI * 2);
+        ctx.ellipse(r * 0.34, -r * 0.12, r * 0.44, r * 0.30, 0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inverted white V blaze between eyes down to plush white muzzle
+        ctx.fillStyle = "rgba(255, 252, 246, 0.92)";
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.36);
+        ctx.lineTo(-r * 0.24, r * 0.14);
+        ctx.quadraticCurveTo(0, r * 0.46, r * 0.24, r * 0.14);
+        ctx.closePath();
+        ctx.fill();
+      } else if (tier === 6) {
+        // 金渐层小 miu: warm honey shading + cream muzzle + cinnamon forehead stripes + golden collar bell
+        ctx.fillStyle = "rgba(255, 246, 224, 0.85)";
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.30, r * 0.56, r * 0.40, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cinnamon tabby forehead stripes
+        ctx.strokeStyle = "rgba(176, 102, 34, 0.62)";
+        ctx.lineWidth = Math.max(1.5, r * 0.052);
+        ctx.lineCap = "round";
+        [-0.20, 0, 0.20].forEach((ox, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(ox * r, -r * 0.92);
+          ctx.lineTo(ox * r * 0.75, -r * (idx === 1 ? 0.56 : 0.64));
+          ctx.stroke();
+        });
+
+        // Cute red-terracotta collar band & brass bell at bottom chin!
+        if (!mini) {
+          ctx.strokeStyle = "#C8523B";
+          ctx.lineWidth = r * 0.095;
+          ctx.beginPath();
+          ctx.arc(0, r * 0.12, r * 0.84, Math.PI * 0.32, Math.PI * 0.68);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, r * 0.84, r * 0.12, 0, Math.PI * 2);
+          ctx.fillStyle = "#F5CA5C";
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.2, outlineW * 0.8);
+          ctx.strokeStyle = INK;
+          ctx.stroke();
+        }
+      } else if (tier === 7) {
+        // 橘胖: bold marmalade tiger stripes + chubby cream chin + wide cheeks
+        ctx.fillStyle = "rgba(255, 245, 226, 0.82)";
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.38, r * 0.62, r * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(174, 76, 20, 0.64)";
+        // Crown stripes
+        [-0.26, 0, 0.26].forEach((ox, idx) => {
+          ctx.beginPath();
+          ctx.ellipse(ox * r, -r * (idx === 1 ? 0.76 : 0.79), r * 0.068, r * 0.22, ox * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Bold side cheek stripes
+        [-1, 1].forEach((s) => {
+          ctx.beginPath();
+          ctx.ellipse(s * r * 0.82, -r * 0.12, r * 0.22, r * 0.062, s * -0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(s * r * 0.84, r * 0.08, r * 0.20, r * 0.058, s * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (tier === 8) {
+        // 终极猫神王: cream-gold plush face with radiant cheeks & soft forehead royal star mark
+        ctx.fillStyle = "rgba(255, 252, 240, 0.75)";
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.28, r * 0.60, r * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle golden diamond forehead gem mark
+        ctx.fillStyle = "rgba(222, 152, 40, 0.65)";
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.62);
+        ctx.lineTo(r * 0.08, -r * 0.49);
+        ctx.lineTo(0, -r * 0.36);
+        ctx.lineTo(-r * 0.08, -r * 0.49);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 5) Soft Specular Highlight & Ambient Rim Lighting
+      const spec = ctx.createRadialGradient(-r * 0.32, -r * 0.42, r * 0.02, -r * 0.32, -r * 0.42, r * 0.48);
+      spec.addColorStop(0, "rgba(255, 255, 255, 0.42)");
+      spec.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = spec;
+      ctx.beginPath();
+      ctx.arc(-r * 0.32, -r * 0.42, r * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warm bottom bounce rim light
+      ctx.strokeStyle = "rgba(255, 245, 224, 0.30)";
+      ctx.lineWidth = Math.max(1.5, r * 0.06);
+      ctx.beginPath();
+      ctx.arc(0, 0, r - ctx.lineWidth * 0.6, Math.PI * 0.18, Math.PI * 0.82);
+      ctx.stroke();
+
+      ctx.restore(); // end sphere clip
+
+      // Crisp warm-ink sphere outline
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.lineWidth = outlineW;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      // 6) Facial Features (Blush, Eyes, Nose, Mouth, Whiskers)
+      const eyeY = -r * 0.04;
+      const eyeX = r * 0.31;
+      const eyeR = r * (tier === 0 ? 0.145 : tier === 7 ? 0.115 : 0.128);
+
+      // Rosy blush cheeks
+      const blushAlpha = mood === "happy" ? 0.52 : 0.32;
+      ctx.fillStyle = `rgba(235, 130, 122, ${blushAlpha})`;
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.44, r * 0.15, r * 0.16, r * 0.10, 0, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.44, r * 0.15, r * 0.16, r * 0.10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Distinct Iris colors per cat tier
+      const irisColors = [
+        "#3A271B", // 0 毛球 dark espresso
+        "#3E2A1E", // 1 三花 warm brown
+        "#DE9928", // 2 蓝猫 amber gold
+        "#78AC3A", // 3 奶牛 lively olive-lime
+        "#3A9E78", // 4 银渐层 emerald
+        "#3B7BD6", // 5 布偶 sapphire
+        "#299386", // 6 金渐层小 miu teal-emerald
+        "#48311F", // 7 橘胖 cozy dark amber
+        "#D4861E"  // 8 猫神王 radiant amber-gold
+      ];
+
+      // Draw Eyes by Mood
+      if (mood === "happy") {
+        ctx.strokeStyle = "#3C2818";
+        ctx.lineWidth = Math.max(1.6, r * 0.068);
+        ctx.lineCap = "round";
+        [-1, 1].forEach((s) => {
+          ctx.beginPath();
+          ctx.arc(s * eyeX, eyeY + eyeR * 0.22, eyeR * 0.92, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        });
+      } else if (mood === "blink") {
+        ctx.strokeStyle = "#3C2818";
+        ctx.lineWidth = Math.max(1.5, r * 0.062);
+        ctx.lineCap = "round";
+        [-1, 1].forEach((s) => {
+          ctx.beginPath();
+          ctx.arc(s * eyeX, eyeY - eyeR * 0.1, eyeR * 0.88, Math.PI * 0.15, Math.PI * 0.85);
+          ctx.stroke();
+        });
+      } else if (mood === "surprised" || mood === "danger") {
+        [-1, 1].forEach((s) => {
+          const ex = s * eyeX;
+          ctx.beginPath();
+          ctx.arc(ex, eyeY, eyeR * 1.15, 0, Math.PI * 2);
+          ctx.fillStyle = "#FFFDF9";
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.2, r * 0.045);
+          ctx.strokeStyle = "#3C2818";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(ex + lookX * eyeR * 0.25, eyeY + lookY * eyeR * 0.25, eyeR * 0.56, 0, Math.PI * 2);
+          ctx.fillStyle = "#2F2015";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(ex - eyeR * 0.24, eyeY - eyeR * 0.28, eyeR * 0.24, 0, Math.PI * 2);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+        });
+      } else {
+        // Normal expressive gleaming eyes
+        [-1, 1].forEach((s) => {
+          const ex = s * eyeX;
+          const px = ex + lookX * eyeR * 0.22;
+          const py = eyeY + lookY * eyeR * 0.22;
+
+          // Tier 7 橘胖 has cozy slightly relaxed chubby eyes
+          if (tier === 7 && !mini) {
+            ctx.beginPath();
+            ctx.ellipse(ex, eyeY + eyeR * 0.06, eyeR * 1.08, eyeR * 0.82, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "#3A271B";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(ex - eyeR * 0.30, eyeY - eyeR * 0.16, eyeR * 0.28, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+          } else {
+            // Outer iris
+            ctx.beginPath();
+            ctx.arc(ex, eyeY, eyeR, 0, Math.PI * 2);
+            ctx.fillStyle = irisColors[tier];
+            ctx.fill();
+
+            // Kohl eyeliner for 银渐层 / 布偶 / 金渐层
+            if (tier >= 4 && tier <= 6) {
+              ctx.lineWidth = Math.max(1.1, r * 0.036);
+              ctx.strokeStyle = "#332216";
+              ctx.stroke();
+            }
+
+            // Inner dark pupil
+            ctx.beginPath();
+            ctx.arc(px, py, eyeR * 0.62, 0, Math.PI * 2);
+            ctx.fillStyle = "#26180F";
+            ctx.fill();
+
+            // Main sparkle catchlight
+            ctx.beginPath();
+            ctx.arc(ex - eyeR * 0.30, eyeY - eyeR * 0.30, eyeR * 0.34, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+
+            // Secondary tiny catchlight
+            if (!mini) {
+              ctx.beginPath();
+              ctx.arc(ex + eyeR * 0.26, eyeY + eyeR * 0.26, eyeR * 0.16, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(255,255,255,0.85)";
+              ctx.fill();
+            }
+          }
+        });
+      }
+
+      // Cute pink/coral triangle nose
+      const noseY = r * 0.10;
+      const noseW = r * 0.085;
+      const noseH = r * 0.062;
+      ctx.beginPath();
+      ctx.moveTo(-noseW, noseY - noseH * 0.45);
+      ctx.lineTo(noseW, noseY - noseH * 0.45);
+      ctx.lineTo(0, noseY + noseH * 0.65);
+      ctx.closePath();
+      ctx.fillStyle = tier === 4 ? "#D4726A" : (tier === 5 ? "#6E4A3E" : "#E58A86");
+      ctx.fill();
+
+      // Mouth by Mood
+      ctx.strokeStyle = "#4A3120";
+      ctx.lineWidth = Math.max(1.2, r * 0.044);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (mood === "surprised" || mood === "danger") {
+        // Surprised cute 'O' mouth!
+        ctx.beginPath();
+        ctx.ellipse(0, noseY + r * 0.14, r * 0.085, r * 0.105, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#D46E6A";
+        ctx.fill();
+        ctx.stroke();
+      } else if (mood === "happy") {
+        // Joyful open smile
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.15, noseY + r * 0.09);
+        ctx.quadraticCurveTo(0, noseY + r * 0.30, r * 0.15, noseY + r * 0.09);
+        ctx.closePath();
+        ctx.fillStyle = "#E07B75";
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Classic charming ω cat mouth
+        const mw = r * 0.12;
+        const my = noseY + r * 0.06;
+        ctx.beginPath();
+        ctx.moveTo(0, noseY + noseH * 0.55);
+        ctx.lineTo(0, my + r * 0.03);
+        ctx.moveTo(-mw * 1.45, my + r * 0.04);
+        ctx.quadraticCurveTo(-mw * 0.72, my + r * 0.15, 0, my + r * 0.03);
+        ctx.quadraticCurveTo(mw * 0.72, my + r * 0.15, mw * 1.45, my + r * 0.04);
+        ctx.stroke();
+      }
+
+      // Delicate Whiskers (skip on super tiny mini icons to stay crisp)
+      if (!mini || r >= 14) {
+        ctx.strokeStyle = INK_SOFT;
+        ctx.lineWidth = Math.max(0.9, r * 0.026);
+        [-1, 1].forEach((s) => {
+          ctx.beginPath();
+          ctx.moveTo(s * r * 0.56, r * 0.07);
+          ctx.lineTo(s * r * 0.88, r * 0.01);
+          ctx.moveTo(s * r * 0.56, r * 0.17);
+          ctx.lineTo(s * r * 0.86, r * 0.21);
+          ctx.stroke();
+        });
+      }
+
+      // Nervous sweat drop when in danger
+      if (mood === "danger" && !mini) {
+        ctx.save();
+        ctx.translate(r * 0.54, -r * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.14);
+        ctx.quadraticCurveTo(r * 0.11, r * 0.02, 0, r * 0.11);
+        ctx.quadraticCurveTo(-r * 0.11, r * 0.02, 0, -r * 0.14);
+        ctx.fillStyle = "#8DC8E8";
+        ctx.fill();
+        ctx.strokeStyle = "#4A7894";
+        ctx.lineWidth = Math.max(1, r * 0.028);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7) Royal Crown on Tier 8 猫神王 + gentle sparkles
+      if (tier === 8) {
+        drawCrown(ctx, r, outlineW);
+        if (!mini && time > 0) {
+          const pulse = 0.65 + 0.35 * Math.sin(time * 4.5);
+          ctx.fillStyle = `rgba(255, 246, 185, ${pulse})`;
+          [[-0.78, -0.76], [0.82, -0.68], [0.0, -1.24]].forEach(([sx, sy], i) => {
+            const sr = r * (0.07 + 0.02 * Math.sin(time * 5 + i * 2));
+            const px = sx * r;
+            const py = sy * r;
+            ctx.beginPath();
+            ctx.moveTo(px, py - sr);
+            ctx.quadraticCurveTo(px, py, px + sr, py);
+            ctx.quadraticCurveTo(px, py, px, py + sr);
+            ctx.quadraticCurveTo(px, py, px - sr, py);
+            ctx.quadraticCurveTo(px, py, px, py - sr);
+            ctx.fill();
+          });
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function renderMiniCat(canvas, tier, mood = "normal") {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = canvas.clientWidth || (canvas.width / 2);
+      const cssH = canvas.clientHeight || (canvas.height / 2);
+      const w = Math.max(20, Math.round(cssW * dpr));
+      const h = Math.max(20, Math.round(cssH * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(w / 2, h * 0.59);
+      const r = Math.min(w, h) * (tier === 8 ? 0.30 : 0.33);
+      drawCat(ctx, tier, r, { mood, mini: r < 22 });
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 4. GAME ENGINE, PHYSICS (MATTER.JS) & JUICE SYSTEMS
+    // =========================================================================
+    const { Engine, World, Bodies, Body, Events, Composite } = Matter;
+
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    // Particle Pool (Zero GC spikes)
+    const MAX_PARTICLES = 180;
+    const particles = Array.from({ length: MAX_PARTICLES }, () => ({
+      active: false, x: 0, y: 0, vx: 0, vy: 0, size: 4,
+      color: "#FFF", alpha: 1, life: 0, maxLife: 0.5, shape: 0, rot: 0, vrot: 0
+    }));
+    let particleCursor = 0;
+
+    function spawnParticles(x, y, count, color1, color2, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const p = particles[particleCursor];
+        particleCursor = (particleCursor + 1) % MAX_PARTICLES;
+        const a = Math.random() * Math.PI * 2;
+        const spd = (55 + Math.random() * 145) * speedScale;
+        p.active = true;
+        p.x = x + (Math.random() - 0.5) * 8;
+        p.y = y + (Math.random() - 0.5) * 8;
+        p.vx = Math.cos(a) * spd;
+        p.vy = Math.sin(a) * spd - 35;
+        p.size = 3.2 + Math.random() * 5.2;
+        p.color = i % 3 === 0 ? "#FFF9EB" : (i % 2 === 0 ? color1 : color2);
+        p.alpha = 1;
+        p.life = 0;
+        p.maxLife = 0.36 + Math.random() * 0.34;
+        p.shape = i % 3; // 0 circle puff, 1 star, 2 soft petal/heart
+        p.rot = Math.random() * Math.PI * 2;
+        p.vrot = (Math.random() - 0.5) * 8;
+      }
+    }
+
+    const shockwaves = [];
+    const popups = [];
+
+    // Core Game State
+    let engine = null;
+    let catBodies = [];
+    let pendingMerges = [];
+    let mergingIds = new Set();
+
+    let score = 0;
+    let displayScore = 0;
+    let bestScore = 0;
+    let bestTierEver = 2;
+    try { bestScore = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || "0", 10) || 0; } catch {}
+    try { bestTierEver = parseInt(localStorage.getItem(STORAGE_TIER_KEY) || "2", 10) || 2; } catch {}
+    let maxTierReached = 2;
+    let beatBestThisRun = false;
+
+    let currentTier = 0;
+    let nextTier = 1;
+    let dropCount = 0;
+    let aimX = WORLD_W * 0.5;
+    let dropCooldown = 0;
+    let dropperSquish = 0; // visual launch bounce
+
+    let comboCount = 0;
+    let comboTimer = 0;
+
+    let dangerTimer = 0;
+    let gameOver = false;
+
+    let hitstopFrames = 0;
+    let trauma = 0;
+    let elapsedTime = 0;
+
+    // Input State
+    let pointerActive = false;
+    const keysDown = { left: false, right: false };
+
+    function clampAim(x, tier) {
+      const r = CATS[tier].r;
+      const pad = 6;
+      return Math.max(r + pad, Math.min(WORLD_W - r - pad, x));
+    }
+
+    function pickNextTier() {
+      // Smoothly unlock dropper tiers 0..4 (weighted for fun Suika cadence)
+      const maxDrop = dropCount < 2 ? 2 : (dropCount < 6 ? 3 : 4);
+      const weights = [34, 28, 20, 12, 6].slice(0, maxDrop + 1);
+      const total = weights.reduce((a, b) => a + b, 0);
+      let roll = Math.random() * total;
+      for (let i = 0; i < weights.length; i++) {
+        roll -= weights[i];
+        if (roll <= 0) return i;
+      }
+      return 0;
+    }
+
+    function createCatBody(x, y, tier, extraOpts = {}) {
+      const spec = CATS[tier];
+      const body = Bodies.circle(x, y, spec.r, {
+        restitution: 0.24,
+        friction: 0.36,
+        frictionStatic: 0.45,
+        frictionAir: 0.007,
+        density: 0.0016 + tier * 0.00018,
+        label: "cat"
+      });
+      body.catTier = tier;
+      body.catRadius = spec.r;
+      body.catAge = extraOpts.initialAge ?? 0;
+      body.scaleX = extraOpts.scaleX ?? 1;
+      body.scaleY = extraOpts.scaleY ?? 1;
+      body.vScaleX = 0;
+      body.vScaleY = 0;
+      body.blinkTimer = 1.6 + Math.random() * 3.4;
+      body.blinkDuration = 0;
+      body.impactTimer = 0;
+      body.happyTimer = extraOpts.happyTimer ?? 0;
+      body.inDanger = false;
+      body.lookX = 0;
+      body.lookY = 0;
+      return body;
+    }
+
+    function addTrauma(amount) {
+      trauma = Math.min(1, trauma + amount);
+    }
+
+    function spawnPopup(x, y, text, color = "#6F4B2C", scale = 1) {
+      popups.push({
+        x, y, vy: -52, text, color, scale, life: 0, maxLife: 0.92
+      });
+    }
+
+    function showBestToast() {
+      const el = document.getElementById("best-toast");
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function addScore(points) {
+      score += points;
+      if (score > bestScore) {
+        bestScore = score;
+        bestTierEver = Math.max(bestTierEver, maxTierReached);
+        try {
+          localStorage.setItem(STORAGE_BEST_KEY, String(bestScore));
+          localStorage.setItem(STORAGE_TIER_KEY, String(bestTierEver));
+        } catch {}
+        if (!beatBestThisRun && score >= 10) {
+          beatBestThisRun = true;
+          Sound.playNewBest();
+          showBestToast();
+        }
+      }
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 5. WORLD SETUP & STARTER ARRANGEMENT
+    // =========================================================================
+    function initWorld(withStarter = true) {
+      if (engine) {
+        Events.off(engine);
+        World.clear(engine.world, false);
+        Engine.clear(engine);
+      }
+
+      engine = Engine.create({
+        gravity: { x: 0, y: 1.48, scale: 0.001 },
+        positionIterations: 10,
+        velocityIterations: 8
+      });
+
+      // Thick static walls flush with visible playfield [0..WORLD_W, 0..WORLD_H]
+      const wallThick = 60;
+      const wallOpts = {
+        isStatic: true,
+        restitution: 0.2,
+        friction: 0.45,
+        label: "wall"
+      };
+      const floor = Bodies.rectangle(WORLD_W / 2, WORLD_H + wallThick / 2, WORLD_W + wallThick * 2, wallThick, wallOpts);
+      const leftW = Bodies.rectangle(-wallThick / 2, WORLD_H / 2 - 40, wallThick, WORLD_H + 180, wallOpts);
+      const rightW = Bodies.rectangle(WORLD_W + wallThick / 2, WORLD_H / 2 - 40, wallThick, WORLD_H + 180, wallOpts);
+      Composite.add(engine.world, [floor, leftW, rightW]);
+
+      catBodies = [];
+      pendingMerges = [];
+      mergingIds.clear();
+      shockwaves.length = 0;
+      popups.length = 0;
+      for (const p of particles) p.active = false;
+
+      score = 0;
+      displayScore = 0;
+      maxTierReached = withStarter ? 3 : 0;
+      beatBestThisRun = false;
+      dropCount = 0;
+      dropCooldown = 0;
+      dropperSquish = 0;
+      comboCount = 0;
+      comboTimer = 0;
+      dangerTimer = 0;
+      gameOver = false;
+      hitstopFrames = 0;
+      trauma = 0;
+
+      document.getElementById("gameover-overlay").classList.remove("show");
+
+      if (withStarter) {
+        // Cozy settled starter trio+1 (distinct tiers 0,1,2,3 -> zero auto-merge, immediate aim target!)
+        const starters = [
+          { tier: 2, x: 112, y: WORLD_H - CATS[2].r - 1 },
+          { tier: 3, x: 244, y: WORLD_H - CATS[3].r - 1 },
+          { tier: 0, x: 174, y: WORLD_H - CATS[0].r - 1 },
+          { tier: 1, x: 318, y: WORLD_H - CATS[1].r - 1 }
+        ];
+        for (const s of starters) {
+          const b = createCatBody(s.x, s.y, s.tier, { initialAge: 3.0 });
+          catBodies.push(b);
+          Composite.add(engine.world, b);
+        }
+        currentTier = 0; // Aim right over the starter 毛球 for an instant first merge!
+        nextTier = 1;
+        aimX = clampAim(174, currentTier);
+      } else {
+        currentTier = 0;
+        nextTier = 1;
+        aimX = WORLD_W * 0.5;
+      }
+
+      // Collision detection for merges & tactile expressions
+      function inspectPairs(pairs, isStart) {
+        for (let i = 0; i < pairs.length; i++) {
+          const pair = pairs[i];
+          const a = pair.bodyA;
+          const b = pair.bodyB;
+
+          if (a.label === "cat" && b.label === "cat") {
+            if (a.catTier === b.catTier && !mergingIds.has(a.id) && !mergingIds.has(b.id)) {
+              mergingIds.add(a.id);
+              mergingIds.add(b.id);
+              pendingMerges.push([a, b]);
+              continue;
+            }
+          }
+
+          if (isStart) {
+            const dvx = a.velocity.x - b.velocity.x;
+            const dvy = a.velocity.y - b.velocity.y;
+            const relSpeed = Math.hypot(dvx, dvy);
+            if (relSpeed > 1.9) {
+              const squash = Math.min(0.24, (relSpeed - 1.5) * 0.032);
+              [a, b].forEach((body) => {
+                if (body.label !== "cat") return;
+                body.vScaleX += squash * 16;
+                body.vScaleY -= squash * 16;
+                if (body.happyTimer <= 0) {
+                  body.impactTimer = Math.max(body.impactTimer, 0.34);
+                }
+              });
+              if (relSpeed > 3.1) {
+                Sound.playBump(relSpeed);
+              }
+            }
+          }
+        }
+      }
+
+      Events.on(engine, "collisionStart", (ev) => inspectPairs(ev.pairs, true));
+      Events.on(engine, "collisionActive", (ev) => inspectPairs(ev.pairs, false));
+
+      updateHUD();
+      updateEvoStrip();
+      renderNextPreviews();
+    }
+
+    function processMerges() {
+      if (pendingMerges.length === 0) return;
+
+      const batch = pendingMerges.splice(0, pendingMerges.length);
+      for (const [a, b] of batch) {
+        const idxA = catBodies.indexOf(a);
+        const idxB = catBodies.indexOf(b);
+        if (idxA === -1 || idxB === -1) continue;
+
+        const tier = a.catTier;
+        const mx = (a.position.x + b.position.x) * 0.5;
+        const my = (a.position.y + b.position.y) * 0.5;
+        const avgVx = (a.velocity.x + b.velocity.x) * 0.35;
+        const avgVy = Math.min((a.velocity.y + b.velocity.y) * 0.35, -1.5);
+
+        Composite.remove(engine.world, a);
+        Composite.remove(engine.world, b);
+        catBodies.splice(catBodies.indexOf(a), 1);
+        catBodies.splice(catBodies.indexOf(b), 1);
+
+        // Update combo
+        if (comboTimer > 0) {
+          comboCount += 1;
+        } else {
+          comboCount = 1;
+        }
+        comboTimer = 1.45;
+
+        if (tier >= CATS.length - 1) {
+          // Two 终极猫神王 merge -> Grand Ascension!
+          const bonus = 1000 * comboCount;
+          addScore(bonus);
+          Sound.playMerge(8, comboCount);
+          hitstopFrames = Math.max(hitstopFrames, 6);
+          addTrauma(0.95);
+          shockwaves.push({ x: mx, y: my, r: 30, maxR: 180, color: "#E5A82E", alpha: 1, lw: 6 });
+          shockwaves.push({ x: mx, y: my, r: 16, maxR: 130, color: "#FFF3B0", alpha: 0.9, lw: 4 });
+          spawnParticles(mx, my, 46, "#FFE28A", "#E68A3E", 1.55);
+          spawnPopup(mx, my - 12, `猫神升仙 +${bonus}`, "#B86E0B", 1.35);
+          continue;
+        }
+
+        const newTier = tier + 1;
+        const spec = CATS[newTier];
+        const clampedX = Math.max(spec.r + 2, Math.min(WORLD_W - spec.r - 2, mx));
+        const clampedY = Math.min(WORLD_H - spec.r - 1, my);
+
+        const merged = createCatBody(clampedX, clampedY, newTier, {
+          initialAge: 0.55,
+          scaleX: 1.32,
+          scaleY: 0.72,
+          happyTimer: 0.85
+        });
+        Body.setVelocity(merged, { x: avgVx, y: avgVy });
+        catBodies.push(merged);
+        Composite.add(engine.world, merged);
+
+        if (newTier > maxTierReached) {
+          maxTierReached = newTier;
+          updateEvoStrip();
+        }
+
+        // Gentle radial nudge to nearby cats for lively tactile settle
+        const nudgeR = spec.r * 2.25;
+        for (const other of catBodies) {
+          if (other === merged) continue;
+          const dx = other.position.x - clampedX;
+          const dy = other.position.y - clampedY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < nudgeR) {
+            const f = (1 - dist / nudgeR) * (0.0022 + newTier * 0.00055);
+            Body.applyForce(other, other.position, { x: (dx / dist) * f, y: (dy / dist) * f - 0.0006 });
+          }
+        }
+
+        // Scoring + Combo bonus
+        const basePts = spec.score;
+        const pts = comboCount >= 2 ? Math.round(basePts * (1 + (comboCount - 1) * 0.25)) : basePts;
+        addScore(pts);
+
+        // Hitstop on Tier >= 4 merges
+        if (newTier >= 4) {
+          hitstopFrames = Math.max(hitstopFrames, newTier >= 6 ? 5 : 3);
+        }
+
+        // Trauma-based screen shake
+        addTrauma(0.14 + newTier * 0.072);
+
+        // Shockwave ring + pooled particles + popups
+        shockwaves.push({
+          x: clampedX,
+          y: clampedY,
+          r: spec.r * 0.65,
+          maxR: spec.r * 2.05 + 16,
+          color: spec.ring,
+          alpha: 0.92,
+          lw: 2.5 + newTier * 0.45
+        });
+        spawnParticles(clampedX, clampedY, 10 + newTier * 4, spec.burst, spec.ring, 0.75 + newTier * 0.11);
+        spawnPopup(clampedX, clampedY - spec.r * 0.5, `+${pts}`, newTier >= 5 ? "#B85C16" : "#6B4625", 0.92 + newTier * 0.05);
+        if (comboCount >= 2) {
+          spawnPopup(clampedX, clampedY - spec.r * 0.5 - 22, `连击 ×${comboCount}`, "#C84B31", 1.08);
+        }
+
+        Sound.playMerge(newTier, comboCount);
+      }
+      mergingIds.clear();
+    }
+
+    function dropCurrentCat() {
+      if (gameOver || dropCooldown > 0) return;
+      Sound.unlock();
+
+      const x = clampAim(aimX, currentTier);
+      const cat = createCatBody(x, DROP_Y, currentTier, {
+        initialAge: 0,
+        scaleX: 0.84,
+        scaleY: 1.18
+      });
+      Body.setVelocity(cat, { x: 0, y: 1.8 });
+      catBodies.push(cat);
+      Composite.add(engine.world, cat);
+
+      Sound.playDrop();
+      dropCount += 1;
+      dropCooldown = DROP_COOLDOWN;
+      dropperSquish = 1;
+
+      if (currentTier > maxTierReached) {
+        maxTierReached = currentTier;
+        updateEvoStrip();
+      }
+
+      currentTier = nextTier;
+      nextTier = pickNextTier();
+      aimX = clampAim(aimX, currentTier);
+      renderNextPreviews();
+    }
+
+    function triggerGameOver() {
+      if (gameOver) return;
+      gameOver = true;
+      Sound.playGameOver();
+
+      const overlay = document.getElementById("gameover-overlay");
+      const tagEl = document.getElementById("go-tag");
+      const titleEl = document.getElementById("go-title");
+      const scoreEl = document.getElementById("go-score");
+      const bestEl = document.getElementById("go-best");
+      const catNameEl = document.getElementById("go-cat-name");
+
+      if (beatBestThisRun) {
+        tagEl.textContent = "★ 新纪录达成";
+        tagEl.classList.add("new-best");
+        titleEl.textContent = "太会养猫啦！";
+      } else {
+        tagEl.textContent = "本局结束";
+        tagEl.classList.remove("new-best");
+        titleEl.textContent = "猫盒装满啦";
+      }
+
+      scoreEl.textContent = String(score);
+      bestEl.textContent = String(bestScore);
+      catNameEl.textContent = `最高合成：${CATS[maxTierReached].name}`;
+      renderMiniCat(document.getElementById("go-cat-canvas"), maxTierReached, "happy");
+      overlay.classList.add("show");
+
+      Leaderboard.submitScore(score, maxTierReached);
+    }
+
+    // =========================================================================
+    // 6. PREDICTED LANDING RAYCAST & RENDERING
+    // =========================================================================
+    function computeLandingY(x, r) {
+      let bestY = WORLD_H - r;
+      for (let i = 0; i < catBodies.length; i++) {
+        const b = catBodies[i];
+        const dx = b.position.x - x;
+        const sumR = r + b.catRadius;
+        if (Math.abs(dx) < sumR) {
+          const dy = Math.sqrt(sumR * sumR - dx * dx);
+          const hitY = b.position.y - dy;
+          if (hitY < bestY && hitY > DROP_Y) {
+            bestY = hitY;
+          }
+        }
+      }
+      return bestY;
+    }
+
+    function drawFeltBackground() {
+      // Warm cream felt playfield
+      ctx.fillStyle = "#F7F1E3";
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Subtle warm vertical vignette near side walls & bottom
+      const sideG = ctx.createLinearGradient(0, 0, WORLD_W, 0);
+      sideG.addColorStop(0, "rgba(111, 75, 44, 0.08)");
+      sideG.addColorStop(0.08, "rgba(111, 75, 44, 0)");
+      sideG.addColorStop(0.92, "rgba(111, 75, 44, 0)");
+      sideG.addColorStop(1, "rgba(111, 75, 44, 0.08)");
+      ctx.fillStyle = sideG;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Subtle top dropper zone tint above danger line
+      ctx.fillStyle = "rgba(235, 224, 203, 0.42)";
+      ctx.fillRect(0, 0, WORLD_W, DANGER_Y);
+
+      // Subtle Japanese stationery dot grid inside felt
+      ctx.fillStyle = "rgba(138, 108, 76, 0.075)";
+      for (let y = DANGER_Y + 24; y < WORLD_H - 12; y += 28) {
+        for (let x = 22; x < WORLD_W - 14; x += 28) {
+          ctx.fillRect(x, y, 1.5, 1.5);
+        }
+      }
+
+      // Soft cedar floor edge highlight
+      const floorG = ctx.createLinearGradient(0, WORLD_H - 18, 0, WORLD_H);
+      floorG.addColorStop(0, "rgba(111, 75, 44, 0)");
+      floorG.addColorStop(1, "rgba(111, 75, 44, 0.13)");
+      ctx.fillStyle = floorG;
+      ctx.fillRect(0, WORLD_H - 18, WORLD_W, 18);
+    }
+
+    function drawDangerLine() {
+      const ratio = dangerTimer / DANGER_GRACE;
+      const pulsing = ratio > 0 ? 0.55 + 0.45 * Math.sin(elapsedTime * (8 + ratio * 10)) : 0.48;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([7, 6]);
+      ctx.moveTo(8, DANGER_Y);
+      ctx.lineTo(WORLD_W - 8, DANGER_Y);
+      ctx.lineWidth = ratio > 0 ? 2.4 : 1.6;
+      ctx.strokeStyle = ratio > 0
+        ? `rgba(204, 68, 48, ${0.55 + 0.45 * pulsing})`
+        : "rgba(196, 86, 62, 0.36)";
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Tiny subtle corner tag when idle, full countdown ring when triggered
+      if (ratio > 0.02) {
+        const cx = WORLD_W - 30;
+        const cy = DANGER_Y - 22;
+        const cr = 15;
+
+        // Soft warning ribbon backdrop
+        ctx.fillStyle = `rgba(204, 68, 48, ${0.06 + ratio * 0.12})`;
+        ctx.fillRect(0, DANGER_Y - 4, WORLD_W, 8);
+
+        // Countdown circle plate
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+        ctx.fillStyle = "#FFF8EE";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(204, 68, 48, 0.22)";
+        ctx.stroke();
+
+        // Progress arc
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, ratio));
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#C94A38";
+        ctx.stroke();
+
+        // Remaining seconds text
+        const rem = Math.max(0, DANGER_GRACE - dangerTimer).toFixed(1);
+        ctx.fillStyle = "#B53826";
+        ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(rem, cx, cy + 0.5);
+      }
+      ctx.restore();
+    }
+
+    function drawAimAndDropper() {
+      if (gameOver) return;
+      const r = CATS[currentTier].r;
+      const x = clampAim(aimX, currentTier);
+      const landY = computeLandingY(x, r);
+
+      ctx.save();
+      // Vertical dashed aim guide line
+      ctx.beginPath();
+      ctx.setLineDash([5, 5]);
+      ctx.moveTo(x, DROP_Y + r * 0.85);
+      ctx.lineTo(x, landY);
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = dropCooldown > 0 ? "rgba(111, 75, 44, 0.16)" : "rgba(111, 75, 44, 0.34)";
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Soft predicted landing shadow ring
+      if (dropCooldown <= 0.12) {
+        ctx.beginPath();
+        ctx.arc(x, landY, r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(111, 75, 44, 0.065)";
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(111, 75, 44, 0.24)";
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Dropper Cat (smooth pop-in after cooldown)
+      const appear = dropCooldown > 0 ? Math.max(0, 1 - dropCooldown / DROP_COOLDOWN) : 1;
+      const popScale = appear < 1
+        ? 0.45 + 0.55 * (1 - Math.pow(1 - appear, 3))
+        : 1;
+      const bob = Math.sin(elapsedTime * 3.2) * 1.6;
+
+      ctx.translate(x, DROP_Y + bob);
+      const sx = popScale * (1 + dropperSquish * 0.12);
+      const sy = popScale * (1 - dropperSquish * 0.10);
+      ctx.scale(sx, sy);
+
+      // Subtle shadow beneath floating dropper cat
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.86, r * 0.62, r * 0.16, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(74, 48, 26, 0.10)";
+      ctx.fill();
+
+      drawCat(ctx, currentTier, r, {
+        mood: "normal",
+        lookY: 0.45,
+        time: elapsedTime
+      });
+      ctx.restore();
+    }
+
+    function drawParticlesAndEffects() {
+      // Shockwave rings
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = Math.max(0, s.alpha);
+        ctx.lineWidth = s.lw;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pooled burst particles
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        const p = particles[i];
+        if (!p.active) continue;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.shape === 0) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === 1) {
+          // 4-point sparkle star
+          const s = p.size * 1.25;
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.quadraticCurveTo(0, 0, s, 0);
+          ctx.quadraticCurveTo(0, 0, 0, s);
+          ctx.quadraticCurveTo(0, 0, -s, 0);
+          ctx.quadraticCurveTo(0, 0, 0, -s);
+          ctx.fill();
+        } else {
+          // Soft rounded diamond/petal
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 1.15, p.size * 0.62, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Floating score & combo popups
+      for (let i = 0; i < popups.length; i++) {
+        const pop = popups[i];
+        const t = pop.life / pop.maxLife;
+        const alpha = t < 0.7 ? 1 : Math.max(0, 1 - (t - 0.7) / 0.3);
+        const popS = pop.scale * (t < 0.16 ? 0.72 + (t / 0.16) * 0.38 : 1.0);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(pop.x, pop.y);
+        ctx.scale(popS, popS);
+        ctx.font = "900 17px 'PingFang SC', -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(255, 250, 240, 0.94)";
+        ctx.strokeText(pop.text, 0, 0);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function renderFrame() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const scaleX = canvas.width / WORLD_W;
+      const scaleY = canvas.height / WORLD_H;
+
+      ctx.save();
+      ctx.scale(scaleX, scaleY);
+
+      // Trauma-based camera shake (quadratic trauma^2!)
+      if (trauma > 0.001) {
+        const mag = trauma * trauma * 11;
+        const ox = (Math.random() * 2 - 1) * mag;
+        const oy = (Math.random() * 2 - 1) * mag;
+        ctx.translate(ox, oy);
+      }
+
+      drawFeltBackground();
+      drawDangerLine();
+      drawAimAndDropper();
+
+      // Soft contact shadows beneath cats (tabletop depth!)
+      ctx.save();
+      for (let i = 0; i < catBodies.length; i++) {
+        const b = catBodies[i];
+        ctx.beginPath();
+        ctx.arc(b.position.x + 2.5, b.position.y + 4, b.catRadius * 0.97, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(74, 48, 24, 0.10)";
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Render all physical cats
+      for (let i = 0; i < catBodies.length; i++) {
+        const b = catBodies[i];
+        ctx.save();
+        let jx = 0, jy = 0;
+        if (b.inDanger && dangerTimer > 0.25) {
+          const amp = Math.min(2.2, dangerTimer * 1.1);
+          jx = (Math.random() - 0.5) * amp;
+          jy = (Math.random() - 0.5) * amp;
+        }
+        ctx.translate(b.position.x + jx, b.position.y + jy);
+        ctx.rotate(b.angle);
+        ctx.scale(b.scaleX, b.scaleY);
+
+        let mood = "normal";
+        if (b.inDanger && dangerTimer > 0.35) mood = "danger";
+        else if (b.happyTimer > 0) mood = "happy";
+        else if (b.impactTimer > 0) mood = "surprised";
+        else if (b.blinkDuration > 0) mood = "blink";
+
+        drawCat(ctx, b.catTier, b.catRadius, {
+          mood,
+          lookX: b.lookX,
+          lookY: b.lookY,
+          time: elapsedTime
+        });
+        ctx.restore();
+      }
+
+      drawParticlesAndEffects();
+      ctx.restore();
+
+      // Avoid unused dpr lint warning
+      void dpr;
+    }
+
+    // =========================================================================
+    // 7. FIXED-TIMESTEP SIMULATION LOOP
+    // =========================================================================
+    function stepSimulation(dt) {
+      elapsedTime += dt;
+
+      // Keyboard smooth aim movement
+      if (!gameOver) {
+        const speed = 295;
+        if (keysDown.left) aimX = clampAim(aimX - speed * dt, currentTier);
+        if (keysDown.right) aimX = clampAim(aimX + speed * dt, currentTier);
+      }
+
+      if (dropCooldown > 0) dropCooldown = Math.max(0, dropCooldown - dt);
+      if (dropperSquish > 0) dropperSquish = Math.max(0, dropperSquish - dt * 5.5);
+      if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) comboCount = 0;
+      }
+
+      // Trauma decay
+      trauma = Math.max(0, trauma - dt * 2.15);
+
+      // Smooth score ticker
+      if (displayScore < score) {
+        const diff = score - displayScore;
+        displayScore += Math.max(1, Math.ceil(diff * 0.22));
+        if (displayScore > score) displayScore = score;
+        document.getElementById("m-score").textContent = String(displayScore);
+        document.getElementById("d-score").textContent = String(displayScore);
+      }
+
+      // Update shockwaves, particles, popups even during hitstop for crisp juice
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        s.r += (s.maxR - s.r) * 0.22 + 1.5;
+        s.alpha -= dt * 2.6;
+        s.lw = Math.max(0.5, s.lw * 0.94);
+        if (s.alpha <= 0) shockwaves.splice(i, 1);
+      }
+
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        const p = particles[i];
+        if (!p.active) continue;
+        p.life += dt;
+        if (p.life >= p.maxLife) { p.active = false; continue; }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.vx *= 0.96;
+        p.rot += p.vrot * dt;
+        p.alpha = 1 - p.life / p.maxLife;
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.life += dt;
+        pop.y += pop.vy * dt;
+        pop.vy *= 0.93;
+        if (pop.life >= pop.maxLife) popups.splice(i, 1);
+      }
+
+      // Hitstop freeze frames (for tier >= 4 merges!)
+      if (hitstopFrames > 0) {
+        hitstopFrames -= 1;
+        return;
+      }
+
+      if (!gameOver) {
+        Engine.update(engine, dt * 1000);
+        processMerges();
+      }
+
+      // Update per-cat spring squash/stretch, blink timers, expressions & danger check
+      let anyInDanger = false;
+      const kSpring = 210;
+      const damp = 14;
+
+      for (let i = 0; i < catBodies.length; i++) {
+        const b = catBodies[i];
+        b.catAge += dt;
+
+        // Visual scale spring toward 1.0 (never mutates Matter.js body!)
+        const ax = (1 - b.scaleX) * kSpring - b.vScaleX * damp;
+        const ay = (1 - b.scaleY) * kSpring - b.vScaleY * damp;
+        b.vScaleX += ax * dt;
+        b.vScaleY += ay * dt;
+        b.scaleX = Math.max(0.70, Math.min(1.38, b.scaleX + b.vScaleX * dt));
+        b.scaleY = Math.max(0.70, Math.min(1.38, b.scaleY + b.vScaleY * dt));
+
+        // Timers
+        if (b.impactTimer > 0) b.impactTimer = Math.max(0, b.impactTimer - dt);
+        if (b.happyTimer > 0) b.happyTimer = Math.max(0, b.happyTimer - dt);
+
+        if (b.blinkDuration > 0) {
+          b.blinkDuration -= dt;
+        } else {
+          b.blinkTimer -= dt;
+          if (b.blinkTimer <= 0) {
+            b.blinkDuration = 0.14;
+            b.blinkTimer = 2.4 + Math.random() * 4.2;
+          }
+        }
+
+        // Subtle pupil glance toward velocity
+        b.lookX = Math.max(-1, Math.min(1, b.velocity.x * 0.2));
+        b.lookY = Math.max(-1, Math.min(1, b.velocity.y * 0.15));
+
+        // Danger line check (settled cats only: age > 0.9s)
+        const crossing = b.catAge > 0.9 && (b.position.y - b.catRadius < DANGER_Y);
+        b.inDanger = crossing;
+        if (crossing) anyInDanger = true;
+      }
+
+      if (!gameOver) {
+        if (anyInDanger) {
+          dangerTimer = Math.min(DANGER_GRACE, dangerTimer + dt);
+          if (dangerTimer >= 1.5) {
+            Sound.playDangerTick();
+          }
+          if (dangerTimer >= DANGER_GRACE) {
+            triggerGameOver();
+          }
+        } else {
+          dangerTimer = Math.max(0, dangerTimer - dt * 2.4);
+        }
+      }
+    }
+
+    let lastTime = performance.now();
+    let accumulator = 0;
+
+    function rafLoop(now) {
+      const frameDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+      accumulator += frameDt;
+      while (accumulator >= FIXED_DT) {
+        stepSimulation(FIXED_DT);
+        accumulator -= FIXED_DT;
+      }
+      renderFrame();
+      requestAnimationFrame(rafLoop);
+    }
+
+    // =========================================================================
+    // 8. RESPONSIVE DPR CANVAS SIZING
+    // =========================================================================
+    function resizeCanvas() {
+      const isDesktop = window.innerWidth >= 860;
+      const wrap = document.getElementById("frame-wrap");
+      const rect = wrap.getBoundingClientRect();
+      const aspect = WORLD_W / WORLD_H;
+
+      let availW, availH;
+      if (isDesktop) {
+        availW = Math.min(430, window.innerWidth - 360 - 48);
+        availH = Math.max(360, window.innerHeight - 132);
+      } else {
+        availW = Math.max(220, Math.min(rect.width, window.innerWidth - 20) - 24);
+        availH = Math.max(280, rect.height - 26);
+      }
+
+      let cssW = availW;
+      let cssH = cssW / aspect;
+      if (cssH > availH) {
+        cssH = availH;
+        cssW = cssH * aspect;
+      }
+
+      cssW = Math.round(cssW);
+      cssH = Math.round(cssH);
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+
+      renderNextPreviews();
+      // Re-render evolution strip canvases at crisp DPR after layout settles
+      document.querySelectorAll("#evo-strip .evo-item").forEach((el) => {
+        renderMiniCat(el.querySelector("canvas"), Number(el.dataset.tier));
+      });
+    }
+
+    // =========================================================================
+    // 9. POINTER, TOUCH & KEYBOARD CONTROLS
+    // =========================================================================
+    function clientXToWorld(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = (clientX - rect.left) / rect.width;
+      return nx * WORLD_W;
+    }
+
+    const cedarBox = document.getElementById("cedar-box");
+
+    cedarBox.addEventListener("pointerdown", (e) => {
+      if (gameOver) return;
+      if (e.target.closest("button")) return;
+      e.preventDefault();
+      Sound.unlock();
+      pointerActive = true;
+      try { cedarBox.setPointerCapture(e.pointerId); } catch {}
+      aimX = clampAim(clientXToWorld(e.clientX), currentTier);
+    }, { passive: false });
+
+    cedarBox.addEventListener("pointermove", (e) => {
+      if (gameOver) return;
+      if (pointerActive || e.pointerType === "mouse") {
+        aimX = clampAim(clientXToWorld(e.clientX), currentTier);
+      }
+    }, { passive: true });
+
+    cedarBox.addEventListener("pointerup", (e) => {
+      if (!pointerActive) return;
+      pointerActive = false;
+      aimX = clampAim(clientXToWorld(e.clientX), currentTier);
+      dropCurrentCat();
+    });
+
+    cedarBox.addEventListener("pointercancel", () => {
+      pointerActive = false;
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        keysDown.left = true;
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        keysDown.right = true;
+      } else if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        if (gameOver) {
+          initWorld(false);
+        } else {
+          dropCurrentCat();
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keysDown.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keysDown.right = false;
+    });
+
+    // =========================================================================
+    // 10. HUD, EVOLUTION STRIP & CONTROLS
+    // =========================================================================
+    function updateHUD() {
+      document.getElementById("m-best").textContent = String(bestScore);
+      document.getElementById("d-best").textContent = String(bestScore);
+      if (score === 0) {
+        displayScore = 0;
+        document.getElementById("m-score").textContent = "0";
+        document.getElementById("d-score").textContent = "0";
+      }
+    }
+
+    function renderNextPreviews() {
+      renderMiniCat(document.getElementById("m-next-canvas"), nextTier);
+      renderMiniCat(document.getElementById("d-next-canvas"), nextTier);
+      const nameEl = document.getElementById("d-next-name");
+      if (nameEl) nameEl.textContent = CATS[nextTier].name;
+    }
+
+    function buildEvoStrip() {
+      const strip = document.getElementById("evo-strip");
+      strip.innerHTML = "";
+      CATS.forEach((cat, idx) => {
+        const item = document.createElement("div");
+        item.className = "evo-item";
+        item.dataset.tier = String(idx);
+        item.title = `${cat.name} (+${cat.score}分)`;
+
+        const c = document.createElement("canvas");
+        c.className = "evo-canvas";
+        c.width = 64;
+        c.height = 64;
+        item.appendChild(c);
+
+        const lbl = document.createElement("span");
+        lbl.className = "evo-name";
+        lbl.textContent = cat.short;
+        item.appendChild(lbl);
+
+        strip.appendChild(item);
+
+        if (idx < CATS.length - 1) {
+          const arr = document.createElement("span");
+          arr.className = "evo-arrow";
+          arr.textContent = "›";
+          strip.appendChild(arr);
+        }
+      });
+
+      // Render mini cat portraits into evolution strip
+      strip.querySelectorAll(".evo-item").forEach((el) => {
+        const tier = Number(el.dataset.tier);
+        renderMiniCat(el.querySelector("canvas"), tier);
+      });
+    }
+
+    function updateEvoStrip() {
+      const strip = document.getElementById("evo-strip");
+      strip.querySelectorAll(".evo-item").forEach((el) => {
+        const tier = Number(el.dataset.tier);
+        el.classList.toggle("reached", tier <= maxTierReached);
+        el.classList.toggle("latest", tier === maxTierReached);
+      });
+    }
+
+    function syncMuteButtons() {
+      const isMuted = Sound.isMuted();
+      const svgOn = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+      const svgOff = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+      ["m-sound-btn", "d-sound-btn"].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.innerHTML = isMuted ? svgOff : svgOn;
+        btn.classList.toggle("muted", isMuted);
+      });
+    }
+
+    ["m-sound-btn", "d-sound-btn"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", () => {
+        Sound.toggleMute();
+        syncMuteButtons();
+      });
+    });
+
+    ["m-restart-btn", "d-restart-btn", "go-restart-btn"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", () => {
+        Sound.unlock();
+        initWorld(false);
+      });
+    });
+
+    // =========================================================================
+    // 11. LIVE SOCIAL LEADERBOARD (miu.js with Offline Fallback)
+    // =========================================================================
+    const Leaderboard = (() => {
+      let rows = [];
+      let myRemoteBest = -1;
+      let myRemoteMaxTier = 0;
+      let topRemoteScore = 0;
+      let currentName = "";
+      let statusMsg = "";
+      let statusIsError = false;
+      const isLive = () => typeof window.miu !== "undefined" && window.miu && window.miu.db;
+
+      function createMarkup() {
+        return `
+          <div class="lb-head">
+            <div class="lb-title">🏆 实时猫榜</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="lb-badge" data-role="badge">连接中</span>
+              <button class="icon-btn" style="width:26px;height:26px;border-radius:7px;" data-role="refresh" title="刷新榜单" aria-label="刷新榜单">
+                <svg viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="lb-name-row">
+            <input class="lb-name-input" data-role="name-input" type="text" maxlength="16" placeholder="输入昵称上榜…" />
+            <button class="lb-save-btn" data-role="name-save">保存</button>
+          </div>
+          <div class="lb-status" data-role="status"></div>
+          <ul class="lb-list" data-role="list">
+            <li class="lb-empty">加载中…</li>
+          </ul>
+        `;
+      }
+
+      const slots = [
+        document.getElementById("desk-lb-slot"),
+        document.getElementById("mobile-lb-slot")
+      ];
+
+      function mount() {
+        slots.forEach((slot) => {
+          slot.innerHTML = createMarkup();
+          const input = slot.querySelector('[data-role="name-input"]');
+          const saveBtn = slot.querySelector('[data-role="name-save"]');
+          const refBtn = slot.querySelector('[data-role="refresh"]');
+
+          const handleNameSave = () => {
+            const val = input.value.trim().slice(0, 16);
+            currentName = val;
+            slots.forEach((s) => {
+              const inp = s.querySelector('[data-role="name-input"]');
+              if (inp && inp !== input) inp.value = val;
+            });
+            if (isLive()) {
+              // miu.setName is synchronous (NO .catch()!)
+              window.miu.setName(val);
+              setStatus(val ? `昵称已设为「${val}」` : "已清除昵称", false);
+              if (myRemoteBest > 0 || bestScore > 0) {
+                const sc = Math.max(myRemoteBest, bestScore);
+                const mt = Math.max(myRemoteMaxTier, bestTierEver, maxTierReached);
+                submitScore(sc, mt, true);
+              }
+            } else {
+              try { localStorage.setItem("miu-name", val); } catch {}
+              setStatus(val ? `本地昵称：${val}` : "已清除本地昵称", false);
+              render();
+            }
+          };
+
+          saveBtn.addEventListener("click", handleNameSave);
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleNameSave();
+              input.blur();
+            }
+          });
+          refBtn.addEventListener("click", () => refresh());
+        });
+      }
+
+      function setStatus(msg, isError) {
+        statusMsg = msg;
+        statusIsError = !!isError;
+        slots.forEach((slot) => {
+          const el = slot.querySelector('[data-role="status"]');
+          if (!el) return;
+          el.textContent = msg;
+          el.classList.toggle("show", !!msg);
+          el.classList.toggle("info", !!msg && !isError);
+        });
+      }
+
+      function render() {
+        const live = isLive();
+        slots.forEach((slot) => {
+          const badge = slot.querySelector('[data-role="badge"]');
+          if (badge) {
+            badge.textContent = live ? "在线同步" : "本地模式";
+            badge.classList.toggle("live", live);
+          }
+
+          const list = slot.querySelector('[data-role="list"]');
+          if (!list) return;
+          list.innerHTML = "";
+
+          const displayRows = live
+            ? rows
+            : (bestScore > 0 ? [{
+                name: currentName || "我",
+                mine: true,
+                data: { score: bestScore, maxTier: maxTierReached }
+              }] : []);
+
+          if (displayRows.length === 0) {
+            const li = document.createElement("li");
+            li.className = "lb-empty";
+            li.textContent = live ? "还没有人上榜，来抢第一把交椅！" : "完成一局后将记录本地最高分";
+            list.appendChild(li);
+            return;
+          }
+
+          displayRows.forEach((row, idx) => {
+            const li = document.createElement("li");
+            li.className = "lb-row" + (row.mine ? " mine" : "");
+
+            const rank = document.createElement("span");
+            rank.className = "lb-rank" + (idx < 3 ? ` r${idx + 1}` : "");
+            rank.textContent = String(idx + 1);
+            li.appendChild(rank);
+
+            const tier = Math.max(0, Math.min(CATS.length - 1, Number(row.data?.maxTier ?? 0)));
+            const icon = document.createElement("canvas");
+            icon.className = "lb-cat-icon";
+            icon.width = 44;
+            icon.height = 44;
+            li.appendChild(icon);
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "lb-player";
+            const rawName = (row.name || "").trim();
+            nameSpan.textContent = rawName || (row.mine ? "我（未署名）" : "爱猫路人");
+            li.appendChild(nameSpan);
+
+            const scSpan = document.createElement("span");
+            scSpan.className = "lb-score";
+            scSpan.textContent = String(row.data?.score ?? 0);
+            li.appendChild(scSpan);
+
+            list.appendChild(li);
+            renderMiniCat(icon, tier);
+          });
+        });
+      }
+
+      async function init() {
+        mount();
+        try {
+          currentName = localStorage.getItem("miu-name") || "";
+        } catch {}
+        slots.forEach((s) => {
+          const inp = s.querySelector('[data-role="name-input"]');
+          if (inp && currentName) inp.value = currentName;
+        });
+
+        if (!isLive()) {
+          setStatus("离线预览中，已启用本地最高分记录", false);
+          render();
+          return;
+        }
+
+        try {
+          const me = await window.miu.me();
+          if (me && me.name) {
+            currentName = me.name;
+            slots.forEach((s) => {
+              const inp = s.querySelector('[data-role="name-input"]');
+              if (inp) inp.value = currentName;
+            });
+          }
+        } catch (err) {
+          setStatus(`身份初始化失败：${err.message || err}`, true);
+        }
+
+        try {
+          const mine = await window.miu.db.mine("scores");
+          if (mine && mine.data) {
+            myRemoteBest = Number(mine.data.score || 0);
+            myRemoteMaxTier = Number(mine.data.maxTier || 0);
+            if (myRemoteBest > bestScore) {
+              bestScore = myRemoteBest;
+              bestTierEver = Math.max(bestTierEver, myRemoteMaxTier);
+              try {
+                localStorage.setItem(STORAGE_BEST_KEY, String(bestScore));
+                localStorage.setItem(STORAGE_TIER_KEY, String(bestTierEver));
+              } catch {}
+              updateHUD();
+            }
+          } else {
+            myRemoteBest = 0;
+          }
+        } catch (err) {
+          setStatus(`读取个人纪录失败：${err.message || err}`, true);
+        }
+
+        if (bestScore > myRemoteBest && bestScore > 0) {
+          await submitScore(bestScore, Math.max(bestTierEver, maxTierReached), true);
+        } else {
+          await refresh();
+        }
+      }
+
+      async function refresh() {
+        if (!isLive()) {
+          render();
+          return;
+        }
+        setStatus("正在刷新榜单…", false);
+        try {
+          if (bestScore > myRemoteBest && bestScore > 0) {
+            await submitScore(bestScore, Math.max(bestTierEver, maxTierReached), true);
+            return;
+          }
+          const list = await window.miu.db.list("scores", { sort: "-score", limit: 20 });
+          rows = Array.isArray(list) ? list : [];
+          const mineRow = rows.find((r) => r.mine);
+          if (mineRow && mineRow.data) {
+            myRemoteBest = Math.max(myRemoteBest, Number(mineRow.data.score || 0));
+            myRemoteMaxTier = Math.max(myRemoteMaxTier, Number(mineRow.data.maxTier || 0));
+          }
+          topRemoteScore = rows.length > 0 ? Number(rows[0].data?.score || 0) : 0;
+          if (statusIsError || statusMsg === "正在刷新榜单…") setStatus("", false);
+          render();
+        } catch (err) {
+          setStatus(`排行榜加载失败：${err.message || err}`, true);
+          render();
+        }
+      }
+
+      async function submitScore(finalScore, finalMaxTier, forceUpdate = false) {
+        if (finalScore <= 0) return;
+        if (!isLive()) {
+          render();
+          return;
+        }
+        const effectiveScore = Math.max(finalScore, bestScore, myRemoteBest);
+        const effectiveTier = Math.max(finalMaxTier, bestTierEver, myRemoteMaxTier);
+        const isPersonalBest = effectiveScore > myRemoteBest;
+        if (!isPersonalBest && !forceUpdate) {
+          return;
+        }
+
+        const prevTop = topRemoteScore;
+        const brokeTop = effectiveScore > prevTop;
+        setStatus(`正在上传 ${effectiveScore} 分…`, false);
+
+        const doWrite = () => window.miu.db.set("scores", {
+          score: effectiveScore,
+          maxTier: effectiveTier
+        });
+
+        try {
+          try {
+            await doWrite();
+          } catch (firstErr) {
+            if (firstErr?.code === "network") {
+              await new Promise((r) => setTimeout(r, 600));
+              await doWrite();
+            } else {
+              throw firstErr;
+            }
+          }
+          myRemoteBest = Math.max(myRemoteBest, effectiveScore);
+          myRemoteMaxTier = Math.max(myRemoteMaxTier, effectiveTier);
+          setStatus(isPersonalBest ? `已上传个人新纪录 ${effectiveScore} 分` : "榜单信息已更新", false);
+          const list = await window.miu.db.list("scores", { sort: "-score", limit: 20 });
+          rows = Array.isArray(list) ? list : [];
+          topRemoteScore = rows.length > 0 ? Number(rows[0].data?.score || 0) : 0;
+          render();
+
+          if (brokeTop && isPersonalBest) {
+            try {
+              await window.miu.send(
+                { score: effectiveScore, maxTier: effectiveTier, cat: CATS[effectiveTier].name },
+                { text: `🏆 在《合成大猫猫》刷新榜首：${effectiveScore} 分（最高合成：${CATS[effectiveTier].name}）` }
+              );
+            } catch (sendErr) {
+              setStatus(`已上榜，但播报失败：${sendErr.message || sendErr}`, true);
+            }
+          }
+        } catch (err) {
+          setStatus(`成绩上传失败（点刷新可重传）：${err.message || err}`, true);
+        }
+      }
+
+      function getMeta() {
+        const idx = rows.findIndex((r) => r.mine);
+        return { name: currentName, rank: idx >= 0 ? idx + 1 : 0 };
+      }
+
+      return { init, refresh, submitScore, getMeta };
+    })();
+
+    // Mobile Leaderboard Drawer Toggle
+    const lbDrawer = document.getElementById("lb-drawer");
+    function openDrawer() {
+      lbDrawer.classList.add("open");
+      Leaderboard.refresh();
+    }
+    function closeDrawer() {
+      lbDrawer.classList.remove("open");
+    }
+    document.getElementById("m-lb-btn").addEventListener("click", openDrawer);
+    document.getElementById("go-lb-btn").addEventListener("click", () => {
+      if (window.innerWidth < 860) openDrawer();
+    });
+
+    // Dynamic Score Card PNG generator (real score + highest cat + player name)
+    function generateScoreCard() {
+      const cw = 750, ch = 960;
+      const off = document.createElement("canvas");
+      off.width = cw; off.height = ch;
+      const c = off.getContext("2d");
+      c.fillStyle = "#E7DCC8";
+      c.fillRect(0, 0, cw, ch);
+      // Cedar wood frame
+      c.fillStyle = "#6F4B2C";
+      c.beginPath(); c.roundRect(36, 36, cw - 72, ch - 72, 28); c.fill();
+      c.fillStyle = "#FBF6EC";
+      c.beginPath(); c.roundRect(54, 54, cw - 108, ch - 108, 18); c.fill();
+      // Header
+      c.fillStyle = "#7B6048";
+      c.font = "600 24px 'PingFang SC', system-ui, sans-serif";
+      c.textAlign = "center";
+      c.fillText("合成大猫猫 · 战绩卡", cw / 2, 128);
+      const meta = Leaderboard.getMeta();
+      if (meta.name) {
+        c.fillStyle = "#3C2818";
+        c.font = "700 32px 'PingFang SC', system-ui, sans-serif";
+        c.fillText(meta.name + (meta.rank ? `  ·  猫榜第 ${meta.rank} 名` : ""), cw / 2, 178);
+      }
+      // Highest cat portrait
+      const tier = Math.max(score > 0 ? maxTierReached : bestTierEver, 0);
+      c.save();
+      c.translate(cw / 2, 370);
+      drawCat(c, tier, 118, { mood: "happy" });
+      c.restore();
+      c.fillStyle = "#7B6048";
+      c.font = "600 28px 'PingFang SC', system-ui, sans-serif";
+      c.fillText(`最高合成：${CATS[tier].name}`, cw / 2, 548);
+      // Score big numbers
+      c.fillStyle = "#D66B38";
+      c.font = "800 92px ui-monospace, 'SF Mono', system-ui, sans-serif";
+      c.fillText(String(score || bestScore), cw / 2, 668);
+      c.fillStyle = "#7B6048";
+      c.font = "600 24px 'PingFang SC', system-ui, sans-serif";
+      c.fillText(`历史最高 ${bestScore} 分`, cw / 2, 718);
+      // Footer divider & brand
+      c.strokeStyle = "rgba(111,75,44,0.22)";
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(110, 785); c.lineTo(cw - 110, 785); c.stroke();
+      c.fillStyle = "#3C2818";
+      c.font = "700 28px system-ui, sans-serif";
+      c.fillText("MiuLab.ai", cw / 2, 845);
+      c.fillStyle = "#A89077";
+      c.font = "500 20px 'PingFang SC', system-ui, sans-serif";
+      c.fillText(new Date().toISOString().slice(0, 10), cw / 2, 882);
+      const img = document.getElementById("share-card-img");
+      img.src = off.toDataURL("image/png");
+      document.getElementById("share-card-overlay").classList.add("show");
+    }
+    document.getElementById("go-share-btn").addEventListener("click", generateScoreCard);
+    const shareOverlay = document.getElementById("share-card-overlay");
+    document.getElementById("share-card-close").addEventListener("click", () => {
+      shareOverlay.classList.remove("show");
+    });
+    shareOverlay.addEventListener("click", (e) => {
+      if (e.target === shareOverlay) shareOverlay.classList.remove("show");
+    });
+    lbDrawer.addEventListener("click", (e) => {
+      if (e.target === lbDrawer) closeDrawer();
+    });
+
+    // =========================================================================
+    // 12. BOOTSTRAP
+    // =========================================================================
+    buildEvoStrip();
+    syncMuteButtons();
+    initWorld(true);
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+    Leaderboard.init();
+    requestAnimationFrame(rafLoop);
+  })();
+  </script>
+</body>
+</html>
