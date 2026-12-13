@@ -17,7 +17,7 @@
     'header.miu-site-nav .miu-link:hover,header.miu-site-nav .miu-link.is-active{color:var(--ink,#142247);}',
     'header.miu-site-nav .miu-link.miu-desktop{display:none;}',
     '@media (min-width:600px){header.miu-site-nav .miu-link.miu-desktop{display:inline-flex;}}',
-    'header.miu-site-nav .miu-cta{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 11px;margin:0 2px 0 4px;border-radius:5px;background:#EAFE67;color:#142247;border:1px solid rgba(20,34,71,.14);font-size:13px;font-weight:600;line-height:1;white-space:nowrap;transition:filter .14s ease,transform .14s ease;}',
+    'header.miu-site-nav .miu-cta{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 11px;margin:0 2px 0 4px;border-radius:6px;background:#EAFE67;color:#142247;border:0;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;transition:filter .14s ease,transform .14s ease;}',
     'header.miu-site-nav .miu-cta:hover{filter:brightness(.95);transform:translateY(-1px);}',
     'header.miu-site-nav .switches{display:inline-flex;align-items:center;white-space:nowrap;}',
     'header.miu-site-nav button{color:var(--ink,#142247);background:none;border:0;min-width:34px;min-height:44px;padding:0 5px;margin:0;cursor:pointer;opacity:.72;display:inline-flex;align-items:center;justify-content:center;line-height:0;}',
