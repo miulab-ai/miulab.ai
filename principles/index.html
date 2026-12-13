@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Design Principles for Personal Agents · Miu Lab</title>
-<meta name="description" content="How we design a personal agent harness, context, tools, tests, and evals at Miu Lab: simplicity first, context over control, and real-world verification.">
+<title>Design Principles for Agents · Miu Lab</title>
+<meta name="description" content="How we design an agent harness, context, tools, tests, and evals at Miu Lab: simplicity first, context over control, and real-world verification.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:title" content="Design Principles for Personal Agents · Miu Lab">
-<meta property="og:description" content="How we design a personal agent harness, context, tools, tests, and evals at Miu Lab: simplicity first, context over control, and real-world verification.">
+<meta property="og:title" content="Design Principles for Agents · Miu Lab">
+<meta property="og:description" content="How we design an agent harness, context, tools, tests, and evals at Miu Lab: simplicity first, context over control, and real-world verification.">
 <meta property="og:url" content="https://miulab.ai/principles/">
 <meta property="og:type" content="article">
 <script>
@@ -80,7 +80,7 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
   </header>
 
 <article class="a-zh" lang="zh">
-  <h2 class="title" style="border:0;margin:0;padding:0;">做 Personal Agent 的工程与设计原则</h2>
+  <h2 class="title" style="border:0;margin:0;padding:0;">做 Agent 的工程与设计原则</h2>
   <p class="date">Miu Lab · 2026-12-13</p>
 
   <p class="stand">过去几个月，我们一直在真实生活里长期运行一个 Personal Agent，一边给它补能力，一边每天看线上 trace、修 bug、做评测。写代码和调 prompt 的次数多了，我们发现真正拖垮一个 agent 系统的，往往不是模型不够强，而是工程上不断叠加的“好心设计”——替模型做判断的规则、越打越厚的话术补丁、把产品定制焊死进内核的抽象，以及只测文案不测行为的脆弱单测。</p>
@@ -204,7 +204,7 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
   </div>
 
   <h2 id="zh-s3">三、Prompt 和上下文</h2>
-  <p class="lead">在一个全天候运行的 Personal Agent 里，上下文不只是静态的系统提示，还包括每轮注入的状态、历史对话、工具返回、模型自己写下的记忆和交接，以及前台派给后台的任务说明。这部分既决定行为质量，也直接决定 prefix cache 命中率、响应速度和长程稳定性。</p>
+  <p class="lead">在一个长期运行的 agent 里，上下文不只是静态的系统提示，还包括每轮注入的状态、历史对话、工具返回、模型自己写下的记忆和交接，以及前台派给后台的任务说明。这部分既决定行为质量，也直接决定 prefix cache 命中率、响应速度和长程稳定性。</p>
   <div class="items">
     <div class="item">
       <p class="item-head"><span class="num">3.1</span><b>只讲能力、边界和后果。</b>不说教，不写工作流建议，不写针对模型习惯的「不要做 X」。</p>
@@ -442,7 +442,7 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
 </article>
 
 <article class="a-en" lang="en">
-  <h2 class="title" style="border:0;margin:0;padding:0;">Design Principles for Personal Agents</h2>
+  <h2 class="title" style="border:0;margin:0;padding:0;">Design Principles for Agents</h2>
   <p class="date">Miu Lab · 2026-12-13</p>
 
   <p class="stand">Over the past few months we have been running a personal agent continuously in everyday life—adding capabilities, reading production traces every day, fixing failures, and writing evals. What usually slows down or breaks an agent system is not a weak model, but well-meaning engineering piled on top of it: hardcoded rules that second-guess the model, ever-thicker prompt patches, product specifics welded into the core runtime, and brittle tests tied to wording instead of behavior.</p>
@@ -566,7 +566,7 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
   </div>
 
   <h2 id="en-s3">3. Prompts and Context</h2>
-  <p class="lead">In an always-on personal agent, context is far more than a static system prompt. It includes per-turn state, conversation history, tool outputs, memories and handovers written by the model itself, and instructions passed from a front-end router to background workers. How this context is structured determines both behavior quality and prefix-cache efficiency.</p>
+  <p class="lead">In a long-running agent, context is far more than a static system prompt. It includes per-turn state, conversation history, tool outputs, memories and handovers written by the model itself, and instructions passed from a front-end router to background workers. How this context is structured determines both behavior quality and prefix-cache efficiency.</p>
   <div class="items">
     <div class="item">
       <p class="item-head"><span class="num">3.1</span><b>State capabilities, boundaries, and consequences only.</b> No lecturing, no workflow coaching, and no "don't do X" patches aimed at model quirks.</p>
