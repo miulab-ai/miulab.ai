@@ -18,11 +18,11 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <style>
-:root { --bg: #fff; --ink: #111; --ink-2: #444; --mute: #888; --line: #e8e8e8; --line-2: #cfcfcf; --soft: #f6f6f6; color-scheme: light;
+:root { --bg: #FAF8F4; --ink: #142247; --ink-2: #354263; --mute: #55607D; --line: rgba(20, 34, 71, 0.12); --line-2: rgba(20, 34, 71, 0.24); --soft: #FFFFFF; color-scheme: light;
   --font: "Outfit", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --num: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --ink-2: #bbb; --mute: #777; --line: #262626; --line-2: #3a3a3a; --soft: #1a1a1a; color-scheme: dark; } }
-:root[data-theme="dark"] { --bg: #111; --ink: #eee; --ink-2: #bbb; --mute: #777; --line: #262626; --line-2: #3a3a3a; --soft: #1a1a1a; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0E1833; --ink: #FFFFFF; --ink-2: #D8DFEE; --mute: #A7B2CC; --line: rgba(232, 220, 200, 0.14); --line-2: rgba(232, 220, 200, 0.28); --soft: #142247; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0E1833; --ink: #FFFFFF; --ink-2: #D8DFEE; --mute: #A7B2CC; --line: rgba(232, 220, 200, 0.14); --line-2: rgba(232, 220, 200, 0.28); --soft: #142247; color-scheme: dark; }
 html, body { overflow-x: clip; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.85 var(--font);
   padding: 10vh max(24px, env(safe-area-inset-right, 0px)) 12vh max(24px, env(safe-area-inset-left, 0px)); }
@@ -82,6 +82,7 @@ pre code { background: none; padding: 0; font-size: inherit; }
       <button type="button" id="theme-switch"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
     </span>
   </header>
+  <script src="/site-nav.js"></script>
 
 <article class="a-zh" lang="zh">
   <h2 class="title" style="border:0;margin:0;padding:0;">怎么让 AI 做出能用的 Artifact</h2>
