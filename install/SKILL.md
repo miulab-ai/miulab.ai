@@ -405,7 +405,7 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
    - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`), preserving the existing `cdn` object from Step 2.
 
 4. **If the device is offline, fetch & display the iPad login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
-   - **Optional residential proxy (`proxy_code`)**: default is direct login (no proxy needed). Ask once whether the user already has a static residential `socks5://user:pass@host:port` or Base64 `proxy_code` (helps reduce risk on third-party `wxbot`). If provided, pass it via `WXBOT_PROXY_CODE` (do not echo it — the script auto-encodes `socks5://...` to Base64, runs `/v1/login/proxy-check`, and passes `proxy_code` + `persist=1`). If none, leave `WXBOT_PROXY_CODE` empty for direct login.
+   - **Direct login by default** — do NOT interrupt the user to ask about a proxy. Only if the user voluntarily provides a `socks5://user:pass@host:port` or Base64 `proxy_code`, pass it via `WXBOT_PROXY_CODE` (never echo it — the script auto-encodes `socks5://...` to Base64, runs `/v1/login/proxy-check`, and passes `proxy_code` + `persist=1`).
 
 ```bash
 MIU_HOME="$MIU_HOME" node -e '
