@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How to Get AI to Build Great Artifacts · Miu Lab</title>
+<meta name="description" content="What actually works when getting AI agents to build real webpages, data briefs, and 60fps mobile mini-games: physical-medium visual worlds, rendered anti-AI-slop contrasts, domain atomic components, minimal live primitives, and visual self-inspection.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="How to Get AI to Build Great Artifacts · Miu Lab">
+<meta property="og:description" content="What actually works when getting AI agents to build real webpages, data briefs, and 60fps mobile mini-games—plus an open-source skill pack with 14 zero-build references.">
+<meta property="og:url" content="https://miulab.ai/artifacts/">
+<meta property="og:type" content="article">
+<script>
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);
+var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');d.setAttribute('data-ui',l);if(l==='zh')d.lang='zh';}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<style>
+:root { --bg: #fff; --ink: #111; --ink-2: #444; --mute: #888; --line: #e8e8e8; --line-2: #cfcfcf; --soft: #f6f6f6; --ok: #1f8a4c; --no: #c2412d; color-scheme: light;
+  --font: "Outfit", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --num: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --ink-2: #bbb; --mute: #777; --line: #262626; --line-2: #3a3a3a; --soft: #1a1a1a; --ok: #5cc48a; --no: #ec7a66; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #111; --ink: #eee; --ink-2: #bbb; --mute: #777; --line: #262626; --line-2: #3a3a3a; --soft: #1a1a1a; --ok: #5cc48a; --no: #ec7a66; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.85 var(--font); overflow-x: clip;
+  padding: 10vh max(24px, env(safe-area-inset-right, 0px)) 12vh max(24px, env(safe-area-inset-left, 0px)); }
+html { overflow-x: clip; }
+main { max-width: 680px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 64px; }
+header h1 { font-size: 16px; font-weight: 600; margin: 0; }
+header h1 a { border: 0; }
+header button { color: inherit; background: none; border: 0; padding: 2px; margin-left: 8px; cursor: pointer; opacity: .6; line-height: 0; }
+header button:hover { opacity: 1; }
+header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sun, :root[data-shown-theme="dark"] .moon { display: none; }
+:root[data-shown-theme="dark"] .sun { display: inline; }
+.switches { white-space: nowrap; } .switches[hidden] { display: none; }
+.a-en, :root[data-ui="zh"] .a-zh { display: flex; } .a-zh, :root[data-ui="zh"] .a-en { display: none; }
+a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); overflow-wrap: anywhere; }
+a:hover { border-color: var(--ink); }
+footer { margin-top: 72px; font-size: 14px; color: var(--mute); }
+footer a { color: var(--mute); }
+
+article { flex-direction: column; gap: 20px; min-width: 0; }
+article > * { min-width: 0; }
+.title { font-size: 28px; line-height: 1.3; font-weight: 600; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.date { color: var(--mute); font-size: 14px; margin: -12px 0 6px; }
+h2 { font-size: 20px; line-height: 1.4; font-weight: 600; margin: 36px 0 0; padding-top: 24px; border-top: 1px solid var(--ink); text-wrap: balance; }
+h3 { font-size: 16.5px; line-height: 1.5; font-weight: 600; margin: 12px 0 -8px; }
+p { margin: 0; } p b, li b { font-weight: 600; }
+.stand { font-size: 16px; }
+.tldr { border-left: 2px solid var(--ink); padding: 2px 0 2px 18px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--mute); padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.toc a { color: var(--ink-2); border-bottom-color: var(--line-2); }
+
+.ex { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 2px 16px; border-left: 2px solid var(--line-2); font-size: 14.5px; line-height: 1.75; color: var(--ink-2); }
+.ex .no::before { content: "✗ "; color: var(--no); font-weight: 600; }
+.ex .ok::before { content: "✓ "; color: var(--ok); font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 4px 0; }
+.grid div { border-top: 1px solid var(--line-2); padding-top: 10px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.grid b { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
+
+.worlds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; padding: 14px 16px; background: var(--soft); font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.worlds div b { color: var(--ink); font-weight: 600; }
+
+pre { margin: 0; padding: 14px 16px; background: var(--soft); color: var(--ink); font-family: var(--num); font-size: 13px; line-height: 1.7; overflow-x: auto; max-width: 100%; box-sizing: border-box; }
+code { font-family: var(--num); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 3px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+
+.repo { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); padding: 18px 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
+.repo-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.repo-head b { font-size: 17px; }
+.repo-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+
+@media (max-width: 640px) {
+  body { padding-top: 6vh; font-size: 15.5px; }
+  header { margin-bottom: 44px; }
+  .title { font-size: 24px; }
+  .grid, .worlds { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><a href="/">Miu Lab</a></h1>
+    <span class="switches" hidden>
+      <button type="button" id="lang-switch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></button>
+      <button type="button" id="theme-switch"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
+    </span>
+  </header>
+
+<article class="a-zh" lang="zh">
+  <h2 class="title" style="border:0;margin:0;padding:0;">如何让 AI 做出好的 Artifact</h2>
+  <p class="date">Miu Lab · 2026-12-13</p>
+
+  <p class="stand">过去一段时间，我们在给 Personal Agent（Miu）做 Artifact 能力时，连续磨了十几类生活网页——海外和国内的旅行攻略、群里聚餐投票、咖啡机选购计算器、行业数据简报、财务沙盘、聚会请柬、个人名片、交互科普——以及一批手机上点开就能玩的小游戏。几乎每一个类目，第一版跑出来都是同一个样子：大圆角白卡片套白卡片、蓝紫渐变按钮、浮在照片上的药丸角标、假数据、没有真地图、字多得像说明书，发到微信里自己都不想点开。</p>
+
+  <p>最开始我们也试图在 prompt 里加“要有设计感”“不要有 AI 味”“简洁克制”。加完以后几乎没有变化。真正把成品质量拉上去的，不是更长的审美形容词，而是下面五件更实在的工程和设计工作。我们把这套方法整理成文，并在文末开源了完全脱耦的 Skill 和 14 份零构建参考文件。</p>
+
+  <div class="tldr">
+    <p><b>先说结论：</b></p>
+    <p>1. <b>去 AI 味靠实体世界观和正反例对照，不靠形容词。</b>告诉模型“别用哪些具体套路”和“这个页面像现实里的哪一件物品”，比说十遍“高级感”管用。</p>
+    <p>2. <b>好 Artifact 的底子是真数据、真图和按需读取的原子组件，不是 CSS。</b>减法只砍废话和装饰壳，绝不砍能直接出门或做决定的干货。</p>
+    <p>3. <b>把页脚、分享和互动拆成极薄的原语，再配一套视觉自检闭环。</b>模型只看自己写的代码永远觉得完美，必须让它自己看桌面和手机渲染图。</p>
+  </div>
+
+  <nav class="toc" aria-label="目录">
+    <a href="#zh-s1">一、为什么“不要有 AI 味”是废话</a>
+    <a href="#zh-s2">二、底子是真数据、真图和原子组件</a>
+    <a href="#zh-s3">三、把页脚和互动拆成原子原语</a>
+    <a href="#zh-s4">四、小游戏：引擎、手感与 60fps 红线</a>
+    <a href="#zh-s5">五、让模型自己看图，用真实 case 反推原则</a>
+    <a href="#zh-s6">六、开源仓库</a>
+  </nav>
+
+  <h2 id="zh-s1">一、为什么“不要有 AI 味”是一句废话</h2>
+  <p>模型并不缺写 CSS 的能力，它缺的是负样本。如果你只告诉它“做得自然一点、不要有 AI 味”，它对“好看网页”的统计平均依然是 SaaS 官网：深灰底色浮着圆角白卡、左上角带个紫色小圆点、卡片里再套三张小圆角卡、主按钮做成两行字的渐变色块、所有板块标题写成对仗口号。</p>
+  <p>我们后来拆掉所有抽象形容词，换成两件具体的东西。第一件是<b>把具体的丑写法和好写法直接渲染在同一个参考页里给模型看</b>（<code>anti-ai-slop.html</code>）：请柬怎么从“SaaS 弹窗”变成一张连续的棉纸，选购页怎么砍掉空洞黑封面和预告废话，科普页怎么扔掉假的 macOS 三色窗口圆点和重复数字卡片。</p>
+
+  <div class="ex">
+    <p class="no">标题写「茶饮不缺门店，更缺好生意」「决定胜负的，不只是开店速度」；正文写「本页基于 Esri 瓦片、OSRM 真实折线与 Open-Meteo 数据，支持导出 .ics 与 localStorage 缓存」。</p>
+    <p class="ok">标题直接报事实和结论；页面正文与按钮只说人话——用户要的是「一键导航」「加进日历」「实时天气」，不需要知道你底层调了哪个坐标体系或开源库。</p>
+  </div>
+
+  <p>第二件是<b>按现实世界里的实体介质定视觉世界观</b>。我们之前发现，把圆角卡片砍干净以后，所有页面又滑向了另一个单一：全都变成米白纸面极简风。原因很简单——我们没给模型“除了白纸之外还有什么选择”。后来我们在参考里明确列出五种源自物理物件的基调，让模型按题材挑选，主题瞬间就拉开了：</p>
+
+  <div class="worlds">
+    <div><b>暗房深底</b>：摄影、游戏、夜间活动、3D 展示。深墨底衬高对比主画面，不漂浮刺眼白卡。</div>
+    <div><b>印刷色纸海报</b>：聚会请柬、展览、音乐会。整张单色或双色纸面配大字排版，像一张实体邀请卡。</div>
+    <div><b>冷白瑞士网格</b>：数据简报、行业研究、技术名片。高密度信息、清晰基线、细分割线与等宽数字。</div>
+    <div><b>暖色报刊棉纸</b>：旅行攻略、城市漫步、长文读物。低刺激纸色配清晰层级，适合手机长时间阅读。</div>
+    <div><b>手作器物外壳</b>：计算器、小工具、怀旧/桌游小游戏。带明确边框、物理按键反馈和器物质感。</div>
+    <div><b>共同底线</b>：正文 15–17px、行高 1.65–1.8、UI 字 ≥13px、输入框 ≥16px（防 iOS 自动放大）、触控 ≥44px、<code>overflow-x: clip</code>。</div>
+  </div>
+
+  <h2 id="zh-s2">二、好网页的底层不是 CSS，是真数据、真图和原子组件</h2>
+  <p>做减法最容易走偏的地方，是模型把“精简”理解成了“偷懒”。我们测东京三天咖啡攻略时，用户只给了一句话，结果模型把每站写成了“上午去表参道喝咖啡，下午逛代官山”——字确实少了，但完全没法拿着出门。真正该砍的是废话和空壳，<b>干货一克都不能少</b>：哪家店、招牌喝什么、人均多少、地铁哪个出口走几分钟、周几公休、预约和查票链接直接点过去就能用。</p>
+  <p>视觉也是一样。文字墙不管排版多工整，点开都像文档而不是 Artifact。我们给不同题材划了两条很清晰的线：</p>
+
+  <div class="ex">
+    <p class="no">攻略、探店、选购页全篇纯字，或者封面和正文重复贴同一张图；行业简报里放一个居中卡通小图标冒充配图，正文只配一张普通表格。</p>
+    <p class="ok">出行、探店、选购必须搜近期无水印实景图、目检后压成 WebP（封面 ≤120 KB、卡片图 ≤60 KB）按站配不同实景图；数据简报与财务沙盘用 3–4 张不同维度的 SVG 信息图（四象限散点、哑铃对比、瀑布拆解、双轴趋势）做视觉主角。</p>
+  </div>
+
+  <p>再往下一层是<b>组件怎么给</b>。如果把整页模板写死，所有产出又会撞脸；如果完全不给参考，模型每次都会从头手写一个漏掉细节的阉割版——比如做海外地图还去连高德、用会被封的 OSM 瓦片、忘加多途经点导航链接，或者写个 <code>.ics</code> 日历导出忘了时区定义导致微信里打不开。</p>
+  <p>我们的做法是把高频场景拆成<b>按题材按需读取的原子组件参考</b>，不塞进常驻系统提示，动手前读对应那一份：做出行就读双轨地图（国内高德 GCJ-02 栅格 + 导航，海外 Esri 无 Key 瓦片 + OSRM 折线 + Google Maps 全天多途经点路线）和天气汇率；做选购就读“只看差异项”矩阵和 3 年 TCO 回本计算器；做财务和研究就读桌面端左控右图联动沙盘和 SVG 信息图。模型拿走经过实测的硬骨架，外面的版式、节奏和气质依然自己发挥。</p>
+
+  <h2 id="zh-s3">三、把页脚、分享和互动拆成原子原语，不焊死在框架里</h2>
+  <p>我们在自己产品里踩过一个很具体的坑：早期为了支持把网页转成长图和 3:4 卡片，系统在发布时给每个页面底部强行拼了一段固定的页脚（「MiuLab.ai · 由 Miu 整理 · 保存长图」）。放在图文报告里勉强能看，放到深色合成小游戏、朋友请柬或者极简名片里，底部突然多出一块风格不搭的灰条，一眼就破功。</p>
+  <p>后来我们把固定页脚整段删掉，改成了几个<b>原子 HTML 属性钩子</b>：想要品牌标就放一个空的 <code>data-miu-mark</code>（自动注入继承 <code>currentColor</code> 的矢量 SVG），想要存长图或切卡片就把 <code>data-miu-save="long|cards"</code> 挂在页面自己设计的任意链接上，想要回链二维码就放一个 <code>data-miu-qr</code>，只在截长图里出现的区块加 <code>data-miu-shot-only</code>。放不放、放哪里、用什么颜色和字号，全部还给页面自己决定。</p>
+  <p>让静态页面变成可互动的“活页面”，遵循的是同一条原则——<b>不给每个业务场景写专用后端接口，只提供三个最薄的原语</b>：</p>
+
+  <div class="grid">
+    <div><b>1. <code>send</code>（回传叫醒）</b>访客提交选择、批注、预约回执或破纪录时，发一条轻量事件把 Agent 叫醒。</div>
+    <div><b>2. <code>db</code>（无登录小表）</b>拿到链接就能读写的页面级数据表，配合跨页复用的访客昵称，足够做出排行榜、群投票和留言板。</div>
+    <div><b>3. <code>room</code>（临时房间）</b>基于 SSE 的内存广播，不持久化，用来做多人同屏抢答、点灯或联机小游戏。</div>
+  </div>
+
+  <p>把能力压到这三个原语以后，后端一共不到几百行代码，但模型自己就能在页面里拼出咖啡机问助理、聚餐群投票、婚礼 RSVP 和全站游戏排行榜，不需要我们在服务端为任何一种新页面加新接口。</p>
+
+  <h2 id="zh-s4">四、做小游戏是另一套法则：引擎、手感与手机 60fps 红线</h2>
+  <p>让 AI 做网页小游戏，最常见的问题不是画不出来，而是<b>不好玩、在手机上卡</b>。纯靠文字提示让模型手写碰撞物理，小球叠在一起必然穿模抖动；不提手感，点击和合成就只是干巴巴地数字加一；不设性能红线，电脑浏览器跑得飞快，一发进微信里就掉到十几帧。</p>
+  <p>我们连着磨了合成大猫猫、单指割草、3D 海岸驾驶等几个品类后，总结出四条硬规矩，单独拆成了一套游戏 Skill：</p>
+
+  <div class="ex">
+    <p class="no">手写简陋刚体碰撞；拆成三四个外链 JS 文件；开局先弹一大段玩法说明书；在 <code>requestAnimationFrame</code> 循环里给几十个角色每帧画 <code>ctx.shadowBlur</code> 和 <code>ctx.clip(new Path2D(...))</code>。</p>
+    <p class="ok">2D 刚体直接用托管缓存的 Matter.js，3D 用 Three.js，高频动作上 Canvas + 预分配对象池；逻辑和美术内联进单文件；首屏 3 秒零文字上手（图鉴条、预瞄虚线、实景巡航）；复杂角色底图、光晕和裁剪在启动时离屏 Canvas 预渲染一次，每帧只做 <code>drawImage</code>，iOS 微信 WebView 稳跑 60fps。</p>
+  </div>
+
+  <p>决定一个 H5 小游戏上不上头的，几乎都在那层 <b>Juice（手感）</b> 里：关键碰撞或高阶合成给 3–5 帧顿帧（Hitstop），震屏用 <code>trauma²</code> 平方衰减而不是生硬抖动，视觉上用挤压拉伸弹簧形变（只改绘制不碰物理体），粒子和飘字从预分配对象池循环取，再配一个随连击沿五声音阶升调的 Web Audio 合成器。手机竖屏则锁死 <code>touch-action: none</code> 和 <code>overscroll-behavior: none</code>，交互热区和主角错开，单手大拇指不遮挡视野。</p>
+  <p>美术方面我们也不替模型一刀切，而是给清两条路线让它按画风选：需要灵动表情和极轻包体时，用代码分层手绘（眨眼、碰撞惊恐、合成笑眼）；需要精细材质（粗描边赛璐璐、像素、羊毛毡、卡牌立绘）时，单次生成一张 2K 透明底 3×3 九宫格精灵图保证画风统一，按 Alpha 紧包框切分压成透明 WebP 贴进 Canvas，整包只有百来 KB。</p>
+
+  <h2 id="zh-s5">五、最后一道关：让模型自己看渲染图，用真实 case 反推原则</h2>
+  <p>哪怕原则和组件写得再全，只靠模型读自己生成的 HTML 代码，它也看不到图片挂了、字在小屏上挤折行了、地图因为缺 <code>preserveDrawingBuffer</code> 截成了一块黑框、或者游戏首屏 HUD 把角色挡死了。</p>
+  <p>所以我们把<b>真机渲染目检</b>变成了交付前的硬步骤：写完先抽内联 JS 跑 <code>node --check</code>，再用无头浏览器分别按手机宽度（~390px）和桌面宽度（~1100px）分段截屏，把图喂回给模型自己看，查出破图、溢出、截断、配色刺眼和黑屏后当场修完再交。这一步拦掉的视觉 bug，比多写一千字 prompt 还要多。</p>
+  <p>更重要的一点是，上面所有原则都不是坐在办公室里拍脑袋想出来的。我们的做法是拉出一批真实的日常需求——十几个不同题材的网页和几类小游戏——一个一个跑、一个一个挑刺标注：哪里字太多、哪里像模板、哪个海外地图瓦片报 418、哪款游戏在微信里掉帧。把反复出现的共性毛病抽成原则、渲染级正反例和原子组件，再放进我们的 Artifact 评测集里做盲测验证，确认改完以后模型在没见过的新题上真的变好了，而不是只对眼前这一页过拟合。</p>
+
+  <h2 id="zh-s6">六、开源仓库</h2>
+  <p>我们把上面这套实践里与具体后端无关的部分全部脱耦清理了出来，打包成一个零依赖、零构建的标准 Agent Skill 仓库——<b>miu-artifacts</b>。里面包含两套独立的 Skill（<code>artifact-page</code> 和 <code>artifact-game</code>）以及 14 份可直接用浏览器打开预览的 HTML 参考文件（反 AI 味可视化对照、5 套物理世界观色板、双轨真地图、选购 TCO 计算器、多维 SVG 信息图、日历/名片导出、Matter.js / Three.js / Web Audio 游戏手感内核），兼容 Claude Code、Codex、Antigravity、Cursor、OpenClaw 等所有支持 <code>SKILL.md</code> 的 Agent。</p>
+
+  <div class="repo">
+    <div class="repo-head">
+      <b>miulab-ai/miu-artifacts</b>
+      <a href="https://github.com/miulab-ai/miu-artifacts">github.com/miulab-ai/miu-artifacts ↗</a>
+    </div>
+<pre><code># 使用 skills CLI 一键安装
+npx skills add miulab-ai/miu-artifacts
+
+# 或手动复制到你的 Agent 全局 skills 目录
+git clone https://github.com/miulab-ai/miu-artifacts.git
+cp -R miu-artifacts/skills/artifact-page ~/.agents/skills/
+cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
+    <div class="repo-links">
+      <a href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-page/SKILL.md">artifact-page/SKILL.md</a>
+      <a href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-page/references/anti-ai-slop.html">anti-ai-slop.html</a>
+      <a href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-game/SKILL.md">artifact-game/SKILL.md</a>
+      <a href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-game/references/game-juice.html">game-juice.html</a>
+    </div>
+  </div>
+</article>
+
+<article class="a-en" lang="en">
+  <h2 class="title" style="border:0;margin:0;padding:0;">How to Get AI to Build Great Artifacts</h2>
+  <p class="date">Miu Lab · 2026-12-13</p>
+
+  <p class="stand">While building artifact capabilities for our personal agent (Miu), we iterated through a dozen categories of everyday webpages—domestic and international travel guides, group dining polls, espresso-machine buying calculators, industry data briefs, financial sandboxes, invitations, personal bios, and interactive explainers—alongside a batch of mobile HTML5 mini-games. On almost every single category, the first version came out looking the same: nested high-radius white cards, blue-purple gradient buttons, pill badges stamped over photos, synthetic numbers, missing maps, and walls of copy nobody wanted to open on a phone.</p>
+
+  <p>At first we tried adding aesthetic instructions to the prompt—"make it look tasteful," "no AI slop," "keep it minimal." Almost nothing changed. What actually moved the needle were five concrete engineering and design habits. Below is what worked for us, followed by an open-source, vendor-neutral skill pack containing the principles and 14 zero-build HTML references.</p>
+
+  <div class="tldr">
+    <p><b>The short version:</b></p>
+    <p>1. <b>Kill AI slop with rendered good-vs-bad contrasts and physical-medium worlds, not adjectives.</b> Showing exact anti-patterns and anchoring the page to a real-world object beats asking for "good taste."</p>
+    <p>2. <b>Great artifacts rest on real data, real visuals, and on-demand domain components—not fancy CSS.</b> Cut filler and decorative shells, never practical detail.</p>
+    <p>3. <b>Keep page chrome and interactivity atomic, and close the loop with visual self-inspection.</b> A model reading its own HTML always thinks it succeeded; it has to see the rendered mobile and desktop screenshots.</p>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+    <a href="#en-s1">1. Why "no AI slop" fails</a>
+    <a href="#en-s2">2. Real data, visuals, and domain components</a>
+    <a href="#en-s3">3. Atomic chrome and three live primitives</a>
+    <a href="#en-s4">4. Mini-games: engines, juice, and 60fps</a>
+    <a href="#en-s5">5. Visual self-inspection and real cases</a>
+    <a href="#en-s6">6. Open-source skill pack</a>
+  </nav>
+
+  <h2 id="en-s1">1. Why "no AI slop" fails</h2>
+  <p>Frontier models do not lack CSS syntax; they lack negative examples. Tell a model to "avoid AI slop and make it clean," and its statistical average of a good webpage is still a generic SaaS landing page: high-radius white cards floating on dark gray, a purple status dot in the corner, two-line gradient CTA buttons, pill badges over photos, and antithesis-slogan headlines.</p>
+  <p>We deleted the vague adjectives and replaced them with two concrete artifacts. First, a <b>rendered good-vs-bad reference sheet</b> (<code>anti-ai-slop.html</code>) showing side-by-side HTML examples: turning a SaaS-popup invitation into one continuous sheet of paper, stripping hollow hero preambles out of product guides, and removing fake macOS traffic-light dots and duplicated stat cards from interactive explainers.</p>
+
+  <div class="ex">
+    <p class="no">Slogan headlines ("Chains don't lack stores, they lack good business") and leaked implementation jargon in user-facing copy ("Powered by Esri tiles, OSRM polylines, Open-Meteo, .ics export, and localStorage").</p>
+    <p class="ok">Headlines state facts, numbers, or verdicts directly. Visible copy speaks human: "Open route," "Add to calendar," "Live weather"—never exposing coordinate systems, tile providers, or browser storage APIs.</p>
+  </div>
+
+  <p>Second, we anchor visual direction to <b>physical-medium worlds</b>. Once we stripped out nested white cards, every page collapsed into a second monoculture: warm off-white minimalism. The model simply didn't know what else was allowed. Naming five grounded visual worlds—each tied to a real physical object—immediately restored variety:</p>
+
+  <div class="worlds">
+    <div><b>Darkroom / cinema dark</b>: photography, games, evening events, 3D showcases. Deep ink ground with crisp contrast, no glaring white cards.</div>
+    <div><b>Tinted-stock poster</b>: invitations, exhibitions, events. A single dyed paper sheet with bold type like a printed card.</div>
+    <div><b>Cool-white Swiss grid</b>: data briefs, research notes, tech bios. High information density, tight rules, tabular numerals.</div>
+    <div><b>Warm newsprint / cotton</b>: travel guides, neighborhood walks, long-form reading. Low-glare paper tone built for mobile reading.</div>
+    <div><b>Tactile instrument bezel</b>: calculators, utilities, retro/tabletop games. Defined frames, crisp controls, physical-object feel.</div>
+    <div><b>Non-negotiable floor</b>: 15–17px body text at 1.65–1.8 line-height, UI text ≥13px, inputs ≥16px (no iOS zoom), touch targets ≥44px, and <code>overflow-x: clip</code>.</div>
+  </div>
+
+  <h2 id="en-s2">2. Great artifacts rest on real data, real visuals, and domain components</h2>
+  <p>The easiest way to misapply minimalism is cutting substance along with clutter. When we tested a one-line prompt ("make a 3-day Tokyo specialty coffee guide"), an over-trimmed model wrote "Morning: coffee in Omotesando; afternoon: walk Daikanyama"—short, clean, and useless on the street. Subtraction should remove preamble and decorative boxes, <b>never actionable detail</b>: exact shops, prices, subway exits and walk times, closed days, and live booking, ticket, or weather links.</p>
+  <p>Visuals follow the same divide. No matter how tidy the typography, a wall of text reads like a document rather than an artifact:</p>
+
+  <div class="ex">
+    <p class="no">Text-only travel or shopping guides, reusing the cover photo across cards, or padding an industry brief with centered cartoon icons above a single plain table.</p>
+    <p class="ok">Distinct, inspected, watermark-free photos compressed to WebP (≤120 KB cover, ≤60 KB thumbnails) for real-world subjects; 3–4 distinct SVG charts (quadrant scatter, dumbbell, waterfall, dual-axis trend) leading data briefs and financial models.</p>
+  </div>
+
+  <p>Equally important is <b>how components are delivered</b>. Hard-coded full-page templates make every artifact look identical; zero references cause the model to improvise buggy stubs every run (hitting rate-limited OSM tiles that return 418, mixing China GCJ-02 and global WGS-84 maps, or emitting <code>.ics</code> files missing timezone headers). Instead, we keep domain component references separate from the main prompt and load only the matching file on demand—dual-track maps and weather for travel, diff-only comparison matrices and 3-year TCO calculators for buying decisions, synchronized control-plus-chart sandboxes for financial models. The model inherits verified mechanics while staying free on layout and voice.</p>
+
+  <h2 id="en-s3">3. Keep page chrome and interactivity atomic</h2>
+  <p>We learned this the hard way in our own product. Early on, our publishing pipeline injected a fixed footer into every shared page ("MiuLab.ai · Save long image"). It looked tolerable on reports, and completely out of place bolted onto a dark-mode mini-game, a dinner invitation, or a minimal bio.</p>
+  <p>We removed the hard-coded footer and replaced it with <b>atomic HTML attributes</b>: an empty brand-mark hook that inherits <code>currentColor</code>, save-link hooks that the page can attach to any element styled in its own voice, and QR / screenshot-only hooks. Whether to include them—and where and how they look—belongs to the page, not the host.</p>
+  <p>Turning static HTML into a live, interactive artifact follows the same rule: <b>never build bespoke backend endpoints per use case</b>. Three thin primitives cover almost everything:</p>
+
+  <div class="grid">
+    <div><b>1. <code>send</code> (wake the agent)</b>Visitors submit a choice, inline comment, RSVP, or high score and wake the agent with structured context.</div>
+    <div><b>2. <code>db</code> (zero-login table)</b>A per-page table with cross-page browser nickname memory—enough for leaderboards, group polls, and guestbooks.</div>
+    <div><b>3. <code>room</code> (ephemeral broadcast)</b>An in-memory SSE channel with no persistence, for live multi-player games and synchronized sessions.</div>
+  </div>
+
+  <p>Those three primitives take a few hundred lines on the server, yet let an agent compose polls, comment threads, RSVPs, and live leaderboards directly inside the page with zero server changes.</p>
+
+  <h2 id="en-s4">4. Mini-games: engines, juice, and mobile 60fps redlines</h2>
+  <p>When AI writes browser games, the failure mode is rarely "it can't draw"—it's that <b>the game feels dead and stutters on phones</b>. Hand-rolled physics jitter and clip when objects stack; missing audio and impact feedback turns merges into dry counter increments; and unoptimized Canvas calls that run fine on a laptop collapse to 15fps inside mobile WebViews.</p>
+  <p>After iterating through 2D merge physics, one-thumb survivor action, and 3D WebGL driving games, we split game creation into its own skill with four strict rules:</p>
+
+  <div class="ex">
+    <p class="no">Hand-rolling rigid-body collisions; splitting code across chained external scripts; opening with a wall of instructions; calling <code>ctx.shadowBlur</code> or <code>ctx.clip(new Path2D(...))</code> per entity inside <code>requestAnimationFrame</code>.</p>
+    <p class="ok">Use Matter.js for 2D rigid bodies, Three.js for 3D WebGL, and Canvas 2D with pre-allocated object pools for high-frequency action; inline game code into a single file; teach controls visually in 3 seconds on frame 1; pre-render complex sprites, glows, and clipped shapes to offscreen canvases once at startup and blit via <code>drawImage</code> for locked 60fps in iOS WebViews.</p>
+  </div>
+
+  <p>What makes a tiny browser game actually sticky is <b>juice</b>: 3–5 frames of hitstop on big impacts, quadratic <code>trauma²</code> screen shake, squash-and-stretch springs decoupled from physics bodies, pooled particles and floating text, and a Web Audio synth climbing a pentatonic scale with combos. For mobile portrait play, lock <code>touch-action: none</code> and <code>overscroll-behavior: none</code>, and offset thumb controls so the player's finger never covers the hero.</p>
+  <p>For art direction, we leave two explicit routes to the model: layered procedural Canvas art (blinking, startled collisions, smiling merges, tiny bundle) when crisp silhouettes and lively expressions win, or a single 2K transparent 3×3 sprite sheet sliced by alpha bounding boxes into WebP sprites when cel-shaded, pixel, felt, or illustrated aesthetics fit better.</p>
+
+  <h2 id="en-s5">5. Close the loop: visual self-inspection and real-case iteration</h2>
+  <p>Even with solid references, a model judging its own HTML from source code will never notice a broken image, awkward mobile line wrapping, a blank WebGL canvas missing <code>preserveDrawingBuffer</code>, or a HUD overlapping the playfield.</p>
+  <p>We made <b>visual self-inspection</b> a hard gate before delivery: extract and syntax-check inline JS with <code>node --check</code>, render segmented screenshots in a headless browser at both mobile (~390px) and desktop (~1100px) widths, and pass those images back to the model to inspect and fix before shipping. That single loop catches more real defects than a thousand extra words of prompt instructions.</p>
+  <p>Just as important: none of these rules were written upfront in a vacuum. We built a batch of real everyday cases—pages across a dozen domains plus multiple game genres—critiqued every output by hand, distilled recurring failure modes into principles, visual contrasts, and domain components, and folded them into our artifact evals to verify that changes actually generalize to unseen prompts.</p>
+
+  <h2 id="en-s6">6. Open-source skill pack</h2>
+  <p>We stripped out every piece tied to our own backend and packaged the portable principles and references into a zero-dependency, zero-build repository—<b>miu-artifacts</b>. It ships two standalone Agent Skills (<code>artifact-page</code> and <code>artifact-game</code>) alongside 14 HTML reference files you can open directly in any browser (rendered anti-AI-slop contrasts, 5 physical-medium palettes, dual-track maps, TCO calculators, SVG data visualizations, calendar/vCard exports, and Matter.js / Three.js / Web Audio game-feel kernels). It works out of the box with Claude Code, Codex, Antigravity, Cursor, OpenClaw, and any agent supporting <code>SKILL.md</code>.</p>
+
+  <div class="repo">
+    <div class="repo-head">
+      <b>miulab-ai/miu-artifacts</b>
+      <a href="https://github.com/miulab-ai/miu-artifacts">github.com/miulab-ai/miu-artifacts ↗</a>
+    </div>
+<pre><code># Install via skills CLI
+npx skills add miulab-ai/miu-artifacts
+
+# Or copy manually into your agent's global skills folder
+git clone https://github.com/miulab-ai/miu-artifacts.git
+cp -R miu-artifacts/skills/artifact-page ~/.agents/skills/
+cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
+    <div class="repo-links">
+      <a href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-page/SKILL.md">artifact-page/SKILL.md</a>
+      <a href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-page/references/anti-ai-slop.html">anti-ai-slop.html</a>
+      <a href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-game/SKILL.md">artifact-game/SKILL.md</a>
+      <a href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-game/references/game-juice.html">game-juice.html</a>
+    </div>
+  </div>
+</article>
+
+  <footer><a href="/">Miu Lab</a> &nbsp; <a href="/principles/">Principles</a> &nbsp; <a href="/lifebench/">MiuLifeBench</a> &nbsp; <a href="https://github.com/miulab-ai/miu-artifacts">GitHub</a></footer>
+</main>
+<script>
+(function () {
+  var d = document.documentElement;
+  var langBtn = document.getElementById('lang-switch');
+  var themeBtn = document.getElementById('theme-switch');
+  function theme() {
+    return d.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function label() {
+    var zh = d.getAttribute('data-ui') === 'zh';
+    var dark = theme() === 'dark';
+    d.lang = zh ? 'zh' : 'en';
+    d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
+    var l = zh ? 'Switch to English' : '切换到中文';
+    var t = dark ? (zh ? '切换到浅色' : 'Switch to light') : (zh ? '切换到深色' : 'Switch to dark');
+    langBtn.title = l; langBtn.setAttribute('aria-label', l);
+    themeBtn.title = t; themeBtn.setAttribute('aria-label', t);
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  langBtn.onclick = function () {
+    var next = d.getAttribute('data-ui') === 'zh' ? 'en' : 'zh';
+    d.setAttribute('data-ui', next); save('ui-lang', next); label();
+  };
+  themeBtn.onclick = function () {
+    var next = theme() === 'dark' ? 'light' : 'dark';
+    d.setAttribute('data-theme', next); save('theme', next); label();
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  label();
+  document.querySelector('.switches').hidden = false;
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "52cb231a49d24c8d863ae24b9ebfa398"}'></script>
+</body>
+</html>
