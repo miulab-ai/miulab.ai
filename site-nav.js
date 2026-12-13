@@ -3,26 +3,26 @@
   window.__miuNavMounted = true;
 
   var css = [
-    'header.miu-site-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 44px;padding:0;min-height:44px;font-family:"Outfit","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}',
+    'header.miu-site-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 44px;padding:0;min-height:44px;font-family:"Outfit","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}',
     'header.miu-site-nav.miu-top{margin:0;padding:calc(18px + env(safe-area-inset-top,0px)) 0 22px;}',
     '@media (min-width:720px){header.miu-site-nav.miu-top{padding:36px 0 30px;}}',
-    'header.miu-site-nav a{text-decoration:none;border:0;}',
-    'header.miu-site-nav .miu-brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink,#142247);min-height:44px;white-space:nowrap;}',
+    'header.miu-site-nav a{text-decoration:none;border:0 !important;}',
+    'header.miu-site-nav .miu-brand{display:inline-flex;align-items:center;gap:8px;color:var(--ink,#142247);min-height:44px;white-space:nowrap;}',
     'header.miu-site-nav svg.miu-wm{height:17px;width:auto;display:block;fill:currentColor;stroke:none;}',
     'header.miu-site-nav .miu-lab{font-size:15px;font-weight:500;color:var(--mute,#55607D);}',
     'header.miu-site-nav .miu-tag{display:none;font-size:13.5px;color:var(--faint,var(--mute,#7E879E));padding-left:12px;border-left:1px solid var(--line,rgba(20,34,71,.12));}',
-    '@media (min-width:600px){header.miu-site-nav .miu-tag{display:inline;}}',
+    '@media (min-width:640px){header.miu-site-nav .miu-tag{display:inline;}}',
     'header.miu-site-nav .miu-right{display:flex;align-items:center;gap:2px;margin-left:auto;}',
-    'header.miu-site-nav .miu-link{color:var(--mute,#55607D);font-size:14px;font-weight:500;line-height:1;min-height:44px;padding:0 8px;display:inline-flex;align-items:center;white-space:nowrap;transition:color .14s ease;}',
+    'header.miu-site-nav .miu-link{color:var(--mute,#55607D);font-size:14px;font-weight:500;line-height:1;min-height:44px;padding:0 7px;display:inline-flex;align-items:center;white-space:nowrap;transition:color .14s ease;}',
     'header.miu-site-nav .miu-link:hover,header.miu-site-nav .miu-link.is-active{color:var(--ink,#142247);}',
     'header.miu-site-nav .miu-link.miu-desktop{display:none;}',
     '@media (min-width:600px){header.miu-site-nav .miu-link.miu-desktop{display:inline-flex;}}',
-    'header.miu-site-nav .miu-cta{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 11px;margin:0 2px 0 4px;border-radius:6px;background:#EAFE67;color:#142247;border:0;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;transition:filter .14s ease,transform .14s ease;}',
-    'header.miu-site-nav .miu-cta:hover{filter:brightness(.95);transform:translateY(-1px);}',
     'header.miu-site-nav .switches{display:inline-flex;align-items:center;white-space:nowrap;}',
-    'header.miu-site-nav button{color:var(--ink,#142247);background:none;border:0;min-width:34px;min-height:44px;padding:0 5px;margin:0;cursor:pointer;opacity:.72;display:inline-flex;align-items:center;justify-content:center;line-height:0;}',
+    'header.miu-site-nav button{color:var(--ink,#142247);background:none;border:0 !important;min-width:32px;min-height:44px;padding:0 5px;margin:0;cursor:pointer;opacity:.72;display:inline-flex;align-items:center;justify-content:center;line-height:0;}',
     'header.miu-site-nav button:hover{opacity:1;}',
     'header.miu-site-nav svg.miu-ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}',
+    'header.miu-site-nav .miu-cta{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;margin-left:6px;border-radius:7px;background:#EAFE67;color:#142247;border:0 !important;box-shadow:none !important;outline:none;font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;transition:filter .14s ease,transform .14s ease;}',
+    'header.miu-site-nav .miu-cta:hover{filter:brightness(.95);transform:translateY(-1px);}',
     'header.miu-site-nav .sun,:root[data-shown-theme="dark"] header.miu-site-nav .moon{display:none;}',
     ':root[data-shown-theme="dark"] header.miu-site-nav .sun{display:inline;}',
     'header.miu-site-nav [data-nav-l="zh"],:root[data-ui="zh"] header.miu-site-nav [data-nav-l="en"]{display:none;}',
@@ -36,9 +36,8 @@
 
   var p = (location.pathname || '/').replace(/\/+$/, '') || '/';
   var isHome = p === '/';
-  var isBench = p.indexOf('/lifebench') === 0;
+  var isProjects = p.indexOf('/projects') === 0 || p.indexOf('/lifebench') === 0;
   var isBlog = p.indexOf('/blog') === 0 || p.indexOf('/artifacts') === 0 || p.indexOf('/principles') === 0;
-  var isInstall = p.indexOf('/install') === 0;
 
   var html =
     '<a href="/" class="miu-brand" aria-label="Miu Lab">' +
@@ -51,14 +50,13 @@
       (isHome ? '<span class="miu-tag">A one-cat neolab.</span>' : '') +
     '</a>' +
     '<div class="miu-right">' +
-      '<a href="/lifebench/" class="miu-link miu-desktop' + (isBench ? ' is-active' : '') + '">LifeBench</a>' +
+      '<a href="/projects/" class="miu-link' + (isProjects ? ' is-active' : '') + '"><span data-nav-l="en">Projects</span><span data-nav-l="zh" lang="zh">开源</span></a>' +
       '<a href="/blog/" class="miu-link' + (isBlog ? ' is-active' : '') + '">Blog</a>' +
-      '<a href="/install/" class="miu-link miu-desktop' + (isInstall ? ' is-active' : '') + '"><span data-nav-l="en">Install</span><span data-nav-l="zh" lang="zh">安装</span></a>' +
-      '<a href="/waitlist/" class="miu-cta"><span data-nav-l="en">Join Waitlist</span><span data-nav-l="zh" lang="zh">申请内测</span></a>' +
       '<span class="switches">' +
         '<button type="button" id="lang-switch" aria-label="Switch language"><svg class="miu-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></button>' +
         '<button type="button" id="theme-switch" aria-label="Switch theme"><svg class="miu-ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="miu-ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>' +
       '</span>' +
+      '<a href="/waitlist/" class="miu-cta"><span data-nav-l="en">Join Waitlist</span><span data-nav-l="zh" lang="zh">申请内测</span></a>' +
     '</div>';
 
   function mount() {
@@ -74,14 +72,12 @@
     }
   }
 
-  // Mount synchronously if header already parsed (script placed after header or at end of head/body)
   if (document.querySelector('main > header') || document.querySelector('header')) {
     mount();
   } else {
     document.addEventListener('DOMContentLoaded', mount);
   }
 
-  // Fallback wiring for pages that do not bind #lang-switch / #theme-switch themselves
   document.addEventListener('DOMContentLoaded', function () {
     var d = document.documentElement;
     var langBtn = document.getElementById('lang-switch');

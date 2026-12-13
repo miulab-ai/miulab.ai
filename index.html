@@ -29,13 +29,10 @@ html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 
   --miu-glint: #FFFFFF;
 
   --bg: #FAF8F4;
-  --card: #FFFFFF;
-  --hover: #F3EDE2;
   --ink: #142247;
   --mute: #55607D;
   --faint: #7E879E;
   --line: rgba(20, 34, 71, 0.11);
-  --line-strong: rgba(20, 34, 71, 0.28);
   color-scheme: light;
   --font: "Outfit", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -43,25 +40,19 @@ html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0E1833;
-    --card: #142247;
-    --hover: #182750;
     --ink: #FFFFFF;
     --mute: #A7B2CC;
     --faint: #7683A3;
     --line: rgba(232, 220, 200, 0.14);
-    --line-strong: rgba(232, 220, 200, 0.30);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0E1833;
-  --card: #142247;
-  --hover: #182750;
   --ink: #FFFFFF;
   --mute: #A7B2CC;
   --faint: #7683A3;
   --line: rgba(232, 220, 200, 0.14);
-  --line-strong: rgba(232, 220, 200, 0.30);
   color-scheme: dark;
 }
 
@@ -69,91 +60,43 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: 400 16px/1.68 var(--font);
-  padding: 0 max(20px, env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
-}
-main { max-width: 820px; margin: 0 auto; }
-
-/* Header */
-header {
+  min-height: 100svh;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) 0 18px;
+  flex-direction: column;
+  padding: 0 max(20px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
 }
-@media (min-width: 720px) { header { padding: 36px 0 28px; } }
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: inherit;
-  text-decoration: none;
-  border: 0;
-  min-height: 44px;
+main {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
-.brand-wordmark { height: 17px; width: auto; display: block; }
-.brand-lab { font-size: 15px; font-weight: 500; color: var(--mute); }
-.brand-tag {
-  display: none;
-  font-size: 13.5px;
-  color: var(--faint);
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-}
-@media (min-width: 600px) { .brand-tag { display: inline; } }
-
-.hdr-right { display: flex; align-items: center; gap: 2px; }
-.hdr-link {
-  color: var(--mute);
-  text-decoration: none;
-  border: 0;
-  font: 500 14px/1 var(--font);
-  min-height: 44px;
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-.hdr-link:hover { color: var(--ink); }
-.hdr-link.desktop-only { display: none; }
-@media (min-width: 520px) { .hdr-link.desktop-only { display: inline-flex; } }
-.switches { display: inline-flex; align-items: center; white-space: nowrap; }
-.switches[hidden] { display: none; }
-header button {
-  color: inherit;
-  background: none;
-  border: 0;
-  min-width: 38px;
-  min-height: 44px;
-  padding: 0 6px;
-  cursor: pointer;
-  opacity: .72;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
-}
-header button:hover { opacity: 1; }
-header svg.ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.sun, :root[data-shown-theme="dark"] .moon { display: none; }
-:root[data-shown-theme="dark"] .sun { display: inline; }
 
 .mobile-tag { margin: -8px 0 18px; font-size: 13.5px; color: var(--faint); }
-@media (min-width: 600px) { .mobile-tag { display: none; } }
+@media (min-width: 640px) { .mobile-tag { display: none; } }
 
-/* Flagship Hero: Full-Bleed Midnight Miu Canvas with Borderless Buttons Inside */
+/* Pure Full-Bleed Midnight Miu Hero */
+.hero-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 0 20px;
+}
 .miu-hero {
   position: relative;
   overflow: hidden;
   background: var(--miu-midnight);
   color: #FFFFFF;
-  border-radius: 14px;
-  padding: 28px 24px 245px;
+  border-radius: 16px;
+  padding: 32px 24px 255px;
 }
 @media (min-width: 720px) {
   .miu-hero {
-    min-height: 420px;
-    padding: 48px 44px;
+    min-height: 480px;
+    padding: 56px 52px;
     display: flex;
     align-items: center;
   }
@@ -161,14 +104,14 @@ header svg.ico { width: 18px; height: 18px; fill: none; stroke: currentColor; st
 .hero-content {
   position: relative;
   z-index: 2;
-  max-width: 400px;
+  max-width: 420px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 18px;
 }
-.hero-bubble { height: 48px; width: auto; display: block; }
-@media (min-width: 720px) { .hero-bubble { height: 60px; margin-bottom: 4px; } }
+.hero-bubble { height: 50px; width: auto; display: block; }
+@media (min-width: 720px) { .hero-bubble { height: 64px; margin-bottom: 6px; } }
 h1 {
   margin: 0;
   font-size: 28px;
@@ -177,99 +120,51 @@ h1 {
   letter-spacing: -0.025em;
   color: #FFFFFF;
 }
-@media (min-width: 720px) { h1 { font-size: 38px; line-height: 1.14; letter-spacing: -0.03em; } }
-.hero-sub { margin: -8px 0 0; font-size: 15px; color: rgba(232, 220, 200, 0.85); }
+@media (min-width: 720px) { h1 { font-size: 42px; line-height: 1.14; letter-spacing: -0.03em; } }
+.hero-sub { margin: -8px 0 0; font-size: 15.5px; color: rgba(232, 220, 200, 0.85); }
 
-.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 10px; }
 .btn-spark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 22px;
+  min-height: 46px;
+  padding: 0 24px;
   border-radius: 8px;
   background: var(--miu-signal);
   color: var(--miu-midnight);
   border: 0;
+  box-shadow: none;
   font: 600 15px/1 var(--font);
   text-decoration: none;
   transition: filter 140ms ease, transform 140ms ease;
 }
 .btn-spark:hover { filter: brightness(0.95); transform: translateY(-1px); }
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 8px;
-  background: rgba(232, 220, 200, 0.14);
-  color: var(--miu-oat);
-  border: 0;
-  font: 500 15px/1 var(--font);
+.install-link {
+  color: rgba(232, 220, 200, 0.78);
+  font-size: 14px;
   text-decoration: none;
-  transition: background-color 140ms ease, color 140ms ease;
+  border-bottom: 1px solid rgba(232, 220, 200, 0.35);
+  padding-bottom: 1px;
+  transition: color 140ms ease, border-color 140ms ease;
 }
-.btn-ghost:hover { background: rgba(232, 220, 200, 0.22); color: #FFFFFF; }
+.install-link:hover { color: #FFFFFF; border-color: #FFFFFF; }
 
 .hero-cat {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 240px;
+  width: 245px;
   height: auto;
   pointer-events: none;
   user-select: none;
 }
-@media (min-width: 720px) { .hero-cat { width: 345px; } }
+@media (min-width: 720px) { .hero-cat { width: 390px; } }
 .miu-pupils { transition: transform 130ms ease-out; }
 
-/* Infinitely Extensible Index Lists */
-.list-section { margin-top: 44px; }
-.sec-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
-}
-.sec-title { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--faint); }
-.item-list { list-style: none; margin: 0; padding: 0; }
-.item-row {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.item-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-}
-.item-name { font-size: 16px; font-weight: 600; color: var(--ink); text-decoration: none; border: 0; }
-a.item-name:hover { text-decoration: underline; text-underline-offset: 3px; }
-.item-desc { margin: 0; font-size: 14.5px; line-height: 1.62; color: var(--mute); }
-.item-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; }
-.item-date { font: 400 13px/1 var(--mono); color: var(--faint); white-space: nowrap; }
-
-.txt-link {
-  color: var(--mute);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 1px;
-  font-size: 14px;
-  transition: color 140ms ease, border-color 140ms ease;
-}
-.txt-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
-:root[data-shown-theme="dark"] .txt-link:hover { color: var(--miu-signal); border-bottom-color: var(--miu-signal); }
-
 footer {
-  margin-top: 52px;
+  margin-top: auto;
   padding-top: 20px;
-  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -288,179 +183,59 @@ footer {
 </head>
 <body>
 <main>
-  <header data-nav-top>
-    <a href="/" class="brand" aria-label="Miu Lab">
-      <svg class="brand-wordmark" viewBox="158 123 312 125" aria-hidden="true">
-        <path fill="currentColor" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
-        <path fill="currentColor" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
-        <path fill="currentColor" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/>
-      </svg>
-      <span class="brand-lab">Lab</span>
-      <span class="brand-tag">A one-cat neolab.</span>
-    </a>
-
-    <div class="hdr-right">
-      <a href="/lifebench/" class="hdr-link">LifeBench</a>
-      <a href="/blog/" class="hdr-link">Blog</a>
-      <a href="/install/" class="hdr-link desktop-only"><span data-l="en">Install</span><span data-l="zh" lang="zh">安装</span></a>
-      <span class="switches" hidden>
-        <button type="button" id="lang-switch"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></button>
-        <button type="button" id="theme-switch"><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
-      </span>
-    </div>
-  </header>
+  <header data-nav-top></header>
   <script src="/site-nav.js"></script>
 
   <p class="mobile-tag">A one-cat neolab.</p>
 
-  <!-- Main Focus: Full-Bleed Midnight Miu Hero -->
-  <section class="miu-hero" id="hero-art">
-    <div class="hero-content">
-      <svg class="hero-bubble" viewBox="101 81 425 243" aria-label="MIU">
-        <path fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
-        <path fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
-        <path fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
-        <path fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
-        <path fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/>
-      </svg>
+  <div class="hero-wrap">
+    <section class="miu-hero" id="hero-art">
+      <div class="hero-content">
+        <svg class="hero-bubble" viewBox="101 81 425 243" aria-label="MIU">
+          <path fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
+          <path fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
+          <path fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
+          <path fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
+          <path fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/>
+        </svg>
 
-      <h1><span data-l="en">Your personal AI agent.</span><span data-l="zh" lang="zh">你的个人 AI Agent</span></h1>
-      <p class="hero-sub">
-        <span data-l="en">Currently in closed beta.</span>
-        <span data-l="zh" lang="zh">目前邀请制内测中。</span>
-      </p>
+        <h1><span data-l="en">Your personal AI agent.</span><span data-l="zh" lang="zh">你的个人 AI Agent</span></h1>
+        <p class="hero-sub">
+          <span data-l="en">Currently in closed beta.</span>
+          <span data-l="zh" lang="zh">目前邀请制内测中。</span>
+        </p>
 
-      <div class="btn-row">
-        <a href="/waitlist/" class="btn-spark">
-          <span data-l="en">Join Waitlist</span><span data-l="zh" lang="zh">申请内测</span>
-        </a>
-        <a href="/install/" class="btn-ghost">
-          <span data-l="en">Install</span><span data-l="zh" lang="zh">安装指南</span>
-        </a>
+        <div class="btn-row">
+          <a href="/waitlist/" class="btn-spark">
+            <span data-l="en">Join Waitlist</span><span data-l="zh" lang="zh">申请内测</span>
+          </a>
+          <a href="/install/" class="install-link">
+            <span data-l="en">Have an invite? Install</span><span data-l="zh" lang="zh">已有邀请码 · 安装</span>
+          </a>
+        </div>
       </div>
-    </div>
 
-    <svg class="hero-cat" viewBox="198 108 826 916" aria-hidden="true">
-      <path fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
-      <path fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
-      <path fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
-      <g id="miu-pupils" class="miu-pupils">
-        <path fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
-        <path fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
-        <path fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
-        <path fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
-        <path fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
-        <path fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
-      </g>
-      <path fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
-      <path fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
-    </svg>
-  </section>
-
-  <!-- Extensible List: Open Source & Benchmarks -->
-  <section class="list-section">
-    <div class="sec-head">
-      <h2 class="sec-title"><span data-l="en">Open Source &amp; Benchmarks</span><span data-l="zh" lang="zh">开源与评测</span></h2>
-    </div>
-    <ul class="item-list">
-      <li class="item-row">
-        <div class="item-top">
-          <a class="item-name" href="/lifebench/">MiuLifeBench</a>
-          <div class="item-links">
-            <a class="txt-link" href="/lifebench/"><span data-l="en">Article</span><span data-l="zh" lang="zh">文章</span></a>
-            <a class="txt-link" href="/lifebench/leaderboard/"><span data-l="en">Leaderboard</span><span data-l="zh" lang="zh">排行榜</span></a>
-            <a class="txt-link" href="https://github.com/miulab-ai/miu-life-bench-lite">GitHub</a>
-          </div>
-        </div>
-        <p class="item-desc">
-          <span data-l="en">A personal agent benchmark for everyday life in China.</span>
-          <span data-l="zh" lang="zh">首个针对中国场景的 Personal Agent Benchmark。</span>
-        </p>
-      </li>
-
-      <li class="item-row">
-        <div class="item-top">
-          <a class="item-name" href="https://github.com/miulab-ai/miu-bridge">Miu Bridge</a>
-          <div class="item-links">
-            <a class="txt-link" href="https://github.com/miulab-ai/miu-bridge">GitHub</a>
-            <a class="txt-link" href="https://github.com/miulab-ai/miu-bridge/releases/latest"><span data-l="en">Download</span><span data-l="zh" lang="zh">下载</span></a>
-          </div>
-        </div>
-        <p class="item-desc">
-          <span data-l="en">Let any AI agent use the apps on your Android phone.</span>
-          <span data-l="zh" lang="zh">让任何 AI agent 操作你安卓手机上的应用。</span>
-        </p>
-      </li>
-
-      <li class="item-row">
-        <div class="item-top">
-          <a class="item-name" href="https://github.com/miulab-ai/miu-desk">Miu Desk</a>
-          <div class="item-links">
-            <a class="txt-link" href="https://github.com/miulab-ai/miu-desk">GitHub</a>
-          </div>
-        </div>
-        <p class="item-desc">
-          <span data-l="en">Let any AI agent operate Mac apps with short scripts, record the screen, and hand control to you via a link.</span>
-          <span data-l="zh" lang="zh">让任何 AI agent 用短脚本操作 Mac 应用、录屏，并通过链接把控制权交给你。</span>
-        </p>
-      </li>
-    </ul>
-  </section>
-
-  <!-- Extensible List: Blog -->
-  <section class="list-section">
-    <div class="sec-head">
-      <h2 class="sec-title">Blog</h2>
-      <a href="/blog/" class="txt-link" style="font-size:13px"><span data-l="en">All</span><span data-l="zh" lang="zh">全部</span> →</a>
-    </div>
-    <ul class="item-list">
-      <li class="item-row">
-        <div class="item-top">
-          <a class="item-name" href="/artifacts/">
-            <span data-l="en">Miu Artifacts</span>
-            <span data-l="zh" lang="zh">如何让 AI 做出好的 Artifact</span>
-          </a>
-          <div class="item-links">
-            <a class="txt-link" href="/artifacts/"><span data-l="en">Article</span><span data-l="zh" lang="zh">文章</span></a>
-            <a class="txt-link" href="https://github.com/miulab-ai/miu-artifacts">GitHub</a>
-          </div>
-        </div>
-        <p class="item-desc">
-          <span data-l="en">How to get AI agents to build real webpages, data briefs, and 60fps mini-games—plus an open-source skill pack with 14 zero-build references.</span>
-          <span data-l="zh" lang="zh">反 AI 味视觉对照、场景原子组件、60fps 小游戏手感与渲染目检闭环，附零依赖开源 Skill 库。</span>
-        </p>
-      </li>
-
-      <li class="item-row">
-        <div class="item-top">
-          <a class="item-name" href="/blog/principles/">
-            <span data-l="en">Design Principles for Agents</span>
-            <span data-l="zh" lang="zh">做 Agent 的工程与设计原则</span>
-          </a>
-          <span class="item-date">2026-12-13</span>
-        </div>
-        <p class="item-desc">
-          <span data-l="en">Principles for the harness, context, tools, tests, and evals, distilled from running agents in production.</span>
-          <span data-l="zh" lang="zh">在真实运行中沉淀出的 harness、上下文、工具、测试与评测原则。</span>
-        </p>
-      </li>
-
-      <li class="item-row">
-        <div class="item-top">
-          <a class="item-name" href="/blog/how-to-build-personal-agent/">
-            <span data-l="en">A talk on how to build a personal agent</span>
-            <span data-l="zh" lang="zh">关于怎么做 Personal Agent 的分享</span>
-          </a>
-          <span class="item-date">2026-12-03</span>
-        </div>
-      </li>
-    </ul>
-  </section>
+      <svg class="hero-cat" viewBox="198 108 826 916" aria-hidden="true">
+        <path fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+        <path fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+        <path fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+        <g id="miu-pupils" class="miu-pupils">
+          <path fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+          <path fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+          <path fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+          <path fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+          <path fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+          <path fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+        </g>
+        <path fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+        <path fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
+      </svg>
+    </section>
+  </div>
 
   <footer>
     <div class="foot-links">
       <a href="https://jinshang.ai"><span data-l="en">Jin Shang</span><span data-l="zh" lang="zh">尚晋</span></a>
-      <a href="/blog/">Blog</a>
       <a href="/privacy/"><span data-l="en">Privacy</span><span data-l="zh" lang="zh">隐私</span></a>
       <a href="/terms/"><span data-l="en">Terms</span><span data-l="zh" lang="zh">条款</span></a>
     </div>
@@ -469,37 +244,6 @@ footer {
 </main>
 <script>
 (function () {
-  var d = document.documentElement;
-  var langBtn = document.getElementById('lang-switch');
-  var themeBtn = document.getElementById('theme-switch');
-  var metaTheme = document.getElementById('meta-theme');
-  function theme() {
-    return d.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  }
-  function label() {
-    var zh = d.getAttribute('data-ui') === 'zh';
-    var dark = theme() === 'dark';
-    d.lang = zh ? 'zh' : 'en';
-    d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
-    if (metaTheme) metaTheme.setAttribute('content', dark ? '#0E1833' : '#FAF8F4');
-    var l = zh ? 'Switch to English' : '切换到中文';
-    var t = dark ? (zh ? '切换到浅色' : 'Switch to light') : (zh ? '切换到深色' : 'Switch to dark');
-    langBtn.title = l; langBtn.setAttribute('aria-label', l);
-    themeBtn.title = t; themeBtn.setAttribute('aria-label', t);
-  }
-  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  langBtn.onclick = function () {
-    var next = d.getAttribute('data-ui') === 'zh' ? 'en' : 'zh';
-    d.setAttribute('data-ui', next); save('ui-lang', next); label();
-  };
-  themeBtn.onclick = function () {
-    var next = theme() === 'dark' ? 'light' : 'dark';
-    d.setAttribute('data-theme', next); save('theme', next); label();
-  };
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
-  label();
-  document.querySelector('.switches').hidden = false;
-
   var heroArt = document.getElementById('hero-art');
   var pupils = document.getElementById('miu-pupils');
   if (heroArt && pupils) {
