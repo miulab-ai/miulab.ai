@@ -1,6 +1,6 @@
 ---
 name: install-miu-beta
-description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigravity, Cursor) to install and configure Miu (小miu) on a Mac / Mac mini using Email 6-digit OTP login + 8-char beta invite code, ChatGPT/Codex subscription, WeChat (official ClawBot by default, or optional third-party wxbot), optional Android phone use (Miu Bridge), and multi-instance / custom install directory support.
+description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigravity, Cursor) to install and configure Miu (小miu) on a Mac / Mac mini with Email 6-digit OTP login + 8-char beta invite code, ChatGPT/Codex subscription, WeChat (official ClawBot by default, or optional third-party wxbot), Ego Lite browser, Miu Desk desktop & handoff, optional Android phone use (Miu Bridge), and multi-instance / custom install directory support.
 ---
 
 # Installing Miu on Mac (Beta Agent Guide)
@@ -18,7 +18,7 @@ Every command and API contract below is verified against MiuLab's live beta serv
    - **Cat name** (default `小miu`) and optional local photo/illustration file paths (they can also send photos in WeChat later).
    - Completing **ChatGPT/Codex browser login** when `$CLI_NAME login chatgpt` opens.
    - Choosing their **WeChat mode** (default official **ClawBot** for 1-on-1 private chat only, or optional third-party **wxbot** for full WeChat including group chats & Moments at their own risk) and scanning the login QR code.
-   - Whether they want to connect a spare Android phone for **phone app operation** (Step 8).
+   - Whether they want to connect a spare Android phone for **phone app operation** (Step 9).
 4. **Stop and diagnose clearly if any check fails.** Do not skip failed verifications.
 
 ---
@@ -492,20 +492,13 @@ launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$LAUNCHD_LABEL.pl
 
 ---
 
-## Step 8 (Optional — Agent Must Proactively Ask): Browser (Ego Lite), Mac Desktop (Miu Desk) & Phone Apps (Miu Bridge)
+## Step 8: Install Core Capabilities — Browser (Ego Lite) & Mac Desktop (Miu Desk)
 
-**Do NOT silently skip this step — new users won't know Miu can operate a browser, Mac desktop apps, or Android phone apps unless you tell them!**
-Proactively ask the user in plain language which of these 3 optional capabilities they want to set up right now (any can be skipped and added later):
-> 「基础聊天已经齐了！小 miu 还可以解锁 3 项进阶动手能力，你想现在顺手装哪几个？（暂时不装也没关系，以后随时补）
-> 1. **浏览器（Ego Lite）** — 让小 miu 帮你逛网页、填表、订票、登录网站，以及自动测试她做的网页和小游戏；
-> 2. **电脑桌面与远程接管（Miu Desk）** — 让小 miu 操作 Mac 上的桌面软件，遇到需要你亲自点登录/付款时发一条加密链接（`go.miulab.ai`）给你在手机上远程操作；
-> 3. **备用安卓手机（Miu Bridge）** — 用数据线插一台旧安卓机（放抽屉里就行），让小 miu 帮你直接操作手机里的 App（外卖、订单、小红书、即刻等）。」
-
-Run ONLY the subsections the user picks:
+Both **Ego Lite** (browser automation, form filling, web/game testing) and **Miu Desk** (Mac desktop control + `go.miulab.ai` remote handoff links when Miu needs you to sign in or pay) are **required core capabilities** on Mac. Install both directly — do not skip them.
 
 ### 8A. Browser — Install Ego Lite (`ego-browser`)
 
-1. Check if `ego-browser` is already installed (`command -v ego-browser`). If missing, ask the user for OK to download and install the official macOS DMG from https://lite.ego.app/:
+1. Check if `ego-browser` is already installed (`command -v ego-browser`). If missing, download and install the official macOS DMG from https://lite.ego.app/:
 
 ```bash
 ARCH="$(uname -m)"
@@ -533,6 +526,7 @@ open -a "ego lite"
 ### 8B. Mac Desktop & Handoff Links — Install Miu Desk
 
 Requires macOS + Xcode Command Line Tools (`swiftc`; if missing, have the user run `xcode-select --install`).
+*(Multi-instance note: macOS runs one `org.miu.desk` LaunchAgent bound to a single `MIU_DESK_HOME`. If `~/Library/LaunchAgents/org.miu.desk.plist` already exists for another Miu instance on this Mac, ask the user before repointing it.)*
 
 1. Download and unpack `miu-desk` alongside `miu-personal-agent` inside `~/.miu-engine/miu-desk` using the user's `sessionToken`:
 
@@ -575,7 +569,13 @@ launchctl kickstart -k "gui/$(id -u)/org.miu.desk"
 
 Expect both `accessibility granted` and `screen recording granted`.
 
-### 8C. Spare Android Phone — Phone Use (Miu Bridge)
+---
+
+## Step 9 (Optional — Proactively Ask): Spare Android Phone (Miu Bridge)
+
+**Do NOT silently skip this step** — ask the user in plain language whether they have a spare Android phone they want to plug in via USB so Miu can directly operate mobile apps (food delivery, orders, Xiaohongshu, Jike, etc.), or if they want to skip it for now and add it later.
+
+If the user wants to set it up now:
 
 1. Install `adb` on the Mac:
    ```bash
@@ -601,7 +601,7 @@ Expect both `accessibility granted` and `screen recording granted`.
 
 ---
 
-## Step 9: Final Verification
+## Step 10: Final Verification
 
 Run these checks and show the owner the clean summary (zero secrets):
 
