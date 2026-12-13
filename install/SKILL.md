@@ -291,11 +291,14 @@ console.log("config.json ready:", Object.keys(cfg));
 
 ### Option A: Official ClawBot (Default — 1-on-1 Private Chat Only)
 
-1. Run interactive QR login (have the user scan the QR code in the terminal with WeChat; whoever scans it automatically becomes the owner):
+1. **Important pitfall**: `clawbot login` requires a live long-polling terminal session (and may prompt interactively for a verification code shown on the phone). **Do NOT run it inside a short-timeout non-interactive tool shell** — if the process exits or stalls, WeChat on the phone will spin endlessly and show "网络错误".
+   Instead, give the user this single command to run in their own **macOS Terminal** (and remind them to turn off phone VPN/proxy if WeChat loads slowly when scanning):
 
 ```bash
 "$CLI_NAME" clawbot login
 ```
+
+   Whoever scans the QR code with WeChat automatically becomes the owner. Wait for the user to confirm it succeeded, then verify from your shell:
 
 2. Verify connection:
 
