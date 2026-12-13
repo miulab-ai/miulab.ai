@@ -360,9 +360,10 @@ fetch(wx.cdn.url.replace(/\/$/, "") + "/v1/cdn/ping", {
 
 Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
-3. **Save wxbot credentials and resolve `deviceId`**:
+3. **Save wxbot credentials in one paste (no splitting fields!) and resolve `deviceId`**:
    - Read the default `base` URL from `$MIU_HOME/plugins/wxbot/default.json`.
-   - Have the user paste the credentials they received from the wxbot vendor (`App Key`, `App Secret`, and optional `Webhook Secret`), then call `GET <base>/v1/devices` with headers `X-App-Key` and `X-App-Secret` to look up `deviceId`:
+   - The wxbot vendor console gives a one-click copyable 4-line block (`用户名: ...`, `App Key: ...`, `App Secret: ...`, `Webhook Secret: ...`). Accept that **entire raw text block in one shot** — either pasted directly by the user, or let the user copy it to their clipboard and tell you "复制好了" so you read it straight via `pbpaste` (never echo the secrets back!).
+   - Parse `App Key`, `App Secret`, and optional `Webhook Secret` via regex (`App\s*Key\s*[:：]\s*(\S+)`, `App\s*Secret\s*[:：]\s*(\S+)`, `Webhook\s*Secret\s*[:：]\s*(\S+)`), then call `GET <base>/v1/devices` with headers `X-App-Key` and `X-App-Secret` to look up `deviceId`:
      - 1 device → use its `device_id`.
      - Multiple devices → show `device_id`, `nickname`, and `online` status and let the user pick one (do not share an online `device_id` already running on another machine).
      - 0 devices → have the user log in their spare WeChat in the vendor console (`<base>`) first, then query `GET <base>/v1/devices` again.
@@ -439,14 +440,90 @@ launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$LAUNCHD_LABEL.pl
 
 ---
 
-## Step 8 (Optional — Agent Must Proactively Ask): Phone Use (Operate Android Apps via Miu Bridge)
+## Step 8 (Optional — Agent Must Proactively Ask): Browser (Ego Lite), Mac Desktop (Miu Desk) & Phone Apps (Miu Bridge)
 
-**Do NOT silently skip this step — new users won't know Miu can operate phone apps unless you tell them!**
-Proactively ask the user in plain language:
-> 「对了，小 miu 还支持接一台备用安卓手机（用数据线插在这台 Mac 上，平时放抽屉里就行），可以帮你直接操作手机里的各种 App（比如点外卖、查快递/订单、订票、看即刻/小红书等）。你手头有备用安卓机、现在想顺手接上吗？没有或暂时不用也没关系，以后随时都能接。」
+**Do NOT silently skip this step — new users won't know Miu can operate a browser, Mac desktop apps, or Android phone apps unless you tell them!**
+Proactively ask the user in plain language which of these 3 optional capabilities they want to set up right now (any can be skipped and added later):
+> 「基础聊天已经齐了！小 miu 还可以解锁 3 项进阶动手能力，你想现在顺手装哪几个？（暂时不装也没关系，以后随时补）
+> 1. **浏览器（Ego Lite）** — 让小 miu 帮你逛网页、填表、订票、登录网站，以及自动测试她做的网页和小游戏；
+> 2. **电脑桌面与远程接管（Miu Desk）** — 让小 miu 操作 Mac 上的桌面软件，遇到需要你亲自点登录/付款时发一条加密链接（`go.miulab.ai`）给你在手机上远程操作；
+> 3. **备用安卓手机（Miu Bridge）** — 用数据线插一台旧安卓机（放抽屉里就行），让小 miu 帮你直接操作手机里的 App（外卖、订单、小红书、即刻等）。」
 
-- If the user says **no / later**: skip straight to Step 9.
-- If the user says **yes**: walk through the steps below:
+Run ONLY the subsections the user picks:
+
+### 8A. Browser — Install Ego Lite (`ego-browser`)
+
+1. Check if `ego-browser` is already installed (`command -v ego-browser`). If missing, ask the user for OK to download and install the official macOS DMG from https://lite.ego.app/:
+
+```bash
+ARCH="$(uname -m)"
+if [ "$ARCH" = "arm64" ]; then
+  EGO_URL="https://cdn.ego.app/setup/macos/arm64/egolite-fHoqgZ74bOEM.dmg"
+else
+  EGO_URL="https://cdn.ego.app/setup/macos/x64/egolite-fHoqgZ74bOEM.dmg"
+fi
+curl -fsSL "$EGO_URL" -o /tmp/ego-lite.dmg
+MOUNT_DIR="$(hdiutil attach /tmp/ego-lite.dmg -nobrowse -readonly | awk '/\/Volumes\//{for(i=3;i<=NF;i++) printf "%s%s",$i,(i==NF?"":" "); print ""}' | tail -n 1)"
+cp -R "$MOUNT_DIR/ego lite.app" /Applications/
+hdiutil detach "$MOUNT_DIR" -quiet
+rm -f /tmp/ego-lite.dmg
+xattr -dr com.apple.quarantine "/Applications/ego lite.app" 2>/dev/null || true
+open -a "ego lite"
+```
+
+2. Have the user complete the 1-time GUI onboarding in `ego lite` (skip Chrome import / telemetry / set-as-default if desired). Onboarding automatically installs `~/.local/bin/ego-browser`.
+3. Verify:
+   ```bash
+   export PATH="$HOME/.local/bin:$PATH"
+   ego-browser skill | head -n 5
+   ```
+
+### 8B. Mac Desktop & Handoff Links — Install Miu Desk
+
+Requires macOS + Xcode Command Line Tools (`swiftc`; if missing, have the user run `xcode-select --install`).
+
+1. Download and unpack `miu-desk` alongside `miu-personal-agent` inside `~/.miu-engine/miu-desk` using the user's `sessionToken`:
+
+```bash
+MIU_HOME="$MIU_HOME" node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+(async () => {
+  const miu = process.env.MIU_HOME || path.join(os.homedir(), "miu");
+  const auth = JSON.parse(fs.readFileSync(path.join(miu, "secrets/auth.json"), "utf8"));
+  const res = await fetch("https://api.miulab.ai/auth/downloads/miu-desk.tar.gz", {
+    headers: { Authorization: "Bearer " + auth.sessionToken },
+  });
+  if (!res.ok) throw new Error("miu-desk download failed: HTTP " + res.status);
+  fs.writeFileSync("/tmp/miu-desk.tar.gz", Buffer.from(await res.arrayBuffer()));
+  console.log("miu-desk downloaded OK");
+})();
+'
+tar -xzf /tmp/miu-desk.tar.gz -C "$HOME/.miu-engine"
+rm -f /tmp/miu-desk.tar.gz
+```
+
+2. Build and install the local `MiuDesk.app` helper (`MIU_DESK_HOME` MUST match `$MIU_HOME`):
+
+```bash
+cd "$HOME/.miu-engine/miu-desk"
+MIU_DESK_HOME="$MIU_HOME" sh desk/install.sh
+launchctl kickstart -k "gui/$(id -u)/$LAUNCHD_LABEL"
+"$CLI_NAME" desk status
+```
+
+3. Have the user grant **Accessibility** and **Screen Recording** to `MiuDesk` in macOS System Settings (you can open both panes for them), then restart the helper and verify:
+
+```bash
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+# After the user toggles MiuDesk ON in both panes:
+launchctl kickstart -k "gui/$(id -u)/org.miu.desk"
+"$CLI_NAME" desk status
+```
+
+Expect both `accessibility granted` and `screen recording granted`.
+
+### 8C. Spare Android Phone — Phone Use (Miu Bridge)
 
 1. Install `adb` on the Mac:
    ```bash
