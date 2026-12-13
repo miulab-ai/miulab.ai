@@ -197,7 +197,7 @@ Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` if not already present.
 
 Ask the user ONLY:
 1. **What should their AI cat be called?** (default `小miu`)
-2. **Optional**: local paths to any photos / illustrations of their cat or character.
+2. **Optional**: do they have any local photos or character illustrations they want to put in its album right now? **Explicitly tell them this is optional and they can also send photos directly to Miu in WeChat anytime later** (no need to hunt for files during setup).
 
 Initialize and seed:
 
@@ -400,9 +400,14 @@ launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/ai.miulab.miu.pli
 
 ---
 
-## Step 8 (Optional): Phone Use (Connect a Spare Android Phone via Miu Bridge)
+## Step 8 (Optional — Agent Must Proactively Ask): Phone Use (Operate Android Apps via Miu Bridge)
 
-Only run this step if the user wants Miu to operate apps on a spare Android phone plugged into the Mac via USB.
+**Do NOT silently skip this step — new users won't know Miu can operate phone apps unless you tell them!**
+Proactively ask the user in plain language:
+> 「对了，小 miu 还支持接一台备用安卓手机（用数据线插在这台 Mac 上，平时放抽屉里就行），可以帮你直接操作手机里的各种 App（比如点外卖、查快递/订单、订票、看即刻/小红书等）。你手头有备用安卓机、现在想顺手接上吗？没有或暂时不用也没关系，以后随时都能接。」
+
+- If the user says **no / later**: skip straight to Step 9.
+- If the user says **yes**: walk through the steps below:
 
 1. Install `adb` on the Mac:
    ```bash
