@@ -224,6 +224,8 @@ Initialize and seed:
 ```bash
 miu init
 mkdir -p "$HOME/miu/media/photos"
+[ ! -f "$HOME/miu/vault/me.md" ] && [ -f "$HOME/.miu-engine/miu-personal-agent/seed/vault/me.md" ] && \
+  cp "$HOME/.miu-engine/miu-personal-agent/seed/vault/me.md" "$HOME/miu/vault/me.md"
 [ -f "$HOME/.miu-engine/Assets/stickers-starter.json" ] && \
   cp -n "$HOME/.miu-engine/Assets/stickers-starter.json" "$HOME/miu/media/stickers.json"
 ```
@@ -293,16 +295,19 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
 1. Ask the user to paste the wxbot credentials provided by the wxbot vendor (`base`, `appKey`, `appSecret`, `deviceId`).
 2. **Merge** those fields into `~/miu/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
-3. Ask the user to scan the login QR code with their **spare WeChat account (微信小号, NOT their main WeChat)**:
+3. Have the user log in their **spare WeChat account (微信小号, NOT their main WeChat)** by scanning the iPad login QR code in the **wxbot vendor's web console** (provided by the vendor).
+4. Verify the spare WeChat device is online:
 
 ```bash
-miu wxbot login
+miu wxbot status
 ```
 
-4. Make sure the user's main WeChat and spare WeChat have added each other as friends, list contacts, and bind the user's main `wxid_...` as `owner` in `~/miu/people.json`:
+5. Make sure the user's **main WeChat** and **spare WeChat** have added each other as friends, list friends to find the user's main `wxid_...`, and bind them as `owner` using `miu people link`:
 
 ```bash
-miu wxbot contacts | head -n 30
+miu wxbot friends
+# After the user confirms their main WeChat wxid_... and display name:
+miu people link owner wxbot <wxid_...> --name "<owner-name>" --trust owner
 ```
 
 ---
