@@ -360,8 +360,14 @@ fetch(wx.cdn.url.replace(/\/$/, "") + "/v1/cdn/ping", {
 
 Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
-3. **Collect wxbot credentials cleanly (NO `osascript` popups!)**: Do NOT spawn surprise macOS `osascript` dialog popups one field at a time. First tell the user clearly in chat what they need from the wxbot vendor (`base` API URL, `appKey`, `appSecret`, `deviceId`), and give them one simple Terminal script (using `stty -echo` or pasting a JSON block) that merges those fields into `$MIU_HOME/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
-4. Have the user log in their **spare WeChat account (微信小号, NOT their main WeChat)** by scanning the iPad login QR code in the **wxbot vendor's web console**.
+3. **Collect wxbot credentials effortlessly (user only pastes the 4-line vendor message — NEVER ask the user for `base` or `deviceId`!)**:
+   - The default vendor `base` URL is already bundled inside `$MIU_HOME/plugins/wxbot/default.json` (`base` field) — read it automatically; do **NOT** ask the user to type `base`!
+   - Ask the user to paste the text block the wxbot vendor sent them (typically containing `App Key`, `App Secret`, and optional `Webhook Secret`). Parse those values directly (never echo the secrets back in chat!), then call `GET <base>/v1/devices` with headers `X-App-Key` and `X-App-Secret` to **auto-discover `deviceId`**:
+     - If **1 device** is returned → auto-select its `device_id`.
+     - If **multiple devices** are returned → list their `device_id`, `nickname`, and `online` status and ask the user which spare WeChat device to bind (warn them NOT to bind a device already running on another machine!).
+     - If **0 devices** are returned → ask the user to log in their spare WeChat account in the vendor web console (`<base>`) first, then re-query `GET <base>/v1/devices`.
+   - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
+4. If the selected device is not yet online, have the user log in their **spare WeChat account (微信小号, NOT their main WeChat)** by scanning the iPad login QR code in the vendor web console (`<base>`).
 5. Verify the spare WeChat device is online:
 
 ```bash
