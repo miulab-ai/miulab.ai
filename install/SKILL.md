@@ -320,7 +320,7 @@ console.log("config.json ready:", Object.keys(cfg));
 | Option | Channel | Capabilities | Risk & Prerequisites |
 | --- | --- | --- | --- |
 | **Option A (Default · Recommended)** | **ClawBot（微信官方通道）** | 仅支持 **1 对 1 私聊**；**没有群聊、没有朋友圈功能** | 腾讯官方 iLink 通道，**安全无封号风险**；直接用自己的微信扫码即可，无需小号、无需第三方凭据 |
-| **Option B (Optional · Full WeChat)** | **wxbot（第三方通道）** | **完整微信功能**：私聊 + **群聊** + **朋友圈** + 表情包 + 搜一搜 | 第三方非官方 iPad 协议，**存在限流/封号风险，风险由用户自行承担**；**严禁使用主号**，必须自备独立微信小号与第三方 wxbot 凭据 |
+| **Option B (Optional · Full WeChat)** | **wxbot（第三方通道）** | **完整微信功能**：私聊 + **群聊** + **朋友圈** + 表情包 + 搜一搜 | 第三方非官方 Mac 协议，**存在限流/封号风险，风险由用户自行承担**；**严禁使用主号**，必须自备独立微信小号与第三方 wxbot 凭据 |
 
 ### Option A: Official ClawBot (Default — 1-on-1 Private Chat Only)
 
@@ -401,11 +401,11 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
      - Call `GET <base>/v1/devices`:
        - **1 device** → reuse its `device_id` (even if offline, to avoid consuming an extra device slot).
        - **Multiple devices** → show each device's `device_id`, `nickname`, `spec_key`, and `online` status and let the user pick one (do not share an online `device_id` already running on another machine).
-       - **0 devices** (`devices` empty or `null`) → create an iPad device directly via API: call `POST <base>/v1/device/specs` (`{}`), pick `ipad-8.0.80` if present and not `disabled` (otherwise the highest-`sort` non-disabled `platform === "ipad"` spec), then call `POST <base>/v1/device/init` with `{"spec": "<spec_key>"}` and use the returned `device_id`.
+       - **0 devices** (`devices` empty or `null`) → create a Mac device directly via API: call `POST <base>/v1/device/specs` (`{}`), pick `mac-4.2.1` if present and not `disabled` (otherwise the highest-`sort` non-disabled `platform === "mac"` spec — Mac protocol avoids the face-recognition check that iPad logins often trigger), then call `POST <base>/v1/device/init` with `{"spec": "<spec_key>"}` and use the returned `device_id`.
    - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`), preserving the existing `cdn` object from Step 2.
 
-4. **Start the built-in zero-Docker local safe SOCKS5 proxy & fetch the iPad login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
-   - **Why this runs automatically**: `wxbot` logs into WeChat from the provider's cloud server; without a residential IP proxy, WeChat immediately kicks out new iPad logins. By default, run the bundled pure-Node `wxproxy-client.mjs setup` (no Docker, no manual config, blocks all localhost/LAN/Tailscale/IPv6/abused ports) so the Mac mini runs a lightweight LaunchAgent (`ai.miulab.wxproxy`, ~25 MB RAM) that lets WeChat see the user's own home broadband IP. Do **not** ask the user whether they have a proxy — just run this automatically (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`, which takes precedence).
+4. **Start the built-in zero-Docker local safe SOCKS5 proxy & fetch the Mac login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
+   - **Why this runs automatically**: `wxbot` logs into WeChat from the provider's cloud server; without a residential IP proxy, WeChat immediately kicks out new Mac logins. By default, run the bundled pure-Node `wxproxy-client.mjs setup` (no Docker, no manual config, blocks all localhost/LAN/Tailscale/IPv6/abused ports) so the Mac mini runs a lightweight LaunchAgent (`ai.miulab.wxproxy`, ~25 MB RAM) that lets WeChat see the user's own home broadband IP. Do **not** ask the user whether they have a proxy — just run this automatically (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`, which takes precedence).
 
 ```bash
 # Provision per-user tunnel and start the local safe SOCKS5 LaunchAgent (skipped if WXBOT_PROXY_CODE is explicitly set)
