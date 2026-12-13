@@ -306,7 +306,7 @@ console.log("config.json ready:", Object.keys(cfg));
 "$CLI_NAME" clawbot status
 ```
 
-*(Expect connected status with no errors. Note: ClawBot only supports 1-on-1 private chat; no group chats or Moments.)*
+*(Expect connected status with no errors. Note: ClawBot only supports 1-on-1 private chat; no group chats or Moments. Also tell the user: in WeChat, ClawBot does not appear automatically until they search **`ClawBot`** or open **我 → 设置 → 插件 → ClawBot** and send the first message. Known quirk: HarmonyOS WeChat currently has poor ClawBot UI support where the chat window may close immediately after scanning — use macOS/iOS/Android WeChat or switch to Option B `wxbot` if affected.)*
 
 ### Option B: Third-Party `wxbot` (Full WeChat — User Accepts Risk)
 
