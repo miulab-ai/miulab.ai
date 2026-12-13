@@ -360,7 +360,7 @@ fetch(wx.cdn.url.replace(/\/$/, "") + "/v1/cdn/ping", {
 
 Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
-3. Ask the user to paste the wxbot credentials provided by the wxbot vendor (`base`, `appKey`, `appSecret`, `deviceId`), and **merge** them into `$MIU_HOME/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
+3. **Collect wxbot credentials cleanly (NO `osascript` popups!)**: Do NOT spawn surprise macOS `osascript` dialog popups one field at a time. First tell the user clearly in chat what they need from the wxbot vendor (`base` API URL, `appKey`, `appSecret`, `deviceId`), and give them one simple Terminal script (using `stty -echo` or pasting a JSON block) that merges those fields into `$MIU_HOME/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
 4. Have the user log in their **spare WeChat account (微信小号, NOT their main WeChat)** by scanning the iPad login QR code in the **wxbot vendor's web console**.
 5. Verify the spare WeChat device is online:
 
