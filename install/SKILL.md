@@ -372,6 +372,7 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
    - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`), preserving the existing `cdn` object from Step 2.
 
 4. **If the device is offline, fetch & display the iPad login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
+   - **Optional residential proxy (`proxy_code`)**: default is direct login (no proxy needed). Ask once whether the user already has a static residential `socks5://user:pass@host:port` or Base64 `proxy_code` (helps reduce risk on third-party `wxbot`). If provided, pass it via `WXBOT_PROXY_CODE` (do not echo it — the script auto-encodes `socks5://...` to Base64, runs `/v1/login/proxy-check`, and passes `proxy_code` + `persist=1`). If none, leave `WXBOT_PROXY_CODE` empty for direct login.
 
 ```bash
 MIU_HOME="$MIU_HOME" node -e '
@@ -382,7 +383,22 @@ const { execFileSync } = require("child_process");
   const wx = JSON.parse(fs.readFileSync(path.join(miu, "secrets/wxbot.json"), "utf8"));
   const base = wx.base.replace(/\/$/, "");
   const headers = { "X-App-Key": wx.appKey, "X-App-Secret": wx.appSecret, "Content-Type": "application/json" };
-  const qrRes = await fetch(base + "/v1/login/qr?format=json", {
+  let proxyCode = String(process.env.WXBOT_PROXY_CODE || "").trim();
+  if (proxyCode && /^socks5h?:\/\//i.test(proxyCode)) {
+    proxyCode = Buffer.from(proxyCode, "utf8").toString("base64");
+  }
+  const qs = new URLSearchParams({ device_id: wx.deviceId, format: "json" });
+  if (proxyCode) {
+    const chkRes = await fetch(base + "/v1/login/proxy-check", {
+      method: "POST", headers, body: JSON.stringify({ proxy_code: proxyCode }),
+    });
+    const chk = await chkRes.json();
+    if (!chkRes.ok || !chk.reachable) throw new Error("Proxy check failed: " + (chk.detail || chkRes.status));
+    qs.set("proxy_code", proxyCode);
+    qs.set("persist", "1");
+    console.log("Proxy reachable OK");
+  }
+  const qrRes = await fetch(base + "/v1/login/qr?" + qs.toString(), {
     method: "POST", headers, body: JSON.stringify({ device_id: wx.deviceId }),
   });
   const qr = await qrRes.json();
