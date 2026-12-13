@@ -160,7 +160,8 @@ h1 {
   user-select: none;
 }
 @media (min-width: 720px) { .hero-cat { width: 390px; } }
-.miu-pupils { transition: transform 130ms ease-out; }
+.miu-pupils { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+.miu-glints { transition: transform 200ms cubic-bezier(.22, 1, .36, 1); }
 
 footer {
   margin-top: auto;
@@ -221,11 +222,13 @@ footer {
         <path fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
         <g id="miu-pupils" class="miu-pupils">
           <path fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
-          <path fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
-          <path fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
           <path fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
-          <path fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
-          <path fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+          <g id="miu-glints" class="miu-glints">
+            <path fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+            <path fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+            <path fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+            <path fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+          </g>
         </g>
         <path fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
         <path fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
@@ -246,39 +249,46 @@ footer {
 (function () {
   var heroArt = document.getElementById('hero-art');
   var pupils = document.getElementById('miu-pupils');
+  var glints = document.getElementById('miu-glints');
   if (heroArt && pupils) {
     var lastMove = 0;
-    function lookAt(x, y) {
+    function setGaze(nx, ny) {
+      var len = Math.hypot(nx, ny);
+      if (len > 1) { nx /= len; ny /= len; }
+      pupils.style.transform = 'translate(' + (nx * 16.5).toFixed(1) + 'px,' + (ny * 15.5).toFixed(1) + 'px)';
+      if (glints) {
+        glints.style.transform = 'translate(' + (nx * 5.5).toFixed(1) + 'px,' + (ny * 5.0).toFixed(1) + 'px)';
+      }
+    }
+    function lookAt(x, y, radius) {
       var r = heroArt.getBoundingClientRect();
       var cx = r.left + r.width * 0.72;
-      var cy = r.top + r.height * 0.68;
-      var dx = Math.max(-1, Math.min(1, (x - cx) / 260));
-      var dy = Math.max(-1, Math.min(1, (y - cy) / 220));
-      pupils.style.transform = 'translate(' + (dx * 8).toFixed(1) + 'px,' + (dy * 7).toFixed(1) + 'px)';
+      var cy = r.top + r.height * 0.72;
+      setGaze((x - cx) / radius, (y - cy) / radius);
     }
     document.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
       lastMove = Date.now();
-      lookAt(e.clientX, e.clientY);
+      lookAt(e.clientX, e.clientY, 210);
     });
     document.addEventListener('touchstart', function (e) {
       if (!e.touches || !e.touches[0]) return;
       lastMove = Date.now();
-      lookAt(e.touches[0].clientX, e.touches[0].clientY);
+      lookAt(e.touches[0].clientX, e.touches[0].clientY, 120);
     }, { passive: true });
     document.addEventListener('touchmove', function (e) {
       if (!e.touches || !e.touches[0]) return;
       lastMove = Date.now();
-      lookAt(e.touches[0].clientX, e.touches[0].clientY);
+      lookAt(e.touches[0].clientX, e.touches[0].clientY, 120);
     }, { passive: true });
-    var poses = [[0, 0], [-6.5, -3.5], [0, 0], [-4.5, 2.5], [3.5, -2.5], [0, 0]];
+    var poses = [[-0.95, -0.55], [0.85, -0.45], [-0.85, 0.55], [0.0, 0.0], [0.75, 0.45], [-0.6, -0.7]];
     var poseIdx = 0;
     setInterval(function () {
-      if (Date.now() - lastMove < 2400) return;
-      poseIdx = (poseIdx + 1) % poses.length;
+      if (Date.now() - lastMove < 2000) return;
       var pt = poses[poseIdx];
-      pupils.style.transform = 'translate(' + pt[0] + 'px,' + pt[1] + 'px)';
-    }, 2200);
+      poseIdx = (poseIdx + 1) % poses.length;
+      setGaze(pt[0], pt[1]);
+    }, 1800);
   }
 })();
 </script>

@@ -128,8 +128,26 @@ input:focus, textarea:focus, select:focus { border-bottom: 2px solid var(--ink);
 :root[data-shown-theme="dark"] textarea:focus,
 :root[data-shown-theme="dark"] select:focus { border-bottom-color: var(--miu-signal); }
 :root[data-shown-theme="dark"] select option { background: #142247; color: #FFFFFF; }
-textarea { resize: vertical; min-height: 68px; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.opt-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.opt-btn {
+  appearance: none;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 7px;
+  border: 0;
+  background: rgba(20, 34, 71, 0.06);
+  color: var(--ink);
+  font: 500 14px/1 var(--font);
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease, transform .12s ease;
+}
+.opt-btn:hover { background: rgba(20, 34, 71, 0.11); }
+.opt-btn[aria-pressed="true"] { background: var(--miu-midnight); color: var(--miu-signal); }
+:root[data-shown-theme="dark"] .opt-btn { background: rgba(232, 220, 200, 0.11); color: var(--miu-oat); }
+:root[data-shown-theme="dark"] .opt-btn:hover { background: rgba(232, 220, 200, 0.18); color: #FFFFFF; }
+:root[data-shown-theme="dark"] .opt-btn[aria-pressed="true"] { background: var(--miu-signal); color: var(--miu-midnight); }
 
 .btn {
   appearance: none;
@@ -247,10 +265,17 @@ footer a:hover { color: var(--ink); }
         <input type="text" id="wl-name" name="name" maxlength="80" autocomplete="name">
       </label>
 
-      <label class="field">
-        <span><span data-l="en">What do you want Miu to help with? (optional)</span><span data-l="zh" lang="zh">最想让小 miu 帮你做什么？（选填）</span></span>
-        <textarea id="wl-note" name="note" maxlength="300"></textarea>
-      </label>
+      <div class="field" role="group" aria-labelledby="wl-use-label">
+        <span id="wl-use-label" style="font-size:13px;color:var(--mute)"><span data-l="en">What do you want Miu to help with? (optional)</span><span data-l="zh" lang="zh">最想让小 miu 帮你做什么？（可多选）</span></span>
+        <div class="opt-grid" id="wl-options">
+          <button type="button" class="opt-btn" aria-pressed="false" data-en="Daily reminders & to-dos" data-zh="日常提醒与待办"><span data-l="en">Daily reminders &amp; to-dos</span><span data-l="zh" lang="zh">日常提醒与待办</span></button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-en="Travel booking & errands" data-zh="出差订票与跑腿"><span data-l="en">Travel booking &amp; errands</span><span data-l="zh" lang="zh">出差订票与跑腿</span></button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-en="Research & summaries" data-zh="查资料与整理信息"><span data-l="en">Research &amp; summaries</span><span data-l="zh" lang="zh">查资料与整理信息</span></button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-en="Mac & phone apps" data-zh="操作电脑 / 手机应用"><span data-l="en">Mac &amp; phone apps</span><span data-l="zh" lang="zh">操作电脑 / 手机应用</span></button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-en="Watch messages & updates" data-zh="盯着消息和动态"><span data-l="en">Watch messages &amp; updates</span><span data-l="zh" lang="zh">盯着消息和动态</span></button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-en="Webpages, sheets & cards" data-zh="做网页、表格或卡片"><span data-l="en">Webpages, sheets &amp; cards</span><span data-l="zh" lang="zh">做网页、表格或卡片</span></button>
+        </div>
+      </div>
 
       <input class="hp" type="text" id="wl-website" name="website" tabindex="-1" autocomplete="off">
 
@@ -308,8 +333,12 @@ footer a:hover { color: var(--ink); }
     devSel.options[1].text = zh ? 'MacBook / iMac / Mac Studio' : 'MacBook / iMac / Mac Studio';
     devSel.options[2].text = zh ? '暂时没有 Mac，想等云端 / 手机版' : 'No Mac yet — waiting for cloud / mobile';
     document.getElementById('wl-name').placeholder = zh ? '方便我们认出你' : 'Optional';
-    document.getElementById('wl-note').placeholder = zh ? '比如日常提醒、整理信息、跑腿订票……' : 'e.g. daily reminders, research, errands...';
   }
+  document.querySelectorAll('#wl-options .opt-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    });
+  });
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   langBtn.onclick = function () {
     var next = isZh() ? 'en' : 'zh';
@@ -332,6 +361,9 @@ footer a:hover { color: var(--ink); }
       msg.textContent = isZh() ? '请先填一个有效的邮箱地址。' : 'Please enter a valid email address.';
       return;
     }
+    var selectedNotes = Array.prototype.slice.call(document.querySelectorAll('#wl-options .opt-btn[aria-pressed="true"]')).map(function (b) {
+      return isZh() ? b.getAttribute('data-zh') : b.getAttribute('data-en');
+    }).join(isZh() ? '、' : ', ');
     btn.disabled = true;
     try {
       var res = await fetch('https://api.miulab.ai/auth/waitlist', {
@@ -341,7 +373,7 @@ footer a:hover { color: var(--ink); }
           email: email,
           device: devSel.value,
           name: document.getElementById('wl-name').value.trim(),
-          note: document.getElementById('wl-note').value.trim(),
+          note: selectedNotes,
           website: document.getElementById('wl-website').value,
           lang: isZh() ? 'zh' : 'en'
         })
