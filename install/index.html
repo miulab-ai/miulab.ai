@@ -1,79 +1,145 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Install Miu · Miu Lab</title>
-<meta name="description" content="用你的 AI Agent 在 Mac 上一键安装小 miu。">
+<meta name="description" content="Install Miu on your Mac with Claude Code, Codex, Antigravity, or Cursor.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>
-(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);}catch(e){}})();
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);
+var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');d.setAttribute('data-ui',l);if(l==='zh')d.lang='zh';}catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
-:root { --bg: #fff; --ink: #111; --mute: #777; --line: #e5e5e5; --card: #f7f7f7; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --mute: #888; --line: #2a2a2a; --card: #1a1a1a; color-scheme: dark; } }
-:root[data-theme="dark"] { --bg: #111; --ink: #eee; --mute: #888; --line: #2a2a2a; --card: #1a1a1a; color-scheme: dark; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.75 "Outfit", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+:root { --bg: #fff; --ink: #111; --mute: #777; --line: #e4e4e4; --card: #f8f8f8; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --mute: #888; --line: #2a2a2a; --card: #181818; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #111; --ink: #eee; --mute: #888; --line: #2a2a2a; --card: #181818; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.75 "Outfit", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   padding: 12vh max(24px, env(safe-area-inset-right, 0px)) 10vh max(24px, env(safe-area-inset-left, 0px)); }
 main { max-width: 520px; margin: 0 auto; }
-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
-h1 { font-size: 18px; font-weight: 600; margin: 0; }
+header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 36px; }
+h1 { font-size: 16px; font-weight: 600; margin: 0; }
+.nav { display: flex; align-items: center; gap: 12px; }
+.nav button { color: inherit; background: none; border: 0; padding: 2px; cursor: pointer; opacity: .6; line-height: 0; }
+.nav button:hover { opacity: 1; }
+.nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sun, :root[data-shown-theme="dark"] .moon { display: none; }
+:root[data-shown-theme="dark"] .sun { display: inline; }
 .m { color: var(--mute); }
 a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); }
 a:hover { border-color: var(--ink); }
 .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 20px 0; }
 pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 400 14px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.row { display: flex; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
-button.copy { appearance: none; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 500 13px/1 inherit; padding: 8px 14px; border-radius: 7px; cursor: pointer; }
+.row { display: flex; gap: 14px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+button.copy { appearance: none; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 500 13px/1 inherit; padding: 9px 14px; border-radius: 7px; cursor: pointer; }
 button.copy:hover { opacity: .86; }
 ul { padding-left: 18px; margin: 12px 0 0; }
 li { margin: 6px 0; }
-footer { margin-top: 48px; font-size: 13px; }
+footer { margin-top: 52px; font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
+[data-l="zh"], :root[data-ui="zh"] [data-l="en"] { display: none; }
+:root[data-ui="zh"] [data-l="zh"] { display: inline; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Install Miu</h1>
-    <a href="/" class="m" style="font-size:13px">Miu Lab</a>
+    <h1><a href="/" style="border:0">Miu Lab</a> <span class="m">/ Install</span></h1>
+    <span class="nav">
+      <button type="button" id="lang-switch" aria-label="Switch language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></button>
+      <button type="button" id="theme-switch" aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
+    </span>
   </header>
 
-  <p>在装有 <strong>Claude Code / Codex / Antigravity / Cursor</strong> 的 Mac 或 Mac mini 上，直接把下面这句话发给你的 Agent，它会自动完成登录、激活、装机和微信接入：</p>
+  <p>
+    <span data-l="en">On a Mac or Mac mini with <strong>Claude Code, Codex, Antigravity, or Cursor</strong>, send the prompt below to your agent. It handles sign-in, activation, setup, and WeChat connection step by step:</span>
+    <span data-l="zh" lang="zh">在装有 <strong>Claude Code / Codex / Antigravity / Cursor</strong> 的 Mac 或 Mac mini 上，直接把下面这句话发给你的 Agent，它会自动完成登录、激活、装机和微信接入：</span>
+  </p>
 
   <div class="box">
-    <pre id="prompt">请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我在这台 Mac 上装好小 miu。</pre>
+    <pre id="prompt"><span data-l="en">Please read https://miulab.ai/install/SKILL.md and follow the steps to install Miu on this Mac.</span><span data-l="zh" lang="zh">请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我在这台 Mac 上装好小 miu。</span></pre>
     <div class="row">
-      <button type="button" class="copy" id="copy-btn">复制给 Agent</button>
-      <a href="/install/SKILL.md" class="m" style="font-size:13px">查看原始 SKILL.md</a>
+      <button type="button" class="copy" id="copy-btn">
+        <span data-l="en">Copy for Agent</span><span data-l="zh" lang="zh">复制给 Agent</span>
+      </button>
+      <a href="/install/SKILL.md" class="m" style="font-size:13px"><span data-l="en">View raw SKILL.md</span><span data-l="zh" lang="zh">查看原始 SKILL.md</span></a>
     </div>
   </div>
 
-  <p class="m" style="margin-top:32px;margin-bottom:8px;font-size:13px">开始前准备</p>
+  <p class="m" style="margin-top:32px;margin-bottom:8px;font-size:13px">
+    <span data-l="en">Before you start</span><span data-l="zh" lang="zh">开始前准备</span>
+  </p>
   <ul>
-    <li>一台运行 macOS 的 Mac / Mac mini（能正常访问 OpenAI）</li>
-    <li>你的常用邮箱 + 8 位内测邀请码（还没有邀请码？<a href="/waitlist/">去 Waitlist 登记排队</a>）</li>
-    <li>你的 ChatGPT / Codex 账号</li>
-    <li>微信接入二选一：默认接官方 <strong>ClawBot</strong>（仅 1 对 1 私聊，零风险免小号）；或自选第三方 <strong>wxbot</strong>（需独立微信小号 + 凭据，风险自担，支持群聊与朋友圈）</li>
+    <li>
+      <span data-l="en">A Mac or Mac mini running macOS (with network access to OpenAI)</span>
+      <span data-l="zh" lang="zh">一台运行 macOS 的 Mac / Mac mini（能正常访问 OpenAI）</span>
+    </li>
+    <li>
+      <span data-l="en">Your email + an 8-character beta invite code (no invite yet? <a href="/waitlist/">Join the waitlist</a>)</span>
+      <span data-l="zh" lang="zh">你的常用邮箱 + 8 位内测邀请码（还没有邀请码？<a href="/waitlist/">去 Waitlist 登记排队</a>）</span>
+    </li>
+    <li>
+      <span data-l="en">Your ChatGPT / Codex account</span>
+      <span data-l="zh" lang="zh">你的 ChatGPT / Codex 账号</span>
+    </li>
+    <li>
+      <span data-l="en">WeChat channel (your choice): official <strong>ClawBot</strong> by default (1-on-1 chat only, zero ban risk, works with your main account); or optional third-party <strong>wxbot</strong> (full WeChat including groups and Moments — requires a spare WeChat account and supplier credentials, risk at your own discretion)</span>
+      <span data-l="zh" lang="zh">微信接入二选一：默认接官方 <strong>ClawBot</strong>（仅 1 对 1 私聊，零风险免小号）；或自选第三方 <strong>wxbot</strong>（需独立微信小号 + 凭据，风险自担，支持群聊与朋友圈）</span>
+    </li>
   </ul>
 
-  <footer class="m" style="display:flex;gap:14px">
-    <a href="https://miulab.ai" class="m">miulab.ai</a>
-    <a href="/privacy/" class="m">隐私政策</a>
-    <a href="/terms/" class="m">用户协议</a>
+  <footer class="m">
+    <a href="/" class="m">Miu Lab</a>
+    <a href="/waitlist/" class="m"><span data-l="en">Waitlist</span><span data-l="zh" lang="zh">候补名单</span></a>
+    <a href="/privacy/" class="m"><span data-l="en">Privacy</span><span data-l="zh" lang="zh">隐私</span></a>
+    <a href="/terms/" class="m"><span data-l="en">Terms</span><span data-l="zh" lang="zh">条款</span></a>
   </footer>
 </main>
 <script>
-document.getElementById('copy-btn').onclick = function () {
-  var text = document.getElementById('prompt').textContent;
-  var btn = this;
-  navigator.clipboard.writeText(text).then(function () {
-    btn.textContent = '已复制';
-    setTimeout(function () { btn.textContent = '复制给 Agent'; }, 1800);
-  });
-};
+(function () {
+  var d = document.documentElement;
+  var langBtn = document.getElementById('lang-switch');
+  var themeBtn = document.getElementById('theme-switch');
+  var copyBtn = document.getElementById('copy-btn');
+  function theme() {
+    return d.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function isZh() { return d.getAttribute('data-ui') === 'zh'; }
+  function sync() {
+    var zh = isZh();
+    var dark = theme() === 'dark';
+    d.lang = zh ? 'zh' : 'en';
+    d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
+    langBtn.title = zh ? 'Switch to English' : '切换到中文';
+    themeBtn.title = dark ? (zh ? '切换到浅色' : 'Switch to light') : (zh ? '切换到深色' : 'Switch to dark');
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  langBtn.onclick = function () {
+    var next = isZh() ? 'en' : 'zh';
+    d.setAttribute('data-ui', next); save('ui-lang', next); sync();
+  };
+  themeBtn.onclick = function () {
+    var next = theme() === 'dark' ? 'light' : 'dark';
+    d.setAttribute('data-theme', next); save('theme', next); sync();
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+  sync();
+
+  copyBtn.onclick = function () {
+    var text = isZh()
+      ? '请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我在这台 Mac 上装好小 miu。'
+      : 'Please read https://miulab.ai/install/SKILL.md and follow the steps to install Miu on this Mac.';
+    navigator.clipboard.writeText(text).then(function () {
+      var orig = copyBtn.innerHTML;
+      copyBtn.textContent = isZh() ? '已复制' : 'Copied';
+      setTimeout(function () { copyBtn.innerHTML = orig; }, 1800);
+    });
+  };
+})();
 </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "52cb231a49d24c8d863ae24b9ebfa398"}'></script>
 </body>
 </html>
