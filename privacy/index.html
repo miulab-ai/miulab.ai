@@ -1,47 +1,86 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Privacy · Miu Lab</title>
-<meta name="description" content="What Miu does with data from a Google account.">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Privacy Policy · Miu Lab</title>
+<meta name="description" content="Miu Lab 隐私政策 / Privacy Policy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <style>
-:root { --bg: #fff; --ink: #111; --mute: #888; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #111; --ink: #eee; --mute: #777; color-scheme: dark; } }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 "Outfit", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  padding: 18vh max(24px, env(safe-area-inset-right, 0px)) 12vh max(24px, env(safe-area-inset-left, 0px)); }
-main { max-width: 480px; margin: 0 auto; }
-h1 { font-size: 16px; font-weight: 600; margin: 0 0 56px; }
-h2 { font-size: 16px; font-weight: 600; margin: 40px 0 8px; }
-p { margin: 0 0 20px; }
+:root { --bg: #fff; --ink: #111; --mute: #666; --line: #e5e5e5; --card: #f7f7f7; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --mute: #999; --line: #2a2a2a; --card: #1a1a1a; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #111; --ink: #eee; --mute: #999; --line: #2a2a2a; --card: #1a1a1a; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.75 "Outfit", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  padding: 10vh max(24px, env(safe-area-inset-right, 0px)) 10vh max(24px, env(safe-area-inset-left, 0px)); }
+main { max-width: 640px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+h1 { font-size: 20px; font-weight: 600; margin: 0; }
+h2 { font-size: 16px; font-weight: 600; margin: 28px 0 8px; }
+.m { color: var(--mute); }
 a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); }
 a:hover { border-color: var(--ink); }
-.m { color: var(--mute); }
+ul { padding-left: 18px; margin: 8px 0; }
+li { margin: 6px 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+footer { margin-top: 48px; font-size: 13px; display: flex; gap: 16px; }
 </style>
 </head>
 <body>
 <main>
-<h1><a href="/">Miu Lab</a> · Privacy</h1>
+  <header>
+    <h1>隐私政策 · Privacy Policy</h1>
+    <a href="/" class="m" style="font-size:13px">Miu Lab</a>
+  </header>
+  <p class="m" style="font-size:13px">最后更新 / Last updated: 2026-12-13</p>
 
-<p>Miu is a personal agent that runs on its owner's own computer. This page says what it does with data from a Google account that its owner connects to it.</p>
+  <p>本隐私政策说明 Miu Lab（包括 Miu 手机应用、Miu Mac 桌面客户端及云端配套服务，统称“本服务”）如何收集、使用、存储与保护您的个人信息。</p>
 
-<h2>What it accesses</h2>
-<p>When you connect a Google account, Miu asks for access to your Gmail (reading, writing and sending mail, not permanently deleting it), Calendar, Drive, Docs, Sheets, Slides, Tasks and Contacts, so that it can read and change them when you tell it to. It asks for nothing else.</p>
+  <h2>1. 我们收集的信息</h2>
+  <ul>
+    <li><strong>账号信息</strong>：您登录时提供的电子邮箱或手机号、昵称、头像及设备推送令牌（用于离线消息提醒）。</li>
+    <li><strong>对话与助手记忆</strong>：您在应用内发送的文本、图片、语音、文件，以及您授权助手记录的个人偏好与记忆（<code>vault/</code>）。</li>
+    <li><strong>安全与运行日志</strong>：接口访问时间、错误诊断与额度统计（不含密码及私密凭据原文）。</li>
+  </ul>
 
-<h2>Where the data goes</h2>
-<p>Your data is fetched from Google straight to the computer Miu runs on, which is yours. Miu Lab runs no server that receives it, and we cannot see it. The sign-in tokens are stored on that computer too.</p>
-<p>To do what you ask, Miu passes the parts of your data it needs to the AI model you have set it up with. Nothing is sold, used for advertising, or shared with anyone else.</p>
+  <h2>2. 信息的使用方式</h2>
+  <ul>
+    <li>用于提供个人助理对话、记忆检索、定时提醒、网页检索、图片生成、群聊与空间动态功能；</li>
+    <li>用于反滥用、额度控制、故障排查与安全审计；</li>
+    <li><strong>我们不会向第三方出售您的个人数据，也不会将您的私人对话用于广告投放。</strong></li>
+  </ul>
 
-<h2>Google's Limited Use rules</h2>
-<p>Miu's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+  <h2>3. 第三方模型与服务处理</h2>
+  <p>为响应您的请求，必要的对话上下文或检索词可能会加密传输至您所选用或平台接入的第三方 AI 模型、搜索及图像服务提供商（如 OpenAI、Google Gemini、Octen 等）。您本地 Mac 客户端的私密文件位于您设备本地 <code>0600</code> 权限目录，默认不上传。</p>
 
-<h2>Removing access</h2>
-<p>You can remove Miu's access at any time in your <a href="https://myaccount.google.com/permissions">Google account's permissions</a>. Deleting Miu's folder on your computer deletes everything it kept.</p>
+  <h2>4. 系统敏感权限说明（按需显式授权）</h2>
+  <ul>
+    <li><strong>通知权限（iOS / Android / macOS）</strong>：用于接收助手主动提醒与新消息推送；</li>
+    <li><strong>辅助功能与录屏（macOS Miu Desk，开源组件）</strong>：仅在您主动开启后，用于帮您操作指定桌面应用及发起端到端加密远程接管，密码输入框默认屏蔽与脱敏；</li>
+    <li><strong>无障碍服务（Android Miu Bridge，开源组件）</strong>：默认关闭，仅在您显式授权开启后，用于在您指令下操作本机应用。</li>
+  </ul>
 
-<p class="m">Last updated 2026-12-10.</p>
+  <h2>5. 数据存储、安全与异地备份</h2>
+  <p>密码、会话令牌及云端配置均采用哈希或 AES-256-GCM 加密存储，网络传输全程使用 HTTPS / WSS TLS 加密，核心数据库采用加密异地备份以防单点故障。</p>
+
+  <h2>6. 您的权利与账号注销</h2>
+  <p>您可以随时在应用「设置 → 删除账号」中一键注销账号并永久删除您的账号资料、聊天记录与关联媒体；也可以发邮件至 <a href="mailto:jin@miulab.ai">jin@miulab.ai</a> 申请导出或删除数据，我们将在 7 个工作日内处理完毕。</p>
+
+  <hr>
+
+  <h2>English Summary</h2>
+  <p>Miu Lab collects only the minimum information required to operate Miu (account email/phone, chat messages and media you send, assistant memory you ask it to keep, push notification tokens, and operational diagnostics). We never sell your data or use your private conversations for advertising. Requests are forwarded over TLS to configured AI model/search/image providers solely to fulfill your instructions. High-privilege device automation permissions (macOS Accessibility/Screen Recording via open-source Miu Desk; Android Accessibility via open-source Miu Bridge) are strictly opt-in and off by default. You may permanently delete your account and all associated data anytime in App Settings → Delete Account, or by contacting <a href="mailto:jin@miulab.ai">jin@miulab.ai</a>.</p>
+
+  <footer>
+    <a href="/terms/" class="m">用户协议 · Terms</a>
+    <a href="/" class="m">Miu Lab</a>
+    <a href="mailto:jin@miulab.ai" class="m">jin@miulab.ai</a>
+  </footer>
 </main>
 </body>
 </html>
