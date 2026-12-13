@@ -360,13 +360,13 @@ fetch(wx.cdn.url.replace(/\/$/, "") + "/v1/cdn/ping", {
 
 Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
-3. **Collect wxbot credentials effortlessly (user only pastes the 4-line vendor message — NEVER ask the user for `base` or `deviceId`!)**:
-   - The default vendor `base` URL is already bundled inside `$MIU_HOME/plugins/wxbot/default.json` (`base` field) — read it automatically; do **NOT** ask the user to type `base`!
-   - Ask the user to paste the text block the wxbot vendor sent them (typically containing `App Key`, `App Secret`, and optional `Webhook Secret`). Parse those values directly (never echo the secrets back in chat!), then call `GET <base>/v1/devices` with headers `X-App-Key` and `X-App-Secret` to **auto-discover `deviceId`**:
-     - If **1 device** is returned → auto-select its `device_id`.
-     - If **multiple devices** are returned → list their `device_id`, `nickname`, and `online` status and ask the user which spare WeChat device to bind (warn them NOT to bind a device already running on another machine!).
-     - If **0 devices** are returned → ask the user to log in their spare WeChat account in the vendor web console (`<base>`) first, then re-query `GET <base>/v1/devices`.
-   - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`) **while strictly preserving the existing `cdn` object** from Step 2 (never overwrite `cdn`!).
+3. **Save wxbot credentials and resolve `deviceId`**:
+   - Read the default `base` URL from `$MIU_HOME/plugins/wxbot/default.json`.
+   - Have the user paste the credentials they received from the wxbot vendor (`App Key`, `App Secret`, and optional `Webhook Secret`), then call `GET <base>/v1/devices` with headers `X-App-Key` and `X-App-Secret` to look up `deviceId`:
+     - 1 device → use its `device_id`.
+     - Multiple devices → show `device_id`, `nickname`, and `online` status and let the user pick one (do not share an online `device_id` already running on another machine).
+     - 0 devices → have the user log in their spare WeChat in the vendor console (`<base>`) first, then query `GET <base>/v1/devices` again.
+   - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`), preserving the existing `cdn` object from Step 2.
 4. If the selected device is not yet online, have the user log in their **spare WeChat account (微信小号, NOT their main WeChat)** by scanning the iPad login QR code in the vendor web console (`<base>`).
 5. Verify the spare WeChat device is online:
 
