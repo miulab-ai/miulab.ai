@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Waitlist · Miu Lab</title>
+<meta name="description" content="Join the closed beta waitlist for Miu, a personal agent from Miu Lab.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);
+var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');d.setAttribute('data-ui',l);if(l==='zh')d.lang='zh';}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root { --bg: #fff; --ink: #111; --mute: #777; --line: #e4e4e4; --card: #f8f8f8; --err: #b91c1c; --ok: #15803d; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111; --ink: #eee; --mute: #888; --line: #2a2a2a; --card: #181818; --err: #f87171; --ok: #4ade80; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #111; --ink: #eee; --mute: #888; --line: #2a2a2a; --card: #181818; --err: #f87171; --ok: #4ade80; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.7 "Outfit", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  padding: 12vh max(24px, env(safe-area-inset-right, 0px)) 10vh max(24px, env(safe-area-inset-left, 0px)); }
+main { max-width: 480px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 36px; }
+h1 { font-size: 16px; font-weight: 600; margin: 0; }
+.nav { display: flex; align-items: center; gap: 12px; }
+.nav button { color: inherit; background: none; border: 0; padding: 2px; cursor: pointer; opacity: .6; line-height: 0; }
+.nav button:hover { opacity: 1; }
+.nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sun, :root[data-shown-theme="dark"] .moon { display: none; }
+:root[data-shown-theme="dark"] .sun { display: inline; }
+a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); }
+a:hover { border-color: var(--ink); }
+.m { color: var(--mute); }
+p { margin: 0 0 24px; }
+form { display: flex; flex-direction: column; gap: 18px; margin: 28px 0 32px; }
+label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--mute); }
+input[type="email"], input[type="text"], textarea, select {
+  width: 100%; font: 400 15px/1.5 inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; outline: none;
+  transition: border-color .15s ease;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--ink); }
+textarea { resize: vertical; min-height: 76px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.btn {
+  appearance: none; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+  font: 500 14px/1 inherit; padding: 12px 18px; border-radius: 8px; cursor: pointer;
+  align-self: flex-start; transition: opacity .15s ease;
+}
+.btn:hover { opacity: .86; }
+.btn:disabled { opacity: .45; cursor: default; }
+.msg { font-size: 14px; margin: 0; min-height: 22px; }
+.msg.ok { color: var(--ok); }
+.msg.err { color: var(--err); }
+.done-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 24px 0 32px; }
+.done-box p { margin: 0; }
+.done-box p + p { margin-top: 8px; font-size: 14px; }
+footer { margin-top: 52px; font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
+[data-l="zh"], :root[data-ui="zh"] [data-l="en"] { display: none; }
+:root[data-ui="zh"] [data-l="zh"] { display: inline; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><a href="/" style="border:0">Miu Lab</a> <span class="m">/ Waitlist</span></h1>
+    <span class="nav">
+      <button type="button" id="lang-switch" aria-label="Switch language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></button>
+      <button type="button" id="theme-switch" aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
+    </span>
+  </header>
+
+  <p>
+    <span data-l="en">Miu is in invite-only beta on macOS. Leave your email and we will send you an invite code as new spots open.</span>
+    <span data-l="zh" lang="zh">小 miu 目前正在 macOS 上小范围邀请制内测。留下你的邮箱，开放新名额时我们会把邀请码发给你。</span>
+  </p>
+
+  <form id="wl-form" novalidate>
+    <label class="field">
+      <span><span data-l="en">Email *</span><span data-l="zh" lang="zh">常用邮箱 *</span></span>
+      <input type="email" id="wl-email" name="email" required autocomplete="email" placeholder="you@example.com">
+    </label>
+
+    <label class="field">
+      <span><span data-l="en">Device</span><span data-l="zh" lang="zh">你打算装在哪台设备上</span></span>
+      <select id="wl-device" name="device">
+        <option value="mac-mini">Mac mini</option>
+        <option value="macbook">MacBook / iMac / Mac Studio</option>
+        <option value="no-mac">No Mac yet — waiting for cloud / mobile</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span><span data-l="en">Name or WeChat / X handle (optional)</span><span data-l="zh" lang="zh">称呼或微信 / 社交账号（选填）</span></span>
+      <input type="text" id="wl-name" name="name" maxlength="80" autocomplete="name">
+    </label>
+
+    <label class="field">
+      <span><span data-l="en">What do you want Miu to help with? (optional)</span><span data-l="zh" lang="zh">最想让小 miu 帮你做什么？（选填）</span></span>
+      <textarea id="wl-note" name="note" maxlength="300"></textarea>
+    </label>
+
+    <input class="hp" type="text" id="wl-website" name="website" tabindex="-1" autocomplete="off">
+
+    <button type="submit" class="btn" id="wl-submit">
+      <span data-l="en">Join Waitlist</span><span data-l="zh" lang="zh">登记排队</span>
+    </button>
+    <p class="msg" id="wl-msg" role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="done-box" id="wl-done" hidden>
+    <p><strong data-l="en">You're on the waitlist.</strong><strong data-l="zh" lang="zh">登记成功，你已在候补名单里。</strong></p>
+    <p class="m">
+      <span data-l="en">We release beta invites in small batches and will email you when your spot is ready.</span>
+      <span data-l="zh" lang="zh">我们会按批放出内测名额，轮到你时会直接发邮件通知。</span>
+    </p>
+  </div>
+
+  <p class="m" style="font-size:14px">
+    <span data-l="en">Already have an invite code? <a href="/install/">Go to install guide</a>.</span>
+    <span data-l="zh" lang="zh">已经有邀请码了？<a href="/install/">直接去看安装指南</a>。</span>
+  </p>
+
+  <footer class="m">
+    <a href="/" class="m">Miu Lab</a>
+    <a href="/privacy/" class="m"><span data-l="en">Privacy</span><span data-l="zh" lang="zh">隐私</span></a>
+    <a href="/terms/" class="m"><span data-l="en">Terms</span><span data-l="zh" lang="zh">条款</span></a>
+  </footer>
+</main>
+<script>
+(function () {
+  var d = document.documentElement;
+  var langBtn = document.getElementById('lang-switch');
+  var themeBtn = document.getElementById('theme-switch');
+  var devSel = document.getElementById('wl-device');
+  var form = document.getElementById('wl-form');
+  var msg = document.getElementById('wl-msg');
+  var done = document.getElementById('wl-done');
+  var btn = document.getElementById('wl-submit');
+
+  function theme() {
+    return d.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function isZh() { return d.getAttribute('data-ui') === 'zh'; }
+  function syncCopy() {
+    var zh = isZh();
+    var dark = theme() === 'dark';
+    d.lang = zh ? 'zh' : 'en';
+    d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
+    devSel.options[0].text = zh ? 'Mac mini（推荐，24 小时在线）' : 'Mac mini (recommended, always-on)';
+    devSel.options[1].text = zh ? 'MacBook / iMac / Mac Studio' : 'MacBook / iMac / Mac Studio';
+    devSel.options[2].text = zh ? '暂时没有 Mac，想等云端 / 手机版' : 'No Mac yet — waiting for cloud / mobile';
+    document.getElementById('wl-name').placeholder = zh ? '方便我们认出你' : 'Optional';
+    document.getElementById('wl-note').placeholder = zh ? '比如日常提醒、整理信息、跑腿订票……' : 'e.g. daily reminders, research, errands...';
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  langBtn.onclick = function () {
+    var next = isZh() ? 'en' : 'zh';
+    d.setAttribute('data-ui', next); save('ui-lang', next); syncCopy();
+  };
+  themeBtn.onclick = function () {
+    var next = theme() === 'dark' ? 'light' : 'dark';
+    d.setAttribute('data-theme', next); save('theme', next); syncCopy();
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncCopy);
+  syncCopy();
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    msg.textContent = '';
+    msg.className = 'msg';
+    var email = document.getElementById('wl-email').value.trim();
+    if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 0) {
+      msg.className = 'msg err';
+      msg.textContent = isZh() ? '请先填一个有效的邮箱地址。' : 'Please enter a valid email address.';
+      return;
+    }
+    btn.disabled = true;
+    try {
+      var res = await fetch('https://api.miulab.ai/auth/waitlist', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          device: devSel.value,
+          name: document.getElementById('wl-name').value.trim(),
+          note: document.getElementById('wl-note').value.trim(),
+          website: document.getElementById('wl-website').value,
+          lang: isZh() ? 'zh' : 'en'
+        })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || !data.ok) {
+        msg.className = 'msg err';
+        msg.textContent = data.msg || (isZh() ? '提交失败，请稍后再试。' : 'Submission failed. Please try again.');
+        btn.disabled = false;
+        return;
+      }
+      form.hidden = true;
+      done.hidden = false;
+    } catch (err) {
+      msg.className = 'msg err';
+      msg.textContent = isZh() ? '网络有点问题，请稍后再试。' : 'Network error. Please try again.';
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "52cb231a49d24c8d863ae24b9ebfa398"}'></script>
+</body>
+</html>
