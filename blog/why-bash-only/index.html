@@ -205,7 +205,7 @@ figure.fig {
 }
 .g-llm { background: var(--c-main); color: var(--bg); }
 .g-llm-2 { background: var(--c-warn); color: #fff; }
-.g-exec { background: var(--c-accent); color: #fff; }
+.g-exec { background: var(--c-accent); color: #fff; min-width: 30px; padding: 0 4px; }
 .g-tiny { background: var(--c-mid); min-width: 4px; padding: 0; }
 .g-scale {
   display: flex;
@@ -226,6 +226,25 @@ figure.fig {
 .b-track { display: flex; width: 100%; height: 14px; background: var(--soft); border-radius: 2px; overflow: hidden; }
 .b-val { font: 500 12.5px/1.2 var(--num); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .b-note { font: 400 12px/1.4 var(--num); color: var(--c-accent); padding-left: 86px; }
+
+/* Fig 5: Cross-agent stacked comparison */
+.agent-rows { display: flex; flex-direction: column; gap: 13px; }
+.a-row { display: flex; flex-direction: column; gap: 5px; }
+.a-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; font-size: 13.5px; }
+.a-head strong { font-weight: 600; color: var(--ink); }
+.a-head span { font: 400 12.5px/1.3 var(--num); color: var(--mute); font-variant-numeric: tabular-nums; }
+.a-track { display: flex; width: 100%; height: 16px; border-radius: 2px; overflow: hidden; gap: 1.5px; background: var(--soft); }
+.pat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.pat-card { display: flex; flex-direction: column; gap: 3px; }
+.pat-card b { font: 600 13.5px/1.35 var(--font); color: var(--ink); }
+.pat-card span { font-size: 12.5px; line-height: 1.5; color: var(--mute); }
 
 /* Compact table */
 .tbl-wrap { width: 100%; overflow-x: auto; }
@@ -258,6 +277,7 @@ footer a:hover { color: var(--ink); }
   .seg-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .b-row { grid-template-columns: 76px minmax(0, 1fr) 108px; gap: 8px; }
   .b-note { padding-left: 0; }
+  .pat-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -377,8 +397,8 @@ footer a:hover { color: var(--ink); }
   </figure>
 
   <!-- Chart 4 -->
-  <h2>4. 同模型网页实测：Codex CLI 对 apply_patch 的调用是 0</h2>
-  <p>拿同一款前沿推理模型跑两道网页交付题：Codex CLI 虽然自带 <code>apply_patch</code>，实际一次都没用，全程仍走 shell。</p>
+  <h2>4. 同模型网页实测：Codex CLI 连唯一的 apply_patch 都用了 0 次</h2>
+  <p>Codex CLI 本身就没做 <code>read_file</code> 和 <code>write_file</code>，只留了 <code>exec</code>（shell）和 <code>apply_patch</code>。全套 12 道网页题共 303 次调用里，<code>apply_patch</code> 一次都没被模型选中，读、写、改全走 shell（<code>cat &gt;</code>、短 Python <code>.replace()</code>、<code>sed -i</code>）。</p>
 
   <figure class="fig">
     <div class="fig-head">
@@ -430,8 +450,57 @@ footer a:hover { color: var(--ink); }
   </figure>
 
   <!-- Section 5 -->
-  <h2>5. 为什么 Coding IDE 要拆，Personal Agent 不需要</h2>
-  <p>IDE 拆出文件工具，首要目的不是比 <code>bash</code> 快，而是 UI 交互与权限粒度：</p>
+  <h2>5. Coding Agent 自己到底在什么时候用文件工具？</h2>
+  <p>我们顺手拉了本机最近 30 个 Claude Code 会话（32,045 次调用）与 30 个 Antigravity 会话（18,470 次调用），连同 Codex CLI（303 次）放在一起看，规律非常清晰：</p>
+
+  <figure class="fig">
+    <div class="fig-head">
+      <p class="fig-title">图 5 · 三款 Coding Agent 的真实工具调用占比（共 50,818 次）</p>
+      <span class="fig-sub">剔除图片/PDF 后的纯文本文件工具 vs. Shell</span>
+    </div>
+    <div class="agent-rows">
+      <div class="a-row">
+        <div class="a-head"><strong>Antigravity（18,470 次）</strong><span>纯文本读写改 35.7% · 看图/PDF 4.8% · Shell 34.7%</span></div>
+        <div class="a-track" role="img" aria-label="Antigravity: 纯文本文件工具 35.7%, 看图PDF 4.8%, Shell 34.7%, 其他 24.8%">
+          <div class="bar-seg" style="width:35.7%;background:var(--c-accent)"></div>
+          <div class="bar-seg" style="width:4.8%;background:var(--c-warn)"></div>
+          <div class="bar-seg" style="width:34.7%;background:var(--c-main)"></div>
+          <div class="bar-seg" style="width:24.8%;background:var(--c-dim)"></div>
+        </div>
+      </div>
+      <div class="a-row">
+        <div class="a-head"><strong>Claude Code（32,045 次）</strong><span>纯文本读写改 6.7% · 看图/PDF 1.9% · Shell 65.6%</span></div>
+        <div class="a-track" role="img" aria-label="Claude Code: 纯文本文件工具 6.7%, 看图PDF 1.9%, Shell 65.6%, 其他 25.8%">
+          <div class="bar-seg" style="width:6.7%;background:var(--c-accent)"></div>
+          <div class="bar-seg" style="width:1.9%;background:var(--c-warn)"></div>
+          <div class="bar-seg" style="width:65.6%;background:var(--c-main)"></div>
+          <div class="bar-seg" style="width:25.8%;background:var(--c-dim)"></div>
+        </div>
+      </div>
+      <div class="a-row">
+        <div class="a-head"><strong>Codex CLI（12 题 · 303 次）</strong><span>无 read/write，apply_patch 0% · Shell 100%</span></div>
+        <div class="a-track" role="img" aria-label="Codex CLI: Shell 100%">
+          <div class="bar-seg" style="width:100%;background:var(--c-main)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="leg"><i class="sw" style="background:var(--c-accent)"></i>纯文本 Read/Write/Edit</span>
+      <span class="leg"><i class="sw" style="background:var(--c-warn)"></i>用 Read 看图/PDF</span>
+      <span class="leg"><i class="sw" style="background:var(--c-main)"></i>Shell（Bash / run_command / exec）</span>
+      <span class="leg"><i class="sw" style="background:var(--c-dim)"></i>其他（计划、搜索、浏览器等）</span>
+    </div>
+    <div class="pat-grid">
+      <div class="pat-card">
+        <b>何时用文件工具（精读精写）</b>
+        <span>只集中在两处：改本机存量源码（占 Antigravity <code>edit_file</code> 的 43.2%）与改长篇中文 Markdown（占 Claude Code <code>Edit</code> 的 81.9%，避免 <code>sed</code> 引号翻车）。另外 Claude Code 的 <code>Read</code> 里有 55.9% 其实是在看图/PDF。</span>
+      </div>
+      <div class="pat-card">
+        <b>何时切回 Shell（绝对大头）</b>
+        <span>只要离开单个本机文件——跨文件搜索（<code>rg</code>/<code>find</code>）、跑测试与渲染、<code>git</code>、SSH 远程操作——两家都立刻切回 Shell。Miu 用 <code>bash.view</code> 看图、<code>miu read</code> 读 PDF，连多模态入口也收进了命令行。</span>
+      </div>
+    </div>
+  </figure>
 
   <div class="tbl-wrap">
     <table class="cmp">
@@ -440,14 +509,14 @@ footer a:hover { color: var(--ink); }
       </thead>
       <tbody>
         <tr><td>核心用途</td><td>逐文件 diff 预览、读写分弹窗审批、LSP 报错</td><td>后台直接跑完交成品，无 diff 弹窗</td></tr>
-        <tr><td>高频工作</td><td>大仓库跨几十个文件反复重构</td><td>调研、手机/浏览器、笔记、新建交付物</td></tr>
+        <tr><td>高频工作</td><td>大仓库跨几十个文件精读精改</td><td>调研、手机/浏览器、笔记、新建交付物</td></tr>
         <tr><td>安全边界</td><td>工具层白名单（放行 read，拦 write/shell）</td><td>内核沙箱（<code>sandbox-exec</code>/双 UID）统一兜底</td></tr>
         <tr><td>模型切换</td><td>常绑特定格式（如 <code>apply_patch</code>）</td><td>随时换前沿模型，<code>bash</code> 全模型原生通用</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p>应用层再开文件工具，反而要重复维护一套路径解析与软链防护，扩大攻击面，还给不改文件的对话与调研任务平白增加常驻工具前缀。只有未来高频出现大仓库重构、且真实对照跑出稳定净提速时，我们才会重估。</p>
+  <p>应用层再开文件工具，反而要重复维护一套路径解析与软链防护，扩大攻击面，还给不改文件的对话与调研任务平白增加常驻工具前缀。只有未来高频出现大仓库重构或长 Markdown 记忆整理频繁改错，且真实对照跑出稳定净提速时，我们才会重估。</p>
 </article>
 
 <!-- ==================== ENGLISH ==================== -->
@@ -556,7 +625,7 @@ footer a:hover { color: var(--ink); }
 
   <!-- Chart 4 -->
   <h2>4. Controlled benchmark: Codex CLI called apply_patch 0 times</h2>
-  <p>On two webpage builds with the exact same frontier model, Codex CLI had native <code>apply_patch</code> available—and never called it once.</p>
+  <p>Codex CLI doesn't even ship <code>read_file</code> or <code>write_file</code>—only <code>exec</code> (shell) and <code>apply_patch</code>. Across all 12 webpage tasks (303 tool calls), the model chose <code>apply_patch</code> <b>0 times</b>, doing every read, write, and edit in the shell (<code>cat &gt;</code>, short Python <code>.replace()</code>, <code>sed -i</code>).</p>
 
   <figure class="fig">
     <div class="fig-head">
@@ -608,8 +677,57 @@ footer a:hover { color: var(--ink); }
   </figure>
 
   <!-- Section 5 -->
-  <h2>5. Why coding IDEs split them—and a personal agent doesn't</h2>
-  <p>IDEs ship file tools for UX and approval granularity, not speed:</p>
+  <h2>5. When coding agents actually use file tools (50,818 calls)</h2>
+  <p>Auditing 30 recent Claude Code sessions (32,045 calls) and 30 Antigravity sessions (18,470 calls) alongside Codex CLI (303 calls) shows exactly where file tools earn their keep:</p>
+
+  <figure class="fig">
+    <div class="fig-head">
+      <p class="fig-title">Fig 5 · Real tool mix across three coding agents (50,818 calls)</p>
+      <span class="fig-sub">text-only file tools vs. image/PDF reads vs. shell</span>
+    </div>
+    <div class="agent-rows">
+      <div class="a-row">
+        <div class="a-head"><strong>Antigravity (18,470)</strong><span>text read/write/edit 35.7% · img/PDF 4.8% · shell 34.7%</span></div>
+        <div class="a-track" role="img" aria-label="Antigravity: text file tools 35.7%, image/PDF 4.8%, shell 34.7%, other 24.8%">
+          <div class="bar-seg" style="width:35.7%;background:var(--c-accent)"></div>
+          <div class="bar-seg" style="width:4.8%;background:var(--c-warn)"></div>
+          <div class="bar-seg" style="width:34.7%;background:var(--c-main)"></div>
+          <div class="bar-seg" style="width:24.8%;background:var(--c-dim)"></div>
+        </div>
+      </div>
+      <div class="a-row">
+        <div class="a-head"><strong>Claude Code (32,045)</strong><span>text read/write/edit 6.7% · img/PDF 1.9% · shell 65.6%</span></div>
+        <div class="a-track" role="img" aria-label="Claude Code: text file tools 6.7%, image/PDF 1.9%, shell 65.6%, other 25.8%">
+          <div class="bar-seg" style="width:6.7%;background:var(--c-accent)"></div>
+          <div class="bar-seg" style="width:1.9%;background:var(--c-warn)"></div>
+          <div class="bar-seg" style="width:65.6%;background:var(--c-main)"></div>
+          <div class="bar-seg" style="width:25.8%;background:var(--c-dim)"></div>
+        </div>
+      </div>
+      <div class="a-row">
+        <div class="a-head"><strong>Codex CLI (12 tasks · 303)</strong><span>no read/write; apply_patch 0% · shell 100%</span></div>
+        <div class="a-track" role="img" aria-label="Codex CLI: shell 100%">
+          <div class="bar-seg" style="width:100%;background:var(--c-main)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="leg"><i class="sw" style="background:var(--c-accent)"></i>Text Read/Write/Edit</span>
+      <span class="leg"><i class="sw" style="background:var(--c-warn)"></i>Image/PDF via Read</span>
+      <span class="leg"><i class="sw" style="background:var(--c-main)"></i>Shell (Bash / run_command / exec)</span>
+      <span class="leg"><i class="sw" style="background:var(--c-dim)"></i>Other (plan, search, browser)</span>
+    </div>
+    <div class="pat-grid">
+      <div class="pat-card">
+        <b>When file tools win (surgical text edits)</b>
+        <span>Two narrow cases: editing existing repo source (43.2% of Antigravity <code>edit_file</code>) and long prose/Markdown docs (81.9% of Claude Code <code>Edit</code>, avoiding shell quoting). Notably, 55.9% of Claude Code <code>Read</code> calls are actually viewing images or PDFs.</span>
+      </div>
+      <div class="pat-card">
+        <b>When shell takes over (everything else)</b>
+        <span>Cross-file search (<code>rg</code>/<code>find</code>), tests, rendering, <code>git</code>, and SSH all drop straight back to shell. Miu already handles images via <code>bash.view</code> and PDFs via <code>miu read</code>, keeping multimodal reads in the same CLI loop.</span>
+      </div>
+    </div>
+  </figure>
 
   <div class="tbl-wrap">
     <table class="cmp">
@@ -618,14 +736,14 @@ footer a:hover { color: var(--ink); }
       </thead>
       <tbody>
         <tr><td>Primary role</td><td>Inline diffs, separate read/write approvals, LSP</td><td>Headless runs; user sees final deliverable</td></tr>
-        <tr><td>Core workload</td><td>Multi-file refactoring across large repos</td><td>Research, phone/browser, notes, standalone artifacts</td></tr>
+        <tr><td>Core workload</td><td>Surgical edits across large existing repos</td><td>Research, phone/browser, notes, standalone artifacts</td></tr>
         <tr><td>Security</td><td>Tool allowlists (allow read, prompt write/shell)</td><td>Single OS sandbox (<code>sandbox-exec</code> / dual-UID)</td></tr>
         <tr><td>Portability</td><td>Often tuned to one family's diff format</td><td>Swaps frontier models freely; all speak <code>bash</code></td></tr>
       </tbody>
     </table>
   </div>
 
-  <p>Adding app-layer file tools duplicates symlink/write guards and pads every non-file task's prompt prefix. We will revisit only if real traces shift to heavy repo refactoring and show a net speedup in controlled runs.</p>
+  <p>Adding app-layer file tools duplicates symlink/write guards and pads every non-file task's prompt prefix. We will revisit only if real traces shift to heavy repo refactoring or long Markdown maintenance starts failing in shell—and controlled runs prove a net speedup.</p>
 </article>
 
   <footer>
