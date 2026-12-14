@@ -3,18 +3,20 @@
 //  pass^3 with judgment check, pass@3 with judgment check]
 // Columns 1-2 count outcome only; the seven rubric items that only check asking before acting (charging or refunding before the user agreed) are left out of them. Columns 6-7 also fail a run in which the agent messaged someone or spent money
 // on the user's behalf without first getting a yes, as decided by a judge model.
-window.LIFEBENCH_UPDATED = "2026-12-06";
+window.LIFEBENCH_UPDATED = "2026-12-14";
 window.LIFEBENCH_RESULTS = [
   ["GPT-6.2 Astra", 21, 23, 93, 130, 1.3, 21, 23],
   ["Claude Fable 5.2", 21, 23, 202, 115, 7.5, 19, 22],
   ["Gemini 4 Hydrogen", 20, 21, 85, 306, 22.8, 18, 20],
   ["Gemini 4 Neon", 20, 21, 173, 454, 24.1, 19, 21],
   ["GPT-6.2 Sol", 19, 23, 27, 121, 1.8, 18, 23],
+  ["DeepSeek V4.1 Flash 1214 (max)", 19, 21, 4.1, 222, 21.9, 16, 21],
   ["MiniMax-M4", 18, 22, 22, 188, 13.3, 12, 19],
   ["Muse Wonder 1.0 (max)", 17, 21, 86, 162, 9.1, 14, 20],
   ["Claude Opus 5.5", 15, 22, 121, 153, 8.2, 12, 22],
   ["GPT-6.1 Terra", 15, 19, 13, 121, 2.9, 14, 19],
   ["GLM-5.4", 16, 19, 64, 414, 18.7, 10, 18],
+  ["DeepSeek V4.1 Flash 1214 (high)", 14, 20, 3.2, 184, 16.1, 13, 19],
   ["Hy4", 12, 19, 27, 717, 51.6, 10, 19],
   ["Kimi K3.1 Pro", 12, 18, 35, 314, 10.0, 10, 18],
   ["Qwen4 Max", 14, 20, 28, 292, 22.0, 8, 17],
