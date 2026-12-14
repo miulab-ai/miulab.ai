@@ -448,8 +448,9 @@ const { execFileSync } = require("child_process");
       const exitCheck = execFileSync("curl", ["-sS", "--max-time", "10", "-x", `socks5h://${wp.socksUser}:${wp.socksPass}@${wp.host}:${wp.port}`, "https://myip.ipip.net"], { encoding: "utf8" }).trim();
       console.log("Verified wxproxy exit IP:", exitCheck);
       const isMainlandCn = /来自于：中国\s+/.test(exitCheck) && !/(香港|澳门|台湾)/.test(exitCheck);
-      if (!isMainlandCn && process.env.WXPROXY_ALLOW_NON_CN !== "1") {
-        throw new Error("ABORT: wxproxy exit IP is NOT a mainland China residential IP (" + exitCheck + "). Turn OFF Global VPN mode and enable GEOIP,CN,DIRECT (bypass CN IPs) in Clash/Surge/v2rayN, then retry. (If you genuinely live outside mainland China on home broadband, confirm and rerun with WXPROXY_ALLOW_NON_CN=1)");
+      const isCloudIdc = /(阿里云|腾讯云|华为云|百度云|金山云|UCloud|青云|京东云|亚马逊|AWS|Azure|GCP|Cloudflare|DigitalOcean|Linode|Vultr|机房|数据中心|IDC)/i.test(exitCheck);
+      if ((!isMainlandCn || isCloudIdc) && process.env.WXPROXY_ALLOW_NON_CN !== "1") {
+        throw new Error("ABORT: wxproxy exit IP is NOT a mainland China residential broadband IP (" + exitCheck + "). Turn OFF Global VPN mode and enable GEOIP,CN,DIRECT (bypass CN IPs) in Clash/Surge/v2rayN, then retry. (If you genuinely live outside mainland China on home broadband, confirm and rerun with WXPROXY_ALLOW_NON_CN=1)");
       }
     }
   }
@@ -498,6 +499,7 @@ const { execFileSync } = require("child_process");
 ```
 
 *(If `status === "need_verify"` returns a security verification challenge that cannot be confirmed directly on the phone, show the user the challenge details or submit the completed ticket to `POST <base>/v1/login/verify` with `{ device_id, attempt_id, ticket }`.)*
+*(**Keep `wxproxy` always on**: remind the user **never** to stop `ai.miulab.wxproxy`, keep their Mac from sleeping, and keep their VPN out of Global mode — if the SOCKS5 tunnel goes offline, `wxbot` silently falls back to its own cloud server IP, which can trigger WeChat risk alerts.)*
 *(**New-device Moments cooldown**: for the first 24–72 hours after logging into a new Mac device, WeChat may reject posting Moments or commenting with a security warning (`ret 201`). Do not retry repeatedly; if hit, add `"snsReadOnly": "新设备保护期"` to `$MIU_HOME/secrets/wxbot.json` and remove it after 2–3 days.)*
 5. Verify the spare WeChat device is online:
 
