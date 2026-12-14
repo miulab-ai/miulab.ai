@@ -157,8 +157,8 @@ p strong, p b { color: var(--ink); font-weight: 600; }
 .ba-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
+  aspect-ratio: 10 / 11;
+  overflow: clip;
   border: 1px solid var(--line-2);
   border-radius: 8px;
   background: var(--surface);
@@ -187,15 +187,15 @@ p strong, p b { color: var(--ink); font-weight: 600; }
   bottom: 0;
   left: var(--pos);
   width: 2px;
+  padding: 56px 0;
   background: #142247;
   box-shadow: 0 0 0 1px rgba(255,255,255,0.85);
   pointer-events: none;
 }
 .ba-knob {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  position: sticky;
+  top: 48vh;
+  margin-left: -17px;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -528,8 +528,8 @@ footer a:hover { color: var(--ink); }
       <span class="ba-stat">首图 1191→192px · 字数 -64%</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/zh/espresso-after.webp" alt="咖啡机选购页改后最新实拍版" width="1200" height="750" fetchpriority="high">
-      <div class="ba-before-wrap"><img src="img/zh/espresso-before.webp" alt="咖啡机选购页改前初版" width="1200" height="750" fetchpriority="high"></div>
+      <img src="img/zh/espresso-after.webp" alt="咖啡机选购页改后最新实拍版" width="1120" height="1232" fetchpriority="high">
+      <div class="ba-before-wrap"><img src="img/zh/espresso-before.webp" alt="咖啡机选购页改前初版" width="1120" height="1232" fetchpriority="high"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE · 初版</span>
       <span class="ba-tag is-after">AFTER · 最新版</span>
@@ -553,8 +553,8 @@ footer a:hover { color: var(--ink); }
       <span class="ba-stat">阴影套娃卡 6→0 · 药丸 20→1</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/zh/invite-after.webp" alt="冬夜请柬改后连续暖棉纸版" width="1200" height="750" loading="lazy">
-      <div class="ba-before-wrap"><img src="img/zh/invite-before.webp" alt="冬夜请柬改前套娃白卡版" width="1200" height="750" loading="lazy"></div>
+      <img src="img/zh/invite-after.webp" alt="冬夜请柬改后连续暖棉纸版" width="1120" height="1232" loading="lazy">
+      <div class="ba-before-wrap"><img src="img/zh/invite-before.webp" alt="冬夜请柬改前套娃白卡版" width="1120" height="1232" loading="lazy"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE · 初版</span>
       <span class="ba-tag is-after">AFTER · 最新版</span>
@@ -577,8 +577,8 @@ footer a:hover { color: var(--ink); }
       <span class="ba-stat">首图 937→328px · 字数 -73%</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/zh/attention-after.webp" alt="Self-Attention 改后首屏交互弧线图" width="1200" height="750" loading="lazy">
-      <div class="ba-before-wrap"><img src="img/zh/attention-before.webp" alt="Self-Attention 改前假 macOS 窗口版" width="1200" height="750" loading="lazy"></div>
+      <img src="img/zh/attention-after.webp" alt="Self-Attention 改后首屏交互弧线图" width="1120" height="1232" loading="lazy">
+      <div class="ba-before-wrap"><img src="img/zh/attention-before.webp" alt="Self-Attention 改前假 macOS 窗口版" width="1120" height="1232" loading="lazy"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE · 初版</span>
       <span class="ba-tag is-after">AFTER · 最新版</span>
@@ -601,8 +601,8 @@ footer a:hover { color: var(--ink); }
       <span class="ba-stat">首图 535→278px · 页高 -40%</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/zh/pnl-after.webp" alt="财务沙盘改后单屏联动版" width="1200" height="750" loading="lazy">
-      <div class="ba-before-wrap"><img src="img/zh/pnl-before.webp" alt="财务沙盘改前重复指标卡版" width="1200" height="750" loading="lazy"></div>
+      <img src="img/zh/pnl-after.webp" alt="财务沙盘改后单屏联动版" width="1120" height="1232" loading="lazy">
+      <div class="ba-before-wrap"><img src="img/zh/pnl-before.webp" alt="财务沙盘改前重复指标卡版" width="1120" height="1232" loading="lazy"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE · 初版</span>
       <span class="ba-tag is-after">AFTER · 最新版</span>
@@ -1223,8 +1223,8 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
       <span class="ba-stat">First photo 1191→192px · Copy -64%</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/en/espresso-after.webp" alt="Latest espresso buying guide after rebuild" width="1200" height="750" fetchpriority="high">
-      <div class="ba-before-wrap"><img src="img/en/espresso-before.webp" alt="Initial espresso buying guide before rebuild" width="1200" height="750" fetchpriority="high"></div>
+      <img src="img/en/espresso-after.webp" alt="Latest espresso buying guide after rebuild" width="1120" height="1232" fetchpriority="high">
+      <div class="ba-before-wrap"><img src="img/en/espresso-before.webp" alt="Initial espresso buying guide before rebuild" width="1120" height="1232" fetchpriority="high"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE</span>
       <span class="ba-tag is-after">AFTER · LATEST</span>
@@ -1247,8 +1247,8 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
       <span class="ba-stat">Shadow cards 6→0 · Pills 20→1</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/en/invite-after.webp" alt="Latest winter dinner invitation on continuous cotton paper" width="1200" height="750" loading="lazy">
-      <div class="ba-before-wrap"><img src="img/en/invite-before.webp" alt="Initial winter dinner invitation with nested cards and fake wax seal" width="1200" height="750" loading="lazy"></div>
+      <img src="img/en/invite-after.webp" alt="Latest winter dinner invitation on continuous cotton paper" width="1120" height="1232" loading="lazy">
+      <div class="ba-before-wrap"><img src="img/en/invite-before.webp" alt="Initial winter dinner invitation with nested cards and fake wax seal" width="1120" height="1232" loading="lazy"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE</span>
       <span class="ba-tag is-after">AFTER · LATEST</span>
@@ -1270,8 +1270,8 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
       <span class="ba-stat">Diagram 937→328px · Copy -73%</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/en/attention-after.webp" alt="Latest self-attention explainer with immediate interactive arcs" width="1200" height="750" loading="lazy">
-      <div class="ba-before-wrap"><img src="img/en/attention-before.webp" alt="Initial self-attention explainer with fake macOS dots and pill chips" width="1200" height="750" loading="lazy"></div>
+      <img src="img/en/attention-after.webp" alt="Latest self-attention explainer with immediate interactive arcs" width="1120" height="1232" loading="lazy">
+      <div class="ba-before-wrap"><img src="img/en/attention-before.webp" alt="Initial self-attention explainer with fake macOS dots and pill chips" width="1120" height="1232" loading="lazy"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE</span>
       <span class="ba-tag is-after">AFTER · LATEST</span>
@@ -1293,8 +1293,8 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
       <span class="ba-stat">Chart 535→278px · Height -40%</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/en/pnl-after.webp" alt="Latest single-SKU P&L sandbox with one-screen slider linkage" width="1200" height="750" loading="lazy">
-      <div class="ba-before-wrap"><img src="img/en/pnl-before.webp" alt="Initial single-SKU P&L sandbox with duplicated KPI summary boxes" width="1200" height="750" loading="lazy"></div>
+      <img src="img/en/pnl-after.webp" alt="Latest single-SKU P&L sandbox with one-screen slider linkage" width="1120" height="1232" loading="lazy">
+      <div class="ba-before-wrap"><img src="img/en/pnl-before.webp" alt="Initial single-SKU P&L sandbox with duplicated KPI summary boxes" width="1120" height="1232" loading="lazy"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE</span>
       <span class="ba-tag is-after">AFTER · LATEST</span>
