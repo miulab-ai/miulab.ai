@@ -407,7 +407,9 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
 4. **Start the built-in zero-Docker local safe SOCKS5 proxy & fetch the Mac login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
    - **Mandatory — NEVER bare-login without `wxproxy`**: `wxbot` logs into WeChat from a cloud server; logging in without a residential IP proxy (or scanning directly in the wxbot web console without `proxy_code`) triggers immediate WeChat risk alerts / kickouts. Always run the bundled pure-Node `wxproxy-client.mjs setup` with `--auth-base "https://api.miulab.ai/auth"` so the Mac runs `ai.miulab.wxproxy` (~25 MB RAM) and WeChat sees the user's own home broadband IP. Do **not** skip this step and do **not** fall back to bare login if `setup` fails — diagnose and fix it first (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`).
-   - **Proxy / TUN caveat (IMPORTANT)**: `wxproxy-client.mjs` connects to WeChat over resolved raw IPv4 addresses. If the Mac runs Clash / Surge / v2rayN in TUN or global mode, domain rules alone are NOT enough — make sure **China mainland IPs (`GEOIP,CN,DIRECT` / bypass CN IPs)** plus `go.miulab.ai` are set to **`DIRECT`**, otherwise `wxproxy` will exit via an overseas VPN node and trigger WeChat remote-login alerts. Verify the printed exit IP below matches the user's real local city before showing the QR code!
+   - **Proxy / TUN caveat (CRITICAL — avoid VPN-node exit!)**: `wxproxy-client.mjs` connects to WeChat over resolved raw IPv4 addresses. Many developers run Clash / Surge / v2rayN in **Global mode** or TUN mode without bypassing China mainland IPs — when that happens, `wxproxy` traffic leaving the Mac gets hijacked into a **shared HK / SG / US VPN datacenter node** instead of the user's home broadband, which triggers WeChat protection even MORE easily than no proxy!
+     - Make sure **Global mode is OFF (use Rule mode)** and **China mainland IPs (`GEOIP,CN,DIRECT`)** + `go.miulab.ai` are set to **`DIRECT`**.
+     - The script below **automatically tests the real `wxproxy` exit IP before fetching the QR code** and **aborts** if the exit IP looks like a proxy/overseas/HK/MO/TW node (unless the user genuinely lives outside mainland China and confirms their real residential ISP with `WXPROXY_ALLOW_NON_CN=1`).
 
 ```bash
 # Provision per-user tunnel and start the local safe SOCKS5 LaunchAgent (skipped if WXBOT_PROXY_CODE is explicitly set)
@@ -439,13 +441,18 @@ const { execFileSync } = require("child_process");
   const chk = await chkRes.json();
   if (!chkRes.ok || !chk.reachable) throw new Error("Proxy check failed: " + (chk.detail || chkRes.status));
   console.log("Local safe SOCKS5 reachable OK:", JSON.stringify({ ip: chk.ip || chk.exit_ip || null, region: chk.region || chk.location || null, detail: chk.detail || null }));
-  try {
-    const wp = JSON.parse(fs.readFileSync(path.join(miu, "secrets/wxproxy.json"), "utf8"));
+  const wpPath = path.join(miu, "secrets/wxproxy.json");
+  if (!process.env.WXBOT_PROXY_CODE && fs.existsSync(wpPath)) {
+    const wp = JSON.parse(fs.readFileSync(wpPath, "utf8"));
     if (wp?.socksUser && wp?.socksPass && wp?.host && wp?.port) {
-      const exitCheck = execFileSync("curl", ["-sS", "--max-time", "8", "-x", `socks5h://${wp.socksUser}:${wp.socksPass}@${wp.host}:${wp.port}`, "https://myip.ipip.net"], { encoding: "utf8" }).trim();
+      const exitCheck = execFileSync("curl", ["-sS", "--max-time", "10", "-x", `socks5h://${wp.socksUser}:${wp.socksPass}@${wp.host}:${wp.port}`, "https://myip.ipip.net"], { encoding: "utf8" }).trim();
       console.log("Verified wxproxy exit IP:", exitCheck);
+      const isMainlandCn = /来自于：中国\s+/.test(exitCheck) && !/(香港|澳门|台湾)/.test(exitCheck);
+      if (!isMainlandCn && process.env.WXPROXY_ALLOW_NON_CN !== "1") {
+        throw new Error("ABORT: wxproxy exit IP is NOT a mainland China residential IP (" + exitCheck + "). Turn OFF Global VPN mode and enable GEOIP,CN,DIRECT (bypass CN IPs) in Clash/Surge/v2rayN, then retry. (If you genuinely live outside mainland China on home broadband, confirm and rerun with WXPROXY_ALLOW_NON_CN=1)");
+      }
     }
-  } catch {}
+  }
   const qs = new URLSearchParams({
     device_id: wx.deviceId,
     format: "json",
