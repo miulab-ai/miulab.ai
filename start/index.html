@@ -363,6 +363,47 @@ details.adv summary:hover { color: var(--ink); }
 .status-strip strong { color: var(--ok); font-weight: 600; }
 .status-strip.is-stale strong { color: var(--err); }
 
+/* Top-level Cloud vs Local deployment switcher */
+.deploy-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.deploy-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 6px 4px 14px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--mute);
+  font: 600 15px/1.35 var(--font);
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  transition: color .14s ease, border-color .14s ease;
+}
+.deploy-btn small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+.deploy-btn.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+:root[data-shown-theme="dark"] .deploy-btn.is-active {
+  border-bottom-color: var(--miu-signal);
+}
+.deploy-btn:hover { color: var(--ink); }
+.local-panel { padding: 26px 0 12px; }
+
 footer {
   margin-top: 44px;
   padding-top: 18px;
@@ -409,13 +450,48 @@ footer a:hover { color: var(--ink); }
       <div>
         <h1><span data-l="zh" lang="zh">开通你的 Miu</span><span data-l="en">Start with Miu</span></h1>
         <p class="sub">
-          <span data-l="zh" lang="zh">3 步完成设置，直接在微信里开聊。</span>
-          <span data-l="en">3 steps to get your personal Miu online in WeChat.</span>
+          <span data-l="zh" lang="zh">选择云端托管或本地安装在 Mac，几分钟在微信里开聊。</span>
+          <span data-l="en">Run Miu in the cloud or locally on your Mac—start chatting in WeChat in minutes.</span>
         </p>
       </div>
     </div>
   </section>
 
+  <div class="deploy-pick" role="tablist" aria-label="Deployment mode">
+    <button type="button" class="deploy-btn is-active" id="deploy-cloud" role="tab" aria-selected="true" data-deploy="cloud">
+      <span><span data-l="zh" lang="zh">云端托管（免部署）</span><span data-l="en">Hosted in Cloud</span></span>
+      <small><span data-l="zh" lang="zh">3 步扫码即用 · 无需常开电脑</span><span data-l="en">3 steps · no computer needed</span></small>
+    </button>
+    <button type="button" class="deploy-btn" id="deploy-local" role="tab" aria-selected="false" data-deploy="local">
+      <span><span data-l="zh" lang="zh">本地安装在 Mac</span><span data-l="en">Install Locally on Mac</span></span>
+      <small><span data-l="zh" lang="zh">用本机应用与浏览器 · 全本地</span><span data-l="en">Local browser &amp; apps · self-host</span></small>
+    </button>
+  </div>
+
+  <section class="local-panel" id="local-setup" hidden>
+    <h2 class="step-title"><span data-l="zh" lang="zh">在自己的 Mac 上安装 Miu</span><span data-l="en">Install Miu locally on your Mac</span></h2>
+    <p class="step-desc">
+      <span data-l="zh" lang="zh">适合手头有 Mac mini 或常开 MacBook、希望 Miu 直接使用本机环境和本地存储的用户。</span>
+      <span data-l="en">Best if you have a Mac mini or always-on MacBook and want direct access to your local apps and browser.</span>
+    </p>
+    <div class="form-stack">
+      <ul class="note-list">
+        <li><span data-l="zh" lang="zh"><strong>本机浏览器与桌面应用</strong>：可直接操作你平时已登录的网站、本地文件与 Mac 应用。</span><span data-l="en"><strong>Local browser &amp; apps</strong>: works directly with your signed-in websites, local files, and Mac apps.</span></li>
+        <li><span data-l="zh" lang="zh"><strong>数据全留自己硬盘</strong>：记忆库、对话记录和配置全部保存在你自己的电脑上。</span><span data-l="en"><strong>Data stays on your machine</strong>: memory, chats, and credentials remain on your own disk.</span></li>
+        <li><span data-l="zh" lang="zh"><strong>同样支持手机与微信</strong>：支持官方微信助手、独立小号以及 Miu Bridge 控制安卓手机。</span><span data-l="en"><strong>WeChat &amp; Android ready</strong>: supports Official Assistant, dedicated WeChat, and Miu Bridge for Android.</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="/install/">
+          <span data-l="zh" lang="zh">前往本地安装指南 →</span><span data-l="en">Open Local Install Guide →</span>
+        </a>
+        <button type="button" class="btn-ghost" id="btn-back-cloud">
+          <span data-l="zh" lang="zh">改用云端托管</span><span data-l="en">Use Cloud Instead</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="cloud-setup">
   <div class="acct-bar" id="acct-bar" hidden>
     <div>
       <span data-l="zh" lang="zh">当前账号：</span><span data-l="en">Signed in: </span>
@@ -739,6 +815,7 @@ footer a:hover { color: var(--ink); }
       </div>
     </div>
   </section>
+  </div>
 
   <footer>
     <div style="display:flex;gap:18px;flex-wrap:wrap">
@@ -929,6 +1006,20 @@ footer a:hover { color: var(--ink); }
     $('tab-2').classList.toggle('is-done', Boolean(S.cgReady));
     $('tab-3').classList.toggle('is-done', Boolean((S.cbConnected && !S.cbStale) || (S.wxOnline && S.ownerLinked)));
   }
+
+  function setDeployMode(mode) {
+    var isLocal = mode === 'local';
+    $('deploy-cloud').classList.toggle('is-active', !isLocal);
+    $('deploy-cloud').setAttribute('aria-selected', !isLocal ? 'true' : 'false');
+    $('deploy-local').classList.toggle('is-active', isLocal);
+    $('deploy-local').setAttribute('aria-selected', isLocal ? 'true' : 'false');
+    $('cloud-setup').hidden = isLocal;
+    $('local-setup').hidden = !isLocal;
+  }
+  $('deploy-cloud').addEventListener('click', function () { setDeployMode('cloud'); });
+  $('deploy-local').addEventListener('click', function () { setDeployMode('local'); });
+  $('btn-back-cloud').addEventListener('click', function () { setDeployMode('cloud'); });
+  if (new URLSearchParams(location.search).get('mode') === 'local') setDeployMode('local');
 
   function setWxMode(mode) {
     S.wxMode = mode === 'wxbot' ? 'wxbot' : 'clawbot';
