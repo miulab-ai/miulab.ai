@@ -252,6 +252,20 @@ footer a:hover { color: var(--ink); }
         <input type="email" id="wl-email" name="email" required autocomplete="email" placeholder="you@example.com">
       </label>
 
+      <div class="field" role="group" aria-labelledby="wl-dev-label">
+        <span id="wl-dev-label" style="font-size:13px;color:var(--mute)"><span data-l="en">Devices you use (multi-select)</span><span data-l="zh" lang="zh">你常用的设备（可多选）</span></span>
+        <div class="opt-grid" id="wl-devices">
+          <button type="button" class="opt-btn" aria-pressed="false" data-val="ios">iOS</button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-val="android">Android</button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-val="ipad">iPad</button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-val="macbook">MacBook / iMac</button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-val="mac-mini">Mac mini</button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-val="windows">Windows</button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-val="linux">Linux</button>
+          <button type="button" class="opt-btn" aria-pressed="false" data-val="web"><span data-l="en">Web</span><span data-l="zh" lang="zh">网页端</span></button>
+        </div>
+      </div>
+
       <label class="field">
         <span><span data-l="en">Name or WeChat / X handle (optional)</span><span data-l="zh" lang="zh">称呼或微信 / 社交账号（选填）</span></span>
         <input type="text" id="wl-name" name="name" maxlength="80" autocomplete="name">
@@ -328,7 +342,7 @@ footer a:hover { color: var(--ink); }
   }
   var otherBtn = document.getElementById('wl-other-btn');
   var otherInput = document.getElementById('wl-other-input');
-  document.querySelectorAll('#wl-options .opt-btn').forEach(function (b) {
+  document.querySelectorAll('#wl-devices .opt-btn, #wl-options .opt-btn').forEach(function (b) {
     b.addEventListener('click', function () {
       var next = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', next ? 'true' : 'false');
@@ -360,6 +374,10 @@ footer a:hover { color: var(--ink); }
       msg.textContent = isZh() ? '请先填一个有效的邮箱地址。' : 'Please enter a valid email address.';
       return;
     }
+    var selectedDevices = [];
+    document.querySelectorAll('#wl-devices .opt-btn[aria-pressed="true"]').forEach(function (b) {
+      selectedDevices.push(b.getAttribute('data-val'));
+    });
     var parts = [];
     document.querySelectorAll('#wl-options .opt-btn[aria-pressed="true"]').forEach(function (b) {
       if (b.hasAttribute('data-other')) {
@@ -377,7 +395,7 @@ footer a:hover { color: var(--ink); }
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           email: email,
-          device: devSel ? devSel.value : '',
+          device: selectedDevices.join(','),
           name: document.getElementById('wl-name').value.trim(),
           note: selectedNotes,
           website: document.getElementById('wl-website').value,
