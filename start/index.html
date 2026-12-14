@@ -296,8 +296,18 @@ details.adv summary:hover { color: var(--ink); }
   margin-bottom: 16px;
   font-size: 13px;
 }
-.done-meta span { color: rgba(232, 220, 200, 0.72); display: block; font-size: 12px; }
-.done-meta strong { color: #FFFFFF; font-weight: 600; }
+.done-meta span { color: rgba(232, 220, 200, 0.72); font-size: 12px; }
+.done-meta strong { display: block; margin-top: 2px; color: #FFFFFF; font-weight: 600; }
+.done-tip {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(232, 220, 200, 0.18);
+  font-size: 13.5px;
+  color: var(--miu-oat);
+  line-height: 1.65;
+}
+.done-tip strong { color: #FFFFFF; font-weight: 600; }
+.done-tip a { color: var(--miu-signal); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Step 3 WeChat mode switcher (editorial underline tabs, no pill soup) */
 .mode-tabs {
@@ -720,6 +730,11 @@ footer a:hover { color: var(--ink); }
           <button type="button" class="btn" id="btn-wake-now">
             <span data-l="zh" lang="zh">立即唤醒 / 刷新状态</span><span data-l="en">Wake / Refresh</span>
           </button>
+        </div>
+        <div class="done-tip">
+          <strong><span data-l="zh" lang="zh">可选：连接安卓手机（让 Miu 帮你操作手机 App）</span><span data-l="en">Optional: connect an Android phone</span></strong><br>
+          <span data-l="zh" lang="zh">需要点外卖、刷小红书或订票时，在安卓手机安装 <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a> 并开启远程中继，点击 App 里的「连接一个 agent」，把复制出来的连接文字直接发给微信里的 Miu 即可自动绑定。</span>
+          <span data-l="en">To let Miu operate Android apps (food delivery, travel, etc.), install <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a>, enable remote relay, tap "Connect an agent", and paste the copied text directly to Miu in WeChat.</span>
         </div>
       </div>
     </div>
