@@ -267,7 +267,9 @@ footer a:hover { color: var(--ink); }
           <button type="button" class="opt-btn" aria-pressed="false" data-val="airpods">AirPods</button>
           <button type="button" class="opt-btn" aria-pressed="false" data-val="smartwatch"><span data-l="en">Other Smartwatch</span><span data-l="zh" lang="zh">其他手表 / 手环</span></button>
           <button type="button" class="opt-btn" aria-pressed="false" data-val="smart-home"><span data-l="en">Smart Home</span><span data-l="zh" lang="zh">智能家居</span></button>
+          <button type="button" class="opt-btn" id="wl-dev-other-btn" aria-pressed="false" data-dev-other="1"><span data-l="en">Other</span><span data-l="zh" lang="zh">其他</span></button>
         </div>
+        <input type="text" id="wl-dev-other-input" maxlength="160" hidden style="margin-top:8px" aria-label="Other devices">
       </div>
 
       <label class="field">
@@ -342,14 +344,21 @@ footer a:hover { color: var(--ink); }
     d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
     if (metaTheme) metaTheme.setAttribute('content', dark ? '#0E1833' : '#FAF8F4');
     document.getElementById('wl-name').placeholder = zh ? '方便我们认出你' : 'Optional';
+    document.getElementById('wl-dev-other-input').placeholder = zh ? '还有哪些设备（如眼镜、车机、NAS 等）' : 'Any other devices (smart glasses, car, NAS, etc.)';
     document.getElementById('wl-other-input').placeholder = zh ? '说说你还想让 Miu 帮你做什么' : 'Tell us what else you want Miu to help with';
   }
+  var devOtherBtn = document.getElementById('wl-dev-other-btn');
+  var devOtherInput = document.getElementById('wl-dev-other-input');
   var otherBtn = document.getElementById('wl-other-btn');
   var otherInput = document.getElementById('wl-other-input');
   document.querySelectorAll('#wl-devices .opt-btn, #wl-options .opt-btn').forEach(function (b) {
     b.addEventListener('click', function () {
       var next = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', next ? 'true' : 'false');
+      if (b === devOtherBtn && devOtherInput) {
+        devOtherInput.hidden = !next;
+        if (next) devOtherInput.focus();
+      }
       if (b === otherBtn && otherInput) {
         otherInput.hidden = !next;
         if (next) otherInput.focus();
@@ -380,7 +389,12 @@ footer a:hover { color: var(--ink); }
     }
     var selectedDevices = [];
     document.querySelectorAll('#wl-devices .opt-btn[aria-pressed="true"]').forEach(function (b) {
-      selectedDevices.push(b.getAttribute('data-val'));
+      if (b.hasAttribute('data-dev-other')) {
+        var customDev = devOtherInput ? devOtherInput.value.trim() : '';
+        selectedDevices.push(customDev ? ('other:' + customDev) : 'other');
+      } else {
+        selectedDevices.push(b.getAttribute('data-val'));
+      }
     });
     var parts = [];
     document.querySelectorAll('#wl-options .opt-btn[aria-pressed="true"]').forEach(function (b) {
