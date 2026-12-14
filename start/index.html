@@ -386,6 +386,58 @@ details.adv summary:hover { color: var(--ink); }
 }
 .status-strip strong { color: var(--ok); font-weight: 600; }
 .status-strip.is-stale strong { color: var(--err); }
+select.field-sel {
+  width: 100%;
+  font: 400 15px/1.5 var(--font);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 9px 0;
+  outline: none;
+}
+.console-panel {
+  margin: 18px 0 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.console-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.console-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.err-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.err-log li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--mute);
+  word-break: break-word;
+}
+.err-log code { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+.btn-danger {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--err);
+  border: 1px solid var(--err);
+  font: 600 14px/1 var(--font);
+  cursor: pointer;
+}
+.btn-danger:disabled { opacity: .45; cursor: default; }
 
 /* Top-level Cloud vs Local deployment switcher */
 .deploy-pick {
@@ -522,10 +574,87 @@ footer a:hover { color: var(--ink); }
       <strong id="acct-email"></strong>
       <span id="acct-container" style="margin-left:8px"></span>
     </div>
-    <button type="button" class="btn-link" id="btn-logout">
-      <span data-l="zh" lang="zh">退出登录</span><span data-l="en">Sign out</span>
-    </button>
+    <div style="display:flex;gap:14px;align-items:center">
+      <button type="button" class="btn-link" id="btn-toggle-console">
+        <span data-l="zh" lang="zh">管理 Miu</span><span data-l="en">Manage Miu</span>
+      </button>
+      <button type="button" class="btn-link" id="btn-logout">
+        <span data-l="zh" lang="zh">退出登录</span><span data-l="en">Sign out</span>
+      </button>
+    </div>
   </div>
+
+  <!-- Minimal Self-Service User Console -->
+  <section class="console-panel" id="cloud-console" hidden>
+    <div class="console-head">
+      <h2><span data-l="zh" lang="zh">我的云端 Miu 控制台</span><span data-l="en">Cloud Miu Console</span></h2>
+      <div class="actions">
+        <button type="button" class="btn-ghost" id="btn-con-refresh">
+          <span data-l="zh" lang="zh">刷新状态</span><span data-l="en">Refresh</span>
+        </button>
+        <button type="button" class="btn" id="btn-con-restart">
+          <span data-l="zh" lang="zh">重启 Miu</span><span data-l="en">Restart Miu</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-stack">
+      <p class="sub" id="con-summary" style="margin:0"></p>
+
+      <div class="row-inline">
+        <label class="field">
+          <span><span data-l="zh" lang="zh">你的称呼</span><span data-l="en">Your name</span></span>
+          <input type="text" id="con-owner" maxlength="40" placeholder="Alex / 小王">
+        </label>
+        <label class="field">
+          <span><span data-l="zh" lang="zh">猫咪名字</span><span data-l="en">Assistant name</span></span>
+          <input type="text" id="con-cat" maxlength="32" placeholder="Miu">
+        </label>
+      </div>
+
+      <div class="row-inline">
+        <label class="field">
+          <span><span data-l="zh" lang="zh">运行模型</span><span data-l="en">Model</span></span>
+          <select id="con-model" class="field-sel">
+            <option value="chatgpt/gpt-6.3-astra">chatgpt/gpt-6.3-astra（订阅推荐）</option>
+            <option value="chatgpt/gpt-6.2-astra">chatgpt/gpt-6.2-astra</option>
+            <option value="chatgpt/gpt-6.1-terra">chatgpt/gpt-6.1-terra</option>
+            <option value="openai/gpt-5.4">openai/gpt-5.4（API Key）</option>
+            <option value="deepseek/deepseek-flash">deepseek/deepseek-flash</option>
+            <option value="google/gemini-4-hydrogen">google/gemini-4-hydrogen</option>
+          </select>
+        </label>
+        <button type="button" class="btn-ghost" id="btn-con-save">
+          <span data-l="zh" lang="zh">保存设置</span><span data-l="en">Save settings</span>
+        </button>
+      </div>
+
+      <div>
+        <p class="sub-step-h" style="margin-bottom:8px"><span data-l="zh" lang="zh">近期运行日志（最近 5 条异常）</span><span data-l="en">Recent errors (last 5)</span></p>
+        <ul class="err-log" id="con-errors">
+          <li><span data-l="zh" lang="zh">点击「刷新状态」加载诊断信息</span><span data-l="en">Click Refresh to load diagnostics</span></li>
+        </ul>
+      </div>
+
+      <p class="msg" id="msg-con" role="status" aria-live="polite"></p>
+
+      <details class="adv" style="margin-top:4px">
+        <summary style="color:var(--err)"><span data-l="zh" lang="zh">危险区：彻底清空并注销我的云端数据</span><span data-l="en">Danger zone: purge &amp; delete my cloud data</span></summary>
+        <div class="adv-body">
+          <p class="sub" style="margin:0"><span data-l="zh" lang="zh">此操作将永久删除你的云端容器、记忆库、对话历史和授权凭证，不可恢复。请输入 <code>DELETE</code> 后确认。</span><span data-l="en">Permanently deletes your container, memory, chat logs, and credentials. Type <code>DELETE</code> to confirm.</span></p>
+          <div class="row-inline">
+            <label class="field">
+              <span><span data-l="zh" lang="zh">输入 DELETE 确认</span><span data-l="en">Type DELETE</span></span>
+              <input type="text" id="con-del-confirm" class="mono-in" placeholder="DELETE">
+            </label>
+            <button type="button" class="btn-danger" id="btn-con-destroy">
+              <span data-l="zh" lang="zh">确认清空数据</span><span data-l="en">Purge cloud data</span>
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
 
   <nav class="rail" aria-label="Setup steps">
     <button type="button" class="rail-btn is-active" data-step="1" id="tab-1">
@@ -1131,6 +1260,7 @@ footer a:hover { color: var(--ink); }
     S.wxOnline = false; S.ownerLinked = '';
     try { sessionStorage.removeItem('miu_cloud_tok'); sessionStorage.removeItem('miu_cloud_email'); } catch (e) {}
     $('acct-bar').hidden = true;
+    $('cloud-console').hidden = true;
     $('cb-connected-bar').hidden = true;
     $('cb-qr-stage').hidden = true;
     $('wx-qr-stage').hidden = true;
@@ -1676,6 +1806,110 @@ footer a:hover { color: var(--ink); }
         setMsg(3, t('Miu 已在线', 'Miu is awake'), 'ok');
       })
       .catch(function (err) { setMsg(3, err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  // Minimal Self-Service User Console handlers
+  function setConMsg(text, kind) {
+    var el = $('msg-con');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  function loadConsole() {
+    setConMsg(t('正在读取云端状态...', 'Loading cloud status...'), '');
+    return apiFetch('/cloud/console')
+      .then(function (c) {
+        var u = c.container || {};
+        $('con-summary').textContent =
+          (u.running ? t('状态：运行中', 'Status: running') : t('状态：休眠中', 'Status: sleeping')) +
+          (u.memory ? ' · 内存 ' + u.memory : '') +
+          (c.engineVersion ? ' · 版本 ' + c.engineVersion : '') +
+          (u.routerBusy ? ' · ' + t('正在对话中', 'chat active') : '');
+        if (c.ownerName) $('con-owner').value = c.ownerName;
+        if (c.catName) $('con-cat').value = c.catName;
+        if (c.models && c.models.router) $('con-model').value = c.models.router;
+        var ul = $('con-errors');
+        ul.innerHTML = '';
+        var errs = Array.isArray(c.recentErrors) ? c.recentErrors : [];
+        if (!errs.length) {
+          var okLi = document.createElement('li');
+          okLi.textContent = t('近期运行正常，无异常报错。', 'Healthy—no recent errors.');
+          ul.appendChild(okLi);
+        } else {
+          errs.forEach(function (er) {
+            var li = document.createElement('li');
+            var meta = document.createElement('code');
+            meta.textContent = (er.ts ? String(er.ts).slice(11, 19) + ' ' : '') + '[' + (er.role || 'daemon') + '] ';
+            li.appendChild(meta);
+            li.appendChild(document.createTextNode(er.summary || ''));
+            ul.appendChild(li);
+          });
+        }
+        setConMsg('', '');
+      })
+      .catch(function (err) { setConMsg(err.message, 'err'); });
+  }
+
+  $('btn-toggle-console').addEventListener('click', function () {
+    var panel = $('cloud-console');
+    var opening = panel.hidden;
+    panel.hidden = !opening;
+    if (opening) loadConsole();
+  });
+
+  $('btn-con-refresh').addEventListener('click', loadConsole);
+
+  $('btn-con-restart').addEventListener('click', function () {
+    var btn = $('btn-con-restart');
+    btn.disabled = true;
+    setConMsg(t('正在重启你的云端 Miu（约 3-5 秒）...', 'Restarting your Miu...'), '');
+    apiFetch('/cloud/restart', { method: 'POST', body: {} })
+      .then(function () {
+        setConMsg(t('Miu 已重启上线！', 'Miu restarted!'), 'ok');
+        return Promise.all([loadConsole(), refreshAllCloudStates(false)]);
+      })
+      .catch(function (err) { setConMsg(err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('btn-con-save').addEventListener('click', function () {
+    var btn = $('btn-con-save');
+    btn.disabled = true;
+    setConMsg(t('正在保存设置...', 'Saving settings...'), '');
+    apiFetch('/cloud/settings', {
+      method: 'POST',
+      body: {
+        ownerName: $('con-owner').value.trim() || undefined,
+        catName: $('con-cat').value.trim() || undefined,
+        model: $('con-model').value || undefined
+      }
+    })
+      .then(function () {
+        setConMsg(t('设置已保存并生效！', 'Settings saved!'), 'ok');
+        return loadConsole();
+      })
+      .catch(function (err) { setConMsg(err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('btn-con-destroy').addEventListener('click', function () {
+    var confirmText = $('con-del-confirm').value.trim();
+    if (confirmText.toUpperCase() !== 'DELETE') {
+      setConMsg(t('请先输入 DELETE 确认清空数据', 'Type DELETE to confirm'), 'err');
+      return;
+    }
+    var btn = $('btn-con-destroy');
+    btn.disabled = true;
+    setConMsg(t('正在彻底清空云端容器与数据...', 'Purging cloud container & data...'), '');
+    apiFetch('/cloud/destroy', { method: 'POST', body: { confirmText: 'DELETE' } })
+      .then(function () {
+        $('con-del-confirm').value = '';
+        $('btn-logout').click();
+        setMsg(1, t('你的云端 Miu 容器和数据已彻底清空。', 'Your cloud container and data have been purged.'), 'ok');
+      })
+      .catch(function (err) { setConMsg(err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
   });
 
