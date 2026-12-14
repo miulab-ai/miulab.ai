@@ -247,6 +247,34 @@ p strong, p b { color: var(--ink); font-weight: 600; }
   .ba-links .ba-hint { margin-left: 0; width: 100%; }
 }
 
+/* Methodology 2x2 grid & compact comparison table */
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 720px) { .method-grid { grid-template-columns: 1fr; } }
+.m-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 18px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m-num { font: 700 12px/1.2 var(--mono); color: var(--good); letter-spacing: 0.04em; }
+.m-title { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.m-copy { font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+
+.m-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.m-table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.55; }
+.m-table th { text-align: left; font-size: 12px; font-weight: 700; font-family: var(--mono); color: var(--mute); padding: 8px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+.m-table td { padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+.m-table td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.m-table td.m-bad { color: var(--bad); }
+.m-table td.m-good { color: var(--ink); font-weight: 500; }
+
 /* 6 visual worlds palette strip */
 .worlds {
   display: grid;
@@ -350,6 +378,7 @@ footer a:hover { color: var(--ink); }
   <div class="meta-row">
     <span>Miu Lab · 2026-12-14</span>
     <span><a href="#compare-zh">4 组交互对比</a></span>
+    <span><a href="#method-zh">核心方法论</a></span>
     <span><a href="#pipeline-zh">生产流程图</a></span>
     <span><a href="#latest-zh">最新成品 &amp; 小游戏</a></span>
     <span><a href="https://github.com/miulab-ai/miu-artifacts" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a></span>
@@ -589,14 +618,144 @@ footer a:hover { color: var(--ink); }
     </div>
   </div>
 
+  <h2 id="method-zh">方法论：怎么把“主观审美”变成可迭代的工程系统</h2>
+  <p>前面四组对比看起来像是改了几个 CSS，但真正让后续所有新题目都稳定变好的，不是某个好看的页面，而是我们摸出来的一套<b>把人眼挑刺沉淀成系统能力</b>的方法论。核心只有四条：</p>
+
+  <!-- METHODOLOGY VISUAL LOOP + 4 PILLARS + DECISION TABLE -->
+  <div class="wide">
+    <div class="viz-box">
+      <div class="viz-head">
+        <span class="viz-title">图 2 · 审美沉淀闭环：如何从“一页一页骂”收敛到稳定产出</span>
+        <span class="viz-sub">每次人工挑刺都不做单题补丁，先归因是「缺参照」还是「缺原子能力」，再沉淀并回归全量真题</span>
+      </div>
+      <svg class="viz-svg" viewBox="0 0 960 255" role="img" aria-label="Artifact 审美与工程方法论沉淀闭环图">
+        <defs>
+          <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink)"/>
+          </marker>
+          <marker id="arr-mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--good)"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1 -->
+        <rect x="14" y="52" width="186" height="92" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
+        <text x="28" y="76" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="var(--good)">STEP 1 · 真题压测</text>
+        <text x="28" y="99" font-size="13.5" font-weight="700" fill="var(--ink)">跨题材跑一批真实需求</text>
+        <text x="28" y="120" font-size="11.5" fill="var(--ink-2)">出行 / 选购 / 研报 / 沙盘 /</text>
+        <text x="28" y="135" font-size="11.5" fill="var(--ink-2)">请柬 / 科普 / 小游戏（12 题）</text>
+
+        <line x1="200" y1="98" x2="230" y2="98" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr-m)"/>
+
+        <!-- Step 2 -->
+        <rect x="238" y="52" width="188" height="92" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
+        <text x="252" y="76" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="var(--bad)">STEP 2 · 毒舌归因</text>
+        <text x="252" y="99" font-size="13.5" font-weight="700" fill="var(--ink)">逐页挑刺，只问根因</text>
+        <text x="252" y="120" font-size="11.5" fill="var(--ink-2)">不写“把这页改好看”，而是</text>
+        <text x="252" y="135" font-size="11.5" fill="var(--ink-2)">拆分：认知盲区 vs 能力缺失</text>
+
+        <!-- Branch arrows to 2沉淀 paths -->
+        <path d="M 426 82 L 456 82 L 456 48 L 480 48" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arr-m)"/>
+        <path d="M 426 114 L 456 114 L 456 150 L 480 150" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arr-m)"/>
+
+        <!-- Path A: Reference & Principles -->
+        <rect x="488" y="12" width="234" height="74" rx="8" fill="#142247"/>
+        <text x="502" y="34" font-size="11" font-weight="700" font-family="var(--mono)" fill="#EAFE67">PATH A · 缺参照 / 掉进均值</text>
+        <text x="502" y="55" font-size="12.5" font-weight="700" fill="#FFFFFF">沉淀进反例对照与单域参考</text>
+        <text x="502" y="74" font-size="11.5" fill="#E8DCC8">anti-ai-slop · 6 色板 · 域组件 HTML</text>
+
+        <!-- Path B: Atomic Primitives & Engines -->
+        <rect x="488" y="112" width="234" height="74" rx="8" fill="var(--good-bg)" stroke="var(--good)" stroke-width="1.4"/>
+        <text x="502" y="134" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">PATH B · 缺能力 / 反复踩坑</text>
+        <text x="502" y="155" font-size="12.5" font-weight="700" fill="var(--ink)">抽成零强制原子槽与机械工具</text>
+        <text x="502" y="174" font-size="11.5" fill="var(--ink-2)">data-miu-* · miu.js · shrink · 引擎</text>
+
+        <!-- Merge arrows to Step 4 -->
+        <path d="M 722 48 L 748 48 L 748 84 L 770 84" fill="none" stroke="var(--good)" stroke-width="1.5" marker-end="url(#arr-mg)"/>
+        <path d="M 722 150 L 748 150 L 748 112 L 770 112" fill="none" stroke="var(--good)" stroke-width="1.5" marker-end="url(#arr-mg)"/>
+
+        <!-- Step 4 -->
+        <rect x="778" y="52" width="168" height="92" rx="8" fill="var(--surface-2)" stroke="var(--good)" stroke-width="1.6"/>
+        <text x="792" y="76" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="var(--good)">STEP 4 · 回归验证</text>
+        <text x="792" y="99" font-size="13.5" font-weight="700" fill="var(--ink)">全量重跑 + 真机截屏</text>
+        <text x="792" y="120" font-size="11.5" fill="var(--ink-2)">12 题同步回归目检，</text>
+        <text x="792" y="135" font-size="11.5" fill="var(--ink-2)">确认修 A 没把 B 改坏</text>
+
+        <!-- Bottom Feedback Loop -->
+        <path d="M 862 144 L 862 224 L 107 224 L 107 152" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arr-m)"/>
+        <rect x="286" y="210" width="388" height="26" rx="13" fill="var(--surface)" stroke="var(--line-2)"/>
+        <text x="480" y="227" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">每一轮新需求暴露新盲区 → 继续压进 Skill，而不是越写越长</text>
+      </svg>
+
+      <!-- 4 Method Pillars -->
+      <div class="method-grid">
+        <div class="m-card">
+          <span class="m-num">PRINCIPLE 01</span>
+          <span class="m-title">给具体的「反例 + 实体参照」，不要写审美形容词</span>
+          <span class="m-copy">写“高级、简洁、不要 AI 味”几乎无效，因为模型对“好网页”的统计均值就是 SaaS 官网。把踩过的坑直接画成渲染后的反例对照，并给 6 套源于真实物件的底色，模型一次就能避开套娃白卡和全员撞衫。</span>
+        </div>
+        <div class="m-card">
+          <span class="m-num">PRINCIPLE 02</span>
+          <span class="m-title">「原则 + 原子能力 + 按需参考」，不做固定模板</span>
+          <span class="m-copy">完全散养会反复踩低级坑（海外地图挂瓦片、日历缺时区）；把模板写死又会让请柬和研报长成一张脸。只把短原则常驻上下文，具体地图/图表/物理引擎参考按题材按需读取，品牌标和互动做成零强制原子槽，怎么组合交给模型判断。</span>
+        </div>
+        <div class="m-card">
+          <span class="m-num">PRINCIPLE 03</span>
+          <span class="m-title">靠“跨题材真题集”驱动迭代，不在真空里猜规则</span>
+          <span class="m-copy">好规则不是拍脑袋写出来的。我们攒了 12 道覆盖生活、研究、工具与游戏的真题，每次改完 Skill 或原子能力就批量重跑、看渲染图挑刺：划词批注卡顿就修成同步秒开，猫眼呆板就做成跟随动效，所有改进都沉淀成通用基建。</span>
+        </div>
+        <div class="m-card">
+          <span class="m-num">PRINCIPLE 04</span>
+          <span class="m-title">把“渲染后的像素”和“硬红线”还给工具与闭环</span>
+          <span class="m-copy">纯读代码抓不出挂图、按钮折行溢界、气泡裁边或手机 WebView 掉帧。把物理碰撞交给 Matter.js、压图交给 <code>miu page shrink</code>、语法交给 <code>node --check</code>，再把 390px/1100px 截屏喂回给模型自检——让模型专注判断，机械活和验真交给确定性工具。</span>
+        </div>
+      </div>
+
+      <!-- Compact Contrast Decision Table -->
+      <div class="m-table-wrap">
+        <table class="m-table">
+          <thead>
+            <tr>
+              <th>常见做法</th>
+              <th>为什么会翻车</th>
+              <th>Miu 的做法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Prompt 堆形容词</td>
+              <td class="m-bad">模型无法把“克制高级”映射到具体像素，仍会吐出套娃白卡和药丸</td>
+              <td class="m-good">动手前必读可视化正反例对照 HTML，直接列出禁区与实体参照色板</td>
+            </tr>
+            <tr>
+              <td>硬编码整页模板</td>
+              <td class="m-bad">千篇一律，且强制页脚/配色放进请柬、游戏、深色看板里极度违和</td>
+              <td class="m-good">只给 70 行原则 + 按需单域组件参考 + 零强制原子槽，布局 100% 归页面</td>
+            </tr>
+            <tr>
+              <td>纯靠模型手写一切</td>
+              <td class="m-bad">手写 2D 物理穿模、逐帧 <code>shadowBlur</code> 掉到 15fps、原图 2MB 慢死</td>
+              <td class="m-good">物理/3D/地图直接用成熟引擎，压图走命令，性能红线写成明确事实</td>
+            </tr>
+            <tr>
+              <td>写完代码直接交付</td>
+              <td class="m-bad">模型看不见渲染结果，挂图、窄屏错位、WebGL 黑屏只能等用户骂</td>
+              <td class="m-good">交付前必跑语法检查 + 手机/桌面双宽无头截屏喂回模型自查修复</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <h2 id="pipeline-zh">整套生产与自检流程图</h2>
-  <p>把上面四组改动沉淀进 Miu 之后，我们不再靠长篇大论“求模型有品味”，而是把交付拆成一条五步闭环：<b>看反例定画风 → 按需读单域组件 → 挂零强制原子槽 → 截屏自检回炉 → 压图上线</b>。</p>
+  <p>把上面四条方法论落到执行层，就是下面这条五步闭环：<b>看反例定画风 → 按需读单域组件 → 挂零强制原子槽 → 截屏自检回炉 → 压图上线</b>。</p>
 
   <!-- FLOWCHART 1: Full Production & Self-Inspection Pipeline -->
   <div class="wide">
     <div class="viz-box">
       <div class="viz-head">
-        <span class="viz-title">图 2 · Artifact 生产与视觉自检流水线（旧做法 vs 新闭环）</span>
+        <span class="viz-title">图 3 · Artifact 生产与视觉自检流水线（旧做法 vs 新闭环）</span>
         <span class="viz-sub">把“抽象审美要求”换成可执行的参考、原子槽与无头浏览器自检</span>
       </div>
       <svg class="viz-svg" viewBox="0 0 960 350" role="img" aria-label="Artifact 生产与视觉自检流程图">
@@ -712,7 +871,7 @@ footer a:hover { color: var(--ink); }
   <div class="wide">
     <div class="viz-box">
       <div class="viz-head">
-        <span class="viz-title">图 3 · 零强制原子能力层架构</span>
+        <span class="viz-title">图 4 · 零强制原子能力层架构</span>
         <span class="viz-sub">页面自己掌握 100% 布局与配色，宿主只在看到原子属性时按需水合</span>
       </div>
       <svg class="viz-svg" viewBox="0 0 960 250" role="img" aria-label="零强制原子能力层架构图">
@@ -839,7 +998,7 @@ footer a:hover { color: var(--ink); }
   <div class="wide">
     <div class="viz-box">
       <div class="viz-head">
-        <span class="viz-title">图 4 · 移动端真机踩坑与优化实测（帧率 / 交互延迟 / 图片加载）</span>
+        <span class="viz-title">图 5 · 移动端真机踩坑与优化实测（帧率 / 交互延迟 / 图片加载）</span>
         <span class="viz-sub">很多在电脑浏览器上看着没问题的写法，一进手机微信立刻露馅</span>
       </div>
       <svg class="viz-svg" viewBox="0 0 960 190" role="img" aria-label="移动端性能红线优化实测柱状图">
@@ -929,6 +1088,7 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
   <div class="meta-row">
     <span>Miu Lab · 2026-12-14</span>
     <span><a href="#compare-en">4 Interactive Comparisons</a></span>
+    <span><a href="#method-en">Methodology</a></span>
     <span><a href="#pipeline-en">Pipeline Flowchart</a></span>
     <span><a href="#latest-en">Benchmarks &amp; Games</a></span>
     <span><a href="https://github.com/miulab-ai/miu-artifacts" target="_blank" rel="noopener">GitHub Repo ↗</a></span>
@@ -1150,14 +1310,134 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
     </div>
   </div>
 
+  <h2 id="method-en">Methodology: turning "taste" into an iterable engineering loop</h2>
+  <p>The four comparisons above look like CSS polish on the surface, but what makes every <i>future</i> prompt reliably better is not a prettier template—it is a systematic loop for turning human critiques into reusable references, opt-in primitives, and deterministic checks. Four core principles drive the whole system:</p>
+
+  <!-- METHODOLOGY VISUAL LOOP + 4 PILLARS + DECISION TABLE (EN) -->
+  <div class="wide">
+    <div class="viz-box">
+      <div class="viz-head">
+        <span class="viz-title">Fig 2 · The Taste-Compaction Loop: From One-Off Critiques to Reliable Output</span>
+        <span class="viz-sub">Never patch a single page with a one-off prompt tweak—classify the root cause, compact it into the system, and regress across real tasks</span>
+      </div>
+      <svg class="viz-svg" viewBox="0 0 960 255" role="img" aria-label="Taste-compaction engineering loop diagram">
+        <defs>
+          <marker id="arr-m-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink)"/>
+          </marker>
+          <marker id="arr-mg-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--good)"/>
+          </marker>
+        </defs>
+
+        <rect x="14" y="52" width="186" height="92" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
+        <text x="28" y="76" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">STEP 1 · REAL SUITE</text>
+        <text x="28" y="99" font-size="13" font-weight="700" fill="var(--ink)">Run diverse real tasks</text>
+        <text x="28" y="120" font-size="11.5" fill="var(--ink-2)">Travel · Buying · Briefs ·</text>
+        <text x="28" y="135" font-size="11.5" fill="var(--ink-2)">P&amp;L · Invites · Games (12+)</text>
+
+        <line x1="200" y1="98" x2="230" y2="98" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr-m-en)"/>
+
+        <rect x="238" y="52" width="188" height="92" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
+        <text x="252" y="76" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--bad)">STEP 2 · DIAGNOSE</text>
+        <text x="252" y="99" font-size="13" font-weight="700" fill="var(--ink)">Critique &amp; split cause</text>
+        <text x="252" y="120" font-size="11.5" fill="var(--ink-2)">Separate bad priors from</text>
+        <text x="252" y="135" font-size="11.5" fill="var(--ink-2)">missing tools / primitives</text>
+
+        <path d="M 426 82 L 456 82 L 456 48 L 480 48" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arr-m-en)"/>
+        <path d="M 426 114 L 456 114 L 456 150 L 480 150" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arr-m-en)"/>
+
+        <rect x="488" y="12" width="234" height="74" rx="8" fill="#142247"/>
+        <text x="502" y="34" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="#EAFE67">PATH A · BAD DEFAULT PRIOR</text>
+        <text x="502" y="55" font-size="12.5" font-weight="700" fill="#FFFFFF">Compact into Visual Refs</text>
+        <text x="502" y="74" font-size="11.5" fill="#E8DCC8">anti-ai-slop · 6 worlds · domain HTML</text>
+
+        <rect x="488" y="112" width="234" height="74" rx="8" fill="var(--good-bg)" stroke="var(--good)" stroke-width="1.4"/>
+        <text x="502" y="134" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--good)">PATH B · MISSING CAPABILITY</text>
+        <text x="502" y="155" font-size="12.5" font-weight="700" fill="var(--ink)">Extract Atomic Primitives</text>
+        <text x="502" y="174" font-size="11.5" fill="var(--ink-2)">data-miu-* · miu.js · shrink · engines</text>
+
+        <path d="M 722 48 L 748 48 L 748 84 L 770 84" fill="none" stroke="var(--good)" stroke-width="1.5" marker-end="url(#arr-mg-en)"/>
+        <path d="M 722 150 L 748 150 L 748 112 L 770 112" fill="none" stroke="var(--good)" stroke-width="1.5" marker-end="url(#arr-mg-en)"/>
+
+        <rect x="778" y="52" width="168" height="92" rx="8" fill="var(--surface-2)" stroke="var(--good)" stroke-width="1.6"/>
+        <text x="792" y="76" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">STEP 4 · REGRESS</text>
+        <text x="792" y="99" font-size="13" font-weight="700" fill="var(--ink)">Re-run &amp; inspect</text>
+        <text x="792" y="120" font-size="11.5" fill="var(--ink-2)">Verify across all 12 tasks</text>
+        <text x="792" y="135" font-size="11.5" fill="var(--ink-2)">at mobile &amp; desktop width</text>
+
+        <path d="M 862 144 L 862 224 L 107 224 L 107 152" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arr-m-en)"/>
+        <rect x="286" y="210" width="388" height="26" rx="13" fill="var(--surface)" stroke="var(--line-2)"/>
+        <text x="480" y="227" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">Each new failure sharpens the skill instead of bloating the prompt</text>
+      </svg>
+
+      <div class="method-grid">
+        <div class="m-card">
+          <span class="m-num">PRINCIPLE 01</span>
+          <span class="m-title">Show concrete anti-patterns + physical worlds, not adjectives</span>
+          <span class="m-copy">Telling a model to be "tasteful" does almost nothing—its default prior is still a SaaS landing page. Showing rendered bad-vs-good examples alongside six real physical-object surfaces breaks the default on the first shot without collapsing every page into beige minimalism.</span>
+        </div>
+        <div class="m-card">
+          <span class="m-num">PRINCIPLE 02</span>
+          <span class="m-title">Principles + atomic primitives + lazy refs—never rigid templates</span>
+          <span class="m-copy">Zero references lead to repeated bugs (418 map tiles, broken timezones); rigid page templates make every artifact look stamped from a cookie cutter. Keep a short always-on skill (~70 lines), load domain component HTML on demand, and make runtime hooks 100% opt-in.</span>
+        </div>
+        <div class="m-card">
+          <span class="m-num">PRINCIPLE 03</span>
+          <span class="m-title">Iterate against a diverse real-task suite, not in a vacuum</span>
+          <span class="m-copy">Good rules come from critiquing real outputs across 12 distinct domains—buying guides, P&amp;L sandboxes, invites, briefs, and mobile games. Every recurring annoyance (laggy highlight annotations, clipped mascots, bloated copy) is folded back into shared infrastructure and regressed across the whole suite.</span>
+        </div>
+        <div class="m-card">
+          <span class="m-num">PRINCIPLE 04</span>
+          <span class="m-title">Close the pixel loop and offload mechanical work to tools</span>
+          <span class="m-copy">Reading HTML source never catches broken images, narrow-card text clipping, or 15fps mobile WebView stalls. Hand physics to Matter.js, image optimization to <code>miu page shrink</code>, syntax to <code>node --check</code>, and feed real 390px/1100px screenshots back to the model before shipping.</span>
+        </div>
+      </div>
+
+      <div class="m-table-wrap">
+        <table class="m-table">
+          <thead>
+            <tr>
+              <th>Common approach</th>
+              <th>Why it breaks down</th>
+              <th>What we do instead</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Adjective-heavy prompts</td>
+              <td class="m-bad">Models can't map "clean &amp; modern" to layout decisions—they default to SaaS cards &amp; pills</td>
+              <td class="m-good">Provide a rendered bad-vs-good HTML reference plus 6 concrete physical surface palettes</td>
+            </tr>
+            <tr>
+              <td>Hardcoded page templates</td>
+              <td class="m-bad">Every output looks identical; forced host footers clash badly with invites and games</td>
+              <td class="m-good">Short principles + lazy-loaded domain refs + zero-forced opt-in atomic attributes</td>
+            </tr>
+            <tr>
+              <td>Asking AI to hand-roll all code</td>
+              <td class="m-bad">Hand-rolled physics clip, per-frame <code>shadowBlur</code> drops to 15fps, raw 2MB PNGs crawl</td>
+              <td class="m-good">Use real engines (Matter.js/Three.js/MapLibre), CLI WebP shrink, and explicit perf redlines</td>
+            </tr>
+            <tr>
+              <td>Shipping from source alone</td>
+              <td class="m-bad">Text-only inspection misses 404 images, clipped buttons, and blank WebGL screenshots</td>
+              <td class="m-good">Run <code>node --check</code> + mobile/desktop headless screenshots fed back to the model to fix</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <h2 id="pipeline-en">Production &amp; visual self-inspection pipeline</h2>
-  <p>Once we diagnosed those failures, we stopped trying to lecture the model about taste and wired a five-step loop: <b>pick a physical surface + anti-slop reference → load one domain component on demand → compose opt-in atomic slots → render and inspect real screenshots → shrink &amp; ship</b>.</p>
+  <p>Turning those four principles into a concrete runtime flow gives the five-step loop below: <b>pick a physical surface + anti-slop reference → load one domain component on demand → compose opt-in atomic slots → render and inspect real screenshots → shrink &amp; ship</b>.</p>
 
   <!-- FLOWCHART 1 (EN) -->
   <div class="wide">
     <div class="viz-box">
       <div class="viz-head">
-        <span class="viz-title">Fig 2 · Artifact Production &amp; Visual Verification Pipeline</span>
+        <span class="viz-title">Fig 3 · Artifact Production &amp; Visual Verification Pipeline</span>
         <span class="viz-sub">Replacing vague prompt adjectives with concrete references, opt-in primitives, and a headless visual loop</span>
       </div>
       <svg class="viz-svg" viewBox="0 0 960 350" role="img" aria-label="Artifact production and visual self-inspection pipeline flowchart">
@@ -1262,7 +1542,7 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
   <div class="wide">
     <div class="viz-box">
       <div class="viz-head">
-        <span class="viz-title">Fig 3 · Zero-Forced Atomic Runtime Layer</span>
+        <span class="viz-title">Fig 4 · Zero-Forced Atomic Runtime Layer</span>
         <span class="viz-sub">The page owns 100% of its layout and palette; the runtime hydrates only the hooks it sees</span>
       </div>
       <svg class="viz-svg" viewBox="0 0 960 250" role="img" aria-label="Zero-forced atomic runtime architecture">
@@ -1360,7 +1640,7 @@ cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/</code></pre>
   <div class="wide">
     <div class="viz-box">
       <div class="viz-head">
-        <span class="viz-title">Fig 4 · Measured Mobile &amp; Interaction Redlines</span>
+        <span class="viz-title">Fig 5 · Measured Mobile &amp; Interaction Redlines</span>
         <span class="viz-sub">Frame rate, annotation responsiveness, and image payload before vs after</span>
       </div>
       <svg class="viz-svg" viewBox="0 0 960 190" role="img" aria-label="Measured mobile performance improvements">
