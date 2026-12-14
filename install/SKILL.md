@@ -554,44 +554,11 @@ launchctl bootout "gui/$(id -u)/$LAUNCHD_LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$LAUNCHD_LABEL.plist"
 ```
 
-Also install the daily automatic OTA updater LaunchAgent (`ai.miulab.miu-update`, runs at 03:30 daily; verifies Ed25519 + SHA256, never touches `$MIU_HOME` personal data or secrets, and auto-rolls back if daemon startup fails):
-
-```bash
-cat > "$HOME/Library/LaunchAgents/ai.miulab.miu-update.plist" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key>
-  <string>ai.miulab.miu-update</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>$HOME/.local/bin/miu-update</string>
-    <string>--quiet</string>
-  </array>
-  <key>EnvironmentVariables</key>
-  <dict>
-    <key>PATH</key>
-    <string>$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
-  </dict>
-  <key>StartCalendarInterval</key>
-  <dict>
-    <key>Hour</key>
-    <integer>3</integer>
-    <key>Minute</key>
-    <integer>30</integer>
-  </dict>
-  <key>StandardOutPath</key>
-  <string>$MIU_HOME/logs/ota-update.log</string>
-  <key>StandardErrorPath</key>
-  <string>$MIU_HOME/logs/ota-update.log</string>
-</dict>
-</plist>
-EOF
-
-launchctl bootout "gui/$(id -u)/ai.miulab.miu-update" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/ai.miulab.miu-update.plist"
-```
+**Engine Updates (Owner-Consented Only — No Silent Nightly Restarts)**:
+- Miu's daemon periodically checks for newer signed versions in read-only mode (`--check`) and will **never** silently replace `~/.miu-engine` or restart at night without permission.
+- When a new version is available, Miu asks the owner during daytime hours (10:00–21:00) whether to upgrade now, and only applies the Ed25519-verified update (with automatic rollback on failure) after the owner explicitly agrees.
+- For manual CLI control anytime: `miu-update --check` (read-only check) or `miu-update --apply` (apply verified update and restart).
+- Do NOT install an automatic 03:30 AM silent-upgrade LaunchAgent. (If an older `ai.miulab.miu-update.plist` exists from an earlier install, you may remove it or leave it — `miu-update` defaults to read-only check mode unless `--apply` is explicitly passed.)
 
 ---
 
