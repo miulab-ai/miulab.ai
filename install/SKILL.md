@@ -39,7 +39,7 @@ ls -la "$HOME/miu" 2>/dev/null || echo "DEFAULT_MIU_EMPTY"
 - **Node.js**: requires `v22.5+` (for built-in `node:sqlite`). If missing or older, install Node 22 LTS (`brew install node@22` or `nvm install 22`).
 - **OpenAI check**: `openai:401` is the healthy expected result (unauthenticated reachable). If `000` or `403`, tell the user their Mac needs a working proxy/TUN route to `api.openai.com` and `auth.openai.com` before continuing.
 - **MiuLab Auth check**: expect `{"ok":true,"mailer":true,"wxbotAsset":true}`.
-- **Proxy / VPN split routing (if the Mac runs Clash, Surge, v2rayN, or TUN mode)**: make sure **`*.miulab.ai`** (`api.miulab.ai`, `go.miulab.ai`, `share.miulab.ai`) and **WeChat domains** (`wechat.com`, `weixin.qq.com`, `qpic.cn`, `qlogo.cn`) are set to **`DIRECT`** (bypass proxy). Routing `miulab.ai` through an airport/VPN node slows down or drops remote handoff and large media/file transfers; routing WeChat through a proxy also causes `wxproxy` (Step 6 Option B) to exit via the proxy IP instead of the user's home broadband IP.
+- **Proxy / VPN split routing (if the Mac runs Clash, Surge, v2rayN, or TUN mode)**: make sure **WeChat domains** (`wechat.com`, `weixin.qq.com`, `qpic.cn`, `qlogo.cn`) and **`go.miulab.ai` / `share.miulab.ai`** (Hong Kong relay) are set to **`DIRECT`** (bypass proxy). Routing WeChat through a proxy causes `wxproxy` (Step 6 Option B) to exit via the proxy IP instead of the user's home broadband IP, risking WeChat logouts. For `api.miulab.ai` (Singapore, used for Auth/OTA/CDN), normal proxy/rule routing is fine — on mainland China Telecom direct lines, routing `api.miulab.ai` through a good proxy node is often much faster than direct for large media files.
 - **Always-on Mac mini**: remind the user to disable automatic sleep in macOS System Settings → Energy / Battery if they want Miu online 24/7.
 
 2. **Choose `$MIU_HOME`, `$CLI_NAME`, and `$LAUNCHD_LABEL`:**
@@ -407,7 +407,7 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
 4. **Start the built-in zero-Docker local safe SOCKS5 proxy & fetch the Mac login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
    - **Why this runs automatically**: `wxbot` logs into WeChat from the provider's cloud server; without a residential IP proxy, WeChat immediately kicks out new Mac logins. By default, run the bundled pure-Node `wxproxy-client.mjs setup` (no Docker, no manual config, blocks all localhost/LAN/Tailscale/IPv6/abused ports) so the Mac mini runs a lightweight LaunchAgent (`ai.miulab.wxproxy`, ~25 MB RAM) that lets WeChat see the user's own home broadband IP. Do **not** ask the user whether they have a proxy — just run this automatically (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`, which takes precedence).
-   - **Proxy / TUN caveat**: if the Mac runs Clash / Surge / v2rayN in TUN or global mode, make sure `*.miulab.ai`, `wechat.com`, and `weixin.qq.com` are set to **`DIRECT`** (Step 1) — otherwise `wxproxy` traffic will exit through the proxy node instead of home broadband.
+   - **Proxy / TUN caveat**: if the Mac runs Clash / Surge / v2rayN in TUN or global mode, make sure `wechat.com`, `weixin.qq.com`, and `go.miulab.ai` are set to **`DIRECT`** (Step 1) — otherwise `wxproxy` traffic will exit through the proxy node instead of home broadband.
 
 ```bash
 # Provision per-user tunnel and start the local safe SOCKS5 LaunchAgent (skipped if WXBOT_PROXY_CODE is explicitly set)
