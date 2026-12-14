@@ -406,13 +406,13 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
    - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`), preserving the existing `cdn` object from Step 2.
 
 4. **Start the built-in zero-Docker local safe SOCKS5 proxy & fetch the Mac login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
-   - **Why this runs automatically**: `wxbot` logs into WeChat from the provider's cloud server; without a residential IP proxy, WeChat immediately kicks out new Mac logins. By default, run the bundled pure-Node `wxproxy-client.mjs setup` (no Docker, no manual config, blocks all localhost/LAN/Tailscale/IPv6/abused ports) so the Mac mini runs a lightweight LaunchAgent (`ai.miulab.wxproxy`, ~25 MB RAM) that lets WeChat see the user's own home broadband IP. Do **not** ask the user whether they have a proxy — just run this automatically (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`, which takes precedence).
-   - **Proxy / TUN caveat**: if the Mac runs Clash / Surge / v2rayN in TUN or global mode, make sure `wechat.com`, `weixin.qq.com`, and `go.miulab.ai` are set to **`DIRECT`** (Step 1) — otherwise `wxproxy` traffic will exit through the proxy node instead of home broadband.
+   - **Mandatory — NEVER bare-login without `wxproxy`**: `wxbot` logs into WeChat from a cloud server; logging in without a residential IP proxy (or scanning directly in the wxbot web console without `proxy_code`) triggers immediate WeChat risk alerts / kickouts. Always run the bundled pure-Node `wxproxy-client.mjs setup` with `--auth-base "https://api.miulab.ai/auth"` so the Mac runs `ai.miulab.wxproxy` (~25 MB RAM) and WeChat sees the user's own home broadband IP. Do **not** skip this step and do **not** fall back to bare login if `setup` fails — diagnose and fix it first (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`).
+   - **Proxy / TUN caveat (IMPORTANT)**: `wxproxy-client.mjs` connects to WeChat over resolved raw IPv4 addresses. If the Mac runs Clash / Surge / v2rayN in TUN or global mode, domain rules alone are NOT enough — make sure **China mainland IPs (`GEOIP,CN,DIRECT` / bypass CN IPs)** plus `go.miulab.ai` are set to **`DIRECT`**, otherwise `wxproxy` will exit via an overseas VPN node and trigger WeChat remote-login alerts. Verify the printed exit IP below matches the user's real local city before showing the QR code!
 
 ```bash
 # Provision per-user tunnel and start the local safe SOCKS5 LaunchAgent (skipped if WXBOT_PROXY_CODE is explicitly set)
 if [ -z "${WXBOT_PROXY_CODE:-}" ]; then
-  node "$MIU_HOME/plugins/wxbot/wxproxy-client.mjs" setup --miu-home "$MIU_HOME"
+  node "$MIU_HOME/plugins/wxbot/wxproxy-client.mjs" setup --miu-home "$MIU_HOME" --auth-base "https://api.miulab.ai/auth"
 fi
 
 MIU_HOME="$MIU_HOME" node -e '
@@ -438,7 +438,14 @@ const { execFileSync } = require("child_process");
   });
   const chk = await chkRes.json();
   if (!chkRes.ok || !chk.reachable) throw new Error("Proxy check failed: " + (chk.detail || chkRes.status));
-  console.log("Local safe SOCKS5 reachable OK (exit IP verified by wxbot)");
+  console.log("Local safe SOCKS5 reachable OK:", JSON.stringify({ ip: chk.ip || chk.exit_ip || null, region: chk.region || chk.location || null, detail: chk.detail || null }));
+  try {
+    const wp = JSON.parse(fs.readFileSync(path.join(miu, "secrets/wxproxy.json"), "utf8"));
+    if (wp?.socksUser && wp?.socksPass && wp?.host && wp?.port) {
+      const exitCheck = execFileSync("curl", ["-sS", "--max-time", "8", "-x", `socks5h://${wp.socksUser}:${wp.socksPass}@${wp.host}:${wp.port}`, "https://myip.ipip.net"], { encoding: "utf8" }).trim();
+      console.log("Verified wxproxy exit IP:", exitCheck);
+    }
+  } catch {}
   const qs = new URLSearchParams({
     device_id: wx.deviceId,
     format: "json",
