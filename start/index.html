@@ -1270,15 +1270,19 @@ footer a:hover { color: var(--ink); }
   });
 
   $('btn-cb-logout').addEventListener('click', function () {
+    var btn = $('btn-cb-logout');
+    btn.disabled = true;
     stopCbPoll();
+    setMsg(3, t('正在断开官方微信助手...', 'Disconnecting WeChat Assistant...'), '');
     apiFetch('/cloud/clawbot/logout', { method: 'POST', body: {} })
       .then(function () {
         applyClawbotStatus({ connected: false });
         if (!S.wxOnline || !S.ownerLinked) $('cloud-done').hidden = true;
         showStep(3);
-        setMsg(3, t('已断开官方微信助手连接', 'Disconnected WeChat Assistant'), '');
+        setMsg(3, t('已断开官方微信助手连接，可重新扫码换号。', 'Disconnected. Scan again to link another WeChat.'), 'ok');
       })
-      .catch(function (err) { setMsg(3, err.message, 'err'); });
+      .catch(function (err) { setMsg(3, err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
   });
 
   // Step 3B: Optional MiuBridge Android Home-Proxy Pairing QR
