@@ -240,8 +240,8 @@ footer a:hover { color: var(--ink); }
       <div>
         <h1><span data-l="en">Waitlist</span><span data-l="zh" lang="zh">申请内测</span></h1>
         <p class="m" style="margin:0;font-size:15px">
-          <span data-l="en">Miu is in invite-only beta on macOS. Leave your email and we will send you an invite code as new spots open.</span>
-          <span data-l="zh" lang="zh">小 miu 目前正在 macOS 上小范围邀请制内测。留下你的邮箱，开放新名额时我们会把邀请码发给你。</span>
+          <span data-l="en">Miu is in invite-only beta. Leave your email and we will send you an invite code as new spots open.</span>
+          <span data-l="zh" lang="zh">Miu 目前正在邀请制内测中。留下你的邮箱，开放新名额时我们会把邀请码发给你。</span>
         </p>
       </div>
     </div>
@@ -253,21 +253,12 @@ footer a:hover { color: var(--ink); }
       </label>
 
       <label class="field">
-        <span><span data-l="en">Device</span><span data-l="zh" lang="zh">你打算装在哪台设备上</span></span>
-        <select id="wl-device" name="device">
-          <option value="mac-mini">Mac mini</option>
-          <option value="macbook">MacBook / iMac / Mac Studio</option>
-          <option value="no-mac">No Mac yet — waiting for cloud / mobile</option>
-        </select>
-      </label>
-
-      <label class="field">
         <span><span data-l="en">Name or WeChat / X handle (optional)</span><span data-l="zh" lang="zh">称呼或微信 / 社交账号（选填）</span></span>
         <input type="text" id="wl-name" name="name" maxlength="80" autocomplete="name">
       </label>
 
       <div class="field" role="group" aria-labelledby="wl-use-label">
-        <span id="wl-use-label" style="font-size:13px;color:var(--mute)"><span data-l="en">What do you want Miu to help with? (optional)</span><span data-l="zh" lang="zh">最想让小 miu 帮你做什么？（可多选）</span></span>
+        <span id="wl-use-label" style="font-size:13px;color:var(--mute)"><span data-l="en">What do you want Miu to help with? (optional)</span><span data-l="zh" lang="zh">最想让 Miu 帮你做什么？（可多选）</span></span>
         <div class="opt-grid" id="wl-options">
           <button type="button" class="opt-btn" aria-pressed="false" data-en="Hang out, chat in groups &amp; post Moments" data-zh="陪聊、混群、接梗发朋友圈"><span data-l="en">Hang out, chat in groups &amp; post Moments</span><span data-l="zh" lang="zh">陪聊、混群、接梗发朋友圈</span></button>
           <button type="button" class="opt-btn" aria-pressed="false" data-en="Draw avatars, mini-games &amp; interactive pages" data-zh="画头像、做小游戏和互动网页"><span data-l="en">Draw avatars, mini-games &amp; interactive pages</span><span data-l="zh" lang="zh">画头像、做小游戏和互动网页</span></button>
@@ -332,11 +323,8 @@ footer a:hover { color: var(--ink); }
     document.title = zh ? '申请内测 · Miu Lab' : 'Waitlist · Miu Lab';
     d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
     if (metaTheme) metaTheme.setAttribute('content', dark ? '#0E1833' : '#FAF8F4');
-    devSel.options[0].text = zh ? 'Mac mini（推荐，24 小时在线）' : 'Mac mini (recommended, always-on)';
-    devSel.options[1].text = zh ? 'MacBook / iMac / Mac Studio' : 'MacBook / iMac / Mac Studio';
-    devSel.options[2].text = zh ? '暂时没有 Mac，想等云端 / 手机版' : 'No Mac yet — waiting for cloud / mobile';
     document.getElementById('wl-name').placeholder = zh ? '方便我们认出你' : 'Optional';
-    document.getElementById('wl-other-input').placeholder = zh ? '说说你还想让小 miu 帮你做什么' : 'Tell us what else you want Miu to help with';
+    document.getElementById('wl-other-input').placeholder = zh ? '说说你还想让 Miu 帮你做什么' : 'Tell us what else you want Miu to help with';
   }
   var otherBtn = document.getElementById('wl-other-btn');
   var otherInput = document.getElementById('wl-other-input');
@@ -389,7 +377,7 @@ footer a:hover { color: var(--ink); }
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           email: email,
-          device: devSel.value,
+          device: devSel ? devSel.value : '',
           name: document.getElementById('wl-name').value.trim(),
           note: selectedNotes,
           website: document.getElementById('wl-website').value,

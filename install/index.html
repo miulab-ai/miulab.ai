@@ -192,7 +192,7 @@ footer a:hover { color: var(--ink); }
     </p>
 
     <div class="box">
-      <pre id="prompt"><span data-l="en">Please read https://miulab.ai/install/SKILL.md and follow the steps to install Miu on this Mac.</span><span data-l="zh" lang="zh">请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我在这台 Mac 上装好小 miu。</span></pre>
+      <pre id="prompt"><span data-l="en">Please read https://miulab.ai/install/SKILL.md and follow the steps to install Miu on this Mac.</span><span data-l="zh" lang="zh">请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我装好 Miu。</span></pre>
       <div class="row">
         <button type="button" class="copy" id="copy-btn">
           <span data-l="en">Copy for Agent</span><span data-l="zh" lang="zh">复制给 Agent</span>
@@ -266,7 +266,7 @@ footer a:hover { color: var(--ink); }
 
   copyBtn.onclick = function () {
     var text = isZh()
-      ? '请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我在这台 Mac 上装好小 miu。'
+      ? '请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我装好 Miu。'
       : 'Please read https://miulab.ai/install/SKILL.md and follow the steps to install Miu on this Mac.';
     navigator.clipboard.writeText(text).then(function () {
       var orig = copyBtn.innerHTML;
