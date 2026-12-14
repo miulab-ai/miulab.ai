@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>上海静安周末聚餐 · 6 家餐厅比选与群投票</title>
+  <link rel="icon" href="https://share.miulab.ai/_miu/brand/miu-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/maplibre-gl.css">
+  <script src="/_miu/miu.js" data-live="db send"></script>
+  <style>
+    /* Miu Brand Light (85 / 10 / 5):
+       85% 冷静中性基底 (#F5F6F8 + #FFFFFF + 1px rgba(20,34,71,0.09) 细线)
+       10% Midnight #142247 骨架墨色与 Oat #E8DCC8 轻分类点缀
+        5% Signal #EAFE67 仅用于高意图元素（主 CTA、领先票数角标、选中态亮点），且永远配 #142247 深蓝字 */
+
+    :root {
+      --miu-midnight: #142247;
+      --miu-oat: #E8DCC8;
+      --miu-oat-soft: #EFE8DA;
+      --miu-oat-tint: #F6F1E7;
+      --miu-signal: #EAFE67;
+      --miu-signal-hover: #DDF54A;
+      --miu-glint: #FFFFFF;
+
+      --miu-bg: #F5F6F8;
+      --miu-surface: #FFFFFF;
+      --miu-surface-alt: #F2F2F7;
+      --miu-surface-hover: #EBEEF3;
+      --miu-ink: #142247;
+      --miu-ink-2: #636B7E;
+      --miu-ink-muted: #8A92A3;
+      --miu-line: rgba(20, 34, 71, 0.09);
+      --miu-line-strong: rgba(20, 34, 71, 0.18);
+      --miu-online: #16A34A;
+      --miu-error: #DC2626;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --display: "SF Pro Rounded", "Outfit", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--miu-bg);
+      color: var(--miu-ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    a {
+      color: var(--miu-midnight);
+      text-decoration: none;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── TOP BAR ── */
+    .miu-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--miu-line);
+    }
+
+    .miu-topbar-in {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .miu-brand-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--miu-midnight);
+      min-width: 0;
+    }
+
+    .miu-brand-wordmark {
+      font-size: 15px;
+      line-height: 1;
+      color: var(--miu-midnight);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .miu-brand-div {
+      width: 1px;
+      height: 14px;
+      background: var(--miu-line-strong);
+      flex: none;
+    }
+
+    .miu-brand-page {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--miu-ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .miu-top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .miu-top-nav a {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--miu-ink-2);
+      padding: 6px 11px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .miu-top-nav a:hover {
+      background: var(--miu-surface-alt);
+      color: var(--miu-midnight);
+    }
+
+    .miu-top-nav a.nav-cta {
+      background: var(--miu-midnight);
+      color: var(--miu-glint);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .miu-top-nav a.nav-cta::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--miu-signal);
+    }
+
+    .miu-top-nav a.nav-cta:hover {
+      opacity: 0.92;
+    }
+
+    /* ── HERO (Midnight anchor with real dining photo + flush bottom-right Miu Peek) ── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--miu-midnight);
+      color: var(--miu-glint);
+      border-bottom: 1px solid var(--miu-line);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      opacity: 0.34;
+      transform: scale(1.01);
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(108deg, rgba(20, 34, 71, 0.94) 0%, rgba(20, 34, 71, 0.80) 56%, rgba(20, 34, 71, 0.66) 100%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 42px 176px 38px 20px;
+    }
+
+    .hero-peek {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 136px;
+      z-index: 2;
+      pointer-events: none;
+      line-height: 0;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--miu-oat);
+      padding: 4px 12px;
+      border: 1px solid rgba(232, 220, 200, 0.32);
+      border-radius: 999px;
+      background: rgba(20, 34, 71, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: var(--display);
+      font-size: clamp(29px, 4.6vw, 44px);
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: -0.01em;
+      color: var(--miu-glint);
+    }
+
+    .hero-lead {
+      margin: 0 0 22px;
+      max-width: 660px;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 720px;
+      margin-bottom: 22px;
+    }
+
+    .fact-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+    }
+
+    .fact-val {
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--miu-glint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fact-label {
+      font-size: 13px;
+      color: rgba(232, 220, 200, 0.86);
+      margin-top: 2px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* High-intent Signal CTA — ALWAYS #142247 Midnight ink on #EAFE67 */
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: var(--miu-signal);
+      color: var(--miu-midnight);
+      font-weight: 700;
+      font-size: 15px;
+      border: 1px solid rgba(20, 34, 71, 0.14);
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+
+    .btn-hero-primary:hover {
+      background: var(--miu-signal-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-hero-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--miu-glint);
+      font-weight: 500;
+      font-size: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transition: background 0.16s ease;
+    }
+
+    .btn-hero-ghost:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* ── SECTION HEADERS ── */
+    section {
+      padding: 36px 0;
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sec-eyebrow {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--miu-ink-2);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(23px, 3vw, 29px);
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--miu-midnight);
+    }
+
+    .sec-sub {
+      margin: 5px 0 0;
+      font-size: 15px;
+      color: var(--miu-ink-2);
+    }
+
+    /* ── INTERACTIVE MAP SECTION ── */
+    .map-shell {
+      background: var(--miu-surface);
+      border: 1px solid var(--miu-line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .map-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--miu-surface);
+      border-bottom: 1px solid var(--miu-line);
+    }
+
+    .map-route-readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--miu-ink);
+    }
+
+    .route-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--miu-oat-soft);
+      color: var(--miu-midnight);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-surface);
+      color: var(--miu-midnight);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--miu-midnight);
+      background: var(--miu-surface-alt);
+    }
+
+    .btn-mini.accent {
+      background: var(--miu-midnight);
+      border-color: var(--miu-midnight);
+      color: var(--miu-glint);
+    }
+
+    .btn-mini.accent:hover {
+      opacity: 0.9;
+    }
+
+    .map-stage {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      background: #E9ECF2;
+    }
+
+    #jingan-map {
+      width: 100%;
+      height: 100%;
+    }
+
+    #jingan-map .maplibregl-canvas {
+      filter: saturate(0.45) contrast(0.98) brightness(1.02);
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--miu-line);
+      background: var(--miu-surface-alt);
+      font-size: 13px;
+      color: var(--miu-ink-2);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-rest {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--miu-midnight);
+      border: 2px solid #FFF;
+      box-shadow: 0 0 0 1px var(--miu-midnight);
+    }
+
+    .dot-metro {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: var(--miu-oat);
+      border: 1px solid var(--miu-midnight);
+      color: var(--miu-midnight);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .line-walk {
+      width: 22px;
+      height: 0;
+      border-top: 3px dashed var(--miu-midnight);
+    }
+
+    /* Custom MapLibre Markers */
+    .pin-rest {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: var(--miu-surface);
+      border: 1.5px solid var(--miu-midnight);
+      box-shadow: 0 3px 12px rgba(20, 34, 71, 0.16);
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .pin-rest:hover,
+    .pin-rest.is-active {
+      background: var(--miu-midnight);
+      color: var(--miu-glint);
+      transform: scale(1.06);
+      z-index: 10;
+    }
+
+    .pin-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--miu-midnight);
+      color: var(--miu-glint);
+      font-family: var(--display);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pin-rest:hover .pin-num,
+    .pin-rest.is-active .pin-num {
+      background: var(--miu-signal);
+      color: var(--miu-midnight);
+    }
+
+    .pin-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--miu-midnight);
+      line-height: 1;
+    }
+
+    .pin-rest:hover .pin-label,
+    .pin-rest.is-active .pin-label {
+      color: var(--miu-glint);
+    }
+
+    .pin-votes {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--miu-oat-soft);
+      color: var(--miu-midnight);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pin-votes.is-leading {
+      background: var(--miu-signal);
+      color: var(--miu-midnight);
+      border: 1px solid rgba(20, 34, 71, 0.16);
+    }
+
+    .pin-rest.is-active .pin-votes:not(.is-leading) {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--miu-glint);
+    }
+
+    .pin-metro {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--miu-oat);
+      color: var(--miu-midnight);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(20, 34, 71, 0.14);
+      border: 1.5px solid var(--miu-midnight);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: default;
+    }
+
+    .pin-metro-m {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background: var(--miu-midnight);
+      color: var(--miu-signal);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* MapLibre Popup Override */
+    .maplibregl-popup-content {
+      border-radius: 14px !important;
+      padding: 14px 16px !important;
+      box-shadow: 0 10px 28px rgba(20, 34, 71, 0.16) !important;
+      border: 1px solid var(--miu-line-strong) !important;
+      background: var(--miu-surface) !important;
+      font-family: var(--sans) !important;
+      color: var(--miu-ink) !important;
+      min-width: 235px;
+      max-width: 280px;
+    }
+
+    .maplibregl-popup-close-button {
+      font-size: 18px;
+      color: var(--miu-ink-muted);
+      padding: 4px 8px;
+    }
+
+    .pop-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-right: 16px;
+    }
+
+    .pop-title {
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--miu-midnight);
+    }
+
+    .pop-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--miu-midnight);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pop-meta {
+      font-size: 13px;
+      color: var(--miu-ink-2);
+      margin-bottom: 8px;
+    }
+
+    .pop-dishes {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--miu-ink);
+      background: var(--miu-bg);
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pop-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pop-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-surface);
+      color: var(--miu-midnight);
+    }
+
+    .pop-btn:focus-visible,
+    .pin-rest:focus-visible,
+    .btn-card:focus-visible,
+    .chip:focus-visible,
+    .btn-mini:focus-visible {
+      outline: 2px solid var(--miu-midnight);
+      outline-offset: 2px;
+    }
+
+    .pop-btn.primary {
+      background: var(--miu-midnight);
+      border-color: var(--miu-midnight);
+      color: var(--miu-glint);
+    }
+
+    /* ── FILTER & SORT BAR ── */
+    .controls-panel {
+      background: var(--miu-surface);
+      border: 1px solid var(--miu-line);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip-label {
+      font-size: 13px;
+      color: var(--miu-ink-muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-surface);
+      color: var(--miu-ink-2);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--miu-midnight);
+      color: var(--miu-midnight);
+      background: var(--miu-bg);
+    }
+
+    .chip.is-active,
+    .chip.cuisine.is-active {
+      background: var(--miu-midnight);
+      border-color: var(--miu-midnight);
+      color: var(--miu-glint);
+      font-weight: 600;
+    }
+
+    .sort-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--miu-ink-2);
+    }
+
+    .sort-select {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-bg);
+      color: var(--miu-midnight);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-summary {
+      font-size: 14px;
+      color: var(--miu-ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--miu-line);
+    }
+
+    /* ── RESTAURANT CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .rest-card {
+      background: var(--miu-surface);
+      border: 1px solid var(--miu-line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      break-inside: avoid;
+    }
+
+    .rest-card:hover {
+      border-color: var(--miu-line-strong);
+      box-shadow: 0 6px 20px rgba(20, 34, 71, 0.06);
+    }
+
+    .rest-card.is-selected {
+      border-color: var(--miu-midnight);
+      box-shadow: 0 0 0 2px rgba(20, 34, 71, 0.12);
+    }
+
+    .rest-card.is-hidden {
+      display: none;
+    }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--miu-surface-alt);
+      cursor: pointer;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .rest-card:hover .card-media img {
+      transform: scale(1.03);
+    }
+
+    .media-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(20, 34, 71, 0.86);
+      backdrop-filter: blur(6px);
+      color: var(--miu-glint);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge-num strong {
+      font-family: var(--display);
+      color: var(--miu-oat);
+    }
+
+    .badge-vote-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(20, 34, 71, 0.12);
+      color: var(--miu-midnight);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 8px rgba(20, 34, 71, 0.12);
+    }
+
+    /* High-intent Signal highlight for leading vote count — dark navy ink ALWAYS */
+    .badge-vote-pill.is-leading {
+      background: var(--miu-signal);
+      border-color: rgba(20, 34, 71, 0.18);
+      color: var(--miu-midnight);
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--miu-midnight);
+    }
+
+    .card-sub {
+      margin-top: 3px;
+      font-size: 13.5px;
+      color: var(--miu-ink-muted);
+    }
+
+    .card-price-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .card-price {
+      font-family: var(--display);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--miu-midnight);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-price small {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--miu-ink-muted);
+    }
+
+    .card-rating {
+      font-size: 12.5px;
+      color: var(--miu-ink-2);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .tag-metro {
+      background: var(--miu-surface-alt);
+      color: var(--miu-midnight);
+      font-weight: 600;
+    }
+
+    .tag-room {
+      background: var(--miu-oat-soft);
+      color: var(--miu-midnight);
+      font-weight: 600;
+    }
+
+    .tag-wine {
+      background: var(--miu-oat-tint);
+      border: 1px solid rgba(20, 34, 71, 0.10);
+      color: var(--miu-midnight);
+    }
+
+    .tag-noise {
+      background: var(--miu-bg);
+      color: var(--miu-ink-2);
+    }
+
+    .card-vibe {
+      margin: 0;
+      font-size: 15px;
+      color: var(--miu-ink-2);
+      line-height: 1.62;
+    }
+
+    .card-details {
+      background: var(--miu-bg);
+      border: 1px solid var(--miu-line);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .detail-line {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .detail-key {
+      color: var(--miu-ink-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+      width: 64px;
+      font-size: 13px;
+    }
+
+    .detail-val {
+      color: var(--miu-ink);
+      flex: 1;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-card {
+      flex: 1;
+      min-width: 112px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-surface);
+      color: var(--miu-midnight);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-card:hover {
+      border-color: var(--miu-midnight);
+      background: var(--miu-bg);
+    }
+
+    .btn-card.vote-pick {
+      background: var(--miu-oat-soft);
+      border-color: rgba(20, 34, 71, 0.14);
+      color: var(--miu-midnight);
+    }
+
+    .btn-card.vote-pick:hover {
+      background: var(--miu-oat);
+      border-color: var(--miu-midnight);
+    }
+
+    .btn-card.vote-pick.is-picked {
+      background: var(--miu-midnight);
+      border-color: var(--miu-midnight);
+      color: var(--miu-glint);
+    }
+
+    .btn-card.nav-link {
+      flex: 0 0 auto;
+      min-width: 92px;
+      color: var(--miu-midnight);
+      border-color: var(--miu-line-strong);
+      background: var(--miu-surface-alt);
+    }
+
+    .btn-card.nav-link:hover {
+      background: var(--miu-midnight);
+      border-color: var(--miu-midnight);
+      color: var(--miu-glint);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--miu-surface);
+      border: 1px dashed var(--miu-line-strong);
+      border-radius: var(--radius-lg);
+      color: var(--miu-ink-2);
+    }
+
+    /* ── QUICK COMPARE TABLE ── */
+    .compare-wrap {
+      background: var(--miu-surface);
+      border: 1px solid var(--miu-line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 660px;
+      font-size: 14px;
+    }
+
+    .compare-table th {
+      text-align: left;
+      padding: 13px 16px;
+      background: var(--miu-surface-alt);
+      color: var(--miu-ink-2);
+      font-weight: 600;
+      font-size: 13px;
+      border-bottom: 1px solid var(--miu-line);
+      white-space: nowrap;
+    }
+
+    .compare-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--miu-line);
+      vertical-align: middle;
+      color: var(--miu-ink);
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compare-table tbody tr {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .compare-table tbody tr:hover {
+      background: var(--miu-bg);
+    }
+
+    .compare-table tbody tr.is-selected {
+      background: var(--miu-oat-tint);
+    }
+
+    .t-num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    /* ── LIVE GROUP VOTING SECTION ── */
+    .vote-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .vote-card {
+      background: var(--miu-surface);
+      border: 1px solid var(--miu-line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .vote-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--miu-midnight);
+    }
+
+    .vote-mode-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--miu-bg);
+      border: 1px solid var(--miu-line);
+      font-size: 13.5px;
+      color: var(--miu-ink-2);
+      margin-bottom: 16px;
+    }
+
+    .vote-mode-note.is-live {
+      background: #F0F9F4;
+      border-color: rgba(22, 163, 74, 0.24);
+      color: var(--miu-midnight);
+    }
+
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--miu-ink-muted);
+      flex-shrink: 0;
+    }
+
+    .vote-mode-note.is-live .mode-dot {
+      background: var(--miu-online);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--miu-midnight);
+      margin-bottom: 7px;
+    }
+
+    .field-hint {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--miu-ink-muted);
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-bg);
+      color: var(--miu-midnight);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--miu-midnight);
+      background: var(--miu-surface);
+    }
+
+    .pick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pick-opt {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .pick-opt:hover {
+      border-color: var(--miu-midnight);
+      background: var(--miu-surface);
+    }
+
+    .pick-opt.is-picked {
+      background: var(--miu-oat-tint);
+      border: 1.5px solid var(--miu-midnight);
+    }
+
+    .pick-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--miu-line-strong);
+      background: var(--miu-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--miu-signal);
+      flex-shrink: 0;
+    }
+
+    .pick-opt.is-picked .pick-check {
+      background: var(--miu-midnight);
+      border-color: var(--miu-midnight);
+    }
+
+    .pick-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pick-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--miu-midnight);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pick-meta {
+      font-size: 12.5px;
+      color: var(--miu-ink-muted);
+    }
+
+    /* Primary Poll Submit CTA — Signal #EAFE67 with #142247 Midnight text */
+    .btn-submit-vote {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(20, 34, 71, 0.16);
+      background: var(--miu-signal);
+      color: var(--miu-midnight);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn-submit-vote:hover {
+      background: var(--miu-signal-hover);
+    }
+
+    .btn-submit-vote:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .vote-status {
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--miu-midnight);
+      font-weight: 500;
+    }
+
+    .vote-status.is-error {
+      color: var(--miu-error);
+    }
+
+    /* Tally Bars */
+    .tally-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tally-total {
+      font-size: 13.5px;
+      color: var(--miu-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tally-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-bottom: 20px;
+    }
+
+    .tally-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tally-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .tally-name-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .tally-name {
+      font-weight: 600;
+      color: var(--miu-midnight);
+    }
+
+    .tally-lead-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--miu-signal);
+      border: 1px solid rgba(20, 34, 71, 0.16);
+      color: var(--miu-midnight);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .tally-count {
+      font-weight: 700;
+      color: var(--miu-midnight);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tally-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--miu-surface-alt);
+      overflow: hidden;
+    }
+
+    .tally-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #8A96B0;
+      transition: width 0.3s ease;
+    }
+
+    .tally-fill.is-top {
+      background: var(--miu-midnight);
+    }
+
+    .tally-voters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .voter-pill {
+      font-size: 12.5px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--miu-oat-soft);
+      color: var(--miu-midnight);
+    }
+
+    .voter-feed {
+      border-top: 1px solid var(--miu-line);
+      padding-top: 16px;
+    }
+
+    .voter-feed-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--miu-midnight);
+      margin: 0 0 10px;
+    }
+
+    .voter-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .voter-item {
+      background: var(--miu-bg);
+      border: 1px solid var(--miu-line);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 14px;
+    }
+
+    .voter-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .voter-who {
+      font-weight: 600;
+      color: var(--miu-midnight);
+    }
+
+    .voter-picks-text {
+      color: var(--miu-midnight);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .voter-note-text {
+      color: var(--miu-ink-2);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .btn-del-vote {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-surface);
+      color: var(--miu-ink-2);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn-del-vote:hover {
+      border-color: var(--miu-error);
+      color: var(--miu-error);
+    }
+
+    .feed-empty {
+      font-size: 14px;
+      color: var(--miu-ink-muted);
+      margin: 0;
+    }
+
+    .page-note {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--miu-surface);
+      border: 1px solid var(--miu-line);
+      font-size: 13.5px;
+      color: var(--miu-ink-2);
+      line-height: 1.65;
+    }
+
+    /* ── MIU BRAND FOOTER ── */
+    .miu-foot {
+      max-width: 1080px;
+      margin: 4px auto 0;
+      padding: 20px 20px 44px;
+      border-top: 1px solid var(--miu-line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .miu-sig {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--miu-midnight);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .miu-sig [data-miu-mark="face"] {
+      font-size: 17px;
+    }
+
+    .miu-sig [data-miu-mark]:not([data-miu-mark="face"]) {
+      font-size: 13.5px;
+    }
+
+    .miu-sig-sep {
+      color: var(--miu-ink-muted);
+      font-weight: 400;
+      margin: 0 2px;
+    }
+
+    .miu-sig-note {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--miu-ink-2);
+    }
+
+    .miu-saves {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .miu-save-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--miu-line-strong);
+      background: var(--miu-surface);
+      color: var(--miu-midnight);
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .miu-save-btn:hover {
+      border-color: var(--miu-midnight);
+      background: var(--miu-surface-alt);
+    }
+
+    .miu-save-btn.primary {
+      background: var(--miu-midnight);
+      border-color: var(--miu-midnight);
+      color: var(--miu-glint);
+    }
+
+    .miu-save-btn.primary:hover {
+      opacity: 0.92;
+    }
+
+    .miu-save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--miu-signal);
+      flex: none;
+    }
+
+    .miu-save-btn[hidden] {
+      display: none !important;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      .cards-grid,
+      .vote-layout {
+        grid-template-columns: 1fr;
+      }
+      .hero-inner {
+        padding: 36px 20px 128px;
+      }
+      .hero-peek {
+        width: 96px;
+      }
+      .hero-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .map-stage {
+        height: 360px;
+      }
+      .miu-top-nav a:not(.nav-cta) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .wrap {
+        padding: 0 14px;
+      }
+      .miu-topbar-in {
+        padding: 0 14px;
+      }
+      .hero-inner {
+        padding: 28px 14px 120px;
+      }
+      .hero-peek {
+        width: 86px;
+      }
+      .pick-grid {
+        grid-template-columns: 1fr;
+      }
+      .card-body {
+        padding: 15px 16px 16px;
+      }
+      .vote-card {
+        padding: 16px;
+      }
+      .miu-foot {
+        padding: 18px 14px 36px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <nav class="miu-topbar" aria-label="页面导航">
+    <div class="miu-topbar-in">
+      <div class="miu-brand-left">
+        <span class="miu-brand-wordmark" data-miu-mark="icon" style="font-size:18px"><svg role="img" aria-label="MIU" width="1.75em" height="1.75em" style="display:inline-block;width:1.75em;height:1.75em;border-radius:0.38em;vertical-align:-0.4em;stroke:none;flex:none" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <path id="Background" fill="#142247" d="M 0 0 L 1024 0 L 1024 1024 L 0 1024 Z"/>
+  <path id="Cat" fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+  <path id="LeftIris" fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+  <path id="RightIris" fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+  <g class="miu-pupils">
+    <path id="LeftEye" fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+    <path id="RightEye" fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+    <g class="miu-glints">
+      <path id="LeftGlint" fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+      <path id="LeftSpark" fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+      <path id="RightGlint" fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+      <path id="RightSpark" fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+    </g>
+  </g>
+  <path id="Nose" fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+  <path id="Smile" fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
+  <path id="Bubble" fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
+  <path id="BubbleTail" fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
+  <path id="M" fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
+  <path id="I" fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
+  <path id="U" fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/>
+</svg></span>
+        <span class="miu-brand-div" aria-hidden="true"></span>
+        <span class="miu-brand-page">静安周末聚餐 · 六席比选</span>
+      </div>
+      <div class="miu-top-nav">
+        <a href="#map-section">步行地图</a>
+        <a href="#cards-section">六家餐厅</a>
+        <a href="#compare-section">一表对比</a>
+        <a class="nav-cta" href="#vote-section">群投票</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero miu-card">
+    <img class="hero-bg" src="assets/hero.jpg" width="1200" height="900" fetchpriority="high" decoding="async" alt="暖光下的周末朋友聚餐餐桌与美酒">
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-kicker">SHANGHAI · JING'AN WEEKEND DINING</div>
+      <h1>静安周末聚餐 · 六席比选</h1>
+      <p class="hero-lead">覆盖静安寺、巨鹿路、富民路、南京西路与兴业太古汇，6 家不同菜系与价位的实测好店。先看地铁步行路线与招牌菜，直接在文末群投票，每人最多选 2 家定局。</p>
+      <div class="hero-facts">
+        <div class="fact-pill">
+          <div class="fact-val">6 家</div>
+          <div class="fact-label">六种菜系不重样</div>
+        </div>
+        <div class="fact-pill">
+          <div class="fact-val">¥123–230</div>
+          <div class="fact-label">高德实测人均区间</div>
+        </div>
+        <div class="fact-pill">
+          <div class="fact-val">2–11 分钟</div>
+          <div class="fact-label">最近地铁口步行</div>
+        </div>
+        <div class="fact-pill">
+          <div class="fact-val">3 家包间</div>
+          <div class="fact-label">3 家适合微醺聊天</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-hero-primary" href="#vote-section">去群投票 · 锁定餐厅</a>
+        <a class="btn-hero-ghost" href="#map-section">查看街区步行地图</a>
+      </div>
+    </div>
+    <div class="hero-peek" data-miu-mark="peek" aria-hidden="true"><svg role="img" aria-label="MIU" style="display:block;width:100%;height:auto;stroke:none;pointer-events:none" xmlns="http://www.w3.org/2000/svg" width="923" height="943" viewBox="101 81 923 943">
+  <path id="Cat" fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+  <path id="LeftIris" fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+  <path id="RightIris" fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+  <g class="miu-pupils">
+    <path id="LeftEye" fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+    <path id="RightEye" fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+    <g class="miu-glints">
+      <path id="LeftGlint" fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+      <path id="LeftSpark" fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+      <path id="RightGlint" fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+      <path id="RightSpark" fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+    </g>
+  </g>
+  <path id="Nose" fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+  <path id="Smile" fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
+  <path id="Bubble" fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
+  <path id="BubbleTail" fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
+  <path id="M" fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
+  <path id="I" fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
+  <path id="U" fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/>
+</svg>
+</div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- MAP SECTION -->
+    <section id="map-section">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">01 · JING'AN WALKING MAP</div>
+          <h2 class="sec-title">六家店与三座地铁站实测方位</h2>
+          <p class="sec-sub">点选地图标号或下方卡片，自动画出最近地铁站的真实街区步行路线，支持一键唤起高德导航。</p>
+        </div>
+      </div>
+
+      <div class="map-shell">
+        <div class="map-bar">
+          <div class="map-route-readout" id="map-route-readout">
+            <span class="route-badge" id="route-metro-badge">静安寺站出发</span>
+            <span id="route-text">正在加载步行路线…</span>
+          </div>
+          <div class="map-controls">
+            <button type="button" class="btn-mini" id="btn-fit-all">显示全部 6 家</button>
+            <a class="btn-mini accent" id="btn-map-amap" href="#" target="_blank" rel="noopener">高德打开当前餐厅</a>
+          </div>
+        </div>
+
+        <div class="map-stage">
+          <div id="jingan-map" aria-label="上海静安 6 家聚餐餐厅与地铁站交互地图"></div>
+        </div>
+
+        <div class="map-legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="dot-rest"></span>候选餐厅（点击联动卡片）</span>
+            <span class="legend-item"><span class="dot-metro">M</span>周边地铁站（静安寺 / 南京西路 / 常熟路）</span>
+            <span class="legend-item"><span class="line-walk"></span>高德实测步行路线</span>
+          </div>
+          <span>步行距离与路线按高德地图实测核对</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER + RESTAURANT CARDS -->
+    <section id="cards-section">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">02 · SIX PICKS TO COMPARE</div>
+          <h2 class="sec-title">按预算、氛围与菜系筛一轮</h2>
+          <p class="sec-sub">人均参考高德商户实测均值，点「选入投票」可直接勾选到文末群投票单。</p>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="controls-row">
+          <div class="chip-group" role="group" aria-label="场景与条件筛选">
+            <span class="chip-label">条件</span>
+            <button type="button" class="chip is-active" data-filter="all">全部</button>
+            <button type="button" class="chip" data-filter="under200">人均 ≤ ¥200</button>
+            <button type="button" class="chip" data-filter="privateRoom">有包间</button>
+            <button type="button" class="chip" data-filter="tipsy">适合微醺</button>
+          </div>
+          <div class="sort-box">
+            <label for="sort-select">排序</label>
+            <select id="sort-select" class="sort-select">
+              <option value="default">推荐顺序</option>
+              <option value="price">人均从低到高</option>
+              <option value="walk">地铁步行最近</option>
+              <option value="votes">当前票数最高</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="chip-group" role="group" aria-label="菜系筛选">
+            <span class="chip-label">菜系</span>
+            <button type="button" class="chip cuisine is-active" data-cuisine="all">全部菜系</button>
+            <button type="button" class="chip cuisine" data-cuisine="本帮沪菜">本帮沪菜</button>
+            <button type="button" class="chip cuisine" data-cuisine="云南傣菜">云南傣菜</button>
+            <button type="button" class="chip cuisine" data-cuisine="法式Bistro">法式Bistro</button>
+            <button type="button" class="chip cuisine" data-cuisine="日式烧鸟">日式烧鸟</button>
+            <button type="button" class="chip cuisine" data-cuisine="意式窑烤">意式窑烤</button>
+            <button type="button" class="chip cuisine" data-cuisine="广府粤菜">广府粤菜</button>
+          </div>
+        </div>
+
+        <div class="filter-summary">
+          <span id="filter-count-text">当前显示 6 / 6 家候选餐厅</span>
+          <button type="button" class="btn-mini" id="btn-reset-filters" style="display:none;">重置筛选</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="cards-grid"></div>
+    </section>
+
+    <!-- QUICK COMPARE TABLE -->
+    <section id="compare-section">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">03 · AT A GLANCE</div>
+          <h2 class="sec-title">六家店核心参数一表看全</h2>
+          <p class="sec-sub">点任意一行可同步在地图上高亮并查看步行路线。</p>
+        </div>
+      </div>
+
+      <div class="compare-wrap">
+        <div class="table-scroll">
+          <table class="compare-table" id="compare-table">
+            <thead>
+              <tr>
+                <th>餐厅</th>
+                <th>菜系</th>
+                <th>人均</th>
+                <th>最近地铁步行</th>
+                <th>包间</th>
+                <th>微醺氛围</th>
+                <th>当前票数</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE GROUP VOTING -->
+    <section id="vote-section">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">04 · GROUP POLL</div>
+          <h2 class="sec-title">群里投两票，看看去哪一家</h2>
+          <p class="sec-sub">每人最多投 2 家心仪餐厅，顺手写一句忌口或到店时间，方便订位同学统一安排。</p>
+        </div>
+      </div>
+
+      <div class="vote-layout">
+        <!-- Voting Form -->
+        <div class="vote-card">
+          <h3>提交你的选择</h3>
+          <div class="vote-mode-note" id="vote-mode-note">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span id="vote-mode-text">打开分享链接即可和群里同步计票（当前支持本地体验投票）</span>
+          </div>
+
+          <form id="vote-form" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="voter-name">
+                <span>你的昵称</span>
+                <span class="field-hint">选填，留空显示为「匿名群友」</span>
+              </label>
+              <input id="voter-name" class="text-input" type="text" maxlength="24" placeholder="例如：小陈、阿林、Lisa" autocomplete="nickname">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>选择想去的餐厅</span>
+                <span class="field-hint" id="pick-counter">已选 0 / 2 家</span>
+              </div>
+              <div class="pick-grid" id="pick-grid"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="voter-note">
+                <span>忌口或时间备注</span>
+                <span class="field-hint">选填，最多 80 字</span>
+              </label>
+              <input id="voter-note" class="text-input" type="text" maxlength="80" placeholder="例如：不吃香菜、周六 19:00 后方便、想喝一杯">
+            </div>
+
+            <button type="submit" class="btn-submit-vote" id="btn-submit-vote">投出我的选择 · 锁定餐厅</button>
+            <div class="vote-status" id="vote-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <!-- Live Results -->
+        <div class="vote-card">
+          <div class="tally-header">
+            <h3>实时计票榜</h3>
+            <span class="tally-total" id="tally-total">共 0 人投票 · 0 票</span>
+          </div>
+
+          <div class="tally-list" id="tally-list"></div>
+
+          <div class="voter-feed">
+            <h4 class="voter-feed-title">群友投票与备注记录</h4>
+            <div class="voter-items" id="voter-items">
+              <p class="feed-empty">还没有人投票，来做第一个定调的人吧。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-note">
+        <strong>位置与数据说明：</strong>以上 6 家餐厅的地址、参考人均及至静安寺站 / 南京西路站 / 常熟路站的步行距离与路线均按高德地图实测核对。菜单与周末包间政策可能随季节微调，订座前建议按卡片电话或线上取号再次确认。
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="miu-foot" data-miu-no-cards>
+    <span class="miu-sig">
+      <a class="miu-site-link" href="https://miulab.ai" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:600;letter-spacing:-0.01em"><span data-miu-mark="icon" style="font-size:17px"><svg role="img" aria-label="MIU" width="1.75em" height="1.75em" style="display:inline-block;width:1.75em;height:1.75em;border-radius:0.38em;vertical-align:-0.4em;stroke:none;flex:none" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <path id="Background" fill="#142247" d="M 0 0 L 1024 0 L 1024 1024 L 0 1024 Z"/>
+  <path id="Cat" fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+  <path id="LeftIris" fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+  <path id="RightIris" fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+  <g class="miu-pupils">
+    <path id="LeftEye" fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+    <path id="RightEye" fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+    <g class="miu-glints">
+      <path id="LeftGlint" fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+      <path id="LeftSpark" fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+      <path id="RightGlint" fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+      <path id="RightSpark" fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+    </g>
+  </g>
+  <path id="Nose" fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+  <path id="Smile" fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
+  <path id="Bubble" fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
+  <path id="BubbleTail" fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
+  <path id="M" fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
+  <path id="I" fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
+  <path id="U" fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/>
+</svg></span><span>miulab.ai</span></a>
+      <span class="miu-sig-sep">·</span>
+      <span class="miu-sig-note">上海静安周末聚餐比选与群投票</span>
+    </span>
+    <span class="miu-saves">
+      <a class="miu-save-btn" data-miu-save="long" href="#" hidden>保存长图</a>
+      <a class="miu-save-btn primary" data-miu-save="cards" href="#" hidden><span class="miu-save-dot" aria-hidden="true"></span>保存 3:4 卡片</a>
+    </span>
+  </footer>
+
+  <script src="assets/maplibre-gl.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const RESTAURANTS = [{"id": "renheguan", "num": "01", "name": "人和馆（静安寺店）", "shortName": "人和馆", "cuisine": "本帮沪菜", "area": "愚园路 · 静安寺", "address": "愚园路142号（近静安寺站）", "lng": 121.445131, "lat": 31.224396, "price": 154, "rating": "4.7", "tel": "021-62668003", "img": "assets/renheguan.jpg", "imgW": 1200, "imgH": 675, "imgAlt": "本帮浓油赤酱红烧肉配时蔬与米饭", "privateRoom": true, "tipsy": false, "noiseTag": "老派热闹 · 包间安静", "vibeSummary": "连续多年米其林一星的经典老派本帮菜，复古石库门雅座与包间都很适合 4–8 人围坐聊天。", "dishes": ["金牌红烧肉", "现拆蟹粉拌饭", "鲜肉月饼 / 熏鱼"], "bookingTip": "周末包间紧俏建议提前 3 天电话预订；大厅散座 17:20 前取号较稳妥。", "metroId": "jingan", "metroName": "静安寺站", "walkDist": 214, "walkMin": 3, "allMetros": {"jingan": {"distance_m": 214, "walk_min": 3}, "nanjingw": {"distance_m": 1675, "walk_min": 22}, "changshu": {"distance_m": 1331, "walk_min": 18}}, "polyline": [[121.446519, 31.223247], [121.446315, 31.223147], [121.446306, 31.223142], [121.446302, 31.223138], [121.446302, 31.223142], [121.446241, 31.223212], [121.446237, 31.223212], [121.446198, 31.223194], [121.446102, 31.223147], [121.446094, 31.223142], [121.446089, 31.223138], [121.446085, 31.223142], [121.445968, 31.223346], [121.445812, 31.223598], [121.445686, 31.223793], [121.445642, 31.223854], [121.445299, 31.224392], [121.445295, 31.224392], [121.44523, 31.224366], [121.445187, 31.224336]]}, {"id": "huoshaoyun", "num": "02", "name": "浩海火烧云傣家菜（静安芮欧店）", "shortName": "火烧云傣家菜", "cuisine": "云南傣菜", "area": "南京西路 · 芮欧百货", "address": "南京西路1601号芮欧百货4层4A室", "lng": 121.447389, "lat": 31.222959, "price": 123, "rating": "4.8", "tel": "19121670472", "img": "assets/huoshaoyun.jpg", "imgW": 1200, "imgH": 800, "imgAlt": "土锅慢炖香辣云南油焖鸡配红椒", "privateRoom": false, "tipsy": false, "noiseTag": "烟火气足 · 轻松随性", "vibeSummary": "静安寺出站 2 分钟直达的高人气云南傣味，酸辣下饭、人均友好，适合不讲究拘束的朋友大口干饭。", "dishes": ["铜锅油焖鸡（加土豆泥）", "酸辣黑三剁", "香茅草烤罗非鱼"], "bookingTip": "饭点排队快、不支持电话留位，建议 17:00 在线上提前取号，人齐直接进场。", "metroId": "jingan", "metroName": "静安寺站", "walkDist": 152, "walkMin": 2, "allMetros": {"jingan": {"distance_m": 152, "walk_min": 2}, "nanjingw": {"distance_m": 1587, "walk_min": 21}, "changshu": {"distance_m": 1451, "walk_min": 19}}, "polyline": [[121.446519, 31.223247], [121.446315, 31.223147], [121.446306, 31.223142], [121.446302, 31.223138], [121.44635, 31.223043], [121.44635, 31.223038], [121.446532, 31.223142], [121.44671, 31.223242], [121.44678, 31.223147], [121.446957, 31.222882], [121.447031, 31.222852], [121.447209, 31.222886], [121.447261, 31.222873]]}, {"id": "bistro11", "num": "03", "name": "BISTRO 11", "shortName": "BISTRO 11", "cuisine": "法式Bistro", "area": "富民路 · 巨富长", "address": "富民路179号1楼（近巨鹿路）", "lng": 121.451186, "lat": 31.219273, "price": 153, "rating": "4.7", "tel": "18701795277", "img": "assets/bistro11.jpg", "imgW": 1200, "imgH": 685, "imgAlt": "烛光木桌上的炭烤牛排与红酒", "privateRoom": false, "tipsy": true, "noiseTag": "微醺松弛 · 氛围佳", "vibeSummary": "富民路梧桐树下的高性价比街角小酒馆，自然酒单友好、分食前菜丰富，吃完还能顺路逛巨富长。", "dishes": ["红酒慢煮牛脸肉", "焦糖鹅肝配酸种吐司", "炙烤伊比利亚猪肋排"], "bookingTip": "晚间 19:00 后酒局气氛最好，4 人以上建议提前 1–2 天微信或电话留大桌。", "metroId": "jingan", "metroName": "静安寺站", "walkDist": 792, "walkMin": 11, "allMetros": {"jingan": {"distance_m": 792, "walk_min": 11}, "nanjingw": {"distance_m": 1831, "walk_min": 24}, "changshu": {"distance_m": 856, "walk_min": 11}}, "polyline": [[121.446519, 31.223247], [121.446641, 31.223307], [121.447114, 31.223524], [121.447418, 31.223672], [121.447522, 31.223737], [121.447691, 31.223885], [121.447964, 31.224106], [121.44809, 31.223802], [121.448299, 31.223212], [121.448325, 31.223147], [121.448503, 31.222756], [121.44855, 31.222643], [121.448663, 31.2224], [121.44872, 31.222322], [121.448924, 31.222053], [121.449184, 31.22194], [121.449284, 31.221836], [121.44947, 31.221714], [121.449549, 31.221688], [121.44967, 31.221632], [121.44967, 31.221628], [121.449844, 31.221437], [121.449887, 31.221359], [121.449991, 31.221176], [121.450165, 31.22089], [121.450195, 31.220829], [121.450443, 31.220434], [121.450673, 31.220004], [121.450738, 31.219926], [121.450868, 31.219692], [121.450955, 31.219536], [121.451115, 31.219249]]}, {"id": "sakemachi", "num": "04", "name": "酒町 SAKEMACHI·烧鸟居酒屋（巨鹿路店）", "shortName": "酒町烧鸟", "cuisine": "日式烧鸟", "area": "巨鹿路758 · 文创园", "address": "巨鹿路758号1号楼2层207室", "lng": 121.451375, "lat": 31.220607, "price": 230, "rating": "4.5", "tel": "", "img": "assets/sakemachi.jpg", "imgW": 1200, "imgH": 799, "imgAlt": "炭火慢烤日式烧鸟鸡肉串与升腾炭烟", "privateRoom": true, "tipsy": true, "noiseTag": "半包厢可选 · 深夜微醺", "vibeSummary": "藏在巨鹿路 758 二楼的炭火烧鸟与清酒馆，板前看烤串火候、半包厢适合小团体喝一杯聊到深夜。", "dishes": ["爆浆炭烤提灯", "紫苏梅子鸡胸串", "炭烤鹅肝 / 清酒 Highball"], "bookingTip": "限量稀少部位（提灯、鸡生蚝）常在 20:00 前售罄，订位时记得请店员预留。", "metroId": "jingan", "metroName": "静安寺站", "walkDist": 836, "walkMin": 11, "allMetros": {"jingan": {"distance_m": 836, "walk_min": 11}, "nanjingw": {"distance_m": 1825, "walk_min": 24}, "changshu": {"distance_m": 1041, "walk_min": 14}}, "polyline": [[121.446519, 31.223247], [121.446641, 31.223307], [121.447114, 31.223524], [121.447418, 31.223672], [121.447522, 31.223737], [121.447691, 31.223885], [121.447964, 31.224106], [121.44809, 31.223802], [121.448299, 31.223212], [121.448325, 31.223147], [121.448503, 31.222756], [121.44855, 31.222643], [121.448663, 31.2224], [121.44872, 31.222322], [121.448924, 31.222053], [121.449184, 31.22194], [121.449284, 31.221836], [121.44947, 31.221714], [121.449549, 31.221688], [121.44967, 31.221632], [121.44967, 31.221628], [121.449844, 31.221437], [121.449887, 31.221359], [121.449991, 31.221176], [121.450165, 31.22089], [121.450195, 31.220829], [121.450443, 31.220434], [121.450673, 31.220004], [121.450738, 31.219926], [121.450738, 31.219922], [121.451141, 31.220126], [121.451228, 31.220169], [121.451172, 31.220286], [121.451063, 31.22053], [121.451059, 31.22053], [121.451276, 31.220616], [121.451354, 31.220642]]}, {"id": "bellanapoli", "num": "05", "name": "Bella Napoli（南汇路店）", "shortName": "Bella Napoli", "cuisine": "意式窑烤", "area": "南汇路 · 南京西路", "address": "南汇路73号（近北京西路）", "lng": 121.456695, "lat": 31.230066, "price": 194, "rating": "4.6", "tel": "021-52890806", "img": "assets/bellanapoli.jpg", "imgW": 1200, "imgH": 1066, "imgAlt": "意式窑烤玛格丽特披萨配新鲜水牛奶酪与罗勒叶", "privateRoom": false, "tipsy": true, "noiseTag": "家庭式温馨 · 适合分食", "vibeSummary": "静安经营多年的那不勒斯老牌意餐，果木明火窑烤披萨边脆心软，点两张披萨配起泡酒就很惬意。", "dishes": ["布拉塔水牛芝士玛格丽特", "帕尔玛火腿芝麻菜披萨", "手工提拉米苏"], "bookingTip": "南汇路老店座位不算宽敞，周末 5 人以上拼桌建议提前 2 天电话确认。", "metroId": "nanjingw", "metroName": "南京西路站", "walkDist": 420, "walkMin": 6, "allMetros": {"jingan": {"distance_m": 1402, "walk_min": 19}, "nanjingw": {"distance_m": 420, "walk_min": 6}, "changshu": {"distance_m": 2572, "walk_min": 34}}, "polyline": [[121.459991, 31.229805], [121.459831, 31.229744], [121.459722, 31.229679], [121.459601, 31.229583], [121.459596, 31.229579], [121.459379, 31.22997], [121.459297, 31.230078], [121.459266, 31.230122], [121.458971, 31.230582], [121.458967, 31.230582], [121.458602, 31.230438], [121.45803, 31.230204], [121.457882, 31.230152], [121.457804, 31.230152], [121.457669, 31.230165], [121.457591, 31.230152], [121.457426, 31.230078], [121.456997, 31.229822], [121.456992, 31.229818], [121.456814, 31.230074], [121.456727, 31.23003]]}, {"id": "sanqingtan", "num": "06", "name": "三清潭烧鹅（兴业太古汇店）", "shortName": "三清潭烧鹅", "cuisine": "广府粤菜", "area": "石门一路 · 兴业太古汇", "address": "石门一路288号兴业太古汇L3层L379B", "lng": 121.46321, "lat": 31.227819, "price": 230, "rating": "4.6", "tel": "18101736869", "img": "assets/sanqingtan.jpg", "imgW": 1200, "imgH": 800, "imgAlt": "琥珀脆皮广式古法烧鹅斩件拼盘", "privateRoom": true, "tipsy": false, "noiseTag": "环境雅致 · 安静好聊", "vibeSummary": "主打清远黑棕鹅古法炭烧的精致广府粤菜，商场直通地铁不怕下雨，带长辈或正式一点的局都体面。", "dishes": ["招牌三清潭脆皮烧鹅（下庄）", "生啫海皇粉丝煲", "老火例汤 / 蜜汁叉烧"], "bookingTip": "鹅腿下庄每日限量，预订包间或大圆桌时可直接备注留半只烧鹅下庄。", "metroId": "nanjingw", "metroName": "南京西路站", "walkDist": 535, "walkMin": 7, "allMetros": {"jingan": {"distance_m": 1895, "walk_min": 25}, "nanjingw": {"distance_m": 535, "walk_min": 7}, "changshu": {"distance_m": 2514, "walk_min": 34}}, "polyline": [[121.459991, 31.229805], [121.460577, 31.230035], [121.460777, 31.230126], [121.461463, 31.230386], [121.46161, 31.230417], [121.461801, 31.230382], [121.462027, 31.230339], [121.462027, 31.230334], [121.462014, 31.230243], [121.462001, 31.230087], [121.462005, 31.229883], [121.462079, 31.229609], [121.46214, 31.229462], [121.462157, 31.229405], [121.462174, 31.229362], [121.462444, 31.228668], [121.462513, 31.228481], [121.462565, 31.228307], [121.462604, 31.228168], [121.462626, 31.22809], [121.462648, 31.228008], [121.462691, 31.227839], [121.462691, 31.227834], [121.462852, 31.227856], [121.462925, 31.227891], [121.462925, 31.227886], [121.463056, 31.22776], [121.46309, 31.227726]]}];
+      const METROS = [{"id": "jingan", "name": "静安寺站", "lines": "2 / 7 / 14 号线", "lng": 121.446533, "lat": 31.223231}, {"id": "nanjingw", "name": "南京西路站", "lines": "2 / 12 / 13 号线", "lng": 121.459971, "lat": 31.229853}, {"id": "changshu", "name": "常熟路站", "lines": "1 / 7 号线", "lng": 121.449141, "lat": 31.213524}];
+      const REST_BY_ID = Object.fromEntries(RESTAURANTS.map((r) => [r.id, r]));
+      const METRO_BY_ID = Object.fromEntries(METROS.map((m) => [m.id, m]));
+
+      const state = {
+        selectedId: RESTAURANTS[0].id,
+        filter: "all",
+        cuisine: "all",
+        sort: "default",
+        pickedIds: [],
+        votes: [],
+        isLive: Boolean(window.miu),
+        submitting: false,
+      };
+
+      const mapRefs = {
+        map: null,
+        ready: false,
+        markers: new Map(),
+        popup: null,
+      };
+
+      // ── HELPERS ──
+      function amapUri(r) {
+        return "https://uri.amap.com/marker?position=" + r.lng + "," + r.lat +
+          "&name=" + encodeURIComponent(r.name) + "&coordinate=gaode&callnative=1";
+      }
+
+      function getVoteStats() {
+        const counts = Object.fromEntries(RESTAURANTS.map((r) => [r.id, 0]));
+        const votersByRest = Object.fromEntries(RESTAURANTS.map((r) => [r.id, []]));
+        let totalVotes = 0;
+
+        for (const row of state.votes) {
+          const data = row && row.data ? row.data : {};
+          const picks = Array.isArray(data.picks) ? data.picks.slice(0, 2) : [];
+          const displayName = (row.name || data.nickname || "").trim() || "匿名群友";
+          const seen = new Set();
+          for (const pid of picks) {
+            if (REST_BY_ID[pid] && !seen.has(pid)) {
+              seen.add(pid);
+              counts[pid] += 1;
+              votersByRest[pid].push(displayName);
+              totalVotes += 1;
+            }
+          }
+        }
+        return { counts, votersByRest, totalVotes, totalVoters: state.votes.length };
+      }
+
+      function getFilteredSorted() {
+        const { counts } = getVoteStats();
+        let list = RESTAURANTS.filter((r) => {
+          if (state.filter === "under200" && r.price > 200) return false;
+          if (state.filter === "privateRoom" && !r.privateRoom) return false;
+          if (state.filter === "tipsy" && !r.tipsy) return false;
+          if (state.cuisine !== "all" && r.cuisine !== state.cuisine) return false;
+          return true;
+        });
+
+        if (state.sort === "price") {
+          list = [...list].sort((a, b) => a.price - b.price);
+        } else if (state.sort === "walk") {
+          list = [...list].sort((a, b) => a.walkDist - b.walkDist);
+        } else if (state.sort === "votes") {
+          list = [...list].sort((a, b) => (counts[b.id] - counts[a.id]) || (a.price - b.price));
+        }
+        return list;
+      }
+
+      // ── RENDER CARDS (DOM-safe) ──
+      function renderCards() {
+        const grid = document.getElementById("cards-grid");
+        const countEl = document.getElementById("filter-count-text");
+        const resetBtn = document.getElementById("btn-reset-filters");
+        const { counts } = getVoteStats();
+        const maxVotes = Math.max(0, ...Object.values(counts));
+        const visibleList = getFilteredSorted();
+
+        countEl.textContent = "当前显示 " + visibleList.length + " / " + RESTAURANTS.length + " 家候选餐厅";
+        resetBtn.style.display = (state.filter !== "all" || state.cuisine !== "all" || state.sort !== "default") ? "inline-flex" : "none";
+
+        grid.replaceChildren();
+
+        if (!visibleList.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const p = document.createElement("p");
+          p.textContent = "当前筛选组合下没有完全符合条件的餐厅，可以放宽一个条件看看。";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-mini accent";
+          btn.textContent = "查看全部 6 家";
+          btn.addEventListener("click", resetFilters);
+          empty.append(p, btn);
+          grid.appendChild(empty);
+          return;
+        }
+
+        for (const r of visibleList) {
+          const isPicked = state.pickedIds.includes(r.id);
+          const isSelected = state.selectedId === r.id;
+          const vCount = counts[r.id] || 0;
+
+          const card = document.createElement("article");
+          card.className = "rest-card" + (isSelected ? " is-selected" : "");
+          card.id = "card-" + r.id;
+          card.dataset.id = r.id;
+
+          // Media
+          const media = document.createElement("div");
+          media.className = "card-media";
+          media.addEventListener("click", () => selectRestaurant(r.id, { flyMap: true, openPopup: true, scrollToMap: false }));
+
+          const img = document.createElement("img");
+          img.src = r.img;
+          img.width = r.imgW;
+          img.height = r.imgH;
+          img.alt = r.imgAlt;
+          img.loading = "lazy";
+          media.appendChild(img);
+
+          const badges = document.createElement("div");
+          badges.className = "media-badges";
+
+          const bNum = document.createElement("span");
+          bNum.className = "badge-num";
+          const strong = document.createElement("strong");
+          strong.textContent = r.num;
+          bNum.append(strong, document.createTextNode(" · " + r.cuisine));
+          badges.appendChild(bNum);
+
+          const isLeading = vCount > 0 && vCount === maxVotes;
+          const bVote = document.createElement("span");
+          bVote.className = "badge-vote-pill" + (isLeading ? " is-leading" : "");
+          bVote.textContent = (isLeading ? "领先 · " : "") + vCount + " 票";
+          badges.appendChild(bVote);
+
+          media.appendChild(badges);
+          card.appendChild(media);
+
+          // Body
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+
+          const titleWrap = document.createElement("div");
+          const h3 = document.createElement("h3");
+          h3.className = "card-title";
+          h3.textContent = r.name;
+          const sub = document.createElement("div");
+          sub.className = "card-sub";
+          sub.textContent = r.area + " · " + r.address;
+          titleWrap.append(h3, sub);
+
+          const priceBox = document.createElement("div");
+          priceBox.className = "card-price-box";
+          const priceEl = document.createElement("div");
+          priceEl.className = "card-price";
+          priceEl.textContent = "¥" + r.price + " ";
+          const per = document.createElement("small");
+          per.textContent = "/人";
+          priceEl.appendChild(per);
+          const ratingEl = document.createElement("div");
+          ratingEl.className = "card-rating";
+          ratingEl.textContent = "高德 " + r.rating + " 分";
+          priceBox.append(priceEl, ratingEl);
+
+          top.append(titleWrap, priceBox);
+          body.appendChild(top);
+
+          // Tags
+          const tagRow = document.createElement("div");
+          tagRow.className = "tag-row";
+
+          const tMetro = document.createElement("span");
+          tMetro.className = "tag tag-metro";
+          tMetro.textContent = r.metroName + "步行 " + r.walkMin + " 分钟（" + r.walkDist + "m）";
+          tagRow.appendChild(tMetro);
+
+          if (r.privateRoom) {
+            const tRoom = document.createElement("span");
+            tRoom.className = "tag tag-room";
+            tRoom.textContent = "有包间";
+            tagRow.appendChild(tRoom);
+          }
+          if (r.tipsy) {
+            const tWine = document.createElement("span");
+            tWine.className = "tag tag-wine";
+            tWine.textContent = "适合微醺";
+            tagRow.appendChild(tWine);
+          }
+          const tNoise = document.createElement("span");
+          tNoise.className = "tag tag-noise";
+          tNoise.textContent = r.noiseTag;
+          tagRow.appendChild(tNoise);
+
+          body.appendChild(tagRow);
+
+          // Vibe
+          const vibe = document.createElement("p");
+          vibe.className = "card-vibe";
+          vibe.textContent = r.vibeSummary;
+          body.appendChild(vibe);
+
+          // Details box
+          const details = document.createElement("div");
+          details.className = "card-details";
+
+          const line1 = document.createElement("div");
+          line1.className = "detail-line";
+          const k1 = document.createElement("span");
+          k1.className = "detail-key";
+          k1.textContent = "招牌必点";
+          const v1 = document.createElement("span");
+          v1.className = "detail-val";
+          v1.textContent = r.dishes.join(" · ");
+          line1.append(k1, v1);
+
+          const line2 = document.createElement("div");
+          line2.className = "detail-line";
+          const k2 = document.createElement("span");
+          k2.className = "detail-key";
+          k2.textContent = "订位提醒";
+          const v2 = document.createElement("span");
+          v2.className = "detail-val";
+          v2.textContent = r.bookingTip;
+          line2.append(k2, v2);
+
+          details.append(line1, line2);
+          body.appendChild(details);
+
+          // Actions
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+
+          const btnMap = document.createElement("button");
+          btnMap.type = "button";
+          btnMap.className = "btn-card";
+          btnMap.textContent = "地图看路线";
+          btnMap.addEventListener("click", () => selectRestaurant(r.id, { flyMap: true, openPopup: true, scrollToMap: true }));
+
+          const btnVote = document.createElement("button");
+          btnVote.type = "button";
+          btnVote.className = "btn-card vote-pick" + (isPicked ? " is-picked" : "");
+          btnVote.textContent = isPicked ? "已选入投票 ✓" : "选入投票";
+          btnVote.addEventListener("click", () => togglePick(r.id, true));
+
+          const linkNav = document.createElement("a");
+          linkNav.className = "btn-card nav-link";
+          linkNav.href = amapUri(r);
+          linkNav.target = "_blank";
+          linkNav.rel = "noopener";
+          linkNav.textContent = "高德导航";
+
+          actions.append(btnMap, btnVote, linkNav);
+          body.appendChild(actions);
+
+          card.appendChild(body);
+          grid.appendChild(card);
+        }
+      }
+
+      // ── RENDER COMPARE TABLE ──
+      function renderCompareTable() {
+        const tbody = document.getElementById("compare-tbody");
+        const { counts } = getVoteStats();
+        tbody.replaceChildren();
+
+        for (const r of RESTAURANTS) {
+          const tr = document.createElement("tr");
+          if (r.id === state.selectedId) tr.className = "is-selected";
+          tr.addEventListener("click", () => selectRestaurant(r.id, { flyMap: true, openPopup: true, scrollToMap: true }));
+
+          const cells = [
+            r.num + " " + r.shortName,
+            r.cuisine,
+            "¥" + r.price,
+            r.metroName + " " + r.walkMin + " 分钟（" + r.walkDist + "m）",
+            r.privateRoom ? "有" : "大厅为主",
+            r.tipsy ? "适合微醺" : "佐餐为主",
+            (counts[r.id] || 0) + " 票",
+          ];
+
+          cells.forEach((txt, idx) => {
+            const td = document.createElement("td");
+            if (idx === 0 || idx === 2 || idx === 6) td.className = "t-num";
+            td.textContent = txt;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+      }
+
+      // ── RENDER VOTING PICKER & RESULTS (Strictly textContent!) ──
+      function renderPickGrid() {
+        const grid = document.getElementById("pick-grid");
+        const counter = document.getElementById("pick-counter");
+        counter.textContent = "已选 " + state.pickedIds.length + " / 2 家";
+        grid.replaceChildren();
+
+        for (const r of RESTAURANTS) {
+          const isPicked = state.pickedIds.includes(r.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pick-opt" + (isPicked ? " is-picked" : "");
+          btn.setAttribute("aria-pressed", String(isPicked));
+          btn.addEventListener("click", () => togglePick(r.id, false));
+
+          const chk = document.createElement("span");
+          chk.className = "pick-check";
+          chk.textContent = isPicked ? "✓" : "";
+
+          const info = document.createElement("div");
+          info.className = "pick-info";
+          const nm = document.createElement("div");
+          nm.className = "pick-name";
+          nm.textContent = r.num + " " + r.shortName;
+          const mt = document.createElement("div");
+          mt.className = "pick-meta";
+          mt.textContent = r.cuisine + " · ¥" + r.price;
+          info.append(nm, mt);
+
+          btn.append(chk, info);
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderVoteResults() {
+        const { counts, votersByRest, totalVotes, totalVoters } = getVoteStats();
+        const totalEl = document.getElementById("tally-total");
+        const tallyList = document.getElementById("tally-list");
+        const voterItems = document.getElementById("voter-items");
+
+        totalEl.textContent = "共 " + totalVoters + " 人投票 · " + totalVotes + " 票";
+
+        const maxVotes = Math.max(0, ...Object.values(counts));
+        const ranked = [...RESTAURANTS].sort((a, b) => (counts[b.id] - counts[a.id]) || RESTAURANTS.indexOf(a) - RESTAURANTS.indexOf(b));
+
+        tallyList.replaceChildren();
+        for (const r of ranked) {
+          const c = counts[r.id] || 0;
+          const pct = totalVotes > 0 ? Math.round((c / totalVotes) * 100) : 0;
+          const barWidth = maxVotes > 0 ? Math.round((c / maxVotes) * 100) : 0;
+
+          const row = document.createElement("div");
+          row.className = "tally-row";
+
+          const isLeading = c > 0 && c === maxVotes;
+          const top = document.createElement("div");
+          top.className = "tally-top";
+          const nameWrap = document.createElement("span");
+          nameWrap.className = "tally-name-wrap";
+          const nm = document.createElement("span");
+          nm.className = "tally-name";
+          nm.textContent = r.num + " " + r.shortName + "（" + r.cuisine + "）";
+          nameWrap.appendChild(nm);
+          if (isLeading) {
+            const leadTag = document.createElement("span");
+            leadTag.className = "tally-lead-badge";
+            leadTag.textContent = "当前领先";
+            nameWrap.appendChild(leadTag);
+          }
+          const ct = document.createElement("span");
+          ct.className = "tally-count";
+          ct.textContent = c + " 票" + (totalVotes > 0 ? " · " + pct + "%" : "");
+          top.append(nameWrap, ct);
+
+          const track = document.createElement("div");
+          track.className = "tally-track";
+          const fill = document.createElement("div");
+          fill.className = "tally-fill" + (c > 0 && c === maxVotes ? " is-top" : "");
+          fill.style.width = barWidth + "%";
+          track.appendChild(fill);
+
+          row.append(top, track);
+
+          const whoList = votersByRest[r.id];
+          if (whoList.length > 0) {
+            const votersWrap = document.createElement("div");
+            votersWrap.className = "tally-voters";
+            for (const who of whoList) {
+              const pill = document.createElement("span");
+              pill.className = "voter-pill";
+              pill.textContent = who;
+              votersWrap.appendChild(pill);
+            }
+            row.appendChild(votersWrap);
+          }
+
+          tallyList.appendChild(row);
+        }
+
+        // Voter feed
+        voterItems.replaceChildren();
+        if (!state.votes.length) {
+          const empty = document.createElement("p");
+          empty.className = "feed-empty";
+          empty.textContent = "还没有人投票，选好 1–2 家后点左侧按钮投出第一票。";
+          voterItems.appendChild(empty);
+        } else {
+          const ordered = [...state.votes].reverse();
+          for (const v of ordered) {
+            const data = v && v.data ? v.data : {};
+            const who = (v.name || data.nickname || "").trim() || "匿名群友";
+            const pickNames = (Array.isArray(data.picks) ? data.picks : [])
+              .map((id) => REST_BY_ID[id] ? REST_BY_ID[id].shortName : "")
+              .filter(Boolean);
+            const note = typeof data.note === "string" ? data.note.trim() : "";
+
+            const item = document.createElement("div");
+            item.className = "voter-item";
+
+            const head = document.createElement("div");
+            head.className = "voter-item-head";
+
+            const whoSpan = document.createElement("span");
+            whoSpan.className = "voter-who";
+            whoSpan.textContent = who + (v.mine ? "（我）" : "");
+            head.appendChild(whoSpan);
+
+            if (v.mine) {
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "btn-del-vote";
+              delBtn.textContent = "撤回";
+              delBtn.addEventListener("click", () => removeMyVote(v.id));
+              head.appendChild(delBtn);
+            }
+
+            const picksLine = document.createElement("div");
+            picksLine.className = "voter-picks-text";
+            picksLine.textContent = "投给了：" + (pickNames.join("、") || "未选择");
+
+            item.append(head, picksLine);
+
+            if (note) {
+              const noteEl = document.createElement("div");
+              noteEl.className = "voter-note-text";
+              noteEl.textContent = "备注：" + note;
+              item.appendChild(noteEl);
+            }
+
+            voterItems.appendChild(item);
+          }
+        }
+
+        updateMarkerVoteBadges();
+      }
+
+      function setVoteStatus(msg, isError) {
+        const el = document.getElementById("vote-status");
+        el.textContent = msg;
+        el.className = "vote-status" + (isError ? " is-error" : "");
+      }
+
+      function togglePick(id, fromCard) {
+        const idx = state.pickedIds.indexOf(id);
+        if (idx >= 0) {
+          state.pickedIds.splice(idx, 1);
+          setVoteStatus("", false);
+        } else {
+          if (state.pickedIds.length >= 2) {
+            setVoteStatus("每人最多可选 2 家，请先取消一家再换选。", true);
+            if (fromCard) {
+              document.getElementById("vote-section").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+            return;
+          }
+          state.pickedIds.push(id);
+          setVoteStatus("", false);
+        }
+        renderPickGrid();
+        renderCards();
+        if (mapRefs.popup && mapRefs.popup.isOpen() && state.selectedId === id) {
+          openRestaurantPopup(REST_BY_ID[id]);
+        }
+      }
+
+      // ── MIU.JS LIVE VOTING + LOCAL PREVIEW FALLBACK ──
+      function friendlyMiuError(err) {
+        const code = err && err.code ? err.code : "";
+        if (code === "rate_limited") return "提交太快了，请稍等几秒再试。";
+        if (code === "too_big") return "备注太长了，精简一下再提交。";
+        if (code === "not_open") return "投票通道已关闭，请联系发起人。";
+        if (code === "gone") return "此分享链接已过期，请向发起人获取最新链接。";
+        if (code === "full") return "投票记录已满。";
+        if (code === "not_yours") return "只能撤回你自己提交的投票。";
+        if (code === "network") return "网络暂时连不上，请稍后重试。";
+        return (err && err.message) ? err.message : "操作未能完成，请稍后重试。";
+      }
+
+      async function initVoting() {
+        const noteBox = document.getElementById("vote-mode-note");
+        const noteText = document.getElementById("vote-mode-text");
+        const nameInput = document.getElementById("voter-name");
+
+        if (window.miu) {
+          state.isLive = true;
+          noteBox.classList.add("is-live");
+          noteText.textContent = "群同步投票已开启：投票实时写入共享榜单，并自动通知 Miu。";
+          try {
+            const me = await window.miu.me();
+            if (me && me.name) {
+              nameInput.value = me.name;
+            }
+          } catch (err) {
+            setVoteStatus(friendlyMiuError(err), true);
+          }
+          await refreshLiveVotes();
+        } else {
+          state.isLive = false;
+          noteText.textContent = "打开分享链接即可和群里同步计票（当前为本地预览，可直接体验投票）";
+          renderVoteResults();
+        }
+      }
+
+      async function refreshLiveVotes() {
+        if (!window.miu) return;
+        try {
+          const rows = await window.miu.db.list("votes", { limit: 100 });
+          state.votes = Array.isArray(rows) ? rows : [];
+          renderVoteResults();
+          renderCards();
+          renderCompareTable();
+        } catch (err) {
+          setVoteStatus(friendlyMiuError(err), true);
+        }
+      }
+
+      async function submitVote(e) {
+        e.preventDefault();
+        if (state.submitting) return;
+
+        if (!state.pickedIds.length) {
+          setVoteStatus("请先至少选择 1 家餐厅（最多 2 家）。", true);
+          return;
+        }
+
+        const nameInput = document.getElementById("voter-name");
+        const noteInput = document.getElementById("voter-note");
+        const submitBtn = document.getElementById("btn-submit-vote");
+
+        const nickname = nameInput.value.trim().slice(0, 24);
+        const note = noteInput.value.trim().slice(0, 80);
+        const picks = [...state.pickedIds];
+        const pickNames = picks.map((id) => REST_BY_ID[id].shortName);
+
+        state.submitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "正在提交…";
+
+        try {
+          if (window.miu) {
+            if (nickname) {
+              window.miu.setName(nickname);
+            }
+            const row = await window.miu.db.add("votes", {
+              picks,
+              note,
+              nickname: nickname || undefined,
+              at: Date.now(),
+            });
+            const whoText = nickname || "一位群友";
+            const summaryLine = whoText + " 投给了 " + pickNames.join("、") + (note ? "（备注：" + note + "）" : "");
+            try {
+              await window.miu.send({
+                type: "jingan_dining_vote",
+                picks,
+                pickNames,
+                note,
+              }, { text: summaryLine });
+            } catch (_) {
+              // db row already saved; ignore transient send limit
+            }
+            if (row) {
+              state.votes.push(row);
+            }
+            await refreshLiveVotes();
+            setVoteStatus("已投给「" + pickNames.join("、") + "」，群里大家现在都能看到！", false);
+          } else {
+            state.votes.push({
+              id: "local-" + Date.now(),
+              at: Date.now(),
+              name: nickname || undefined,
+              mine: true,
+              data: { picks, note, nickname: nickname || undefined },
+            });
+            renderVoteResults();
+            renderCards();
+            renderCompareTable();
+            setVoteStatus("本地演示已记票（" + pickNames.join("、") + "）。打开分享链接即可和群里同步计票。", false);
+          }
+
+          noteInput.value = "";
+          state.pickedIds = [];
+          renderPickGrid();
+          renderCards();
+        } catch (err) {
+          setVoteStatus(friendlyMiuError(err), true);
+        } finally {
+          state.submitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "投出我的选择 · 锁定餐厅";
+        }
+      }
+
+      async function removeMyVote(rowId) {
+        try {
+          if (window.miu) {
+            await window.miu.db.remove("votes", rowId);
+            await refreshLiveVotes();
+            setVoteStatus("已撤回你的这条投票，可以重新选择。", false);
+          } else {
+            state.votes = state.votes.filter((v) => v.id !== rowId);
+            renderVoteResults();
+            renderCards();
+            renderCompareTable();
+            setVoteStatus("已撤回本地演示投票。", false);
+          }
+        } catch (err) {
+          setVoteStatus(friendlyMiuError(err), true);
+        }
+      }
+
+      // ── INTERACTIVE MAPLIBRE MAP ──
+      function updateRouteBanner(r) {
+        const badge = document.getElementById("route-metro-badge");
+        const txt = document.getElementById("route-text");
+        const navBtn = document.getElementById("btn-map-amap");
+
+        badge.textContent = r.metroName + "出发";
+        txt.textContent = r.num + " " + r.shortName + " · 步行 " + r.walkDist + " 米（约 " + r.walkMin + " 分钟）";
+        navBtn.href = amapUri(r);
+      }
+
+      function updateWalkingPolyline(r) {
+        if (!mapRefs.map || !mapRefs.ready) return;
+        const src = mapRefs.map.getSource("walk-route");
+        if (!src) return;
+        src.setData({
+          type: "Feature",
+          properties: { id: r.id },
+          geometry: {
+            type: "LineString",
+            coordinates: r.polyline,
+          },
+        });
+      }
+
+      function buildPopupNode(r) {
+        const wrap = document.createElement("div");
+
+        const head = document.createElement("div");
+        head.className = "pop-head";
+        const title = document.createElement("h4");
+        title.className = "pop-title";
+        title.textContent = r.num + " " + r.shortName;
+        const price = document.createElement("span");
+        price.className = "pop-price";
+        price.textContent = "¥" + r.price + "/人";
+        head.append(title, price);
+
+        const meta = document.createElement("div");
+        meta.className = "pop-meta";
+        meta.textContent = r.cuisine + " · " + r.metroName + "步行 " + r.walkMin + " 分钟（" + r.walkDist + "m）";
+
+        const dishes = document.createElement("div");
+        dishes.className = "pop-dishes";
+        dishes.textContent = "招牌：" + r.dishes.join(" / ");
+
+        const acts = document.createElement("div");
+        acts.className = "pop-actions";
+
+        const isPicked = state.pickedIds.includes(r.id);
+        const btnPick = document.createElement("button");
+        btnPick.type = "button";
+        btnPick.className = "pop-btn" + (isPicked ? "" : " primary");
+        btnPick.textContent = isPicked ? "已选入投票 ✓" : "选入投票";
+        btnPick.addEventListener("click", () => togglePick(r.id, false));
+
+        const nav = document.createElement("a");
+        nav.className = "pop-btn";
+        nav.href = amapUri(r);
+        nav.target = "_blank";
+        nav.rel = "noopener";
+        nav.textContent = "高德导航";
+
+        acts.append(btnPick, nav);
+        wrap.append(head, meta, dishes, acts);
+        return wrap;
+      }
+
+      function openRestaurantPopup(r) {
+        if (!mapRefs.map) return;
+        if (mapRefs.popup) {
+          mapRefs.popup.remove();
+        }
+        mapRefs.popup = new maplibregl.Popup({
+          offset: 22,
+          closeOnClick: false,
+          maxWidth: "280px",
+        })
+          .setLngLat([r.lng, r.lat])
+          .setDOMContent(buildPopupNode(r))
+          .addTo(mapRefs.map);
+      }
+
+      function updateMarkerStates() {
+        for (const [id, entry] of mapRefs.markers.entries()) {
+          entry.el.classList.toggle("is-active", id === state.selectedId);
+        }
+      }
+
+      function updateMarkerVoteBadges() {
+        const { counts } = getVoteStats();
+        const maxVotes = Math.max(0, ...Object.values(counts));
+        for (const [id, entry] of mapRefs.markers.entries()) {
+          const c = counts[id] || 0;
+          if (c > 0) {
+            entry.voteEl.textContent = c + "票";
+            entry.voteEl.style.display = "inline-block";
+            entry.voteEl.classList.toggle("is-leading", c === maxVotes);
+          } else {
+            entry.voteEl.style.display = "none";
+            entry.voteEl.classList.remove("is-leading");
+          }
+        }
+      }
+
+      function selectRestaurant(id, opts) {
+        const r = REST_BY_ID[id];
+        if (!r) return;
+        const options = opts || {};
+        state.selectedId = id;
+
+        updateRouteBanner(r);
+        updateWalkingPolyline(r);
+        updateMarkerStates();
+        renderCards();
+        renderCompareTable();
+
+        if (options.scrollToMap) {
+          document.getElementById("map-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        if (options.scrollToCard) {
+          const cardEl = document.getElementById("card-" + id);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+        if (options.flyMap && mapRefs.map) {
+          const metro = METRO_BY_ID[r.metroId];
+          const bounds = new maplibregl.LngLatBounds();
+          bounds.extend([r.lng, r.lat]);
+          if (metro) bounds.extend([metro.lng, metro.lat]);
+          for (const pt of r.polyline) bounds.extend(pt);
+          mapRefs.map.fitBounds(bounds, { padding: { top: 84, bottom: 52, left: 56, right: 56 }, maxZoom: 16.1, duration: 550 });
+        }
+        if (options.openPopup) {
+          openRestaurantPopup(r);
+        }
+      }
+
+      function fitAllBounds() {
+        if (!mapRefs.map) return;
+        const bounds = new maplibregl.LngLatBounds();
+        for (const r of RESTAURANTS) bounds.extend([r.lng, r.lat]);
+        for (const m of METROS) bounds.extend([m.lng, m.lat]);
+        mapRefs.map.fitBounds(bounds, { padding: { top: 56, bottom: 48, left: 48, right: 48 }, maxZoom: 15, duration: 550 });
+      }
+
+      function initMap() {
+        if (typeof maplibregl === "undefined") return;
+
+        const map = new maplibregl.Map({
+          container: "jingan-map",
+          preserveDrawingBuffer: true,
+          attributionControl: false,
+          center: [121.4525, 31.2242],
+          zoom: 14.2,
+          minZoom: 12,
+          maxZoom: 18,
+          style: {
+            version: 8,
+            sources: {
+              amap: {
+                type: "raster",
+                tiles: [
+                  "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}",
+                  "https://webrd02.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}",
+                  "https://webrd03.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}",
+                  "https://webrd04.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}",
+                ],
+                tileSize: 256,
+              },
+            },
+            layers: [
+              {
+                id: "amap-tiles",
+                type: "raster",
+                source: "amap",
+                minzoom: 0,
+                maxzoom: 19,
+              },
+            ],
+          },
+        });
+
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+        mapRefs.map = map;
+
+        // Smart label offsets so neighboring Jing'an markers stay crisp & legible at overview zoom
+        const metroOffsets = {
+          jingan: [0, 18],
+          nanjingw: [22, -16],
+          changshu: [0, 0],
+        };
+        const restOffsets = {
+          renheguan: [-18, -14],
+          huoshaoyun: [24, 14],
+          bistro11: [-20, 14],
+          sakemachi: [24, -14],
+          bellanapoli: [-22, -12],
+          sanqingtan: [18, 12],
+        };
+
+        // Metro markers
+        for (const m of METROS) {
+          const el = document.createElement("div");
+          el.className = "pin-metro";
+          el.title = m.name + "（" + m.lines + "）";
+
+          const mIcon = document.createElement("span");
+          mIcon.className = "pin-metro-m";
+          mIcon.textContent = "M";
+          const mTxt = document.createElement("span");
+          mTxt.textContent = m.name;
+          el.append(mIcon, mTxt);
+
+          new maplibregl.Marker({ element: el, anchor: "center", offset: metroOffsets[m.id] || [0, 0] })
+            .setLngLat([m.lng, m.lat])
+            .addTo(map);
+        }
+
+        // Restaurant markers
+        for (const r of RESTAURANTS) {
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = "pin-rest" + (r.id === state.selectedId ? " is-active" : "");
+          el.setAttribute("aria-label", r.name + "，人均" + r.price + "元");
+
+          const num = document.createElement("span");
+          num.className = "pin-num";
+          num.textContent = r.num;
+
+          const label = document.createElement("span");
+          label.className = "pin-label";
+          label.textContent = r.shortName;
+
+          const voteEl = document.createElement("span");
+          voteEl.className = "pin-votes";
+          voteEl.style.display = "none";
+
+          el.append(num, label, voteEl);
+          el.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectRestaurant(r.id, { flyMap: true, openPopup: true, scrollToCard: false });
+          });
+
+          new maplibregl.Marker({ element: el, anchor: "center", offset: restOffsets[r.id] || [0, 0] })
+            .setLngLat([r.lng, r.lat])
+            .addTo(map);
+
+          mapRefs.markers.set(r.id, { el, voteEl });
+        }
+
+        map.on("load", () => {
+          mapRefs.ready = true;
+          map.addSource("walk-route", {
+            type: "geojson",
+            data: {
+              type: "Feature",
+              geometry: {
+                type: "LineString",
+                coordinates: REST_BY_ID[state.selectedId].polyline,
+              },
+            },
+          });
+
+          map.addLayer({
+            id: "walk-route-casing",
+            type: "line",
+            source: "walk-route",
+            layout: { "line-join": "round", "line-cap": "round" },
+            paint: {
+              "line-color": "#FFFFFF",
+              "line-width": 7,
+              "line-opacity": 0.92,
+            },
+          });
+
+          map.addLayer({
+            id: "walk-route-line",
+            type: "line",
+            source: "walk-route",
+            layout: { "line-join": "round", "line-cap": "round" },
+            paint: {
+              "line-color": "#142247",
+              "line-width": 3.5,
+              "line-dasharray": [2.2, 1.8],
+            },
+          });
+
+          fitAllBounds();
+        });
+      }
+
+      // ── FILTER & SORT BINDINGS ──
+      function resetFilters() {
+        state.filter = "all";
+        state.cuisine = "all";
+        state.sort = "default";
+        document.getElementById("sort-select").value = "default";
+        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("is-active", b.dataset.filter === "all"));
+        document.querySelectorAll("[data-cuisine]").forEach((b) => b.classList.toggle("is-active", b.dataset.cuisine === "all"));
+        renderCards();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll("[data-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.filter = btn.dataset.filter;
+            document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderCards();
+          });
+        });
+
+        document.querySelectorAll("[data-cuisine]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.cuisine = btn.dataset.cuisine;
+            document.querySelectorAll("[data-cuisine]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderCards();
+          });
+        });
+
+        document.getElementById("sort-select").addEventListener("change", (e) => {
+          state.sort = e.target.value;
+          renderCards();
+        });
+
+        document.getElementById("btn-reset-filters").addEventListener("click", resetFilters);
+        document.getElementById("btn-fit-all").addEventListener("click", () => {
+          if (mapRefs.popup) mapRefs.popup.remove();
+          fitAllBounds();
+        });
+        document.getElementById("vote-form").addEventListener("submit", submitVote);
+      }
+
+      // ── BOOT ──
+      bindEvents();
+      updateRouteBanner(REST_BY_ID[state.selectedId]);
+      renderCards();
+      renderCompareTable();
+      renderPickGrid();
+      renderVoteResults();
+      initMap();
+      initVoting();
+    })();
+  </script>
+<style data-miu-eye-anim>.miu-pupils{transition:transform 220ms cubic-bezier(.22,1,.36,1)}.miu-glints{transition:transform 200ms cubic-bezier(.22,1,.36,1)}.miu-shot .miu-pupils,.miu-shot .miu-glints,.miu-cards .miu-pupils,.miu-cards .miu-glints{transition:none!important;transform:none!important}@media (prefers-reduced-motion:reduce){.miu-pupils,.miu-glints{transition:none}}</style><script data-miu-eye-anim>(function(){if(window.__miuEyesMounted)return;window.__miuEyesMounted=true;if(document.documentElement.classList.contains("miu-shot")||document.documentElement.classList.contains("miu-cards")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;var cats=[];document.querySelectorAll("svg").forEach(function(s){var p=s.querySelector(".miu-pupils");if(p)cats.push({svg:s,p:p,g:s.querySelector(".miu-glints")});});if(!cats.length)return;var lastMove=0,raf=0,px=0,py=0,ptouch=false;function setGaze(c,nx,ny){var len=Math.hypot(nx,ny);if(len>1){nx/=len;ny/=len;}c.p.style.transform="translate("+(nx*16.5).toFixed(1)+"px,"+(ny*15.5).toFixed(1)+"px)";if(c.g)c.g.style.transform="translate("+(nx*5.5).toFixed(1)+"px,"+(ny*5.0).toFixed(1)+"px)";}function flushLook(){raf=0;cats.forEach(function(c){var r=c.svg.getBoundingClientRect();if(!r.width||!r.height)return;var cx=r.left+r.width*0.62,cy=r.top+r.height*0.54,rad=ptouch?120:Math.max(150,Math.min(240,r.width*1.4));setGaze(c,(px-cx)/rad,(py-cy)/rad);});}function scheduleLook(x,y,touch){lastMove=Date.now();px=x;py=y;ptouch=touch;if(!raf)raf=requestAnimationFrame(flushLook);}document.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;scheduleLook(e.clientX,e.clientY,false);},{passive:true});document.addEventListener("touchstart",function(e){if(!e.touches||!e.touches[0])return;scheduleLook(e.touches[0].clientX,e.touches[0].clientY,true);},{passive:true});document.addEventListener("touchmove",function(e){if(!e.touches||!e.touches[0])return;scheduleLook(e.touches[0].clientX,e.touches[0].clientY,true);},{passive:true});var poses=[[-0.95,-0.55],[0.85,-0.45],[-0.85,0.55],[0,0],[0.75,0.45],[-0.6,-0.7]],idx=0;setInterval(function(){if(document.hidden||document.documentElement.classList.contains("miu-shot")||Date.now()-lastMove<2000)return;var pt=poses[idx];idx=(idx+1)%poses.length;cats.forEach(function(c){setGaze(c,pt[0],pt[1]);});},1800);})();</script>
+</body>
+</html>

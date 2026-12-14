@@ -6,10 +6,10 @@
   <title>Single-SKU P&amp;L &amp; Return-Rate Sensitivity</title>
   <style>
     :root {
-      --bg-canvas: #F6F4EE;
+      --bg-canvas: #F5F6F8;
       --bg-card: #FFFFFF;
-      --bg-subtle: #FAF9F5;
-      --bg-muted: #EFECE4;
+      --bg-subtle: #FAF8F4;
+      --bg-muted: #E8DCC8;
       --border-hairline: #E2DDD2;
       --border-strong: #C9C2B3;
 
@@ -1021,13 +1021,36 @@
       }
     }
   </style>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <div class="top-rule"></div>
   <main class="page-wrap">
     <!-- Compact Header Row: Title + Formula Drawer Toggle + Scenario Presets -->
     <header class="topbar">
-      <div class="topbar-left">
+      <div class="topbar-left"><span data-miu-mark="icon" style="font-size:16px"><svg role="img" aria-label="MIU" width="1.75em" height="1.75em" style="display:inline-block;width:1.75em;height:1.75em;border-radius:0.38em;vertical-align:-0.4em;stroke:none;flex:none" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <path id="Background" fill="#142247" d="M 0 0 L 1024 0 L 1024 1024 L 0 1024 Z"/>
+  <path id="Cat" fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+  <path id="LeftIris" fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+  <path id="RightIris" fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+  <g class="miu-pupils">
+    <path id="LeftEye" fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+    <path id="RightEye" fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+    <g class="miu-glints">
+      <path id="LeftGlint" fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+      <path id="LeftSpark" fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+      <path id="RightGlint" fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+      <path id="RightSpark" fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+    </g>
+  </g>
+  <path id="Nose" fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+  <path id="Smile" fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
+  <path id="Bubble" fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
+  <path id="BubbleTail" fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
+  <path id="M" fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
+  <path id="I" fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
+  <path id="U" fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/>
+</svg></span>
         <h1>Single-SKU P&amp;L &amp; Return-Rate Sensitivity</h1>
         <span class="sku-chip">Softshell Jacket</span>
         <button type="button" id="btn-formula" class="formula-toggle" aria-expanded="false" aria-controls="formula-panel">Formulas &#9662;</button>
@@ -1294,6 +1317,32 @@
       </div>
     </section>
   </main>
+<footer style="max-width:1240px;margin:36px auto 0;padding:18px 20px 40px;border-top:1px solid rgba(20,34,71,0.12);display:flex;align-items:center;justify-content:space-between;gap:12px;font:500 13.5px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#142247">
+  <a href="https://miulab.ai" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:600;letter-spacing:-0.01em"><span data-miu-mark="icon" style="font-size:17px"><svg role="img" aria-label="MIU" width="1.75em" height="1.75em" style="display:inline-block;width:1.75em;height:1.75em;border-radius:0.38em;vertical-align:-0.4em;stroke:none;flex:none" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <path id="Background" fill="#142247" d="M 0 0 L 1024 0 L 1024 1024 L 0 1024 Z"/>
+  <path id="Cat" fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+  <path id="LeftIris" fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+  <path id="RightIris" fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+  <g class="miu-pupils">
+    <path id="LeftEye" fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+    <path id="RightEye" fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+    <g class="miu-glints">
+      <path id="LeftGlint" fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+      <path id="LeftSpark" fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+      <path id="RightGlint" fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+      <path id="RightSpark" fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+    </g>
+  </g>
+  <path id="Nose" fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+  <path id="Smile" fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
+  <path id="Bubble" fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
+  <path id="BubbleTail" fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
+  <path id="M" fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
+  <path id="I" fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
+  <path id="U" fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/>
+</svg></span><span>miulab.ai</span></a>
+  <span style="color:#55607D;font-size:12.5px">Built with Miu Artifacts</span>
+</footer>
 
   <div id="miu-foot" data-save="long cards"></div>
 
@@ -2547,5 +2596,6 @@
       renderAll();
     })();
   </script>
+<style data-miu-eye-anim>.miu-pupils{transition:transform 220ms cubic-bezier(.22,1,.36,1)}.miu-glints{transition:transform 200ms cubic-bezier(.22,1,.36,1)}.miu-shot .miu-pupils,.miu-shot .miu-glints,.miu-cards .miu-pupils,.miu-cards .miu-glints{transition:none!important;transform:none!important}@media (prefers-reduced-motion:reduce){.miu-pupils,.miu-glints{transition:none}}</style><script data-miu-eye-anim>(function(){if(window.__miuEyesMounted)return;window.__miuEyesMounted=true;if(document.documentElement.classList.contains("miu-shot")||document.documentElement.classList.contains("miu-cards")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;var cats=[];document.querySelectorAll("svg").forEach(function(s){var p=s.querySelector(".miu-pupils");if(p)cats.push({svg:s,p:p,g:s.querySelector(".miu-glints")});});if(!cats.length)return;var lastMove=0,raf=0,px=0,py=0,ptouch=false;function setGaze(c,nx,ny){var len=Math.hypot(nx,ny);if(len>1){nx/=len;ny/=len;}c.p.style.transform="translate("+(nx*16.5).toFixed(1)+"px,"+(ny*15.5).toFixed(1)+"px)";if(c.g)c.g.style.transform="translate("+(nx*5.5).toFixed(1)+"px,"+(ny*5.0).toFixed(1)+"px)";}function flushLook(){raf=0;cats.forEach(function(c){var r=c.svg.getBoundingClientRect();if(!r.width||!r.height)return;var cx=r.left+r.width*0.62,cy=r.top+r.height*0.54,rad=ptouch?120:Math.max(150,Math.min(240,r.width*1.4));setGaze(c,(px-cx)/rad,(py-cy)/rad);});}function scheduleLook(x,y,touch){lastMove=Date.now();px=x;py=y;ptouch=touch;if(!raf)raf=requestAnimationFrame(flushLook);}document.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;scheduleLook(e.clientX,e.clientY,false);},{passive:true});document.addEventListener("touchstart",function(e){if(!e.touches||!e.touches[0])return;scheduleLook(e.touches[0].clientX,e.touches[0].clientY,true);},{passive:true});document.addEventListener("touchmove",function(e){if(!e.touches||!e.touches[0])return;scheduleLook(e.touches[0].clientX,e.touches[0].clientY,true);},{passive:true});var poses=[[-0.95,-0.55],[0.85,-0.45],[-0.85,0.55],[0,0],[0.75,0.45],[-0.6,-0.7]],idx=0;setInterval(function(){if(document.hidden||document.documentElement.classList.contains("miu-shot")||Date.now()-lastMove<2000)return;var pt=poses[idx];idx=(idx+1)%poses.length;cats.forEach(function(c){setGaze(c,pt[0],pt[1]);});},1800);})();</script>
 </body>
 </html>
