@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Why Our Personal Agent Uses Bash Instead of Read / Write / Edit · Miu Lab</title>
-<meta name="description" content="Production trace data from 40 real tasks (885 bash calls) showing why splitting out read, write, edit, or apply_patch tools makes a personal agent slower, not faster.">
+<meta name="description" content="40 real tasks (833 bash calls) and two controlled webpage benchmarks: why splitting out read, write, or edit tools slows a personal agent down.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://miulab.ai/blog/why-bash-only/">
 <meta property="og:title" content="Why Our Personal Agent Uses Bash Instead of Read / Write / Edit · Miu Lab">
-<meta property="og:description" content="Production trace data from 40 real tasks (885 bash calls) showing why splitting out read, write, edit, or apply_patch tools makes a personal agent slower, not faster.">
+<meta property="og:description" content="40 real tasks (833 bash calls) and two controlled webpage benchmarks: why splitting out read, write, or edit tools slows a personal agent down.">
 <meta property="og:url" content="https://miulab.ai/blog/why-bash-only/">
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#FAF8F4" id="meta-theme">
@@ -33,10 +33,12 @@ html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 
   --line: rgba(20, 34, 71, 0.12);
   --line-2: rgba(20, 34, 71, 0.24);
   --soft: #F1ECE2;
-  --bar-a: #142247;
-  --bar-b: #D5CCB9;
-  --ok: #1f8a4c;
-  --no: #c2412d;
+  --c-main: #142247;
+  --c-mid: #4B6294;
+  --c-accent: #1F7A4C;
+  --c-dim: #D5CCB9;
+  --c-warn: #C2412D;
+  --c-warn-soft: rgba(194, 65, 45, 0.14);
   color-scheme: light;
   --font: "Outfit", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --num: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -51,10 +53,12 @@ html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 
     --line: rgba(232, 220, 200, 0.14);
     --line-2: rgba(232, 220, 200, 0.28);
     --soft: #17254C;
-    --bar-a: #EAFE67;
-    --bar-b: rgba(232, 220, 200, 0.22);
-    --ok: #5cc48a;
-    --no: #ec7a66;
+    --c-main: #EAFE67;
+    --c-mid: #7B95D1;
+    --c-accent: #5CC48A;
+    --c-dim: rgba(232, 220, 200, 0.22);
+    --c-warn: #EC7A66;
+    --c-warn-soft: rgba(236, 122, 102, 0.2);
     color-scheme: dark;
   }
 }
@@ -67,22 +71,24 @@ html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 
   --line: rgba(232, 220, 200, 0.14);
   --line-2: rgba(232, 220, 200, 0.28);
   --soft: #17254C;
-  --bar-a: #EAFE67;
-  --bar-b: rgba(232, 220, 200, 0.22);
-  --ok: #5cc48a;
-  --no: #ec7a66;
+  --c-main: #EAFE67;
+  --c-mid: #7B95D1;
+  --c-accent: #5CC48A;
+  --c-dim: rgba(232, 220, 200, 0.22);
+  --c-warn: #EC7A66;
+  --c-warn-soft: rgba(236, 122, 102, 0.2);
   color-scheme: dark;
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 400 16px/1.85 var(--font);
-  padding: 10vh max(24px, env(safe-area-inset-right, 0px)) 12vh max(24px, env(safe-area-inset-left, 0px));
+  font: 400 16px/1.78 var(--font);
+  padding: 9vh max(24px, env(safe-area-inset-right, 0px)) 11vh max(24px, env(safe-area-inset-left, 0px));
 }
-main { max-width: 680px; margin: 0 auto; }
+main { max-width: 720px; margin: 0 auto; }
 
-header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 64px; }
+header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 56px; }
 header h1 { font-size: 16px; font-weight: 600; margin: 0; }
 header h1 a { border: 0; }
 header button { color: inherit; background: none; border: 0; min-width: 38px; min-height: 44px; padding: 0 6px; margin-left: 4px; cursor: pointer; opacity: .68; line-height: 0; display: inline-flex; align-items: center; justify-content: center; }
@@ -101,140 +107,137 @@ header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke
 a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); overflow-wrap: anywhere; }
 a:hover { border-color: var(--ink); }
 
-article { flex-direction: column; gap: 20px; }
-.title { font-size: 28px; line-height: 1.3; font-weight: 600; margin: 0; letter-spacing: -.015em; text-wrap: balance; }
-.meta { color: var(--mute); font-size: 14px; margin: -12px 0 6px; font-family: var(--num); }
-h2 { font-size: 20px; line-height: 1.4; font-weight: 600; margin: 34px 0 0; padding-top: 22px; border-top: 1px solid var(--ink); text-wrap: balance; }
+article { flex-direction: column; gap: 18px; }
+.title { font-size: 28px; line-height: 1.28; font-weight: 600; margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+.meta { color: var(--mute); font-size: 13.5px; margin: -10px 0 4px; font-family: var(--num); }
+h2 { font-size: 19px; line-height: 1.38; font-weight: 600; margin: 28px 0 0; padding-top: 20px; border-top: 1px solid var(--ink); text-wrap: balance; }
 p { margin: 0; color: var(--ink); }
 p b { font-weight: 600; }
-.stand { font-size: 16.5px; color: var(--ink); }
-.tldr { border-left: 2px solid var(--ink); padding: 2px 0 2px 18px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--ink-2); }
-.tldr b { color: var(--ink); }
-code { font-family: var(--num); font-size: .87em; background: var(--soft); padding: 1px 5px; border-radius: 3px; }
+.stand { font-size: 16.5px; color: var(--ink-2); }
+.verdict {
+  border-left: 2.5px solid var(--ink);
+  padding: 2px 0 2px 16px;
+  font-size: 15.5px;
+  color: var(--ink);
+}
+code { font-family: var(--num); font-size: .86em; background: var(--soft); padding: 1px 5px; border-radius: 3px; }
 
-/* Inline metrics strip — continuous paper with 1px rules */
+/* KPI strip */
 .kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 6px 0;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.kpi b { display: block; font: 600 22px/1.15 var(--num); font-variant-numeric: tabular-nums; }
+.kpi span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--mute); }
+
+/* Editorial chart block */
+figure.fig {
+  margin: 4px 0;
   padding: 16px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-.kpi b {
-  display: block;
-  font: 600 22px/1.2 var(--num);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-.kpi span {
-  display: block;
-  margin-top: 5px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--mute);
-}
-
-/* Editorial figures */
-figure.fig {
-  margin: 6px 0;
-  padding: 18px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.fig-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  margin: 0 0 14px;
-}
-.fig-cap {
-  margin: 12px 0 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--mute);
-}
-
-/* Stacked proportion bars */
-.bars { display: flex; flex-direction: column; gap: 14px; }
-.bar-row { display: flex; flex-direction: column; gap: 5px; }
-.bar-head {
+.fig-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 4px 12px;
-  font-size: 13.5px;
+  margin-bottom: 12px;
 }
-.bar-head strong { font-weight: 600; color: var(--ink); }
-.bar-head span { font-family: var(--num); font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
-.bar-track {
+.fig-title { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0; }
+.fig-sub { font: 400 12.5px/1.3 var(--num); color: var(--mute); }
+.fig-cap { margin: 11px 0 0; font-size: 13px; line-height: 1.5; color: var(--mute); }
+
+/* Chart 1: Segmented composition bar */
+.seg-track {
   display: flex;
   width: 100%;
-  height: 12px;
-  background: var(--bar-b);
+  height: 22px;
   border-radius: 2px;
   overflow: hidden;
+  gap: 2px;
 }
-.bar-fill { height: 100%; background: var(--bar-a); }
-.bar-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
+.seg { height: 100%; }
+.seg-legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
   margin-top: 12px;
-  font-size: 13px;
-  color: var(--mute);
 }
-.leg-item { display: inline-flex; align-items: center; gap: 7px; }
-.leg-sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.seg-item { display: flex; flex-direction: column; gap: 2px; }
+.seg-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.seg-num { font: 400 12.5px/1.3 var(--num); color: var(--mute); padding-left: 16px; font-variant-numeric: tabular-nums; }
 
-/* Responsive turn-flow comparison diagram */
-.flow { display: flex; flex-direction: column; gap: 16px; }
-.flow-lane { display: flex; flex-direction: column; gap: 8px; }
-.flow-lane + .flow-lane { padding-top: 16px; border-top: 1px dashed var(--line); }
-.flow-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; font-size: 13.5px; font-weight: 600; }
-.flow-tag { font-family: var(--num); font-size: 12.5px; font-weight: 600; }
-.flow-tag.ok { color: var(--ok); }
-.flow-tag.no { color: var(--no); }
-.flow-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.flow-box {
-  padding: 9px 12px;
-  border-radius: 3px;
-  border: 1px solid var(--line-2);
-  font: 400 13px/1.5 var(--num);
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
-  flex: 1 1 200px;
-}
-.flow-box.primary { background: var(--soft); border-color: var(--ink); color: var(--ink); }
-.flow-arrow { font-size: 12.5px; color: var(--no); font-weight: 600; white-space: nowrap; flex: 0 0 auto; }
+/* Chart 2: Stacked proportion bars */
+.bars { display: flex; flex-direction: column; gap: 13px; }
+.bar-row { display: flex; flex-direction: column; gap: 5px; }
+.bar-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; font-size: 13.5px; }
+.bar-head strong { font-weight: 600; color: var(--ink); }
+.bar-head span { font: 400 12.5px/1.3 var(--num); color: var(--mute); font-variant-numeric: tabular-nums; }
+.bar-track { display: flex; width: 100%; height: 14px; background: var(--c-dim); border-radius: 2px; overflow: hidden; }
+.bar-seg { height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 12.5px; color: var(--mute); }
+.leg { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex: none; display: inline-block; }
 
-/* Comparison table */
-.tbl-wrap { width: 100%; overflow-x: auto; margin: 4px 0; }
-table.cmp {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14.5px;
-  line-height: 1.6;
+/* Chart 3: Proportional Gantt timeline */
+.gantt { display: flex; flex-direction: column; gap: 16px; }
+.g-lane { display: flex; flex-direction: column; gap: 6px; }
+.g-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; font-size: 13.5px; font-weight: 600; }
+.g-tag { font: 600 12.5px/1.2 var(--num); }
+.g-tag.ok { color: var(--c-accent); }
+.g-tag.no { color: var(--c-warn); }
+.g-track { display: flex; align-items: stretch; width: 100%; height: 30px; background: var(--soft); border-radius: 2px; overflow: hidden; }
+.g-blk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 11.5px/1 var(--num);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 6px;
 }
-table.cmp th, table.cmp td {
-  text-align: left;
-  vertical-align: top;
-  padding: 10px 12px 10px 0;
-  border-bottom: 1px solid var(--line);
+.g-llm { background: var(--c-main); color: var(--bg); }
+.g-llm-2 { background: var(--c-warn); color: #fff; }
+.g-exec { background: var(--c-accent); color: #fff; }
+.g-tiny { background: var(--c-mid); min-width: 4px; padding: 0; }
+.g-scale {
+  display: flex;
+  justify-content: space-between;
+  font: 400 11.5px/1 var(--num);
+  color: var(--faint);
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
 }
-table.cmp th {
-  font-weight: 600;
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-}
-table.cmp td:first-child { font-weight: 600; color: var(--ink); width: 22%; }
+
+/* Chart 4: Paired benchmark bars */
+.bench { display: flex; flex-direction: column; gap: 16px; }
+.b-group { display: flex; flex-direction: column; gap: 6px; }
+.b-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.b-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 128px; gap: 10px; align-items: center; }
+.b-lbl { font: 500 12.5px/1.2 var(--num); color: var(--mute); }
+.b-track { display: flex; width: 100%; height: 14px; background: var(--soft); border-radius: 2px; overflow: hidden; }
+.b-val { font: 500 12.5px/1.2 var(--num); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.b-note { font: 400 12px/1.4 var(--num); color: var(--c-accent); padding-left: 86px; }
+
+/* Compact table */
+.tbl-wrap { width: 100%; overflow-x: auto; }
+table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.55; }
+table.cmp th, table.cmp td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
+table.cmp th { font-weight: 600; color: var(--ink); border-bottom-color: var(--ink); }
+table.cmp td:first-child { font-weight: 600; color: var(--ink); width: 20%; }
 table.cmp td { color: var(--ink-2); }
 
 footer {
-  margin-top: 72px;
-  padding-top: 20px;
+  margin-top: 56px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
@@ -248,13 +251,13 @@ footer a { color: var(--mute); border: 0; }
 footer a:hover { color: var(--ink); }
 
 @media (max-width: 640px) {
-  body { padding-top: 6vh; font-size: 15.5px; }
-  header { margin-bottom: 44px; }
-  .title { font-size: 24px; }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
-  .flow-steps { flex-direction: column; align-items: stretch; }
-  .flow-box { flex: none; }
-  .flow-arrow { align-self: center; }
+  body { padding-top: 5vh; font-size: 15.5px; }
+  header { margin-bottom: 36px; }
+  .title { font-size: 23px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .seg-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .b-row { grid-template-columns: 76px minmax(0, 1fr) 108px; gap: 8px; }
+  .b-note { padding-left: 0; }
 }
 </style>
 </head>
@@ -274,137 +277,177 @@ footer a:hover { color: var(--ink); }
   <h2 class="title" style="border:0;margin:0;padding:0;">为什么我们的 Personal Agent 只给 bash，不拆 read / write / edit</h2>
   <p class="meta">Miu Lab · 2026-12-14 · Engineering Note</p>
 
-  <p class="stand">做网页交付评测时，团队自然问了一个几乎所有做 Agent 的人都会遇到的问题：Claude Code、Cursor、Codex CLI 这些 Coding Agent 几乎都标配了 <code>read_file</code>、<code>write_file</code>、<code>edit_file</code> 或 <code>apply_patch</code>，而 Miu 的后台执行器目前只有 <code>bash</code>（支持内联返回图片）、<code>view_image</code> 和 <code>request_human</code>。要不要把文件读写和局部编辑也拆成专门工具？加了会不会更快、更稳？</p>
+  <p class="stand">Coding Agent 几乎都标配 <code>read_file</code>、<code>write_file</code>、<code>edit_file</code> 或 <code>apply_patch</code>。Miu 目前只有 <code>bash</code>（支持内联返回图片）、<code>view_image</code> 和 <code>request_human</code>。要不要拆出专门的文件工具？</p>
 
-  <div class="tldr">
-    <p><b>结论：现阶段不加。</b>对照完生产环境连续 40 个真实任务（885 次 <code>bash</code> 调用）和同模型网页对照测试后，我们发现拆出 <code>read</code> / <code>write</code> / <code>edit</code> <b>不仅不会让 Personal Agent 变快，大概率反而会变慢</b>。</p>
+  <div class="verdict"><b>结论：不拆。</b>拉完线上连续 40 个任务（833 次 <code>bash</code>）和网页对照测试后，拆出文件工具<b>不会变快，反而更容易把单轮批处理拆成多轮推理</b>。</div>
+
+  <!-- Chart 1 -->
+  <h2>1. 局部改文件只占 10.3%，整文件重写为 0</h2>
+  <p>按我们的<a href="/blog/principles/">设计原则</a>，加不加工具看线上 trace，不靠直觉。统计连续 40 个真实任务里的 833 次 <code>bash</code> 调用：</p>
+
+  <div class="kpis" aria-label="核心统计">
+    <div class="kpi"><b>833</b><span>40 个任务总 bash 调用</span></div>
+    <div class="kpi"><b>10.3%</b><span>原地局部改文件（86 次）</span></div>
+    <div class="kpi"><b>0</b><span>&gt;3 KB 同文件整篇重写</span></div>
+    <div class="kpi"><b>0.36%</b><span>shell 编辑语法报错（3 次）</span></div>
   </div>
-
-  <h2>先看真实运行记录，不靠直觉猜</h2>
-  <p>我们在<a href="/blog/principles/">工程与设计原则</a>里有一条底线：要不要给某个动作单开专门工具，看线上运行记录，不靠猜。于是我们直接统计了 Miu 最近 40 个真实任务里的 885 次 <code>bash</code> 调用（覆盖网页制作、信息调研、手机与浏览器操作、文档整理等日常场景），同时对比了同一款前沿推理模型在 Codex CLI 下跑两道网页交付题（财务沙盘与人物名片页）的轨迹。</p>
-
-  <div class="kpis" aria-label="40 个真实任务统计概览">
-    <div class="kpi"><b>885</b><span>连续 40 个任务的 bash 总调用</span></div>
-    <div class="kpi"><b>9.8%</b><span>原地局部改文件占比（83 次）</span></div>
-    <div class="kpi"><b>0</b><span>大于 3 KB 的同文件整篇重写</span></div>
-    <div class="kpi"><b>0.12%</b><span>shell 编辑语法失败率（1 次）</span></div>
-  </div>
-
-  <p>这四个数字直接打消了两个常见担心。第一，局部改文件在个人助理任务里并不是高频大头，占不到十分之一；第二，模型并没有因为只有 <code>bash</code> 就频繁翻车或动辄整文件重写。885 次调用里，真正因 shell 语法引起的编辑失败只有 1 次（在 macOS 上调 BSD <code>sed -i</code> 时漏写了空备份后缀）；大于 3 KB 的同文件整篇重写是 0 次——所有大段写入都是在新建文件或追加新段落，真要改几行时，模型本来就会自己写几行短 Python 或 <code>sed</code> 精准替换。</p>
-
-  <p>更有意思的是 Codex CLI 对照测试。同一款模型跑两道网页交付题，环境里明明提供了原生 <code>apply_patch</code>，模型自己实际调用了 <b>0 次</b>，从头到尾依然只用 shell。Miu 在这两题上比裸 Codex CLI 多花的时间，来自多跑的规范读取、检查、发布与线上复测轮次，而不是缺一个编辑工具。</p>
-
-  <h2>加了会变快吗？不仅不会，反而可能变慢</h2>
-  <p>很多人直觉觉得加 <code>edit_file</code> 或 <code>apply_patch</code> 能提速，理由通常是“只吐 diff 不吐整文件，能省下大量输出 token”。但既然线上整文件重写本来就是 0 次，新建文件时 <code>write_file</code> 和 <code>cat &gt; file &lt;&lt;'EOF'</code> 生成的正文 token 量又几乎完全一样，这笔时间根本省不出来。</p>
-
-  <p>真正决定端到端耗时的，是<b>模型推理轮次</b>。把 40 个真实任务里的读、写、改拆开细看，就会发现 <code>bash</code> 一直在悄悄省轮次：</p>
 
   <figure class="fig">
-    <p class="fig-title">生产环境 40 个任务里，文件操作有多高比例是“单条 bash 打包完成”的</p>
+    <div class="fig-head">
+      <p class="fig-title">图 1 · 833 次 bash 调用的真实构成</p>
+      <span class="fig-sub">n = 833（40 个连续生产任务）</span>
+    </div>
+    <div class="seg-track" role="img" aria-label="其他命令 43.2%，新建写入 23.3%，纯读文件 23.2%，局部修改 10.3%">
+      <div class="seg" style="width:43.2%;background:var(--c-dim)"></div>
+      <div class="seg" style="width:23.3%;background:var(--c-mid)"></div>
+      <div class="seg" style="width:23.2%;background:var(--c-main)"></div>
+      <div class="seg" style="width:10.3%;background:var(--c-accent)"></div>
+    </div>
+    <div class="seg-legend">
+      <div class="seg-item"><span class="seg-top"><i class="sw" style="background:var(--c-dim)"></i>其他命令</span><span class="seg-num">360 · 43.2%</span></div>
+      <div class="seg-item"><span class="seg-top"><i class="sw" style="background:var(--c-mid)"></i>新建 / 写入</span><span class="seg-num">194 · 23.3%</span></div>
+      <div class="seg-item"><span class="seg-top"><i class="sw" style="background:var(--c-main)"></i>纯读文件</span><span class="seg-num">193 · 23.2%</span></div>
+      <div class="seg-item"><span class="seg-top"><i class="sw" style="background:var(--c-accent)"></i>局部修改</span><span class="seg-num">86 · 10.3%</span></div>
+    </div>
+    <figcaption class="fig-cap">大段写入全在新建或追加文件；改已有文件时模型本来就写几行短 Python 或 <code>sed</code>，没有“整文件重写浪费 token”的问题。</figcaption>
+  </figure>
+
+  <!-- Chart 2 -->
+  <h2>2. 82%–95% 的文件操作已在单条 bash 内打包完成</h2>
+  <p>端到端速度的真正大头是<b>模型推理轮次</b>，不是本地文件 IO。线上超过八成的文件读、写、改都不是孤立发生的：</p>
+
+  <figure class="fig">
+    <div class="fig-head">
+      <p class="fig-title">图 2 · 单条 bash 打包完成 vs. 孤立单文件操作</p>
+      <span class="fig-sub">同批 40 个任务</span>
+    </div>
     <div class="bars">
       <div class="bar-row">
-        <div class="bar-head">
-          <strong>纯读文件（181 次）</strong>
-          <span>91.2% 多步打包（165） · 8.8% 仅读单文件（16）</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:91.2%"></div></div>
+        <div class="bar-head"><strong>纯读文件（193 次）</strong><span>92.2% 多步打包 · 7.8% 单读</span></div>
+        <div class="bar-track"><div class="bar-seg" style="width:92.2%;background:var(--c-main)"></div></div>
       </div>
       <div class="bar-row">
-        <div class="bar-head">
-          <strong>新建 / 写入文件（227 次）</strong>
-          <span>85.0% 连写多文件或紧接校验（193） · 15.0% 仅写单文件（34）</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+        <div class="bar-head"><strong>新建 / 写入（194 次）</strong><span>82.5% 连写或紧接校验 · 17.5% 单写</span></div>
+        <div class="bar-track"><div class="bar-seg" style="width:82.5%;background:var(--c-main)"></div></div>
       </div>
       <div class="bar-row">
-        <div class="bar-head">
-          <strong>原地局部修改（83 次）</strong>
-          <span>92.8% 同轮串行校验 / 渲染（77） · 7.2% 仅修改（6）</span>
+        <div class="bar-head"><strong>局部修改（86 次）</strong><span>45.3% 改+验+内联看图 · 50.0% 改+验 · 4.7% 单改</span></div>
+        <div class="bar-track">
+          <div class="bar-seg" style="width:45.3%;background:var(--c-accent)"></div>
+          <div class="bar-seg" style="width:50.0%;background:var(--c-main)"></div>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:92.8%"></div></div>
       </div>
     </div>
-    <div class="bar-legend">
-      <span class="leg-item"><i class="leg-sw" style="background:var(--bar-a)"></i>一条 bash 内合并完成（多步只花 1 次模型推理）</span>
-      <span class="leg-item"><i class="leg-sw" style="background:var(--bar-b)"></i>孤立的单文件操作</span>
+    <div class="legend">
+      <span class="leg"><i class="sw" style="background:var(--c-accent)"></i>同轮改完 + 渲染 + <code>view</code> 看图（39 次）</span>
+      <span class="leg"><i class="sw" style="background:var(--c-main)"></i>同条 bash 多步打包</span>
+      <span class="leg"><i class="sw" style="background:var(--c-dim)"></i>孤立单文件操作</span>
     </div>
-    <figcaption class="fig-cap">在 77 次串行修改里，有 38 次还通过 <code>bash</code> 的 <code>view</code> 参数在同一次返回里直接内联看图，把“改代码 → 渲染截图 → 目检画面”压缩成了单次模型往返。</figcaption>
   </figure>
 
-  <p>把这些动作拆进独立的 <code>read_file</code>、<code>write_file</code>、<code>edit_file</code> 后，坏处立刻出现。模型用 <code>edit_file</code> 改完一段 CSS 或脚本，无法在同一次调用里顺手跑 <code>node --check</code> 和无头浏览器截图（因为后者依赖前者的落盘结果，不能并行发出），必须等这一轮返回，再开下一轮调 <code>bash</code> 验收。对重推理模型来说，多拆一轮往返就是十几到三十秒；而本地跑一次 Python 或 <code>sed</code> 替换只花几十毫秒。</p>
+  <!-- Chart 3 -->
+  <h2>3. 拆出 edit_file 反而多出整轮推理延迟</h2>
+  <p>本地改一次文件只要几十毫秒，而重推理模型多走一轮往返是 15–30 秒。一旦拆出 <code>edit_file</code>，改代码和依赖落盘结果的校验/截屏不能并行，必须拆成两轮：</p>
 
   <figure class="fig">
-    <p class="fig-title">一轮网页精修的实际往返对比</p>
-    <div class="flow">
-      <div class="flow-lane">
-        <div class="flow-head">
-          <span>只用 bash</span>
-          <span class="flow-tag ok">1 轮模型推理</span>
-        </div>
-        <div class="flow-steps">
-          <div class="flow-box primary">patch index.html &amp;&amp; node --check &amp;&amp; render shot.png &nbsp;·&nbsp; view: ["shot.png"]</div>
+    <div class="fig-head">
+      <p class="fig-title">图 3 · 一轮网页精修的时间占比示意（单轮 vs. 拆成两轮）</p>
+      <span class="fig-sub">重推理模型典型耗时</span>
+    </div>
+    <div class="gantt">
+      <div class="g-lane">
+        <div class="g-head"><span>只用 bash（改 + 检 + 截屏 + view）</span><span class="g-tag ok">~20s · 1 轮</span></div>
+        <div class="g-track">
+          <div class="g-blk g-llm" style="width:45%">模型推理 ~18s</div>
+          <div class="g-blk g-exec" style="width:5%">1.8s</div>
         </div>
       </div>
-      <div class="flow-lane">
-        <div class="flow-head">
-          <span style="color:var(--mute)">拆出 edit_file</span>
-          <span class="flow-tag no">必须串行 2 轮</span>
-        </div>
-        <div class="flow-steps">
-          <div class="flow-box">1. edit_file(index.html)</div>
-          <span class="flow-arrow">→ 多 1 轮推理 →</span>
-          <div class="flow-box">2. bash(check &amp;&amp; render) + view</div>
+      <div class="g-lane">
+        <div class="g-head"><span>拆出 edit_file（改完再开下一轮 bash）</span><span class="g-tag no">~34s · 2 轮</span></div>
+        <div class="g-track">
+          <div class="g-blk g-llm" style="width:35%">推理 #1 ~14s</div>
+          <div class="g-blk g-tiny" style="width:0.5%" title="edit 0.05s"></div>
+          <div class="g-blk g-llm-2" style="width:45%">多出推理 #2 ~18s</div>
+          <div class="g-blk g-exec" style="width:5%">1.8s</div>
         </div>
       </div>
     </div>
-    <figcaption class="fig-cap">在高频迭代页面与脚本的任务中，单轮串行省下的推理往返远大于工具调用形态的微小差异。</figcaption>
+    <div class="g-scale"><span>0s</span><span>10s</span><span>20s</span><span>30s</span><span>40s</span></div>
+    <figcaption class="fig-cap">本地编辑耗时几乎是一条细线；多拆出来的一次模型推理往返，才是拖慢速度的元凶。</figcaption>
   </figure>
 
-  <p>读和写也同理。91.2% 的纯读调用本来就是一条 <code>bash</code> 里顺手 <code>ls</code> + <code>rg</code> + <code>sed -n</code> 精准切片，既一次拿齐，又比整页读文件更省上下文；至于读图片、PDF、网页这类多模态需求，我们已经给了专门的 <code>view_image</code> 和命令行读取器，不需要再造一个纯文本 <code>read_file</code>。85.0% 的写文件则会连写多个文件或写完立刻跑校验，拆分 <code>write_file</code> 同样只是把顺手的批处理打断。</p>
+  <!-- Chart 4 -->
+  <h2>4. 同模型网页实测：Codex CLI 对 apply_patch 的调用是 0</h2>
+  <p>拿同一款前沿推理模型跑两道网页交付题：Codex CLI 虽然自带 <code>apply_patch</code>，实际一次都没用，全程仍走 shell。</p>
 
-  <h2>为什么 Coding IDE 要拆，而 Personal Agent 不需要</h2>
-  <p>既然 <code>bash</code> 在速度和轮次上都不吃亏，为什么 Claude Code、Cursor 这类 Coding IDE 仍然要拆出 <code>read</code> / <code>write</code> / <code>edit</code>？答案不在速度，而在产品形态。</p>
+  <figure class="fig">
+    <div class="fig-head">
+      <p class="fig-title">图 4 · 两道网页交付题耗时与轮次对照（同模型）</p>
+      <span class="fig-sub">秒（越短越快）</span>
+    </div>
+    <div class="bench">
+      <div class="b-group">
+        <div class="b-name">题 A · 财务沙盘页</div>
+        <div class="b-row">
+          <span class="b-lbl">Codex CLI</span>
+          <div class="b-track"><div class="bar-seg" style="width:59.6%;background:var(--c-mid)"></div></div>
+          <span class="b-val">502s · 12 轮</span>
+        </div>
+        <div class="b-note">apply_patch 调用：0 次</div>
+        <div class="b-row">
+          <span class="b-lbl">Miu</span>
+          <div class="b-track">
+            <div class="bar-seg" style="width:75.5%;background:var(--c-main)"></div>
+            <div class="bar-seg" style="width:22.7%;background:var(--c-dim)"></div>
+          </div>
+          <span class="b-val">827s · 18 轮</span>
+        </div>
+      </div>
+      <div class="b-group">
+        <div class="b-name">题 B · 人物名片页</div>
+        <div class="b-row">
+          <span class="b-lbl">Codex CLI</span>
+          <div class="b-track"><div class="bar-seg" style="width:70.3%;background:var(--c-mid)"></div></div>
+          <span class="b-val">592s · 16 轮</span>
+        </div>
+        <div class="b-note">apply_patch 调用：0 次</div>
+        <div class="b-row">
+          <span class="b-lbl">Miu</span>
+          <div class="b-track">
+            <div class="bar-seg" style="width:77.3%;background:var(--c-main)"></div>
+            <div class="bar-seg" style="width:22.7%;background:var(--c-dim)"></div>
+          </div>
+          <span class="b-val">842s · 23 轮</span>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="leg"><i class="sw" style="background:var(--c-mid)"></i>Codex CLI 总耗时（全程 shell）</span>
+      <span class="leg"><i class="sw" style="background:var(--c-main)"></i>Miu 模型耗时</span>
+      <span class="leg"><i class="sw" style="background:var(--c-dim)"></i>Miu 工具耗时</span>
+    </div>
+    <figcaption class="fig-cap">Miu 多出来的 6–7 轮来自规范读取、静态检查、上传分享与线上复测，和缺不缺编辑工具无关。</figcaption>
+  </figure>
+
+  <!-- Section 5 -->
+  <h2>5. 为什么 Coding IDE 要拆，Personal Agent 不需要</h2>
+  <p>IDE 拆出文件工具，首要目的不是比 <code>bash</code> 快，而是 UI 交互与权限粒度：</p>
 
   <div class="tbl-wrap">
     <table class="cmp">
       <thead>
-        <tr>
-          <th>维度</th>
-          <th>Coding IDE Agent</th>
-          <th>Personal Agent（Miu）</th>
-        </tr>
+        <tr><th>维度</th><th>Coding IDE Agent</th><th>Personal Agent（Miu）</th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td>为什么拆工具</td>
-          <td>服务 UI 交互：逐文件 diff 预览、读写分离的审批弹窗、自动回传 LSP 诊断</td>
-          <td>无审批弹窗的后台运行；用户看的是最终结果与产物，不是代码 diff</td>
-        </tr>
-        <tr>
-          <td>高频任务形态</td>
-          <td>在大型存量代码库里跨几十个文件反复检索和重构</td>
-          <td>调研、操作手机与浏览器、记笔记、从零生成独立交付物</td>
-        </tr>
-        <tr>
-          <td>安全边界在哪</td>
-          <td>依赖工具层白名单（允许 read，拦截 write/shell）</td>
-          <td>直接由内核沙箱（<code>sandbox-exec</code> / 双 UID）与受保护路径统一兜底</td>
-        </tr>
-        <tr>
-          <td>跨模型兼容性</td>
-          <td>常围绕特定模型家族微调（如 <code>apply_patch</code> diff 格式）</td>
-          <td>必须随时切换不同前沿模型，<code>bash</code> 是所有模型的通用母语</td>
-        </tr>
+        <tr><td>核心用途</td><td>逐文件 diff 预览、读写分弹窗审批、LSP 报错</td><td>后台直接跑完交成品，无 diff 弹窗</td></tr>
+        <tr><td>高频工作</td><td>大仓库跨几十个文件反复重构</td><td>调研、手机/浏览器、笔记、新建交付物</td></tr>
+        <tr><td>安全边界</td><td>工具层白名单（放行 read，拦 write/shell）</td><td>内核沙箱（<code>sandbox-exec</code>/双 UID）统一兜底</td></tr>
+        <tr><td>模型切换</td><td>常绑特定格式（如 <code>apply_patch</code>）</td><td>随时换前沿模型，<code>bash</code> 全模型原生通用</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p>这里尤其容易被忽略的是<b>安全面和跨模型成本</b>。在 Miu 里，所有 <code>bash</code> 命令都运行在操作系统级沙箱下，受保护路径和软链逃逸检查集中在一处；如果为了 <code>read</code> / <code>write</code> / <code>edit</code> 在应用层新开三条文件读写路径，就必须在应用层再维护一套等价的路径解析、软链拦截和只读保护，多一层代码就多一层绕过风险。另外，<code>apply_patch</code> 强依赖特定模型家族的训练格式，换一家模型往往反复报 diff 语法错；而每多塞两三个常驻工具定义，也会给所有根本不改文件的聊天、调研、手机任务增加固定前缀体积。</p>
-
-  <h2>什么时候才该重新考虑</h2>
-  <p>坚持“只给 <code>bash</code>”不是教条，而是看事实做取舍。当前个人助理网页任务里，真正拉长耗时的瓶颈是多余的规范读取、检查、发布与线上复测轮次，把精力花在压缩这些无效往返上，收益远比加一个 <code>edit_file</code> 大得多。</p>
-
-  <p>如果未来某一天，线上真实 trace 出现明显变化——比如开始高频处理大型存量代码库重构，或者数据里真的冒出“整文件重写浪费大量输出 token”“shell 编辑频繁出错”——并且用真实任务做隔离对照能跑出稳定净提速，我们再补上也不迟。在那之前，把工具表保持到最小，就是最快的做法。</p>
+  <p>应用层再开文件工具，反而要重复维护一套路径解析与软链防护，扩大攻击面，还给不改文件的对话与调研任务平白增加常驻工具前缀。只有未来高频出现大仓库重构、且真实对照跑出稳定净提速时，我们才会重估。</p>
 </article>
 
 <!-- ==================== ENGLISH ==================== -->
@@ -412,137 +455,177 @@ footer a:hover { color: var(--ink); }
   <h2 class="title" style="border:0;margin:0;padding:0;">Why Our Personal Agent Uses Bash Instead of Read / Write / Edit</h2>
   <p class="meta">Miu Lab · 2026-12-14 · Engineering Note</p>
 
-  <p class="stand">While evaluating webpage generation speed, a classic harness question came up: almost every coding agent (Claude Code, Cursor, Codex CLI) ships dedicated <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, or <code>apply_patch</code> tools. Miu's worker only has <code>bash</code> (with an inline <code>view</code> option for images), <code>view_image</code>, and <code>request_human</code>. Should we add dedicated file tools? Would they make the agent faster or more reliable?</p>
+  <p class="stand">Coding agents almost always ship <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, or <code>apply_patch</code>. Miu only gives its worker <code>bash</code> (with inline image <code>view</code>), <code>view_image</code>, and <code>request_human</code>. Should we add dedicated file tools?</p>
 
-  <div class="tldr">
-    <p><b>Short answer: no—not right now.</b> After auditing 40 consecutive real production tasks (885 <code>bash</code> calls) alongside controlled webpage runs on the same frontier model, splitting out <code>read</code>, <code>write</code>, or <code>edit</code> <b>would not make a personal agent faster, and would likely slow it down</b>.</p>
+  <div class="verdict"><b>No.</b> Across 40 real tasks (833 <code>bash</code> calls) and two controlled webpage benchmarks, splitting out file tools <b>does not speed up a personal agent—it breaks single-turn batching and adds latency</b>.</div>
+
+  <!-- Chart 1 -->
+  <h2>1. In-place edits are 10.3% of calls; full rewrites are zero</h2>
+  <p>Following our <a href="/blog/principles/">design principles</a>, we check production traces before adding tools. Here is every <code>bash</code> call across 40 consecutive real tasks:</p>
+
+  <div class="kpis" aria-label="40-task summary">
+    <div class="kpi"><b>833</b><span>total bash calls (40 tasks)</span></div>
+    <div class="kpi"><b>10.3%</b><span>in-place edits (86 calls)</span></div>
+    <div class="kpi"><b>0</b><span>full rewrites &gt; 3 KB</span></div>
+    <div class="kpi"><b>0.36%</b><span>shell syntax errors (3 calls)</span></div>
   </div>
-
-  <h2>Start from production traces, not intuition</h2>
-  <p>One of our <a href="/blog/principles/">design principles</a> is simple: decide whether an action deserves its own tool by reading production traces, not by guessing. We pulled 40 consecutive real tasks from Miu (885 <code>bash</code> calls across webpage builds, research, phone and browser work, and document synthesis) and compared them against controlled webpage tasks (a financial sandbox and a founder profile card) run with the same frontier reasoning model under Codex CLI.</p>
-
-  <div class="kpis" aria-label="40-task production trace summary">
-    <div class="kpi"><b>885</b><span>bash calls across 40 real tasks</span></div>
-    <div class="kpi"><b>9.8%</b><span>in-place file edits (83 calls)</span></div>
-    <div class="kpi"><b>0</b><span>full rewrites of files &gt; 3 KB</span></div>
-    <div class="kpi"><b>0.12%</b><span>shell edit syntax failures (1 call)</span></div>
-  </div>
-
-  <p>Those four numbers settle two common fears. First, targeted in-place editing is less than a tenth of what a personal agent actually does. Second, using <code>bash</code> is not causing edit failures or wasteful rewrites. Across 885 calls, only one edit failed due to shell syntax (omitting the empty backup suffix on macOS BSD <code>sed -i</code>). Full-file rewrites over 3 KB happened zero times: every large write created a new file or appended a new section, and whenever the model needed a small change, it already wrote a few lines of Python or <code>sed</code>.</p>
-
-  <p>The Codex CLI comparison confirmed the same thing. Running the exact same model on both webpage tasks, Codex CLI had native <code>apply_patch</code> available—and the model called it <b>zero times</b>, doing everything through the shell anyway. The extra wall-clock time on Miu came from additional skill-reading, verification, publishing, and live re-check turns, not from missing a patch tool.</p>
-
-  <h2>Would dedicated file tools make it faster? Likely the opposite</h2>
-  <p>The usual speed argument for <code>edit_file</code> or <code>apply_patch</code> is avoiding the output tokens of rewriting a whole file. Because full rewrites are already zero—and creating a new file via <code>write_file</code> emits virtually the same tokens as <code>cat &gt; file &lt;&lt;'EOF'</code>—there are no output tokens left to save.</p>
-
-  <p>What actually dominates end-to-end latency is <b>model round-trips</b>. Looking closely at reads, writes, and edits across those 40 tasks shows how much work <code>bash</code> quietly batches into single turns:</p>
 
   <figure class="fig">
-    <p class="fig-title">Share of file operations batched inside one bash turn (40 real tasks)</p>
+    <div class="fig-head">
+      <p class="fig-title">Fig 1 · Breakdown of 833 production bash calls</p>
+      <span class="fig-sub">n = 833 (40 consecutive tasks)</span>
+    </div>
+    <div class="seg-track" role="img" aria-label="Other commands 43.2%, Writes 23.3%, Reads 23.2%, Edits 10.3%">
+      <div class="seg" style="width:43.2%;background:var(--c-dim)"></div>
+      <div class="seg" style="width:23.3%;background:var(--c-mid)"></div>
+      <div class="seg" style="width:23.2%;background:var(--c-main)"></div>
+      <div class="seg" style="width:10.3%;background:var(--c-accent)"></div>
+    </div>
+    <div class="seg-legend">
+      <div class="seg-item"><span class="seg-top"><i class="sw" style="background:var(--c-dim)"></i>Other CLI</span><span class="seg-num">360 · 43.2%</span></div>
+      <div class="seg-item"><span class="seg-top"><i class="sw" style="background:var(--c-mid)"></i>New / Write</span><span class="seg-num">194 · 23.3%</span></div>
+      <div class="seg-item"><span class="seg-top"><i class="sw" style="background:var(--c-main)"></i>Read-only</span><span class="seg-num">193 · 23.2%</span></div>
+      <div class="seg-item"><span class="seg-top"><i class="sw" style="background:var(--c-accent)"></i>In-place edit</span><span class="seg-num">86 · 10.3%</span></div>
+    </div>
+    <figcaption class="fig-cap">Large writes only create new files or append sections. Small edits already use short Python or <code>sed</code> snippets—no wasted rewrite tokens to recover.</figcaption>
+  </figure>
+
+  <!-- Chart 2 -->
+  <h2>2. 82%–95% of file ops already batch inside one bash call</h2>
+  <p>End-to-end speed is governed by <b>model turns</b>, not disk I/O. In production, file operations almost never happen alone:</p>
+
+  <figure class="fig">
+    <div class="fig-head">
+      <p class="fig-title">Fig 2 · Batched in one bash call vs. isolated file call</p>
+      <span class="fig-sub">same 40 real tasks</span>
+    </div>
     <div class="bars">
       <div class="bar-row">
-        <div class="bar-head">
-          <strong>Read-only operations (181)</strong>
-          <span>91.2% multi-step batched (165) · 8.8% single-file read (16)</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:91.2%"></div></div>
+        <div class="bar-head"><strong>Reads (193)</strong><span>92.2% multi-step batched · 7.8% single file</span></div>
+        <div class="bar-track"><div class="bar-seg" style="width:92.2%;background:var(--c-main)"></div></div>
       </div>
       <div class="bar-row">
-        <div class="bar-head">
-          <strong>File creation / writes (227)</strong>
-          <span>85.0% multi-file or chained verify (193) · 15.0% isolated write (34)</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+        <div class="bar-head"><strong>Writes (194)</strong><span>82.5% multi-file or chained check · 17.5% write only</span></div>
+        <div class="bar-track"><div class="bar-seg" style="width:82.5%;background:var(--c-main)"></div></div>
       </div>
       <div class="bar-row">
-        <div class="bar-head">
-          <strong>In-place edits (83)</strong>
-          <span>92.8% chained with check / render (77) · 7.2% edit only (6)</span>
+        <div class="bar-head"><strong>Edits (86)</strong><span>45.3% patch+render+view · 50.0% patch+check · 4.7% edit only</span></div>
+        <div class="bar-track">
+          <div class="bar-seg" style="width:45.3%;background:var(--c-accent)"></div>
+          <div class="bar-seg" style="width:50.0%;background:var(--c-main)"></div>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:92.8%"></div></div>
       </div>
     </div>
-    <div class="bar-legend">
-      <span class="leg-item"><i class="leg-sw" style="background:var(--bar-a)"></i>Batched in one bash call (1 LLM turn)</span>
-      <span class="leg-item"><i class="leg-sw" style="background:var(--bar-b)"></i>Isolated single-file call</span>
+    <div class="legend">
+      <span class="leg"><i class="sw" style="background:var(--c-accent)"></i>Patch + render + inline <code>view</code> (39 calls)</span>
+      <span class="leg"><i class="sw" style="background:var(--c-main)"></i>Batched in one bash turn</span>
+      <span class="leg"><i class="sw" style="background:var(--c-dim)"></i>Isolated single-file call</span>
     </div>
-    <figcaption class="fig-cap">In 38 of the 77 chained edits, the worker also used <code>bash</code>'s inline <code>view</code> field to inspect rendered screenshots in the exact same tool return—collapsing patch, render, and visual check into a single model turn.</figcaption>
   </figure>
 
-  <p>Splitting out <code>edit_file</code> breaks that single-turn chain. After editing CSS or JS with <code>edit_file</code>, the model cannot run <code>node --check</code> and a headless screenshot in the same call because the check depends on the write completing first. It has to wait for the edit to return, then spend a second full reasoning turn invoking <code>bash</code>. On a heavy reasoning model, one extra round-trip costs 15 to 30 seconds, whereas running a local Python or <code>sed</code> patch takes tens of milliseconds.</p>
+  <!-- Chart 3 -->
+  <h2>3. Separate edit tools add a full reasoning round-trip</h2>
+  <p>A local patch takes tens of milliseconds; an extra reasoning turn takes 15–30 seconds. A standalone <code>edit_file</code> tool cannot chain dependent checks or screenshots in the same turn:</p>
 
   <figure class="fig">
-    <p class="fig-title">One polish cycle on an interactive webpage</p>
-    <div class="flow">
-      <div class="flow-lane">
-        <div class="flow-head">
-          <span>Bash only</span>
-          <span class="flow-tag ok">1 model turn</span>
-        </div>
-        <div class="flow-steps">
-          <div class="flow-box primary">patch index.html &amp;&amp; node --check &amp;&amp; render shot.png &nbsp;·&nbsp; view: ["shot.png"]</div>
+    <div class="fig-head">
+      <p class="fig-title">Fig 3 · One webpage polish cycle (time to scale)</p>
+      <span class="fig-sub">typical frontier reasoning turn</span>
+    </div>
+    <div class="gantt">
+      <div class="g-lane">
+        <div class="g-head"><span>Bash only (patch + check + render + view)</span><span class="g-tag ok">~20s · 1 turn</span></div>
+        <div class="g-track">
+          <div class="g-blk g-llm" style="width:45%">LLM think ~18s</div>
+          <div class="g-blk g-exec" style="width:5%">1.8s</div>
         </div>
       </div>
-      <div class="flow-lane">
-        <div class="flow-head">
-          <span style="color:var(--mute)">With separate edit_file</span>
-          <span class="flow-tag no">forces 2 sequential turns</span>
-        </div>
-        <div class="flow-steps">
-          <div class="flow-box">1. edit_file(index.html)</div>
-          <span class="flow-arrow">→ +1 LLM turn →</span>
-          <div class="flow-box">2. bash(check &amp;&amp; render) + view</div>
+      <div class="g-lane">
+        <div class="g-head"><span>Split edit_file + bash</span><span class="g-tag no">~34s · 2 turns</span></div>
+        <div class="g-track">
+          <div class="g-blk g-llm" style="width:35%">LLM #1 ~14s</div>
+          <div class="g-blk g-tiny" style="width:0.5%" title="edit 0.05s"></div>
+          <div class="g-blk g-llm-2" style="width:45%">+1 LLM turn ~18s</div>
+          <div class="g-blk g-exec" style="width:5%">1.8s</div>
         </div>
       </div>
     </div>
-    <figcaption class="fig-cap">In iterative visual tasks, avoiding an extra reasoning turn dwarfs any micro-optimization in how the edit itself is formatted.</figcaption>
+    <div class="g-scale"><span>0s</span><span>10s</span><span>20s</span><span>30s</span><span>40s</span></div>
+    <figcaption class="fig-cap">Local execution is a hairline sliver; the extra LLM round-trip dominates wall-clock time.</figcaption>
   </figure>
 
-  <p>The same holds for <code>read_file</code> and <code>write_file</code>. Over 91% of read-only calls bundle <code>ls</code>, <code>rg</code>, and line-sliced reads into one command—fetching everything in one turn while keeping context lean. Multimodal reads (images, PDFs, web pages) already have <code>view_image</code> and dedicated CLI readers. And 85% of writes either emit multiple files together or immediately execute a check, which a single-file <code>write_file</code> tool would only fragment.</p>
+  <!-- Chart 4 -->
+  <h2>4. Controlled benchmark: Codex CLI called apply_patch 0 times</h2>
+  <p>On two webpage builds with the exact same frontier model, Codex CLI had native <code>apply_patch</code> available—and never called it once.</p>
 
-  <h2>Why coding IDEs split them out—and why a personal agent doesn't</h2>
-  <p>Coding agents like Claude Code and Cursor don't split out <code>read</code>, <code>write</code>, and <code>edit</code> because those tools are faster than <code>bash</code>. They do it for IDE UX and permission granularity.</p>
+  <figure class="fig">
+    <div class="fig-head">
+      <p class="fig-title">Fig 4 · Same model on two webpage benchmarks</p>
+      <span class="fig-sub">seconds (lower is faster)</span>
+    </div>
+    <div class="bench">
+      <div class="b-group">
+        <div class="b-name">Task A · Financial Sandbox</div>
+        <div class="b-row">
+          <span class="b-lbl">Codex CLI</span>
+          <div class="b-track"><div class="bar-seg" style="width:59.6%;background:var(--c-mid)"></div></div>
+          <span class="b-val">502s · 12 turns</span>
+        </div>
+        <div class="b-note">apply_patch calls: 0</div>
+        <div class="b-row">
+          <span class="b-lbl">Miu</span>
+          <div class="b-track">
+            <div class="bar-seg" style="width:75.5%;background:var(--c-main)"></div>
+            <div class="bar-seg" style="width:22.7%;background:var(--c-dim)"></div>
+          </div>
+          <span class="b-val">827s · 18 turns</span>
+        </div>
+      </div>
+      <div class="b-group">
+        <div class="b-name">Task B · Founder Profile Card</div>
+        <div class="b-row">
+          <span class="b-lbl">Codex CLI</span>
+          <div class="b-track"><div class="bar-seg" style="width:70.3%;background:var(--c-mid)"></div></div>
+          <span class="b-val">592s · 16 turns</span>
+        </div>
+        <div class="b-note">apply_patch calls: 0</div>
+        <div class="b-row">
+          <span class="b-lbl">Miu</span>
+          <div class="b-track">
+            <div class="bar-seg" style="width:77.3%;background:var(--c-main)"></div>
+            <div class="bar-seg" style="width:22.7%;background:var(--c-dim)"></div>
+          </div>
+          <span class="b-val">842s · 23 turns</span>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="leg"><i class="sw" style="background:var(--c-mid)"></i>Codex CLI total (shell only)</span>
+      <span class="leg"><i class="sw" style="background:var(--c-main)"></i>Miu model time</span>
+      <span class="leg"><i class="sw" style="background:var(--c-dim)"></i>Miu tool time</span>
+    </div>
+    <figcaption class="fig-cap">Miu's extra 6–7 turns came from reading skills, checks, publishing, and live re-verification—not missing an edit tool.</figcaption>
+  </figure>
+
+  <!-- Section 5 -->
+  <h2>5. Why coding IDEs split them—and a personal agent doesn't</h2>
+  <p>IDEs ship file tools for UX and approval granularity, not speed:</p>
 
   <div class="tbl-wrap">
     <table class="cmp">
       <thead>
-        <tr>
-          <th>Dimension</th>
-          <th>Coding IDE Agent</th>
-          <th>Personal Agent (Miu)</th>
-        </tr>
+        <tr><th>Dimension</th><th>Coding IDE Agent</th><th>Personal Agent (Miu)</th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td>Primary reason</td>
-          <td>IDE chrome: inline file diffs, separate read/write approval prompts, LSP diagnostics</td>
-          <td>Headless background execution; the user cares about the finished deliverable, not file diffs</td>
-        </tr>
-        <tr>
-          <td>Typical workload</td>
-          <td>Refactoring large existing repos across dozens of files</td>
-          <td>Research, phone and browser errands, notes, and self-contained deliverables</td>
-        </tr>
-        <tr>
-          <td>Security boundary</td>
-          <td>Tool-level allowlists (auto-approve reads, prompt on writes/shell)</td>
-          <td>OS-level sandbox (<code>sandbox-exec</code> / dual-UID) and protected paths in one place</td>
-        </tr>
-        <tr>
-          <td>Model portability</td>
-          <td>Often tuned to one family's format (e.g. <code>apply_patch</code> diff grammar)</td>
-          <td>Must swap frontier models freely; every model speaks <code>bash</code> natively</td>
-        </tr>
+        <tr><td>Primary role</td><td>Inline diffs, separate read/write approvals, LSP</td><td>Headless runs; user sees final deliverable</td></tr>
+        <tr><td>Core workload</td><td>Multi-file refactoring across large repos</td><td>Research, phone/browser, notes, standalone artifacts</td></tr>
+        <tr><td>Security</td><td>Tool allowlists (allow read, prompt write/shell)</td><td>Single OS sandbox (<code>sandbox-exec</code> / dual-UID)</td></tr>
+        <tr><td>Portability</td><td>Often tuned to one family's diff format</td><td>Swaps frontier models freely; all speak <code>bash</code></td></tr>
       </tbody>
     </table>
   </div>
 
-  <p>Security surface and model portability matter here too. In Miu, every <code>bash</code> command runs inside an OS sandbox with a single set of protected-path rules. Adding application-layer file tools means duplicating symlink resolution and write guards in Node, doubling the surface for bypass bugs. Likewise, patch formats like <code>apply_patch</code> are tightly coupled to specific model training distributions and often trigger syntax errors on other model families, while extra tool schemas add permanent prefix tokens to every chat, search, or phone task that never touches a file.</p>
-
-  <h2>When we would revisit this</h2>
-  <p>Keeping the tool list minimal is a pragmatic call, not dogma. Right now, the real latency bottleneck on webpage tasks is extra rounds of reading guides, checking, publishing, and re-verifying—trimming those saves far more time than adding an edit tool.</p>
-
-  <p>If future production traces shift toward heavy multi-file refactoring on large existing repositories—and real data shows full-file rewrites burning output tokens or shell edits failing repeatedly—we will run a controlled before/after benchmark on real cases and reconsider. Until then, giving the model a single well-sandboxed <code>bash</code> tool stays both simpler and faster.</p>
+  <p>Adding app-layer file tools duplicates symlink/write guards and pads every non-file task's prompt prefix. We will revisit only if real traces shift to heavy repo refactoring and show a net speedup in controlled runs.</p>
 </article>
 
   <footer>
