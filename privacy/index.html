@@ -36,7 +36,7 @@ footer { margin-top: 48px; font-size: 13px; display: flex; gap: 16px; }
   <header></header>
   <script src="/site-nav.js"></script>
   <h1 style="margin:0 0 12px">隐私政策 · Privacy Policy</h1>
-  <p class="m" style="font-size:13px">最后更新 / Last updated: 2026-12-13</p>
+  <p class="m" style="font-size:13px">最后更新 / Last updated: 2026-12-14</p>
 
   <p>本隐私政策说明 Miu Lab（包括 Miu 手机应用、Miu Mac 桌面客户端及云端配套服务，统称“本服务”）如何收集、使用、存储与保护您的个人信息。</p>
 
@@ -54,26 +54,37 @@ footer { margin-top: 48px; font-size: 13px; display: flex; gap: 16px; }
     <li><strong>我们不会向第三方出售您的个人数据，也不会将您的私人对话用于广告投放。</strong></li>
   </ul>
 
-  <h2>3. 第三方模型与服务处理</h2>
-  <p>为响应您的请求，必要的对话上下文或检索词可能会加密传输至您所选用或平台接入的第三方 AI 模型、搜索及图像服务提供商（如 OpenAI、Google Gemini、Octen 等）。您本地 Mac 客户端的私密文件位于您设备本地 <code>0600</code> 权限目录，默认不上传。</p>
+  <h2>3. 本地自装与云端的数据边界、第三方服务处理</h2>
+  <ul>
+    <li><strong>本地 Mac 自装模式</strong>：您的对话记录（<code>sessions/</code>）、个人记忆（<code>vault/</code>）及本机密钥均保留在您自己的 Mac 本地（密钥目录 <code>0600</code> 权限），默认不会上传或同步至 Miu Lab 服务器。仅在响应您的具体指令时，必要的上下文或检索词会经 HTTPS TLS 加密发往您配置或平台代理的第三方 AI 模型、搜索及图像服务商（如 OpenAI、Google Gemini、Octen 等）。</li>
+    <li><strong>云端托管模式</strong>：为实现手机端离线可用，您的对话、记忆与配置加密存储于独立容器实例及加密云端数据库中；在账号存续期间保存，您删除或注销账号后即永久清除。</li>
+    <li><strong>微信渠道接入边界</strong>：官方 <strong>ClawBot</strong> 通道仅限您与助手的一对一私聊，不接触您的群聊与朋友圈；若您自愿选配第三方 <strong>wxbot</strong> 通道以支持群聊或朋友圈，则对应微信号的聊天消息会经该第三方通道传输，建议仅使用独立小号接入。</li>
+  </ul>
 
-  <h2>4. 系统敏感权限说明（按需显式授权）</h2>
+  <h2>4. 团队访问权限与故障排查原则</h2>
+  <ul>
+    <li><strong>不主动查阅私人对话</strong>：Miu Lab 团队成员不会在日常运营中主动浏览您的私人聊天原文或本地记忆文件；您本地 Mac 上的聊天与记忆文件团队无法直接访问。</li>
+    <li><strong>运行指标与脱敏诊断</strong>：平台侧仅记录账号鉴权、调用耗时、错误码、投递状态及额度计数等运行指标（不含聊天正文与私密凭据）。</li>
+    <li><strong>排查需经明确授权</strong>：仅当您主动反馈故障并明确同意提供相关日志或上下文时，我们才会为解决该问题在最小必要范围内查看，并在处理完毕后停止保留。</li>
+  </ul>
+
+  <h2>5. 系统敏感权限说明（按需显式授权）</h2>
   <ul>
     <li><strong>通知权限（iOS / Android / macOS）</strong>：用于接收助手主动提醒与新消息推送；</li>
     <li><strong>辅助功能与录屏（macOS Miu Desk，开源组件）</strong>：仅在您主动开启后，用于帮您操作指定桌面应用及发起端到端加密远程接管，密码输入框默认屏蔽与脱敏；</li>
     <li><strong>无障碍服务（Android Miu Bridge，开源组件）</strong>：默认关闭，仅在您显式授权开启后，用于在您指令下操作本机应用。</li>
   </ul>
 
-  <h2>5. 数据存储、安全与异地备份</h2>
+  <h2>6. 数据存储、安全与异地备份</h2>
   <p>密码、会话令牌及云端配置均采用哈希或 AES-256-GCM 加密存储，网络传输全程使用 HTTPS / WSS TLS 加密，核心数据库采用加密异地备份以防单点故障。</p>
 
-  <h2>6. 您的权利与账号注销</h2>
+  <h2>7. 您的权利与账号注销</h2>
   <p>您可以随时在应用「设置 → 删除账号」中一键注销账号并永久删除您的账号资料、聊天记录与关联媒体；也可以发邮件至 <a href="mailto:jin@miulab.ai">jin@miulab.ai</a> 申请导出或删除数据，我们将在 7 个工作日内处理完毕。</p>
 
   <hr>
 
   <h2>English Summary</h2>
-  <p>Miu Lab collects only the minimum information required to operate Miu (account email/phone, chat messages and media you send, assistant memory you ask it to keep, push notification tokens, and operational diagnostics). We never sell your data or use your private conversations for advertising. Requests are forwarded over TLS to configured AI model/search/image providers solely to fulfill your instructions. High-privilege device automation permissions (macOS Accessibility/Screen Recording via open-source Miu Desk; Android Accessibility via open-source Miu Bridge) are strictly opt-in and off by default. You may permanently delete your account and all associated data anytime in App Settings → Delete Account, or by contacting <a href="mailto:jin@miulab.ai">jin@miulab.ai</a>.</p>
+  <p>Miu Lab collects only the minimum information required to operate Miu (account email/phone, chat messages and media you send, assistant memory you ask it to keep, push notification tokens, and operational diagnostics). In local Mac mode, your chat history, memory (<code>vault/</code>), and secrets stay on your own Mac by default; only the context needed to answer your requests is sent over TLS to configured AI model/search/image providers. The official ClawBot WeChat channel supports 1-on-1 DMs only and never accesses groups or Moments; optional third-party wxbot bridges route only the dedicated secondary account you connect. Miu Lab team members do not browse private user conversations; troubleshooting access to specific logs occurs only when you request support and explicitly consent. We never sell your data or use private conversations for advertising. High-privilege device automation permissions (macOS Accessibility/Screen Recording via open-source Miu Desk; Android Accessibility via open-source Miu Bridge) are strictly opt-in and off by default. You may permanently delete your account and all associated data anytime in App Settings → Delete Account, or by contacting <a href="mailto:jin@miulab.ai">jin@miulab.ai</a>.</p>
 
   <footer>
     <a href="/terms/" class="m">用户协议 · Terms</a>
