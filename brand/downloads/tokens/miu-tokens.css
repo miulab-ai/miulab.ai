@@ -1,0 +1,14 @@
+:root {
+  /* Miu Core Brand Palette (Single Brand Blue) */
+  --miu-midnight: #142247;   /* Pantone 2767 C */
+  --miu-oat: #E8DCC8;        /* Pantone 7500 C */
+  --miu-signal: #EAFE67;     /* Pantone 387 C (Spot) */
+  --miu-paper: #FAF8F4;      /* Warm Paper Editorial Neutral */
+  --miu-glint: #FFFFFF;      /* Pure White */
+
+  /* 100% Commercial-Free SIL OFL Font Stack */
+  --miu-font-display: "Outfit", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --miu-font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  /* Hard Contrast Rule: Ink on --miu-signal or --miu-oat MUST ALWAYS be --miu-midnight (#142247) */
+}

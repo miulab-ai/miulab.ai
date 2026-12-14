@@ -1,0 +1,52 @@
+{
+  "miu": {
+    "color": {
+      "brand": {
+        "midnight": {
+          "$value": "#142247",
+          "$type": "color",
+          "$description": "Sole brand blue & primary ink (Pantone 2767 C)"
+        },
+        "oat": {
+          "$value": "#E8DCC8",
+          "$type": "color",
+          "$description": "Warm cat fur & secondary surface (Pantone 7500 C)"
+        },
+        "signal": {
+          "$value": "#EAFE67",
+          "$type": "color",
+          "$description": "Electric spark highlight <=5% (Pantone 387 C Spot)"
+        }
+      },
+      "neutral": {
+        "paper": {
+          "$value": "#FAF8F4",
+          "$type": "color",
+          "$description": "Warm Paper editorial canvas"
+        },
+        "glint": {
+          "$value": "#FFFFFF",
+          "$type": "color",
+          "$description": "Eye catchlight & crisp cards"
+        }
+      }
+    },
+    "typography": {
+      "display": {
+        "$value": "Outfit",
+        "$type": "fontFamily",
+        "$description": "SIL OFL 1.1 Commercial-Free"
+      },
+      "chinese": {
+        "$value": "Noto Sans SC",
+        "$type": "fontFamily",
+        "$description": "思源黑体 · SIL OFL 1.1 Commercial-Free"
+      },
+      "mono": {
+        "$value": "JetBrains Mono",
+        "$type": "fontFamily",
+        "$description": "SIL OFL 1.1 Commercial-Free"
+      }
+    }
+  }
+}

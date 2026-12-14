@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miu Press &amp; Design Kit · Miu Lab</title>
+<meta name="description" content="Official logos, colors, commercial-free typography, product screenshots, and design tokens for Miu and Miu Lab.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Miu Press &amp; Design Kit · Miu Lab">
+<meta property="og:description" content="Official logos, colors, commercial-free typography, product screenshots, and design tokens for Miu and Miu Lab.">
+<meta property="og:url" content="https://miulab.ai/brand/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --midnight: #142247;
+    --oat: #E8DCC8;
+    --signal: #EAFE67;
+    --paper: #FAF8F4;
+    --white: #FFFFFF;
+    --ink: #142247;
+    --ink2: #55607D;
+    --ink3: #8A92A3;
+    --line: rgba(20,34,71,0.12);
+    --font: "Outfit", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  .topnav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(250,248,244,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topnav-inner { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand-lockup { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--midnight); font-weight: 700; font-size: 16px; }
+  .brand-lockup span.sub { font-weight: 500; color: var(--ink2); font-size: 13px; margin-left: 4px; }
+  .nav-links { display: flex; align-items: center; gap: 20px; }
+  .nav-links a { text-decoration: none; color: var(--ink2); font-size: 13.5px; font-weight: 500; }
+  .nav-links a:hover { color: var(--midnight); }
+  .btn-signal {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--signal); color: var(--midnight);
+    text-decoration: none; border: none; border-radius: 999px;
+    padding: 9px 18px; font-family: var(--font); font-size: 13.5px; font-weight: 700; cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+  .btn-signal:hover { filter: brightness(0.95); }
+  .btn-dark {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--midnight); color: #FFFFFF;
+    text-decoration: none; border: none; border-radius: 999px;
+    padding: 11px 22px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.10); color: #FFFFFF;
+    text-decoration: none; border: none; border-radius: 999px;
+    padding: 11px 22px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.18); }
+
+  /* Hero */
+  .hero {
+    background: radial-gradient(ellipse at 18% 20%, #1D2F62 0%, #142247 58%, #0E1938 100%);
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+    padding: 64px 0 68px;
+  }
+  .hero-inner { position: relative; z-index: 2; max-width: 680px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; color: var(--signal); margin-bottom: 16px; }
+  .hero h1 { font-size: 52px; font-weight: 700; line-height: 1.04; letter-spacing: -0.025em; margin-bottom: 18px; }
+  .hero p { font-size: 17px; line-height: 1.62; color: var(--oat); margin-bottom: 28px; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hero-cat { position: absolute; right: 0; bottom: 0; width: 410px; height: 410px; opacity: 0.96; pointer-events: none; }
+
+  /* Sections */
+  section { padding: 60px 0; border-bottom: 1px solid var(--line); }
+  .sec-k { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.16em; color: var(--ink3); margin-bottom: 8px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  .sec-h { font-size: 30px; font-weight: 700; color: var(--midnight); letter-spacing: -0.015em; }
+  .sec-sub { font-size: 14.5px; color: var(--ink2); max-width: 560px; line-height: 1.55; }
+
+  /* Press Boilerplate */
+  .boiler-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .boiler-card { background: var(--white); border: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .boiler-top { display: flex; justify-content: space-between; align-items: center; }
+  .boiler-top span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--ink3); }
+  .copy-mini {
+    background: var(--paper); border: 1px solid var(--line); color: var(--midnight);
+    font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 5px 10px; cursor: pointer;
+  }
+  .copy-mini:hover { background: var(--midnight); color: var(--signal); border-color: var(--midnight); }
+  .boiler-card p { font-size: 15px; line-height: 1.65; color: var(--midnight); }
+
+  /* Logo Grid */
+  .logo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .logo-card { background: var(--white); border: 1px solid var(--line); display: flex; flex-direction: column; }
+  .lc-stage {
+    height: 184px; display: flex; align-items: center; justify-content: center; padding: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .lc-stage.dark { background: var(--midnight); border-bottom-color: rgba(255,255,255,0.08); }
+  .lc-stage.paper { background: var(--paper); }
+  .lc-stage img { max-height: 124px; max-width: 82%; object-fit: contain; display: block; }
+  .lc-foot { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .lc-name { font-size: 14px; font-weight: 700; color: var(--midnight); }
+  .lc-sub { font-size: 12px; color: var(--ink2); margin-top: 2px; }
+  .dl-group { display: flex; gap: 6px; flex-shrink: 0; }
+  .dl-a {
+    text-decoration: none; font-family: var(--mono); font-size: 11px; font-weight: 600;
+    color: var(--midnight); background: var(--paper); border: 1px solid var(--line); padding: 5px 9px;
+  }
+  .dl-a:hover { background: var(--midnight); color: var(--signal); border-color: var(--midnight); }
+
+  /* Color Swatches (5 colors, Single Blue) */
+  .color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .swatch-card { background: var(--white); border: 1px solid var(--line); cursor: pointer; transition: transform 0.14s ease; }
+  .swatch-card:hover { transform: translateY(-2px); }
+  .sw-chip { height: 148px; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .sw-chip.light-ink { color: #FFFFFF; }
+  .sw-chip.dark-ink { color: var(--midnight); }
+  .sw-role { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; opacity: 0.72; margin-bottom: auto; }
+  .sw-name { font-size: 16px; font-weight: 700; }
+  .sw-hex { font-family: var(--mono); font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+  .sw-meta { padding: 12px 14px; font-family: var(--mono); font-size: 11px; line-height: 1.7; color: var(--ink2); }
+  .sw-meta strong { display: block; color: var(--midnight); }
+
+  /* Fonts */
+  .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .font-card { background: var(--white); border: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; }
+  .fc-tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink3); margin-bottom: 10px; }
+  .fc-sample { font-size: 36px; font-weight: 700; color: var(--midnight); margin-bottom: 10px; line-height: 1.1; }
+  .fc-desc { font-size: 13.5px; line-height: 1.6; color: var(--ink2); margin-bottom: 18px; flex: 1; }
+  .fc-link { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--midnight); text-decoration: none; border-bottom: 1px solid var(--midnight); align-self: flex-start; padding-bottom: 2px; }
+
+  /* Product Screenshots */
+  .screen-grid { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 20px; align-items: start; }
+  .scr-card { background: var(--white); border: 1px solid var(--line); overflow: hidden; }
+  .scr-img { width: 100%; height: 390px; object-fit: contain; background: #F7F8FA; display: block; border-bottom: 1px solid var(--line); }
+  .scr-bar { padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .scr-bar strong { font-size: 13.5px; color: var(--midnight); }
+
+  /* Visuals */
+  .vis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .vis-card { background: var(--white); border: 1px solid var(--line); overflow: hidden; }
+  .vis-card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
+
+  /* Code Tokens */
+  .tok-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tok-tab {
+    background: var(--white); border: 1px solid var(--line); color: var(--midnight);
+    font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 8px 14px; cursor: pointer;
+  }
+  .tok-tab.active { background: var(--midnight); color: var(--signal); border-color: var(--midnight); }
+  .tok-box { background: var(--midnight); color: #E8DCC8; padding: 22px 24px; position: relative; overflow-x: auto; }
+  .tok-box pre { font-family: var(--mono); font-size: 12.5px; line-height: 1.65; white-space: pre; }
+  .tok-copy { position: absolute; top: 14px; right: 14px; background: var(--signal); color: var(--midnight); border: none; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 6px 12px; cursor: pointer; }
+
+  /* 4 Brand Laws */
+  .laws-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .law-card { background: var(--white); border-top: 3px solid var(--midnight); padding: 20px; }
+  .law-num { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--midnight); background: var(--signal); display: inline-block; padding: 2px 8px; margin-bottom: 10px; }
+  .law-card h4 { font-size: 15px; margin-bottom: 6px; }
+  .law-card p { font-size: 13px; line-height: 1.58; color: var(--ink2); }
+
+  footer { padding: 36px 0; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 12px; color: var(--ink2); flex-wrap: wrap; gap: 12px; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--midnight); color: var(--signal);
+    font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    padding: 10px 20px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: all 0.2s ease; z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .hero { padding: 40px 0 250px; }
+    .hero h1 { font-size: 36px; }
+    .hero p { font-size: 15.5px; margin-bottom: 22px; }
+    .hero-cta { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .hero-cat { width: 210px; height: 210px; right: 0; bottom: 0; }
+    .boiler-grid, .logo-grid, .font-grid, .screen-grid, .vis-grid, .laws-grid { grid-template-columns: 1fr; }
+    .color-grid { grid-template-columns: repeat(2, 1fr); }
+    .scr-img { height: auto; max-height: 420px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap topnav-inner">
+    <a class="brand-lockup" href="/">
+      <svg viewBox="0 0 1024 1024" style="width:28px;height:28px;border-radius:7px;" xmlns="http://www.w3.org/2000/svg"><path id="Background" fill="#142247" d="M 0 0 L 1024 0 L 1024 1024 L 0 1024 Z"/>
+  <path id="Cat" fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+  <path id="LeftIris" fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+  <path id="LeftEye" fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+  <path id="LeftGlint" fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+  <path id="LeftSpark" fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+  <path id="RightIris" fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+  <path id="RightEye" fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+  <path id="RightGlint" fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+  <path id="RightSpark" fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+  <path id="Nose" fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+  <path id="Smile" fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
+  <path id="Bubble" fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
+  <path id="BubbleTail" fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
+  <path id="M" fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
+  <path id="I" fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
+  <path id="U" fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/></svg>
+      <span>Miu Lab</span><span class="sub">/ Press &amp; Design Kit</span>
+    </a>
+    <div class="nav-links">
+      <a href="#logos">Logos</a>
+      <a href="#colors">Colors</a>
+      <a href="#typography">Fonts</a>
+      <a href="#screens">Product UI</a>
+      <a href="#tokens">Tokens</a>
+      <a href="/brand/book/">Brand Book</a>
+      <a class="btn-signal" href="downloads/Miu-Press-and-Design-Kit-1.0.zip" download>Download Kit (.zip)</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="eyebrow">MIU LAB &middot; OFFICIAL PRESS &amp; DESIGN KIT 1.0</div>
+      <h1>Miu Press &amp;<br>Design Kit</h1>
+      <p>面向媒体、合作伙伴、设计师与工程师的一站式官方品牌素材包。包含全套矢量与高清 Logo、唯一主色板与 Pantone 专色、100% 免费商用字体、真实桌面端与移动端产品截图，以及工程 Design Tokens。</p>
+      <div class="hero-cta">
+        <a class="btn-signal" style="padding:12px 24px;font-size:14.5px;" href="downloads/Miu-Press-and-Design-Kit-1.0.zip" download>下载完整素材包 (.zip)</a>
+        <a class="btn-ghost" href="/brand/book/">浏览 29 页品牌手册 &rarr;</a>
+        <a class="btn-ghost" href="#logos">浏览单项下载 &darr;</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-cat">
+    <svg viewBox="0 0 1024 1024" style="width:100%;height:100%;display:block;" xmlns="http://www.w3.org/2000/svg">
+  <path id="Cat" fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+  <path id="LeftIris" fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+  <path id="LeftEye" fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+  <path id="LeftGlint" fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+  <path id="LeftSpark" fill="#FFFFFF" d="M 500.500 629.625 C 500.500 625.690 503.690 622.500 507.625 622.500 C 511.560 622.500 514.750 625.690 514.750 629.625 C 514.750 633.560 511.560 636.750 507.625 636.750 C 503.690 636.750 500.500 633.560 500.500 629.625 Z"/>
+  <path id="RightIris" fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+  <path id="RightEye" fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+  <path id="RightGlint" fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+  <path id="RightSpark" fill="#FFFFFF" d="M 761.500 507.625 C 761.500 503.690 764.690 500.500 768.625 500.500 C 772.560 500.500 775.750 503.690 775.750 507.625 C 775.750 511.560 772.560 514.750 768.625 514.750 C 764.690 514.750 761.500 511.560 761.500 507.625 Z"/>
+  <path id="Nose" fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+  <path id="Smile" fill="#142247" d="M 642.854 611.234 C 652.997 632.986 634.749 645.908 617.595 635.150 C 611.434 631.403 605.813 640.644 612.880 643.969 C 631.363 655.211 651.724 646.820 655.415 626.341 C 673.476 636.677 692.992 626.473 696.260 605.088 C 698.256 597.537 687.564 595.903 686.474 603.031 C 683.689 623.087 662.060 628.759 651.917 607.008 Z"/>
+  <path id="Bubble" fill="#EAFE67" d="M 204.1 82 L 422.1 82 C 478.48 82 524.2 127.72 524.2 184.1 L 524.2 187.1 C 524.2 243.48 478.48 289.2 422.1 289.2 L 204.1 289.2 C 147.72 289.2 102 243.48 102 187.1 L 102 184.1 C 102 127.72 147.72 82 204.1 82 Z"/>
+  <path id="BubbleTail" fill="#EAFE67" d="M 357 279 C 378 304 418 322 451 322 C 459 322 463 316 458 310 C 447 298 443 275 444 257 L 373 243 Z"/>
+  <path id="M" fill="#142247" d="M 159 231.1 L 159 140.1 C 159 125.5 177.8 119.45 186.28 131.2 L 221.1 178.7 L 255.92 131.2 C 264.4 119.45 283.2 125.5 283.2 140.1 L 283.2 231.1 C 283.2 251.24 253 251.24 253 231.1 L 253 185.7 L 233.28 213.05 C 227.25 221.25 214.95 221.25 208.92 213.05 L 189.2 185.7 L 189.2 231.1 C 189.2 251.24 159 251.24 159 231.1 Z"/>
+  <path id="I" fill="#142247" d="M 307.55 140.1 C 307.55 119.3 338.65 119.3 338.65 140.1 L 338.65 231.1 C 338.65 251.9 307.55 251.9 307.55 231.1 Z"/>
+  <path id="U" fill="#142247" d="M 363 140.1 C 363 119.97 393.2 119.97 393.2 140.1 L 393.2 192.1 C 393.2 225.1 438 225.1 438 192.1 L 438 140.1 C 438 119.97 468.2 119.97 468.2 140.1 L 468.2 192.1 C 468.2 265.35 363 265.35 363 192.1 Z"/></svg>
+  </div>
+</header>
+
+<section id="boilerplate">
+  <div class="wrap">
+    <div class="sec-k">00 &middot; PRESS BOILERPLATE</div>
+    <div class="sec-head">
+      <h2 class="sec-h">媒体标准简介（一键复制）</h2>
+      <p class="sec-sub">报道、活动介绍与合作页面可直接引用的中英文标准口径。</p>
+    </div>
+    <div class="boiler-grid">
+      <div class="boiler-card">
+        <div class="boiler-top">
+          <span>CHINESE &middot; 中文标准介绍</span>
+          <button class="copy-mini" data-copy="Miu 是你的 Personal AI Agent，随时陪在你的日常与工作里，帮你把每一件事办妥。由 Miu Lab 打造（https://miulab.ai）。">复制中文</button>
+        </div>
+        <p>Miu 是你的 Personal AI Agent，随时陪在你的日常与工作里，帮你把每一件事办妥。由 Miu Lab 打造（miulab.ai）。</p>
+      </div>
+      <div class="boiler-card">
+        <div class="boiler-top">
+          <span>ENGLISH &middot; OFFICIAL BOILERPLATE</span>
+          <button class="copy-mini" data-copy="Miu is your personal AI agent — always by your side to help get everyday life and work done. Built by Miu Lab (https://miulab.ai).">Copy EN</button>
+        </div>
+        <p>Miu is your personal AI agent &mdash; always by your side to help get everyday life and work done. Built by Miu Lab (miulab.ai).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="logos">
+  <div class="wrap">
+    <div class="sec-k">01 &middot; OFFICIAL LOGOS &amp; MARKS</div>
+    <div class="sec-head">
+      <h2 class="sec-h">官方标志与锁字（矢量 + 2048px 高清）</h2>
+      <p class="sec-sub">所有标志均保留完整主标关系：猫与 MIU 对话气泡永不拆离，深底纯字标统一使用荧光绿 #EAFE67。</p>
+    </div>
+    <div class="logo-grid">
+      <div class="logo-card">
+        <div class="lc-stage paper"><img src="downloads/logos/Miu-F-Master-Icon.png" alt="Miu Master Square Icon" style="border-radius:0;"></div>
+        <div class="lc-foot">
+          <div><div class="lc-name">Master Icon (Square)</div><div class="lc-sub">App Store / 桌面端与移动端源图</div></div>
+          <div class="dl-group">
+            <a class="dl-a" href="downloads/logos/Miu-F-Master-Icon.svg" download>SVG</a>
+            <a class="dl-a" href="downloads/logos/Miu-F-Master-Icon.png" download>PNG</a>
+          </div>
+        </div>
+      </div>
+      <div class="logo-card">
+        <div class="lc-stage paper"><img src="downloads/logos/Miu-F-Rounded-Icon.png" alt="Miu Rounded Squircle Icon"></div>
+        <div class="lc-foot">
+          <div><div class="lc-name">App Icon (Rounded)</div><div class="lc-sub">文章配图、PPT、媒体报道</div></div>
+          <div class="dl-group">
+            <a class="dl-a" href="downloads/logos/Miu-F-Rounded-Icon.svg" download>SVG</a>
+            <a class="dl-a" href="downloads/logos/Miu-F-Rounded-Icon.png" download>PNG</a>
+          </div>
+        </div>
+      </div>
+      <div class="logo-card">
+        <div class="lc-stage dark"><img src="downloads/logos/Miu-Cat-Bubble-Transparent.png" alt="Miu Locked Cat and Bubble"></div>
+        <div class="lc-foot">
+          <div><div class="lc-name">Peeking Miu + Bubble</div><div class="lc-sub">仅用于午夜蓝深底边缘探头</div></div>
+          <div class="dl-group">
+            <a class="dl-a" href="downloads/logos/Miu-Cat-Bubble-Transparent.svg" download>SVG</a>
+            <a class="dl-a" href="downloads/logos/Miu-Cat-Bubble-Transparent.png" download>PNG</a>
+          </div>
+        </div>
+      </div>
+      <div class="logo-card">
+        <div class="lc-stage paper"><img src="downloads/logos/Miu-Lab-Lockup-Light.png" alt="Miu Lab Lockup Light"></div>
+        <div class="lc-foot">
+          <div><div class="lc-name">Miu Lab Lockup (Light)</div><div class="lc-sub">浅色暖纸 / 白底横版组合</div></div>
+          <div class="dl-group">
+            <a class="dl-a" href="downloads/logos/Miu-Lab-Lockup-Light.svg" download>SVG</a>
+            <a class="dl-a" href="downloads/logos/Miu-Lab-Lockup-Light.png" download>PNG</a>
+          </div>
+        </div>
+      </div>
+      <div class="logo-card">
+        <div class="lc-stage dark"><img src="downloads/logos/Miu-Lab-Lockup-Dark.png" alt="Miu Lab Lockup Dark"></div>
+        <div class="lc-foot">
+          <div><div class="lc-name">Miu Lab Lockup (Dark)</div><div class="lc-sub">午夜蓝深底横版组合</div></div>
+          <div class="dl-group">
+            <a class="dl-a" href="downloads/logos/Miu-Lab-Lockup-Dark.svg" download>SVG</a>
+            <a class="dl-a" href="downloads/logos/Miu-Lab-Lockup-Dark.png" download>PNG</a>
+          </div>
+        </div>
+      </div>
+      <div class="logo-card">
+        <div class="lc-stage dark"><img src="downloads/logos/Miu-Wordmark-Signal.png" alt="MIU Signal Wordmark" style="max-height:54px;"></div>
+        <div class="lc-foot">
+          <div><div class="lc-name">MIU Wordmark (Signal)</div><div class="lc-sub">深底纯字标（无猫场景）</div></div>
+          <div class="dl-group">
+            <a class="dl-a" href="downloads/logos/Miu-Wordmark-Signal.svg" download>SVG</a>
+            <a class="dl-a" href="downloads/logos/Miu-Wordmark-Signal.png" download>PNG</a>
+          </div>
+        </div>
+      </div>
+      <div class="logo-card">
+        <div class="lc-stage paper"><img src="downloads/logos/Miu-Wordmark-Midnight.png" alt="MIU Midnight Wordmark" style="max-height:54px;"></div>
+        <div class="lc-foot">
+          <div><div class="lc-name">MIU Wordmark (Midnight)</div><div class="lc-sub">浅底纯字标（无猫场景）</div></div>
+          <div class="dl-group">
+            <a class="dl-a" href="downloads/logos/Miu-Wordmark-Midnight.svg" download>SVG</a>
+            <a class="dl-a" href="downloads/logos/Miu-Wordmark-Midnight.png" download>PNG</a>
+          </div>
+        </div>
+      </div>
+      <div class="logo-card">
+        <div class="lc-stage paper"><img src="downloads/logos/Miu-Avatar-Circle.png" alt="Miu Circular Avatar"></div>
+        <div class="lc-foot">
+          <div><div class="lc-name">Circular Chat Avatar</div><div class="lc-sub">社交账号与聊天圆形头像</div></div>
+          <div class="dl-group">
+            <a class="dl-a" href="downloads/logos/Miu-Avatar-Circle.png" download>PNG</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="colors">
+  <div class="wrap">
+    <div class="sec-k">02 &middot; MASTERBRAND PALETTE (SINGLE BLUE)</div>
+    <div class="sec-head">
+      <h2 class="sec-h">官方五色体系（点击色卡复制色值）</h2>
+      <p class="sec-sub">唯一品牌蓝 Midnight #142247 + 燕麦猫 Warm Oat + 荧光绿 Signal（全场景占比严格 &le;5%）。</p>
+    </div>
+    <div class="color-grid">
+      <div class="swatch-card" data-copy="#142247">
+        <div class="sw-chip light-ink" style="background:#142247;">
+          <div class="sw-role">SOLE BRAND BLUE</div>
+          <div class="sw-name">Midnight</div>
+          <div class="sw-hex">#142247</div>
+        </div>
+        <div class="sw-meta">RGB 20 / 34 / 71<br>CMYK 95/78/32/45<strong>PMS 2767 C</strong></div>
+      </div>
+      <div class="swatch-card" data-copy="#E8DCC8">
+        <div class="sw-chip dark-ink" style="background:#E8DCC8;">
+          <div class="sw-role">CAT FUR &amp; WARMTH</div>
+          <div class="sw-name">Warm Oat</div>
+          <div class="sw-hex">#E8DCC8</div>
+        </div>
+        <div class="sw-meta">RGB 232 / 220 / 200<br>CMYK 8/11/21/0<strong>PMS 7500 C</strong></div>
+      </div>
+      <div class="swatch-card" data-copy="#EAFE67">
+        <div class="sw-chip dark-ink" style="background:#EAFE67;">
+          <div class="sw-role">SPARK (&le;5%)</div>
+          <div class="sw-name">Electric Signal</div>
+          <div class="sw-hex">#EAFE67</div>
+        </div>
+        <div class="sw-meta">RGB 234 / 254 / 103<br>CMYK 15/0/72/0<strong>PMS 387 C (Spot)</strong></div>
+      </div>
+      <div class="swatch-card" data-copy="#FAF8F4">
+        <div class="sw-chip dark-ink" style="background:#FAF8F4;border-bottom:1px solid var(--line);">
+          <div class="sw-role">EDITORIAL NEUTRAL</div>
+          <div class="sw-name">Warm Paper</div>
+          <div class="sw-hex">#FAF8F4</div>
+        </div>
+        <div class="sw-meta">RGB 250 / 248 / 244<br>CMYK 2/2/4/0<strong>Uncoated Cotton</strong></div>
+      </div>
+      <div class="swatch-card" data-copy="#FFFFFF">
+        <div class="sw-chip dark-ink" style="background:#FFFFFF;border-bottom:1px solid var(--line);">
+          <div class="sw-role">CATCHLIGHT &amp; UI</div>
+          <div class="sw-name">Glint White</div>
+          <div class="sw-hex">#FFFFFF</div>
+        </div>
+        <div class="sw-meta">RGB 255 / 255 / 255<br>CMYK 0/0/0/0<strong>Pure White</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="typography">
+  <div class="wrap">
+    <div class="sec-k">03 &middot; 100% COMMERCIAL-FREE FONTS (SIL OFL 1.1)</div>
+    <div class="sec-head">
+      <h2 class="sec-h">全场景免费商用字体包</h2>
+      <p class="sec-sub">网页、App 嵌入、海报、印刷与周边全免费可商用，彻底规避系统字体版权风险。</p>
+    </div>
+    <div class="font-grid">
+      <div class="font-card">
+        <div class="fc-tag">ENGLISH DISPLAY &amp; UI &middot; SIL OFL</div>
+        <div class="fc-sample">Outfit</div>
+        <p class="fc-desc">现代几何无衬线体（400 / 500 / 600 / 700），圆润利落，呼应 MIU 标志笔画气质。</p>
+        <a class="fc-link" href="https://fonts.google.com/specimen/Outfit" target="_blank" rel="noopener">Google Fonts 下载 &rarr;</a>
+      </div>
+      <div class="font-card">
+        <div class="fc-tag">CHINESE &middot; 思源黑体 &middot; SIL OFL</div>
+        <div class="fc-sample">思源黑体</div>
+        <p class="fc-desc">你的 Personal AI Agent。Google 与 Adobe 联合开源（Noto Sans SC），中英混排克制耐读、印刷全免费。</p>
+        <a class="fc-link" href="https://fonts.google.com/noto/specimen/Noto+Sans+SC" target="_blank" rel="noopener">Google Fonts 下载 &rarr;</a>
+      </div>
+      <div class="font-card">
+        <div class="fc-tag">MONOSPACE &middot; SIL OFL</div>
+        <div class="fc-sample" style="font-family:var(--mono);font-size:28px;">JetBrains Mono</div>
+        <p class="fc-desc">邀请码、色号、评测分数、终端与代码展示专用等宽字体，替换不可商用的 SF Mono。</p>
+        <a class="fc-link" href="https://fonts.google.com/specimen/JetBrains+Mono" target="_blank" rel="noopener">Google Fonts 下载 &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <div class="sec-k">04 &middot; OFFICIAL PRODUCT SCREENSHOTS</div>
+    <div class="sec-head">
+      <h2 class="sec-h">真实桌面端与移动端产品截图</h2>
+      <p class="sec-sub">来自 Miu 官方客户端实机设计稿，可直接用于新闻通稿、融资 Deck 与官网展示。</p>
+    </div>
+    <div class="screen-grid">
+      <div class="scr-card">
+        <img class="scr-img" src="downloads/screens/miu-desktop-chat.png" alt="Miu Desktop">
+        <div class="scr-bar"><strong>Miu Desktop（桌面端对话）</strong><a class="dl-a" href="downloads/screens/miu-desktop-chat.png" download>PNG</a></div>
+      </div>
+      <div class="scr-card">
+        <img class="scr-img" src="downloads/screens/miu-mobile-chat.png" alt="Miu Mobile Chat">
+        <div class="scr-bar"><strong>Miu Mobile（移动端私聊）</strong><a class="dl-a" href="downloads/screens/miu-mobile-chat.png" download>PNG</a></div>
+      </div>
+      <div class="scr-card">
+        <img class="scr-img" src="downloads/screens/miu-mobile-space.png" alt="Miu Mobile Space">
+        <div class="scr-bar"><strong>Miu Mobile（空间广场）</strong><a class="dl-a" href="downloads/screens/miu-mobile-space.png" download>PNG</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="visuals">
+  <div class="wrap">
+    <div class="sec-k">05 &middot; BRANDWORLD &amp; OOH PHOTOGRAPHY</div>
+    <div class="sec-head">
+      <h2 class="sec-h">官方视觉大片与实物参考</h2>
+      <p class="sec-sub">全部严格遵循主标气泡锁定规范的高清 16:9 品牌视觉。</p>
+    </div>
+    <div class="vis-grid">
+      <div class="vis-card">
+        <img src="downloads/visuals/miu-ooh-airport.jpg" alt="Airport Billboard">
+        <div class="scr-bar"><strong>机场航站楼大屏</strong><a class="dl-a" href="downloads/visuals/miu-ooh-airport.jpg" download>JPG</a></div>
+      </div>
+      <div class="vis-card">
+        <img src="downloads/visuals/miu-ooh-street.jpg" alt="Street Vitrine">
+        <div class="scr-bar"><strong>城市街景灯箱</strong><a class="dl-a" href="downloads/visuals/miu-ooh-street.jpg" download>JPG</a></div>
+      </div>
+      <div class="vis-card">
+        <img src="downloads/visuals/miu-3d-popup.jpg" alt="Flagship Pop-Up Pavilion">
+        <div class="scr-bar"><strong>快闪空间概念</strong><a class="dl-a" href="downloads/visuals/miu-3d-popup.jpg" download>JPG</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tokens">
+  <div class="wrap">
+    <div class="sec-k">06 &middot; ENGINEERING &amp; FIGMA DESIGN TOKENS</div>
+    <div class="sec-head">
+      <h2 class="sec-h">设计变量包（CSS / Figma JSON / SwiftUI / Compose）</h2>
+      <p class="sec-sub">设计师和前后端工程师一键复用，保证多端视觉严格一致。</p>
+    </div>
+    <div class="tok-tabs">
+      <button class="tok-tab active" data-tok="css">CSS Variables</button>
+      <button class="tok-tab" data-tok="json">Figma Tokens JSON</button>
+      <button class="tok-tab" data-tok="swift">SwiftUI</button>
+      <button class="tok-tab" data-tok="kt">Android Compose</button>
+    </div>
+    <div class="tok-box">
+      <button class="tok-copy" id="copyTokBtn">Copy Code</button>
+      <pre id="tokCode"></pre>
+    </div>
+  </div>
+</section>
+
+<section style="border-bottom:none;">
+  <div class="wrap">
+    <div class="sec-k">07 &middot; FOUR NON-NEGOTIABLE BRAND LAWS</div>
+    <div class="sec-head">
+      <h2 class="sec-h">对外使用四条铁律</h2>
+    </div>
+    <div class="laws-grid">
+      <div class="law-card"><div class="law-num">01</div><h4>气泡永不拆离猫耳</h4><p>只要有猫出现，MIU 气泡必须紧贴猫左耳上方（保持 Miu-F 固定位置），不要拆走当页眉。</p></div>
+      <div class="law-card"><div class="law-num">02</div><h4>浅底不裸放燕麦猫</h4><p>裸露的燕麦猫只放在午夜蓝深底上；暖纸或白底卡片一律使用带深蓝底的 Miu-F 或深蓝分栏。</p></div>
+      <div class="law-card"><div class="law-num">03</div><h4>绿底/燕麦底只配深蓝字</h4><p>#EAFE67 与 #E8DCC8 上面的文字与图标必须永远用 #142247，严禁放白色文字。</p></div>
+      <div class="law-card"><div class="law-num">04</div><h4>尊重完整主标</h4><p>严禁单独拆出悬浮猫眼当图标、严禁修改猫毛颜色、严禁在深色周边上贴带白边的方形贴纸框。</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>MIU LAB &middot; PRESS &amp; DESIGN KIT 1.0</span>
+    <span>https://miulab.ai</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(function () {
+  const TOKENS = {
+    css: ":root {\n  /* Miu Core Brand Palette (Single Brand Blue) */\n  --miu-midnight: #142247;   /* Pantone 2767 C */\n  --miu-oat: #E8DCC8;        /* Pantone 7500 C */\n  --miu-signal: #EAFE67;     /* Pantone 387 C (Spot) */\n  --miu-paper: #FAF8F4;      /* Warm Paper Editorial Neutral */\n  --miu-glint: #FFFFFF;      /* Pure White */\n\n  /* 100% Commercial-Free SIL OFL Font Stack */\n  --miu-font-display: \"Outfit\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif;\n  --miu-font-mono: \"JetBrains Mono\", ui-monospace, Menlo, monospace;\n\n  /* Hard Contrast Rule: Ink on --miu-signal or --miu-oat MUST ALWAYS be --miu-midnight (#142247) */\n}\n",
+    json: "{\n  \"miu\": {\n    \"color\": {\n      \"brand\": {\n        \"midnight\": {\n          \"$value\": \"#142247\",\n          \"$type\": \"color\",\n          \"$description\": \"Sole brand blue & primary ink (Pantone 2767 C)\"\n        },\n        \"oat\": {\n          \"$value\": \"#E8DCC8\",\n          \"$type\": \"color\",\n          \"$description\": \"Warm cat fur & secondary surface (Pantone 7500 C)\"\n        },\n        \"signal\": {\n          \"$value\": \"#EAFE67\",\n          \"$type\": \"color\",\n          \"$description\": \"Electric spark highlight <=5% (Pantone 387 C Spot)\"\n        }\n      },\n      \"neutral\": {\n        \"paper\": {\n          \"$value\": \"#FAF8F4\",\n          \"$type\": \"color\",\n          \"$description\": \"Warm Paper editorial canvas\"\n        },\n        \"glint\": {\n          \"$value\": \"#FFFFFF\",\n          \"$type\": \"color\",\n          \"$description\": \"Eye catchlight & crisp cards\"\n        }\n      }\n    },\n    \"typography\": {\n      \"display\": {\n        \"$value\": \"Outfit\",\n        \"$type\": \"fontFamily\",\n        \"$description\": \"SIL OFL 1.1 Commercial-Free\"\n      },\n      \"chinese\": {\n        \"$value\": \"Noto Sans SC\",\n        \"$type\": \"fontFamily\",\n        \"$description\": \"\u601d\u6e90\u9ed1\u4f53 \u00b7 SIL OFL 1.1 Commercial-Free\"\n      },\n      \"mono\": {\n        \"$value\": \"JetBrains Mono\",\n        \"$type\": \"fontFamily\",\n        \"$description\": \"SIL OFL 1.1 Commercial-Free\"\n      }\n    }\n  }\n}",
+    swift: "import SwiftUI\n\npublic enum MiuBrand {\n    public static let midnight = Color(red: 0x14/255, green: 0x22/255, blue: 0x47/255) // #142247 \u00b7 PMS 2767 C\n    public static let oat      = Color(red: 0xE8/255, green: 0xDC/255, blue: 0xC8/255) // #E8DCC8 \u00b7 PMS 7500 C\n    public static let signal   = Color(red: 0xEA/255, green: 0xFE/255, blue: 0x67/255) // #EAFE67 \u00b7 PMS 387 C\n    public static let paper    = Color(red: 0xFA/255, green: 0xF8/255, blue: 0xF4/255) // #FAF8F4\n    public static let glint    = Color.white                                          // #FFFFFF\n}\n",
+    kt: "package ai.miulab.brand\n\nimport androidx.compose.ui.graphics.Color\n\nobject MiuBrand {\n    val Midnight = Color(0xFF142247) // Pantone 2767 C\n    val Oat      = Color(0xFFE8DCC8) // Pantone 7500 C\n    val Signal   = Color(0xFFEAFE67) // Pantone 387 C\n    val Paper    = Color(0xFFFAF8F4) // Warm Paper\n    val Glint    = Color(0xFFFFFFFF) // Pure White\n}\n"
+  };
+
+  const toast = document.getElementById("toast");
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  function copyText(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(label || "Copied: " + text));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(label || "Copied: " + text);
+    }
+  }
+
+  document.querySelectorAll("[data-copy]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const v = el.getAttribute("data-copy");
+      copyText(v, v.length > 20 ? "已复制标准简介" : "已复制 " + v);
+    });
+  });
+
+  const codeEl = document.getElementById("tokCode");
+  const tabs = Array.from(document.querySelectorAll(".tok-tab"));
+  let curKey = "css";
+  function renderTok(k) {
+    curKey = k;
+    codeEl.textContent = TOKENS[k];
+    tabs.forEach((t) => t.classList.toggle("active", t.dataset.tok === k));
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => renderTok(t.dataset.tok)));
+  document.getElementById("copyTokBtn").addEventListener("click", () => copyText(TOKENS[curKey], "已复制 " + curKey.toUpperCase() + " 代码"));
+  renderTok("css");
+})();
+</script>
+</body>
+</html>
