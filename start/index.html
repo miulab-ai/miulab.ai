@@ -299,6 +299,60 @@ details.adv summary:hover { color: var(--ink); }
 .done-meta span { color: rgba(232, 220, 200, 0.72); display: block; font-size: 12px; }
 .done-meta strong { color: #FFFFFF; font-weight: 600; }
 
+/* Step 3 WeChat mode switcher (editorial underline tabs, no pill soup) */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 22px;
+}
+.mode-tab {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 4px 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--mute);
+  font: 500 14.5px/1.35 var(--font);
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  transition: color .14s ease, border-color .14s ease;
+}
+.mode-tab small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+.mode-tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+:root[data-shown-theme="dark"] .mode-tab.is-active {
+  border-bottom-color: var(--miu-signal);
+}
+.mode-tab:hover { color: var(--ink); }
+.mode-panel { display: none; }
+.mode-panel.is-active { display: block; }
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.status-strip strong { color: var(--ok); font-weight: 600; }
+.status-strip.is-stale strong { color: var(--err); }
+
 footer {
   margin-top: 44px;
   padding-top: 18px;
@@ -501,95 +555,166 @@ footer a:hover { color: var(--ink); }
     </div>
   </section>
 
-  <!-- STEP 3: WeChat Mac-protocol QR + Owner Link + Optional Home Proxy -->
+  <!-- STEP 3: WeChat Connection (Default: Official WeChat Assistant; Secondary: Dedicated Account) -->
   <section class="step-sec" id="step-3">
-    <h2 class="step-title"><span data-l="zh" lang="zh">用微信小号扫码登录</span><span data-l="en">Scan with your dedicated WeChat account</span></h2>
+    <h2 class="step-title"><span data-l="zh" lang="zh">扫码接入微信</span><span data-l="en">Connect WeChat</span></h2>
     <p class="step-desc">
-      <span data-l="zh" lang="zh">请务必使用<strong>单独的微信小号</strong>扫码（不要用主力微信）。</span>
-      <span data-l="en">Scan with a <strong>dedicated secondary WeChat account</strong> (never your main WeChat).</span>
+      <span data-l="zh" lang="zh">默认推荐「官方微信助手」，直接用主力微信扫一下就能开聊，不需要额外小号。</span>
+      <span data-l="en">Recommended: use the Official WeChat Assistant—scan with your main WeChat and start chatting in 10 seconds.</span>
     </p>
 
-    <div class="form-stack">
-      <div class="actions">
-        <button type="button" class="btn" id="btn-wx-qr">
-          <span data-l="zh" lang="zh">获取小号登录二维码</span><span data-l="en">Get WeChat QR code</span>
-        </button>
-        <button type="button" class="btn-ghost" id="btn-wx-check">
-          <span data-l="zh" lang="zh">刷新在线状态</span><span data-l="en">Refresh status</span>
-        </button>
-      </div>
+    <div class="mode-tabs" role="tablist" aria-label="WeChat mode">
+      <button type="button" class="mode-tab is-active" id="mode-tab-clawbot" role="tab" aria-selected="true" data-mode="clawbot">
+        <span><span data-l="zh" lang="zh">官方微信助手（推荐）</span><span data-l="en">Official Assistant (Recommended)</span></span>
+        <small><span data-l="zh" lang="zh">主力微信直接扫 · 10 秒开聊</span><span data-l="en">Main WeChat · 10s setup</span></small>
+      </button>
+      <button type="button" class="mode-tab" id="mode-tab-wxbot" role="tab" aria-selected="false" data-mode="wxbot">
+        <span><span data-l="zh" lang="zh">独立微信小号</span><span data-l="en">Dedicated Account</span></span>
+        <small><span data-l="zh" lang="zh">群聊与朋友圈 · 需小号</span><span data-l="en">Groups &amp; Moments · extra acct</span></small>
+      </button>
+    </div>
 
-      <div class="qr-stage" id="wx-qr-stage" hidden>
-        <div class="qr-box" id="wx-qr-box" aria-label="WeChat login QR"></div>
-        <div class="qr-meta">
-          <p class="qr-state" id="wx-qr-state"></p>
-          <p class="qr-hint" id="wx-qr-hint"></p>
-          <div id="wx-verify-wrap" hidden class="form-stack" style="gap:10px;margin-top:6px">
-            <a id="wx-verify-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost">
-              <span data-l="zh" lang="zh">打开新设备安全验证</span><span data-l="en">Open verification link</span>
-            </a>
-            <label class="field">
-              <span><span data-l="zh" lang="zh">验证通过后的 Ticket</span><span data-l="en">Verification ticket</span></span>
-              <input type="text" id="in-wx-ticket" placeholder="extdevnewpwd_...">
-            </label>
-            <button type="button" class="btn" id="btn-wx-verify">
-              <span data-l="zh" lang="zh">提交验证票据</span><span data-l="en">Submit ticket</span>
+    <!-- Mode A (Default): Official WeChat Assistant (ClawBot) -->
+    <div class="mode-panel is-active" id="panel-clawbot">
+      <div class="form-stack">
+        <div class="status-strip" id="cb-connected-bar" hidden>
+          <div>
+            <strong id="cb-connected-title"><span data-l="zh" lang="zh">官方微信助手已连接</span><span data-l="en">Official Assistant connected</span></strong>
+            <div class="sub" id="cb-connected-sub" style="margin-top:2px"></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-ghost" id="btn-cb-rescan">
+              <span data-l="zh" lang="zh">重新扫码</span><span data-l="en">Rescan</span>
+            </button>
+            <button type="button" class="btn-link" id="btn-cb-logout">
+              <span data-l="zh" lang="zh">断开连接</span><span data-l="en">Disconnect</span>
             </button>
           </div>
         </div>
-      </div>
 
-      <div id="wx-owner-wrap" hidden class="form-stack" style="gap:14px;padding-top:8px">
-        <h3 style="margin:0;font-size:16px"><span data-l="zh" lang="zh">最后一步：点选你的微信主号</span><span data-l="en">Final step: pick your main WeChat account</span></h3>
-        <p class="sub"><span data-l="zh" lang="zh">选定后，Miu 就能认出你是主人，只听你的指令。</span><span data-l="en">So Miu recognizes you as its owner and responds only to your commands.</span></p>
-        <input type="text" id="in-friend-filter" placeholder="搜索昵称 / 备注 / 微信号">
-        <div class="friend-list" id="friend-list"></div>
-        <div class="row-inline">
-          <label class="field">
-            <span><span data-l="zh" lang="zh">或手动输入主号 wxid</span><span data-l="en">Or enter wxid manually</span></span>
-            <input type="text" id="in-owner-wxid" class="mono-in" placeholder="wxid_...">
-          </label>
-          <button type="button" class="btn" id="btn-link-owner">
-            <span data-l="zh" lang="zh">确认绑定主人</span><span data-l="en">Confirm owner</span>
+        <ol class="note-list" id="cb-guide">
+          <li><span data-l="zh" lang="zh">点击下方按钮获取二维码，直接用你的<strong>主力微信</strong>扫一扫并点确认。</span><span data-l="en">Click below to show the QR code, then scan and confirm with your <strong>main WeChat</strong>.</span></li>
+          <li><span data-l="zh" lang="zh">微信会自动识别你是主人，确认后即可直接在微信里私聊 Miu。</span><span data-l="en">WeChat automatically links you as the owner—start chatting right away.</span></li>
+        </ol>
+
+        <div class="actions" id="cb-actions">
+          <button type="button" class="btn" id="btn-cb-qr">
+            <span data-l="zh" lang="zh">获取微信绑定二维码</span><span data-l="en">Get WeChat QR code</span>
+          </button>
+          <button type="button" class="btn-ghost" id="btn-cb-check">
+            <span data-l="zh" lang="zh">刷新连接状态</span><span data-l="en">Refresh status</span>
           </button>
         </div>
-      </div>
 
-      <p class="msg" id="msg-3" role="status" aria-live="polite"></p>
-
-      <details class="adv">
-        <summary><span data-l="zh" lang="zh">可选：绑定国内出口代理（家宽旧安卓机一键扫码 / 自定义代理码）</span><span data-l="en">Optional: attach a domestic residential exit (Android phone QR or proxy code)</span></summary>
-        <div class="adv-body">
-          <p class="sub"><span data-l="zh" lang="zh">有闲置旧安卓机时，装上 MiuBridge 扫下方二维码即可用自己家宽上网，零月租且最稳；没有也可留空或填入静态代理码。</span><span data-l="en">Scan with MiuBridge on a spare Android phone to route WeChat through your home network, or paste a static proxy code below.</span></p>
-          <div class="actions">
-            <button type="button" class="btn-ghost" id="btn-gen-bridge-qr">
-              <span data-l="zh" lang="zh">生成旧安卓机一键配对码</span><span data-l="en">Generate Android pairing QR</span>
-            </button>
-          </div>
-          <div class="qr-stage" id="bridge-qr-stage" hidden>
-            <div class="qr-box" id="bridge-qr-box" aria-label="MiuBridge pairing QR"></div>
-            <div class="qr-meta">
-              <p class="qr-state"><span data-l="zh" lang="zh">用旧安卓机系统相机扫码</span><span data-l="en">Scan with your Android camera</span></p>
-              <p class="qr-hint"><span data-l="zh" lang="zh">扫码后将自动拉起 MiuBridge 并确认接入家宽代理；代理码已自动填入下方，点上方「获取小号登录二维码」即可生效。</span><span data-l="en">Opens MiuBridge to confirm and enable your home proxy automatically.</span></p>
-              <button type="button" class="btn-link" id="btn-copy-bridge-uri" style="align-self:flex-start">
-                <span data-l="zh" lang="zh">复制配对链接</span><span data-l="en">Copy pairing link</span>
+        <div class="qr-stage" id="cb-qr-stage" hidden>
+          <div class="qr-box" id="cb-qr-box" aria-label="Official WeChat QR"></div>
+          <div class="qr-meta">
+            <p class="qr-state" id="cb-qr-state"></p>
+            <p class="qr-hint" id="cb-qr-hint"></p>
+            <div id="cb-verify-wrap" hidden class="form-stack" style="gap:10px;margin-top:6px">
+              <label class="field">
+                <span><span data-l="zh" lang="zh">输入微信手机上显示的验证码</span><span data-l="en">Enter verification code shown in WeChat</span></span>
+                <input type="text" id="in-cb-code" class="mono-in" inputmode="numeric" maxlength="12" placeholder="123456">
+              </label>
+              <button type="button" class="btn" id="btn-cb-verify">
+                <span data-l="zh" lang="zh">提交验证码</span><span data-l="en">Submit code</span>
               </button>
             </div>
           </div>
-          <label class="field">
-            <span><span data-l="zh" lang="zh">自定义代理码（选填，留空走默认）</span><span data-l="en">Proxy code (optional)</span></span>
-            <input type="text" id="in-proxy-code" class="mono-in" placeholder="Base64 代理码">
-          </label>
         </div>
-      </details>
+      </div>
+    </div>
+
+    <!-- Mode B (Secondary): Dedicated Secondary WeChat Account -->
+    <div class="mode-panel" id="panel-wxbot">
+      <div class="form-stack">
+        <p class="sub" style="margin:0">
+          <span data-l="zh" lang="zh">请务必使用<strong>单独的微信小号</strong>扫码（不要用主力微信）。</span>
+          <span data-l="en">Scan with a <strong>dedicated secondary WeChat account</strong> (never your main WeChat).</span>
+        </p>
+        <div class="actions">
+          <button type="button" class="btn" id="btn-wx-qr">
+            <span data-l="zh" lang="zh">获取小号登录二维码</span><span data-l="en">Get WeChat QR code</span>
+          </button>
+          <button type="button" class="btn-ghost" id="btn-wx-check">
+            <span data-l="zh" lang="zh">刷新在线状态</span><span data-l="en">Refresh status</span>
+          </button>
+        </div>
+
+        <div class="qr-stage" id="wx-qr-stage" hidden>
+          <div class="qr-box" id="wx-qr-box" aria-label="WeChat login QR"></div>
+          <div class="qr-meta">
+            <p class="qr-state" id="wx-qr-state"></p>
+            <p class="qr-hint" id="wx-qr-hint"></p>
+            <div id="wx-verify-wrap" hidden class="form-stack" style="gap:10px;margin-top:6px">
+              <a id="wx-verify-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost">
+                <span data-l="zh" lang="zh">打开新设备安全验证</span><span data-l="en">Open verification link</span>
+              </a>
+              <label class="field">
+                <span><span data-l="zh" lang="zh">验证通过后的安全票据</span><span data-l="en">Verification ticket</span></span>
+                <input type="text" id="in-wx-ticket" placeholder="extdevnewpwd_...">
+              </label>
+              <button type="button" class="btn" id="btn-wx-verify">
+                <span data-l="zh" lang="zh">提交验证票据</span><span data-l="en">Submit ticket</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="wx-owner-wrap" hidden class="form-stack" style="gap:14px;padding-top:8px">
+          <h3 style="margin:0;font-size:16px"><span data-l="zh" lang="zh">最后一步：点选你的微信主号</span><span data-l="en">Final step: pick your main WeChat account</span></h3>
+          <p class="sub"><span data-l="zh" lang="zh">选定后，Miu 就能认出你是主人，只听你的指令。</span><span data-l="en">So Miu recognizes you as its owner and responds only to your commands.</span></p>
+          <input type="text" id="in-friend-filter" placeholder="搜索昵称 / 备注 / 微信号">
+          <div class="friend-list" id="friend-list"></div>
+          <div class="row-inline">
+            <label class="field">
+              <span><span data-l="zh" lang="zh">或手动输入主号微信 ID</span><span data-l="en">Or enter main WeChat ID manually</span></span>
+              <input type="text" id="in-owner-wxid" class="mono-in" placeholder="wxid_...">
+            </label>
+            <button type="button" class="btn" id="btn-link-owner">
+              <span data-l="zh" lang="zh">确认绑定主人</span><span data-l="en">Confirm owner</span>
+            </button>
+          </div>
+        </div>
+
+        <details class="adv">
+          <summary><span data-l="zh" lang="zh">可选：绑定国内出口网络（旧安卓机扫码 / 专属网络码）</span><span data-l="en">Optional: attach a domestic exit (Android phone QR or exit code)</span></summary>
+          <div class="adv-body">
+            <p class="sub"><span data-l="zh" lang="zh">有闲置旧安卓机时，装上 MiuBridge 扫下方二维码即可用自己家宽上网，零月租且最稳；没有也可留空或填入专属网络码。</span><span data-l="en">Scan with MiuBridge on a spare Android phone to route WeChat through your home network, or paste a dedicated exit code below.</span></p>
+            <div class="actions">
+              <button type="button" class="btn-ghost" id="btn-gen-bridge-qr">
+                <span data-l="zh" lang="zh">生成旧安卓机一键配对码</span><span data-l="en">Generate Android pairing QR</span>
+              </button>
+            </div>
+            <div class="qr-stage" id="bridge-qr-stage" hidden>
+              <div class="qr-box" id="bridge-qr-box" aria-label="MiuBridge pairing QR"></div>
+              <div class="qr-meta">
+                <p class="qr-state"><span data-l="zh" lang="zh">用旧安卓机系统相机扫码</span><span data-l="en">Scan with your Android camera</span></p>
+                <p class="qr-hint"><span data-l="zh" lang="zh">扫码后将自动拉起 MiuBridge 并确认接入家庭网络；配置码已自动填入下方，点上方「获取小号登录二维码」即可生效。</span><span data-l="en">Opens MiuBridge to confirm and enable your home connection automatically.</span></p>
+                <button type="button" class="btn-link" id="btn-copy-bridge-uri" style="align-self:flex-start">
+                  <span data-l="zh" lang="zh">复制配对链接</span><span data-l="en">Copy pairing link</span>
+                </button>
+              </div>
+            </div>
+            <label class="field">
+              <span><span data-l="zh" lang="zh">专属网络码（选填，留空走默认）</span><span data-l="en">Exit code (optional)</span></span>
+              <input type="text" id="in-proxy-code" class="mono-in" placeholder="粘贴配置码">
+            </label>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="form-stack" style="margin-top:14px">
+      <p class="msg" id="msg-3" role="status" aria-live="polite"></p>
 
       <div class="done-box" id="cloud-done" hidden>
         <h3><span data-l="zh" lang="zh">Miu 已上线</span><span data-l="en">Your Miu is live</span></h3>
-        <p><span data-l="zh" lang="zh">现在可以直接打开微信，给刚刚扫码的小号发一句「你好」，Miu 会立刻回复你。平时闲置会自动休眠，发微信自动唤醒。</span><span data-l="en">Message your WeChat account now to start chatting. Miu sleeps automatically when idle and wakes on incoming messages.</span></p>
+        <p id="done-desc"><span data-l="zh" lang="zh">现在可以直接打开微信，给刚刚绑定的助手发一句「你好」，Miu 会立刻回复你。</span><span data-l="en">Open WeChat and send "Hello" to your assistant—Miu will reply right away.</span></p>
         <div class="done-meta">
           <div><span data-l="zh" lang="zh">运行状态</span><span data-l="en">Status</span><strong id="done-state">running</strong></div>
           <div><span data-l="zh" lang="zh">ChatGPT</span><span data-l="en">ChatGPT</span><strong id="done-cg">—</strong></div>
-          <div><span data-l="zh" lang="zh">微信主号</span><span data-l="en">Owner</span><strong id="done-owner">—</strong></div>
+          <div><span data-l="zh" lang="zh">微信连接</span><span data-l="en">WeChat</span><strong id="done-owner">—</strong></div>
         </div>
         <div class="actions">
           <button type="button" class="btn" id="btn-wake-now">
@@ -621,7 +746,13 @@ footer a:hover { color: var(--ink); }
     email: '',
     userId: '',
     step: 1,
+    wxMode: 'clawbot',
     cgSessionId: '',
+    cbSessionId: '',
+    cbPollTimer: null,
+    cbPolling: false,
+    cbConnected: false,
+    cbStale: false,
     wxAttemptId: '',
     wxPollTimer: null,
     friends: [],
@@ -781,8 +912,22 @@ footer a:hover { color: var(--ink); }
     }
     $('tab-1').classList.toggle('is-done', Boolean(S.token));
     $('tab-2').classList.toggle('is-done', Boolean(S.cgReady));
-    $('tab-3').classList.toggle('is-done', Boolean(S.wxOnline && S.ownerLinked));
+    $('tab-3').classList.toggle('is-done', Boolean((S.cbConnected && !S.cbStale) || (S.wxOnline && S.ownerLinked)));
   }
+
+  function setWxMode(mode) {
+    S.wxMode = mode === 'wxbot' ? 'wxbot' : 'clawbot';
+    var isCb = S.wxMode === 'clawbot';
+    $('mode-tab-clawbot').classList.toggle('is-active', isCb);
+    $('mode-tab-clawbot').setAttribute('aria-selected', isCb ? 'true' : 'false');
+    $('mode-tab-wxbot').classList.toggle('is-active', !isCb);
+    $('mode-tab-wxbot').setAttribute('aria-selected', !isCb ? 'true' : 'false');
+    $('panel-clawbot').classList.toggle('is-active', isCb);
+    $('panel-wxbot').classList.toggle('is-active', !isCb);
+    setMsg(3, '', '');
+  }
+  $('mode-tab-clawbot').addEventListener('click', function () { setWxMode('clawbot'); });
+  $('mode-tab-wxbot').addEventListener('click', function () { setWxMode('wxbot'); });
 
   for (var ti = 1; ti <= 3; ti++) {
     (function (n) {
@@ -804,9 +949,16 @@ footer a:hover { color: var(--ink); }
 
   $('btn-logout').addEventListener('click', function () {
     stopWxPoll();
-    S.token = ''; S.email = ''; S.userId = ''; S.cgReady = false; S.wxOnline = false; S.ownerLinked = '';
+    stopCbPoll();
+    S.token = ''; S.email = ''; S.userId = ''; S.cgReady = false;
+    S.cbConnected = false; S.cbStale = false; S.cbSessionId = '';
+    S.wxOnline = false; S.ownerLinked = '';
     try { sessionStorage.removeItem('miu_cloud_tok'); sessionStorage.removeItem('miu_cloud_email'); } catch (e) {}
     $('acct-bar').hidden = true;
+    $('cb-connected-bar').hidden = true;
+    $('cb-qr-stage').hidden = true;
+    $('wx-qr-stage').hidden = true;
+    $('cloud-done').hidden = true;
     $('tab-2').disabled = true;
     $('tab-3').disabled = true;
     showStep(1);
@@ -876,17 +1028,47 @@ footer a:hover { color: var(--ink); }
       .finally(function () { btn.disabled = false; });
   });
 
+  function applyClawbotStatus(cb) {
+    if (!cb || !cb.connected) {
+      S.cbConnected = false;
+      S.cbStale = false;
+      $('cb-connected-bar').hidden = true;
+      $('cb-guide').hidden = false;
+      $('cb-actions').hidden = false;
+      return;
+    }
+    S.cbConnected = true;
+    S.cbStale = Boolean(cb.stale);
+    var bar = $('cb-connected-bar');
+    bar.hidden = false;
+    bar.classList.toggle('is-stale', S.cbStale);
+    $('cb-connected-title').textContent = S.cbStale
+      ? t('微信助手登录已过期，请重新扫码', 'WeChat Assistant session expired—please rescan')
+      : t('官方微信助手已连接', 'Official WeChat Assistant connected');
+    $('cb-connected-sub').textContent = S.cbStale
+      ? t('点右侧「重新扫码」即可无缝恢复对话与记忆。', 'Tap Rescan on the right to restore your chat and memory.')
+      : t('直接在微信里给助手发消息即可，无需再选主人。', 'Chat directly with your assistant in WeChat—owner already linked.');
+    $('cb-guide').hidden = !S.cbStale;
+    $('cb-actions').hidden = !S.cbStale;
+    if (!S.cbStale) {
+      $('done-owner').textContent = t('官方微信助手 · 已绑定', 'Official Assistant · Connected');
+      $('done-desc').textContent = t('现在直接打开微信，在刚刚扫码绑定的助手对话框发一句「你好」，Miu 会立刻回复你。', 'Open WeChat and send "Hello" to the assistant you just linked—Miu will reply right away.');
+      $('cloud-done').hidden = false;
+    }
+  }
+
   function refreshAllCloudStates(autoAdvance) {
     return Promise.all([
       apiFetch('/cloud/status').catch(function () { return null; }),
       apiFetch('/cloud/chatgpt/status').catch(function () { return null; }),
+      apiFetch('/cloud/clawbot/status').catch(function () { return null; }),
       apiFetch('/cloud/wxbot/qr/status').catch(function () { return null; })
     ]).then(function (res) {
-      var st = res[0], cg = res[1], wx = res[2];
+      var st = res[0], cg = res[1], cb = res[2], wx = res[3];
       var u = st && st.users && st.users[0];
       if (u) {
         $('acct-container').textContent = '· ' + (u.running ? t('运行中', 'running') : t('休眠中', 'sleeping'));
-        $('done-state').textContent = u.running ? (t('运行中', 'running') + ' (' + (u.memory || '') + ')') : t('休眠待唤醒', 'sleeping');
+        $('done-state').textContent = u.running ? (t('运行中', 'running') + (u.memory ? ' (' + u.memory + ')' : '')) : t('休眠待唤醒', 'sleeping');
       }
       if (cg && cg.signedIn) {
         S.cgReady = true;
@@ -899,9 +1081,11 @@ footer a:hover { color: var(--ink); }
         $('cg-already').hidden = true;
         $('cg-flow').hidden = false;
       }
+      applyClawbotStatus(cb);
       if (wx && (wx.online || wx.status === 'success')) {
         S.wxOnline = true;
         loadFriends();
+        if (!S.cbConnected) setWxMode('wxbot');
       }
       if (autoAdvance) {
         showStep(S.cgReady ? 3 : 2);
@@ -980,7 +1164,124 @@ footer a:hover { color: var(--ink); }
       .finally(function () { btn.disabled = false; });
   });
 
-  // Step 3: Optional MiuBridge Android Home-Proxy Pairing QR
+  // Step 3A: Official WeChat Assistant (ClawBot) QR + Sequential Poll + Verify Code
+  function stopCbPoll() {
+    S.cbPolling = false;
+    if (S.cbPollTimer) { clearTimeout(S.cbPollTimer); S.cbPollTimer = null; }
+  }
+
+  function startCbQr() {
+    stopCbPoll();
+    var btn = $('btn-cb-qr');
+    btn.disabled = true;
+    setMsg(3, t('正在生成微信绑定二维码...', 'Requesting WeChat QR code...'), '');
+    apiFetch('/cloud/clawbot/qr/start', { method: 'POST', body: {} })
+      .then(function (data) {
+        S.cbSessionId = data.sessionId || '';
+        $('cb-qr-box').innerHTML = data.qrUrl ? renderQrSvg(data.qrUrl) : '';
+        $('cb-qr-stage').hidden = false;
+        $('cb-verify-wrap').hidden = true;
+        $('in-cb-code').value = '';
+        $('cb-qr-state').textContent = t('等待微信扫码', 'Waiting for WeChat scan');
+        $('cb-qr-hint').textContent = t('请直接用主力微信扫一扫，并在手机上点确认绑定。', 'Scan with your main WeChat and tap Confirm on your phone.');
+        setMsg(3, '', '');
+        S.cbPolling = true;
+        pollCbOnce('');
+      })
+      .catch(function (err) { setMsg(3, err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
+  }
+
+  function pollCbOnce(verifyCode) {
+    if (!S.token || !S.cbSessionId || !S.cbPolling) return;
+    var q = '?sessionId=' + encodeURIComponent(S.cbSessionId) + (verifyCode ? '&verifyCode=' + encodeURIComponent(verifyCode) : '');
+    apiFetch('/cloud/clawbot/qr/status' + q)
+      .then(function (st) {
+        if (!S.cbPolling) return;
+        if (st.status === 'scanned') {
+          $('cb-qr-state').textContent = t('已扫码，请在手机微信上点确认', 'Scanned—tap Confirm in WeChat');
+          $('cb-verify-wrap').hidden = true;
+          S.cbPollTimer = setTimeout(function () { pollCbOnce(''); }, 700);
+        } else if (st.status === 'need_verifycode') {
+          $('cb-qr-state').textContent = t('需要输入安全验证码', 'Verification code required');
+          $('cb-qr-hint').textContent = t('请在下方输入手机微信显示的验证码并提交。', 'Enter the verification code displayed in WeChat below.');
+          $('cb-verify-wrap').hidden = false;
+          $('in-cb-code').focus();
+          // Pause polling until user submits verification code
+        } else if (st.status === 'confirmed' || st.connected) {
+          stopCbPoll();
+          S.cbSessionId = '';
+          $('cb-qr-stage').hidden = true;
+          $('cb-verify-wrap').hidden = true;
+          applyClawbotStatus({ connected: true, stale: false, botId: st.botId, owners: st.owners });
+          setMsg(3, t('微信助手已绑定上线，现在去微信发消息吧！', 'WeChat Assistant is live—send a message in WeChat!'), 'ok');
+          showStep(3);
+        } else if (st.status === 'expired' || st.status === 'verify_code_blocked') {
+          stopCbPoll();
+          S.cbSessionId = '';
+          $('cb-verify-wrap').hidden = true;
+          $('cb-qr-state').textContent = st.status === 'verify_code_blocked'
+            ? t('验证次数过多，请重新获取二维码', 'Too many verification attempts—request a new QR')
+            : t('二维码已过期，请重新获取', 'QR expired—request a new one');
+        } else {
+          S.cbPollTimer = setTimeout(function () { pollCbOnce(''); }, 900);
+        }
+      })
+      .catch(function (err) {
+        if (!S.cbPolling) return;
+        if (err && err.status === 404) {
+          stopCbPoll();
+          S.cbSessionId = '';
+          $('cb-qr-state').textContent = t('二维码已失效，请重新获取', 'QR session expired—request a new one');
+          return;
+        }
+        S.cbPollTimer = setTimeout(function () { pollCbOnce(''); }, 2000);
+      });
+  }
+
+  $('btn-cb-qr').addEventListener('click', startCbQr);
+  $('btn-cb-rescan').addEventListener('click', function () {
+    $('cb-actions').hidden = false;
+    startCbQr();
+  });
+
+  $('btn-cb-verify').addEventListener('click', function () {
+    var code = $('in-cb-code').value.trim();
+    if (!code || !S.cbSessionId) {
+      setMsg(3, t('请输入手机上显示的验证码', 'Enter the verification code'), 'err');
+      return;
+    }
+    setMsg(3, t('正在提交验证码...', 'Submitting code...'), '');
+    S.cbPolling = true;
+    pollCbOnce(code);
+  });
+
+  $('btn-cb-check').addEventListener('click', function () {
+    setMsg(3, t('正在检查微信助手状态...', 'Checking assistant status...'), '');
+    apiFetch('/cloud/clawbot/status')
+      .then(function (cb) {
+        applyClawbotStatus(cb);
+        showStep(3);
+        setMsg(3, cb && cb.connected
+          ? (cb.stale ? t('连接已过期，请重新扫码', 'Session expired—rescan needed') : t('官方微信助手在线', 'Official Assistant connected'))
+          : t('尚未绑定官方微信助手', 'Not yet connected'), cb && cb.connected && !cb.stale ? 'ok' : '');
+      })
+      .catch(function (err) { setMsg(3, err.message, 'err'); });
+  });
+
+  $('btn-cb-logout').addEventListener('click', function () {
+    stopCbPoll();
+    apiFetch('/cloud/clawbot/logout', { method: 'POST', body: {} })
+      .then(function () {
+        applyClawbotStatus({ connected: false });
+        if (!S.wxOnline || !S.ownerLinked) $('cloud-done').hidden = true;
+        showStep(3);
+        setMsg(3, t('已断开官方微信助手连接', 'Disconnected WeChat Assistant'), '');
+      })
+      .catch(function (err) { setMsg(3, err.message, 'err'); });
+  });
+
+  // Step 3B: Optional MiuBridge Android Home-Proxy Pairing QR
   $('btn-gen-bridge-qr').addEventListener('click', function () {
     var btn = $('btn-gen-bridge-qr');
     btn.disabled = true;
@@ -1139,6 +1440,7 @@ footer a:hover { color: var(--ink); }
       .then(function (data) {
         S.ownerLinked = data.wxid || wxid;
         $('done-owner').textContent = (data.ownerName ? data.ownerName + ' · ' : '') + S.ownerLinked;
+        $('done-desc').textContent = t('现在可以直接打开微信，给刚刚扫码的小号发一句「你好」，Miu 会立刻回复你。平时闲置会自动休眠，发微信自动唤醒。', 'Message your dedicated WeChat account now to start chatting. Miu sleeps when idle and wakes on incoming messages.');
         $('cloud-done').hidden = false;
         setMsg(3, t('主号绑定完成！', 'Owner linked!'), 'ok');
         showStep(3);
