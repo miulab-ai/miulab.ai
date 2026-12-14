@@ -669,7 +669,7 @@ If the user wants to set it up now:
    ```
 2. On the Android phone (owner action):
    - Enable Developer Options (Settings → About phone → tap OS/Build version repeatedly).
-   - Enable **USB debugging**, **Install via USB**, and **USB debugging (Security settings)** *(on Xiaomi/HyperOS, these toggles require a SIM card and Xiaomi account signed in)*.
+   - Enable **USB debugging**, **Install via USB**, and **USB debugging (Security settings)**.
    - Plug the phone into the Mac via USB cable and accept "Always allow USB debugging". Verify `adb devices` shows `<serial>  device` (not `unauthorized`).
 3. Download and install the latest `miu-bridge` APK from https://github.com/miulab-ai/miu-bridge/releases/latest:
    ```bash
