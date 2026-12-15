@@ -100,12 +100,75 @@ h1 { font-size: 24px; font-weight: 600; margin: 0 0 12px; line-height: 1.2; }
 a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line-strong); }
 a:hover { border-color: var(--ink); }
 
+.methods {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 22px 0 28px;
+}
+.method-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.method-card.primary {
+  background: var(--miu-midnight);
+  color: #FFFFFF;
+  border-color: rgba(232, 220, 200, 0.16);
+}
+.method-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.method-card.primary .method-badge {
+  background: var(--miu-signal);
+  color: var(--miu-midnight);
+}
+.method-card:not(.primary) .method-badge {
+  background: rgba(20, 34, 71, 0.08);
+  color: var(--ink);
+}
+:root[data-shown-theme="dark"] .method-card:not(.primary) .method-badge {
+  background: rgba(232, 220, 200, 0.14);
+}
+.method-card h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  line-height: 1.35;
+}
+.method-card p {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.method-card.primary p { color: rgba(255, 255, 255, 0.82); }
+.method-card:not(.primary) p { color: var(--mute); }
+.dl-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 7px;
+  background: var(--miu-signal);
+  color: var(--miu-midnight);
+  border: 0;
+  font: 600 14px/1 var(--font);
+  text-decoration: none;
+}
+.dl-cta:hover { filter: brightness(0.95); border: 0; }
 .box {
   background: var(--miu-midnight);
   color: #FFFFFF;
   border-radius: 8px;
-  padding: 20px;
-  margin: 22px 0 30px;
+  padding: 16px 18px;
+  margin: 0;
   border: 1px solid rgba(232, 220, 200, 0.14);
 }
 pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 400 14.5px/1.68 var(--mono); }
@@ -187,17 +250,39 @@ footer a:hover { color: var(--ink); }
   <div class="panel">
     <h1><span data-l="en">Install Miu</span><span data-l="zh" lang="zh">安装指南</span></h1>
     <p class="m" style="margin:0">
-      <span data-l="en">Current beta is exclusively for <strong style="color:var(--ink)">Mac mini</strong> users. On an always-on Mac mini with <strong style="color:var(--ink)">Claude Code, Codex, Antigravity, or Cursor</strong>, send the prompt below to your agent. It handles sign-in, activation, setup, and WeChat connection step by step:</span>
-      <span data-l="zh" lang="zh">现阶段内测仅面向拥有 <strong style="color:var(--ink)">Mac mini</strong> 的用户开放。在装有 <strong style="color:var(--ink)">Claude Code / Codex / Antigravity / Cursor</strong> 的常驻 Mac mini 上，直接把下面这句话发给你的 Agent，它会自动完成登录、激活、装机和微信接入：</span>
+      <span data-l="en">Current beta supports <strong style="color:var(--ink)">two ways</strong> to install Miu on your always-on Mac / Mac mini — pick whichever fits you best:</span>
+      <span data-l="zh" lang="zh">现阶段内测支持<strong style="color:var(--ink)">两种安装方式</strong>（Mac / Mac mini 常驻运行），任选一种即可：</span>
     </p>
 
-    <div class="box">
-      <pre id="prompt"><span data-l="en">Please read https://miulab.ai/install/SKILL.md and follow the steps to install Miu on this Mac.</span><span data-l="zh" lang="zh">请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我装好 Miu。</span></pre>
-      <div class="row">
-        <button type="button" class="copy" id="copy-btn">
-          <span data-l="en">Copy for Agent</span><span data-l="zh" lang="zh">复制给 Agent</span>
-        </button>
-        <a href="/install/SKILL.md" class="raw-link"><span data-l="en">View raw SKILL.md</span><span data-l="zh" lang="zh">查看原始 SKILL.md</span></a>
+    <div class="methods">
+      <div class="method-card primary">
+        <span class="method-badge"><span data-l="en">Recommended · Zero Terminal</span><span data-l="zh" lang="zh">推荐 · 零终端双击安装</span></span>
+        <h2><span data-l="en">Miu for Mac Desktop App</span><span data-l="zh" lang="zh">方式一：下载 Miu for Mac 桌面客户端</span></h2>
+        <p>
+          <span data-l="en">Drag into Applications and sign in with your email + invite code. Little Miu walks you through setting up your model, WeChat, Ego Lite, and optional Android phone right inside the chat window.</span>
+          <span data-l="zh" lang="zh">下载 .dmg 拖进应用程序打开，邮箱验证码 + 内测码登录，小 Miu 会在对话框里一步步带你接好大脑、微信、Ego Lite 和可选安卓机（Apple Silicon M1–M4）。</span>
+        </p>
+        <a href="/download/" class="dl-cta">
+          <span data-l="en">Go to Mac Download →</span><span data-l="zh" lang="zh">前往下载 Miu for Mac →</span>
+        </a>
+      </div>
+
+      <div class="method-card">
+        <span class="method-badge"><span data-l="en">Coding Agent · CLI / Multi-Instance</span><span data-l="zh" lang="zh">极客 / Agent 自动装 · 支持多实例</span></span>
+        <h2><span data-l="en">Install via Claude Code, Codex, Antigravity, or Cursor</span><span data-l="zh" lang="zh">方式二：让你的 Coding Agent 按 Skill 自动安装</span></h2>
+        <p>
+          <span data-l="en">Prefer CLI, headless Mac mini, or running multiple cats on one Mac? Send this prompt to your coding agent:</span>
+          <span data-l="zh" lang="zh">习惯命令行、无头 Mac mini，或想在一台 Mac 上养多只猫？直接把下面这句话发给你的 Agent：</span>
+        </p>
+        <div class="box">
+          <pre id="prompt"><span data-l="en">Please read https://miulab.ai/install/SKILL.md and follow the steps to install Miu on this Mac.</span><span data-l="zh" lang="zh">请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我装好 Miu。</span></pre>
+          <div class="row">
+            <button type="button" class="copy" id="copy-btn">
+              <span data-l="en">Copy for Agent</span><span data-l="zh" lang="zh">复制给 Agent</span>
+            </button>
+            <a href="/install/SKILL.md" class="raw-link"><span data-l="en">View raw SKILL.md</span><span data-l="zh" lang="zh">查看原始 SKILL.md</span></a>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -206,20 +291,20 @@ footer a:hover { color: var(--ink); }
     </p>
     <ul>
       <li>
-        <span data-l="en">An always-on Mac mini running macOS (with network access to OpenAI)</span>
-        <span data-l="zh" lang="zh">一台常驻运行的 Mac mini（macOS，能正常访问 OpenAI）</span>
+        <span data-l="en">An always-on Mac / Mac mini running macOS 14+ (disable auto-sleep to stay online 24/7)</span>
+        <span data-l="zh" lang="zh">一台常驻运行的 Mac / Mac mini（建议 macOS 14+ 并关闭自动休眠以保持 24 小时在线）</span>
       </li>
       <li>
         <span data-l="en">Your email + an 8-character beta invite code (no invite yet? <a href="/waitlist/">Join the waitlist</a>)</span>
         <span data-l="zh" lang="zh">你的常用邮箱 + 8 位内测邀请码（还没有邀请码？<a href="/waitlist/">去申请内测</a>）</span>
       </li>
       <li>
-        <span data-l="en">Your ChatGPT / Codex account</span>
-        <span data-l="zh" lang="zh">你的 ChatGPT / Codex 账号</span>
+        <span data-l="en">Your own model account: <strong>ChatGPT / Codex subscription</strong>, <strong>DeepSeek API Key</strong>, or any OpenAI-compatible API</span>
+        <span data-l="zh" lang="zh">你自己的模型账号：支持 <strong>ChatGPT / Codex 订阅</strong>、<strong>DeepSeek API Key</strong> 或任意 OpenAI 兼容 API</span>
       </li>
       <li>
-        <span data-l="en">WeChat channel (your choice): official <strong>ClawBot</strong> by default (1-on-1 chat only, zero ban risk, works with your main account); or optional third-party <strong>wxbot</strong> (full WeChat including groups and Moments — requires a spare WeChat account and supplier credentials, risk at your own discretion)</span>
-        <span data-l="zh" lang="zh">微信接入二选一：默认接官方 <strong>ClawBot</strong>（仅 1 对 1 私聊，零风险免小号）；或自选第三方 <strong>wxbot</strong>（需独立微信小号 + 凭据，风险自担，支持群聊与朋友圈）</span>
+        <span data-l="en">WeChat (progressive): start with official <strong>ClawBot</strong> (zero ban risk, scan with main WeChat for 1-on-1 chat), then optionally add third-party <strong>wxbot</strong> later if you want group chats &amp; Moments (spare WeChat account + local home-broadband proxy required, risk at your own discretion)</span>
+        <span data-l="zh" lang="zh">微信接入（渐进式）：先连官方 <strong>ClawBot</strong>（主号扫码零封号，支持 1 对 1 私聊）；如需拉群或发朋友圈，再按需加配第三方 <strong>wxbot</strong>（需独立小号 + 本机家宽反代，风险自担）</span>
       </li>
     </ul>
   </div>

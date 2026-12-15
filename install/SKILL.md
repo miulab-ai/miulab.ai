@@ -1,23 +1,25 @@
 ---
 name: install-miu-beta
-description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigravity, Cursor) to install and configure Miu (小miu) on a Mac / Mac mini with Email 6-digit OTP login + 8-char beta invite code, ChatGPT/Codex subscription, WeChat (official ClawBot by default, or optional third-party wxbot), Ego Lite browser, Miu Desk desktop & handoff, optional Android phone use (Miu Bridge), and multi-instance / custom install directory support.
+description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigravity, Cursor) to install and configure Miu (小miu) on a Mac / Mac mini via CLI with Email 6-digit OTP + 8-char beta invite code, custom persona & asset matching, ChatGPT/Codex or DeepSeek/OpenAI-compatible API, progressive WeChat (official ClawBot first, optional wxbot), Ego Lite browser, Miu Desk, optional Android phone (Miu Bridge), and multi-instance support.
 ---
 
 # Installing Miu on Mac (Beta Agent Guide)
 
-You are a coding agent setting up **Miu (小miu)** on the owner's Mac / Mac mini.
+You are a coding agent setting up **Miu (小miu)** on the owner's Mac / Mac mini via CLI.
+> **Desktop App alternative**: If the user prefers a zero-terminal GUI with built-in chat and conversational onboarding (Apple Silicon M1–M4), they can install **Miu for Mac** directly from `https://miulab.ai/download/`. Both methods are officially supported and share the same engine and cloud services.
+
 Every command and API contract below is verified against MiuLab's live beta services (`api.miulab.ai`, `go.miulab.ai`, `share.miulab.ai`). Follow the steps in order and verify every step by checking actual state.
 
 ## Non-Negotiable Rules
 
-1. **Never print, echo, or repeat any secret.** Session tokens (`miua_...`), API keys (`miup_...`), `share`/`hooks` tokens, wxbot `appKey`/`appSecret`, `MIU_BRIDGE_TOKEN`, and `$MIU_HOME/secrets/*` contents must be piped or written directly into `0600` files — never printed to stdout or repeated in chat.
+1. **Never print, echo, or repeat any secret.** Session tokens (`miua_...`), API keys (`miup_...`), `share`/`hooks` tokens, model API keys, wxbot `appKey`/`appSecret`, `MIU_BRIDGE_TOKEN`, and `$MIU_HOME/secrets/*` contents must be piped or written directly into `0600` files — never printed to stdout or repeated in chat.
 2. **Never silently overwrite an existing `~/miu`!** Always check `~/miu` in Step 1 first. One Mac can run **multiple independent Miu instances** simultaneously by giving each its own `$MIU_HOME`, CLI wrapper (`miu-<name>`), and `launchd` label (`ai.miulab.miu-<name>`), while sharing `~/.miu-engine`.
 3. **Ask the user ONLY what only they know:**
    - Install directory (only if `~/miu` already has files or they want a custom path / second cat).
    - Their **email** (for 6-digit login code) and **8-char beta invite code** (`MIU-XXXX-XXXX`, only needed on first activation; returning users restore automatically with email alone).
-   - **Cat name** (default `小miu`) and optional local photo/illustration file paths (they can also send photos in WeChat later).
-   - Completing **ChatGPT/Codex browser login** when `$CLI_NAME login chatgpt` opens.
-   - Choosing their **WeChat mode** (default official **ClawBot** for 1-on-1 private chat only, or optional third-party **wxbot** for full WeChat including group chats & Moments at their own risk) and scanning the login QR code.
+   - **Pet name, short intro** (personality, appearance, gender/species if customized — or skip to use default 小 Miu) and optional local photo file paths (they can also send photos later).
+   - Their **model brain choice**: **ChatGPT / Codex subscription** (`$CLI_NAME login chatgpt`), **DeepSeek API Key**, or an **OpenAI-compatible API**.
+   - **WeChat connection**: official **ClawBot** first (recommended default, main WeChat scan, zero ban risk, 1-on-1 chat), plus optional third-party **wxbot** afterwards if they also want group chats & Moments (spare account + home-broadband proxy, risk at their own discretion).
    - Whether they want to connect a spare Android phone for **phone app operation** (Step 9).
 4. **Stop and diagnose clearly if any check fails.** Do not skip failed verifications.
 
@@ -226,12 +228,13 @@ const SPKI = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), PUB]
 '
 ```
 
-2. Create `~/.local/bin/$CLI_NAME` (pinned to `$MIU_HOME` and Node 22) and `~/.local/bin/miu-update` (atomic OTA self-updater):
+2. Create `~/.local/bin/$CLI_NAME` (pinned to `$MIU_HOME` and Node 22, and stripping inherited shell API keys so a developer's `~/.zshrc` `GEMINI_API_KEY` or `OPENAI_API_KEY` never overrides `$MIU_HOME/secrets/env` managed proxy keys!) and `~/.local/bin/miu-update` (atomic OTA self-updater):
 
 ```bash
 NODE_BIN="$(command -v node)"
 cat > "$HOME/.local/bin/$CLI_NAME" <<EOF
 #!/bin/sh
+unset GEMINI_API_KEY GOOGLE_API_KEY OPENAI_API_KEY DEEPSEEK_API_KEY ANTHROPIC_API_KEY OPENROUTER_API_KEY OCTEN_API_KEY XAI_API_KEY
 export MIU_HOME="\${MIU_HOME:-$MIU_HOME}"
 exec "$NODE_BIN" "\$HOME/.miu-engine/miu-harness/src/cli.mjs" "\$@"
 EOF
@@ -252,50 +255,58 @@ Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` if not already present.
 
 ---
 
-## Step 4: Initialize `$MIU_HOME`, Name & Optional Photos
+## Step 4: Initialize `$MIU_HOME`, Persona (`vault/me.md`), Photos & Default Stickers
 
-Ask the user ONLY:
-1. **What should their AI cat be called?** (default `小miu`)
-2. **Optional**: do they have any local photos or character illustrations they want to put in its album right now? **Explicitly tell them this is optional and they can also send photos directly to Miu in WeChat anytime later** (no need to hunt for files during setup).
+Ask the user:
+1. **What should their pet/assistant be called, and any personality/appearance/gender notes?** (optional — skip to keep default **小 Miu**, a sandy-gold short-haired cat).
+2. **Optional**: do they have any local photos or illustrations to put in `$MIU_HOME/media/photos/` right now? (**Explicitly tell them this is optional** — they can send photos anytime later.)
 
-Initialize and seed:
+Initialize `$MIU_HOME`:
 
 ```bash
 "$CLI_NAME" init
 mkdir -p "$MIU_HOME/media/photos"
-[ ! -f "$MIU_HOME/vault/me.md" ] && [ -f "$HOME/.miu-engine/miu-personal-agent/seed/vault/me.md" ] && \
-  cp "$HOME/.miu-engine/miu-personal-agent/seed/vault/me.md" "$MIU_HOME/vault/me.md"
-[ -f "$HOME/.miu-engine/Assets/stickers-starter.json" ] && \
-  cp -n "$HOME/.miu-engine/Assets/stickers-starter.json" "$MIU_HOME/media/stickers.json"
 ```
 
-- If the user chose a custom name other than `小miu`, update it cleanly in `$MIU_HOME/vault/me.md`.
-- If the user gave local photo paths, copy them into `$MIU_HOME/media/photos/` and record the filenames in `$MIU_HOME/vault/me.md`.
+**Default Miu Photos & Starter Stickers Rule (CRITICAL — judge both together!):**
+Miu ships with default sandy-gold real-cat photos (`media/photos/miu-*`) and 30 default starter stickers (`~/.miu-engine/Assets/stickers-starter.json`, used by `wxbot` at `$MIU_HOME/channels/wxbot/stickers.json`).
+- **If the user skips customization, keeps default 小 Miu, or only describes personality/role without conflicting appearance/species**:
+  - Keep `$HOME/.miu-engine/miu-personal-agent/seed/vault/me.md` (updating the name/notes cleanly if customized) and keep the seeded default photos in `$MIU_HOME/media/photos/`.
+  - If they enable `wxbot` in Step 6, copy `$HOME/.miu-engine/Assets/stickers-starter.json` into `$MIU_HOME/channels/wxbot/stickers.json` (do NOT overwrite existing entries).
+- **If the user customizes a conflicting appearance, coat color, breed, or species** (e.g., silver-shaded cat, black cat, orange cat, dog, anime persona, butler, etc.):
+  - Write a clean `$MIU_HOME/vault/me.md` reflecting the owner's exact name, species, gender, appearance, and personality (remember: `vault/me.md` overrides product defaults — never invent a gender the user didn't specify).
+  - **Disable BOTH default Miu photos AND default starter stickers**: remove all seeded `miu-*` photos from `$MIU_HOME/media/photos/`, do **NOT** copy `stickers-starter.json` into `$MIU_HOME/channels/wxbot/stickers.json`, and write `disabled` to `$MIU_HOME/media/.disable-default-miu-assets`.
+  - If the user provided local photo files, copy them into `$MIU_HOME/media/photos/` and list them in `$MIU_HOME/vault/me.md`.
 
 ---
 
-## Step 5: Sign In to ChatGPT / Codex & Write Production Config
+## Step 5: Connect Model Brain (3 Options) & Write Production Config
 
-1. Run interactive ChatGPT OAuth login (the user signs in via their browser):
+Ask the user which model brain they want to use:
+- **Option 1: ChatGPT / Codex subscription** (recommended if they have Plus/Pro; requires network access to OpenAI):
+  ```bash
+  "$CLI_NAME" login chatgpt
+  ```
+  Verify `$MIU_HOME/secrets/chatgpt.json` exists and is `0600`. Use model `"chatgpt/gpt-6.3-astra"`.
+- **Option 2: DeepSeek API Key** (direct China access, no OpenAI VPN needed):
+  Ask the user for their DeepSeek key (or read via `pbpaste` without printing it), append `DEEPSEEK_API_KEY=<key>` to `$MIU_HOME/secrets/env` (`0600`), and use model `"deepseek/deepseek-flash"`.
+- **Option 3: OpenAI-compatible API**:
+  Ask for `baseUrl`, `model`, and API key; store the key in `$MIU_HOME/secrets/env` (`0600`) and configure `providers` + `router`/`worker`/`background` in `$MIU_HOME/config.json`.
+
+Merge the verified production model (`MODEL_ID` = `chatgpt/gpt-6.3-astra` or `deepseek/deepseek-flash` or custom), limits, inbound rules, and plugin paths into `$MIU_HOME/config.json`:
 
 ```bash
-"$CLI_NAME" login chatgpt
-```
-
-Verify `$MIU_HOME/secrets/chatgpt.json` exists and is `0600`.
-
-2. Merge the verified production model, limits, inbound rules, and plugin paths into `$MIU_HOME/config.json`:
-
-```bash
-MIU_HOME="$MIU_HOME" node -e '
+MODEL_ID="chatgpt/gpt-6.3-astra" # or "deepseek/deepseek-flash"
+MIU_HOME="$MIU_HOME" MODEL_ID="$MODEL_ID" node -e '
 const fs = require("fs"), os = require("os"), path = require("path");
 const miu = process.env.MIU_HOME || path.join(os.homedir(), "miu");
+const model = process.env.MODEL_ID || "chatgpt/gpt-6.3-astra";
 const p = path.join(miu, "config.json");
 if (fs.existsSync(p)) fs.copyFileSync(p, p + ".bak");
 const cfg = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
-cfg.router = { model: "chatgpt/gpt-6.3-astra", effort: "medium" };
-cfg.worker = { model: "chatgpt/gpt-6.3-astra", effort: "high" };
-cfg.background = { model: "chatgpt/gpt-6.3-astra", effort: "high", max: 1, conv: "p:owner" };
+cfg.router = { model, effort: "medium" };
+cfg.worker = { model, effort: "high" };
+cfg.background = { model, effort: "high", max: 1, conv: "p:owner" };
 cfg.limits = {
   maxWorkers: 10,
   humanWaitMin: 60,
@@ -308,15 +319,15 @@ cfg.inbound = { stranger: "log", group: "log", mentionedBy: ["owner", "family", 
 const enginePlugins = path.join(os.homedir(), ".miu-engine", "miu-personal-agent", "plugins");
 cfg.plugins = Array.from(new Set([enginePlugins, ...(Array.isArray(cfg.plugins) ? cfg.plugins : [])]));
 fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o644 });
-console.log("config.json ready:", Object.keys(cfg));
+console.log("config.json ready:", { model, keys: Object.keys(cfg) });
 '
 ```
 
 ---
 
-## Step 6: Connect WeChat (Let the User Choose)
+## Step 6: Connect WeChat (Progressive: Official ClawBot First → Optional `wxbot`)
 
-**Always explain the two options clearly and ask the user which one they want before proceeding:**
+**Recommend connecting official ClawBot first** (zero ban risk, works directly with the user's main WeChat for 1-on-1 chat). After ClawBot is connected (or skipped), ask whether they also want to add optional third-party **wxbot** for group chats & Moments (both channels can run side-by-side):
 
 | Option | Channel | Capabilities | Risk & Prerequisites |
 | --- | --- | --- | --- |
@@ -499,7 +510,8 @@ const { execFileSync } = require("child_process");
 ```
 
 *(If `status === "need_verify"` returns a security verification challenge that cannot be confirmed directly on the phone, show the user the challenge details or submit the completed ticket to `POST <base>/v1/login/verify` with `{ device_id, attempt_id, ticket }`.)*
-*(**Keep `wxproxy` always on**: remind the user **never** to stop `ai.miulab.wxproxy`, keep their Mac from sleeping, and keep their VPN out of Global mode — if the SOCKS5 tunnel goes offline, `wxbot` silently falls back to its own cloud server IP, which can trigger WeChat risk alerts.)*
+- **Keep `wxproxy` always on**: remind the user **never** to stop `ai.miulab.wxproxy`, keep their Mac from sleeping, and keep their VPN out of Global mode (`wxproxy` now auto-reconnects on brief network drops, and `wxbot` pauses polling if `wxproxy` is offline/stale, so keeping `wxproxy` healthy ensures uninterrupted WeChat delivery).
+- **Starter stickers for `wxbot`**: ONLY if `$MIU_HOME/media/.disable-default-miu-assets` does **not** exist (Step 4 matched default Miu), copy `~/.miu-engine/Assets/stickers-starter.json` into `$MIU_HOME/channels/wxbot/stickers.json` (`mkdir -p "$MIU_HOME/channels/wxbot"`). If the pet does not match default Miu, leave `stickers.json` empty so it collects its own stickers naturally.
 *(**New-device Moments cooldown**: for the first 24–72 hours after logging into a new Mac device, WeChat may reject posting Moments or commenting with a security warning (`ret 201`). Do not retry repeatedly; if hit, add `"snsReadOnly": "新设备保护期"` to `$MIU_HOME/secrets/wxbot.json` and remove it after 2–3 days.)*
 5. Verify the spare WeChat device is online:
 
