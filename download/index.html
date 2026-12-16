@@ -1,33 +1,36 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#142247">
+<meta name="theme-color" content="#FAF8F4" id="meta-theme">
+<script>
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);
+var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');d.setAttribute('data-ui',l);if(l==='zh')d.lang='zh';}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <title>安装 Miu · Miu Lab</title>
 <meta name="description" content="下载 Mac、Windows 和 Linux 版 Miu，或通过命令行和 Coding Agent 安装。">
 <link rel="canonical" href="https://miulab.ai/install/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="image" href="/brand/downloads/logos/Miu-Cat-Bubble-Transparent.svg">
-<link rel="stylesheet" href="/install/start.css">
-<script src="/install/start.js" defer></script>
+<link rel="stylesheet" href="/install/start.css?nav=1">
+<script src="/install/start.js?nav=1" defer></script>
 </head>
 <body>
-<header>
-  <a class="brand" href="/">Miu Lab</a>
-  <nav>
-    <button data-panel="help" data-en="Help">安装帮助</button>
-    <button id="language" aria-label="Switch to English">EN</button>
-    <a class="invite" href="/waitlist/" data-en="Join beta">申请内测</a>
-  </nav>
-</header>
 <main>
+  <header data-nav-top></header>
+  <script src="/site-nav.js"></script>
+
+  <div class="hero-wrap">
+    <div class="miu-hero">
   <div class="intro">
     <h1 data-en="Get Miu">安装 Miu</h1>
     <p id="lead">把 Miu 装在电脑上，随时在微信里找它。</p>
     <div class="actions">
-      <a id="primary" class="primary" href="#platforms"></a>
+      <a id="primary" class="primary btn-spark" href="#platforms"></a>
       <button id="more" data-panel="platforms" data-en="Other platforms">其他版本</button>
     </div>
     <p id="detail"></p>
@@ -38,6 +41,16 @@
     <noscript><a href="https://api.miulab.ai/dl/Miu-0.1.0-universal.dmg">Mac</a> · <a href="https://api.miulab.ai/dl/Miu-Setup-0.1.0-x64.exe">Windows</a> · <a href="/install.sh">Mac / Linux CLI</a></noscript>
   </div>
   <img class="peek" src="/brand/downloads/logos/Miu-Cat-Bubble-Transparent.svg" width="1024" height="1024" alt="">
+    </div>
+  </div>
+  <footer>
+    <div class="foot-links">
+      <a href="https://jinshang.ai"><span data-l="en">Jin Shang</span><span data-l="zh" lang="zh">尚晋</span></a>
+      <a href="/privacy/"><span data-l="en">Privacy</span><span data-l="zh" lang="zh">隐私</span></a>
+      <a href="/terms/"><span data-l="en">Terms</span><span data-l="zh" lang="zh">条款</span></a>
+    </div>
+    <button data-panel="help" data-en="Installation help">安装帮助</button>
+  </footer>
 </main>
 <dialog id="sheet" aria-labelledby="heading">
   <div class="top">
@@ -75,7 +88,6 @@
       <p data-en="Choose ClawBot and scan with WeChat for private chat. Third-party wxbot requires a separate account and a home network. Account restrictions may apply.">选择 ClawBot，用微信扫码即可私聊。第三方 wxbot 需要独立小号和家宽出口，有封号风险。</p>
     </details>
     <button class="inline" data-panel="platforms" data-en="All downloads →">查看全部版本 →</button>
-    <div class="legal"><a href="/privacy/" data-en="Privacy">隐私</a><a href="/terms/" data-en="Terms">条款</a></div>
   </section>
   <section id="handoff" data-title="在电脑上继续" data-en-title="Continue on your computer">
     <p data-en="Send this link to yourself and open it on your computer.">把链接发给自己，在电脑上打开即可下载。</p>

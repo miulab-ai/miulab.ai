@@ -23,12 +23,7 @@ const icons = {
     '<path d="M12 15V2m-5 5 5-5 5 5M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/>',
 };
 const icon = (name) => '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[name] + '</svg>';
-let zh = navigator.language.startsWith('zh');
-try {
-  const stored = localStorage.getItem('ui-lang');
-  if (stored) zh = stored === 'zh';
-} catch {}
-const t = (cn, en) => (zh ? cn : en);
+const t = (cn, en) => document.documentElement.dataset.ui === 'zh' ? cn : en;
 const packages = {
   mac: ['Miu-0.1.0-universal.dmg', 'macOS', 'macOS 14+ · Intel / Apple Silicon · 92 MB'],
   silicon: ['Miu-0.1.0-arm64.dmg', 'Mac · Apple Silicon', 'macOS 14+ · 48 MB'],
@@ -63,14 +58,11 @@ const linux = (label, keys, expanded) =>
   '</details>';
 const canShare = mobile && typeof navigator.share === 'function';
 function translate() {
-  document.documentElement.lang = t('zh-CN', 'en');
   document.title = t('安装 Miu', 'Get Miu') + ' · Miu Lab';
   document.querySelectorAll('[data-en]').forEach((el) => {
     el.dataset.zh ||= el.textContent;
     el.textContent = t(el.dataset.zh, el.dataset.en);
   });
-  $('language').textContent = t('EN', '中文');
-  $('language').ariaLabel = t('Switch to English', '切换到中文');
   $('close').ariaLabel = t('关闭', 'Close');
   $('lead').textContent = mobile
     ? t('在电脑上安装 Miu，就能在微信里找它。', 'Install Miu on your computer, then chat on WeChat.')
@@ -163,13 +155,10 @@ primary.onclick = async (event) => {
   }
   await copy('address');
 };
-$('language').onclick = () => {
-  zh = !zh;
-  try {
-    localStorage.setItem('ui-lang', t('zh', 'en'));
-  } catch {}
-  translate();
-};
+// site-nav.js owns language and theme selection.
+new MutationObserver(translate).observe(document.documentElement, {
+  attributes: true, attributeFilter: ['data-ui'],
+});
 document.querySelectorAll('[data-panel]').forEach((el) => (el.onclick = () => showPanel(el.dataset.panel)));
 document.querySelectorAll('[data-copy]').forEach((el) => (el.onclick = () => copy(el.dataset.copy)));
 $('close').onclick = () => sheet.close();
