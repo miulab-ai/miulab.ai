@@ -6,7 +6,7 @@ description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigrav
 # Installing Miu on Mac (Beta Agent Guide)
 
 You are a coding agent setting up **Miu (小miu)** on any always-on Mac (Mac mini, Mac Studio, or a MacBook that stays powered on without sleeping).
-> **Desktop App alternative**: If the user prefers a zero-terminal GUI with built-in chat and conversational onboarding (Apple Silicon M1–M4), they can install **Miu for Mac** directly from `https://miulab.ai/download/`. Both methods are officially supported and share the same engine and cloud services.
+> **Desktop App alternative**: If the user prefers a zero-terminal GUI with built-in chat and conversational onboarding, desktop installers for **macOS (Apple Silicon M1–M4), Windows (x64), and Linux (x64 `.deb` / `.AppImage`)** are live at `https://miulab.ai/download/`. Both methods are officially supported on Mac and share the same engine and cloud services; on Windows and Linux, use the desktop installer directly.
 
 Every command and API contract below is verified against MiuLab's live beta services (`api.miulab.ai`, `go.miulab.ai`, `share.miulab.ai`). Follow the steps in order and verify every step by checking actual state.
 
