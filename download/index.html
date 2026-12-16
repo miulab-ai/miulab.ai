@@ -3,466 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>下载 Miu · 桌面端与命令行 · Miu Lab</title>
-<meta name="description" content="下载适用于 Intel 和 Apple Silicon 的 Mac 版、Windows 版、Linux x64 和 ARM64 版，或通过命令行安装 Miu。">
+<meta name="theme-color" content="#142247">
+<title>安装 Miu · Miu Lab</title>
+<meta name="description" content="下载 Mac、Windows 和 Linux 版 Miu，或通过命令行和 Coding Agent 安装。">
+<link rel="canonical" href="https://miulab.ai/install/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:title" content="下载 Miu · 桌面端与命令行 · Miu Lab">
-<meta property="og:description" content="Miu 桌面端受邀内测下载（macOS · Windows · Linux）与三步上手指南。">
-<meta property="og:url" content="https://miulab.ai/download/">
-<meta property="og:type" content="website">
-<script>
-(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);}catch(e){}})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
-<style>
-:root {
-  --bg: #FAF8F4;
-  --ink: #142247;
-  --ink-2: #354263;
-  --mute: #55607D;
-  --line: rgba(20, 34, 71, 0.12);
-  --line-2: rgba(20, 34, 71, 0.24);
-  --soft: #FFFFFF;
-  color-scheme: light;
-  --font: "Outfit", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0E1833;
-    --ink: #FFFFFF;
-    --ink-2: #D8DFEE;
-    --mute: #A7B2CC;
-    --line: rgba(232, 220, 200, 0.14);
-    --line-2: rgba(232, 220, 200, 0.28);
-    --soft: #142247;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0E1833;
-  --ink: #FFFFFF;
-  --ink-2: #D8DFEE;
-  --mute: #A7B2CC;
-  --line: rgba(232, 220, 200, 0.14);
-  --line-2: rgba(232, 220, 200, 0.28);
-  --soft: #142247;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 400 15.5px/1.8 var(--font);
-  padding: 10vh max(24px, env(safe-area-inset-right, 0px)) 12vh max(24px, env(safe-area-inset-left, 0px));
-}
-main { max-width: 720px; margin: 0 auto; }
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0 0 60px;
-}
-header h1 { font-size: 16px; font-weight: 600; margin: 0; }
-header h1 a { color: inherit; text-decoration: none; border: 0; }
-header button {
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 2px;
-  cursor: pointer;
-  opacity: .6;
-  line-height: 0;
-}
-header button:hover { opacity: 1; }
-header svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.sun, :root[data-shown-theme="dark"] .moon { display: none; }
-:root[data-shown-theme="dark"] .sun { display: inline; }
-.switches[hidden] { display: none; }
-
-.hero { margin-bottom: 52px; }
-.kicker {
-  font-size: 13px;
-  color: var(--mute);
-  margin: 0 0 8px;
-}
-.title {
-  font-size: 28px;
-  line-height: 1.3;
-  font-weight: 600;
-  margin: 0 0 12px;
-  letter-spacing: -.01em;
-}
-.lead {
-  margin: 0 0 28px;
-  color: var(--ink-2);
-  max-width: 540px;
-}
-.dl-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-.dl-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.dl-btn-alt {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 16px;
-  background: var(--soft);
-  color: var(--ink);
-  text-decoration: none;
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  transition: border-color .15s ease, opacity .15s ease;
-}
-.dl-btn-alt:hover { border-color: var(--ink); }
-.dl-btn-alt svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex-shrink: 0;
-}
-.dl-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 22px;
-  background: var(--ink);
-  color: var(--bg);
-  text-decoration: none;
-  border: 1px solid var(--ink);
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-  transition: opacity .15s ease;
-}
-.dl-btn:hover { opacity: .86; }
-.dl-btn svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex-shrink: 0;
-}
-.dl-meta {
-  margin: 0;
-  font-size: 13px;
-  color: var(--mute);
-  font-variant-numeric: tabular-nums;
-}
-
-.platforms { width:100%; }
-.platform { display:grid; grid-template-columns: 152px 1fr; gap:12px; align-items:center; padding:16px 0; border-top:1px solid var(--line); }
-.platform strong { font-weight:600; }
-.platform small { display:block; font-size:13px; color:var(--mute); }
-.platform .dl-row { gap:8px; }
-.dl-meta a, .terminal a { color:inherit; text-underline-offset:3px; }
-.terminal { margin:32px 0 0; border-top:1px solid var(--ink); padding-top:16px; }
-.terminal h3 { margin:0; font-size:18px; }
-.terminal p { margin:6px 0 12px; font-size:14px; color:var(--ink-2); }
-.terminal .cmd-box { padding:13px 15px; }
-.terminal .cmd-box code { font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
-.terminal button { padding:6px 10px; }
-@media(max-width:600px) {
-  main header.miu-site-nav {flex-wrap:wrap;}
-  main header.miu-site-nav .miu-right {flex-wrap:wrap;}
-  .platform {grid-template-columns:1fr;gap:8px;}
-  .platform small {display:inline;margin-left:10px;}
-  .dl-btn-alt, .dl-btn {padding:10px 12px;font-size:13px;}
-  .terminal .cmd-box {align-items:stretch;flex-direction:column;}
-  .terminal .cmd-box code {font-size:12px;}
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px 24px;
-  margin: 0;
-}
-.card {
-  border-top: 1px solid var(--ink);
-  padding-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.card .num {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--mute);
-  letter-spacing: .04em;
-  font-variant-numeric: tabular-nums;
-}
-.card h2 {
-  font-size: 16px;
-  line-height: 1.45;
-  font-weight: 600;
-  margin: 0;
-}
-.card p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--ink-2);
-}
-.card ul, .card ol {
-  margin: 0;
-  padding-left: 1.2em;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--ink-2);
-}
-.card b { color: var(--ink); font-weight: 600; }
-.card p code {
-  font-family: var(--mono);
-  font-size: .88em;
-  background: var(--soft);
-  padding: 1px 5px;
-  border-radius: 3px;
-}
-
-.cmd-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 8px 10px;
-  margin-top: 2px;
-}
-.cmd-box code {
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink);
-  overflow-x: auto;
-  white-space: nowrap;
-}
-.copy-btn {
-  flex-shrink: 0;
-  background: none;
-  border: 1px solid var(--line-2);
-  border-radius: 4px;
-  color: var(--ink-2);
-  font: 400 12px/1.4 var(--font);
-  padding: 2px 8px;
-  cursor: pointer;
-}
-.copy-btn:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.hint {
-  margin-top: 44px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: 13.5px;
-  color: var(--mute);
-}
-footer {
-  margin-top: 56px;
-  font-size: 14px;
-  color: var(--mute);
-}
-footer a {
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 1px solid var(--mute);
-}
-footer a:hover { border-color: var(--ink); color: var(--ink); }
-
-@media (max-width: 680px) {
-  body { padding-top: 7vh; }
-  header { margin-bottom: 40px; }
-  .title { font-size: 24px; }
-  .steps { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-}
-</style>
+<link rel="preload" as="image" href="/brand/downloads/logos/Miu-Cat-Bubble-Transparent.svg">
+<link rel="stylesheet" href="/install/start.css">
+<script src="/install/start.js" defer></script>
 </head>
 <body>
+<header>
+  <a class="brand" href="/">Miu Lab</a>
+  <nav>
+    <button data-panel="help" data-en="Help">安装帮助</button>
+    <button id="language" aria-label="Switch to English">EN</button>
+    <a class="invite" href="/waitlist/" data-en="Join beta">申请内测</a>
+  </nav>
+</header>
 <main>
-  <header>
-    <h1><a href="/">Miu Lab</a></h1>
-    <span class="switches" hidden>
-      <button type="button" id="theme-switch" aria-label="切换深浅色">
-        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg>
-      </button>
-    </span>
-  </header>
-  <script src="/site-nav.js"></script>
-
-  <section class="hero">
-    <p class="kicker">受邀内测 · v0.1.0</p>
-    <h2 class="title">下载 Miu</h2>
-    <p class="lead">选择适合你电脑的桌面端，或在 Mac 和 Linux 的终端里安装。</p>
-    <div class="platforms">
-      <div class="platform">
-        <div><strong>macOS</strong><small>14 或更高版本</small></div>
-        <div class="dl-row">
-          <a class="dl-btn" href="https://api.miulab.ai/dl/Miu-0.1.0-universal.dmg" aria-label="下载 macOS Intel 和 Apple Silicon · 92 MB">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-            <span>Intel 和 Apple Silicon · 92 MB</span>
-          </a>
-        </div>
-      </div>
-      <div class="platform">
-        <div><strong>Windows</strong><small>10 / 11 · x64</small></div>
-        <div class="dl-row">
-          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-Setup-0.1.0-x64.exe" aria-label="下载 Windows 安装程序 · 111 MB">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-            <span>安装程序 · 111 MB</span>
-          </a>
-        </div>
-      </div>
-      <div class="platform">
-        <div><strong>Linux x64</strong><small>Intel / AMD</small></div>
-        <div class="dl-row">
-          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-x86_64.AppImage" aria-label="下载 Linux x64 AppImage · 138 MB">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-            <span>AppImage · 138 MB</span>
-          </a>
-          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-amd64.deb" aria-label="下载 Linux x64 Debian / Ubuntu · 117 MB">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-            <span>Debian / Ubuntu · 117 MB</span>
-          </a>
-        </div>
-      </div>
-      <div class="platform">
-        <div><strong>Linux ARM64</strong><small>aarch64</small></div>
-        <div class="dl-row">
-          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-arm64.AppImage" aria-label="下载 Linux ARM64 AppImage · 137 MB">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-            <span>AppImage · 137 MB</span>
-          </a>
-          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-arm64.deb" aria-label="下载 Linux ARM64 Debian / Ubuntu · 111 MB">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-            <span>Debian / Ubuntu · 111 MB</span>
-          </a>
-        </div>
-      </div>
+  <div class="intro">
+    <h1 data-en="Get Miu">安装 Miu</h1>
+    <p id="lead">把 Miu 装在电脑上，随时在微信里找它。</p>
+    <div class="actions">
+      <a id="primary" class="primary" href="#platforms"></a>
+      <button id="more" data-panel="platforms" data-en="Other platforms">其他版本</button>
     </div>
-    <p class="dl-meta">Mac 也可下载 <a href="https://api.miulab.ai/dl/Miu-0.1.0-arm64.dmg">Apple Silicon 专用版（48 MB）</a> · <a href="https://api.miulab.ai/dl/SHA256SUMS.txt">SHA-256 校验值</a></p>
-    <section class="terminal" id="cli">
-      <h3>命令行安装 · macOS / Linux</h3>
-      <p>在终端运行下面的命令，按提示登录、取名、选择模型和设置自启。微信可以稍后连接。</p>
-      <div class="cmd-box">
-        <code id="install-cmd">curl -fsSL https://miulab.ai/install.sh | sh</code>
-        <button type="button" class="copy-btn" id="copy-cmd">复制命令</button>
-      </div>
-      <p>支持 x64 和 ARM64，无需 sudo。可先<a href="/install.sh" download>下载脚本</a>查看。中途退出后，重新运行即可继续。</p>
-    </section>
-  </section>
-
-  <section class="steps" aria-label="三步上手指南">
-    <div class="card">
-      <span class="num">01</span>
-      <h2>下载并打开 Miu</h2>
-      <p><b>macOS</b> 打开 DMG，将 Miu 拖入「应用程序」。内测版尚未公证。更新时先退出旧版，再覆盖安装。</p>
-      <p><b>Windows</b> 运行安装程序。<b>Linux</b> 可安装 deb 包，或为 AppImage 添加执行权限后打开。</p>
+    <p id="detail"></p>
+    <div class="methods">
+      <button data-panel="cli"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6M13 18h7"/></svg><span data-en="Terminal">命令行安装</span></button>
+      <button data-panel="agent"><svg viewBox="0 0 24 24"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2v6m-3-3h6"/></svg><span data-en="Coding agent">让 Agent 安装</span></button>
     </div>
-
-    <div class="card">
-      <span class="num">02</span>
-      <h2>跟小 Miu 聊着天装好</h2>
-      <ol>
-        <li><b>邮箱 + 内测码登录</b>：收 6 位验证码进入，联网搜索与画图等云端能力自动配齐</li>
-        <li><b>认识你的小猫</b>：起名字、写性格，可选上传自家猫咪照片</li>
-        <li><b>接入自己的大脑</b>：支持 ChatGPT / Codex 订阅、DeepSeek 或任意兼容 API</li>
-        <li><b>按需连微信与工具</b>：可选官方 ClawBot 私聊。第三方 wxbot 有封号风险，请使用独立小号</li>
-      </ol>
-    </div>
-
-    <div class="card">
-      <span class="num">03</span>
-      <h2>开始前准备清单</h2>
-      <ul>
-        <li><b>一台电脑</b>（Mac mini / Mac Studio / MacBook，或常驻 Windows / Linux 主机均可）</li>
-        <li><b>内测邀请码</b>与常用邮箱</li>
-        <li><b>模型账号</b>（ChatGPT / Codex 订阅，或 DeepSeek 等 API Key）</li>
-        <li><b>微信</b>（主号扫码即可用官方 ClawBot；如需拉群再准备独立小号，客户端内置家宽反代）</li>
-      </ul>
-    </div>
-  </section>
-
-  <p class="hint">内测期间如遇安装或扫码问题，直接微信找我即可。</p>
-
-  <footer><a href="/">Miu Lab</a> &nbsp;·&nbsp; <a href="https://jinshang.ai">尚晋</a></footer>
+    <noscript><a href="https://api.miulab.ai/dl/Miu-0.1.0-universal.dmg">Mac</a> · <a href="https://api.miulab.ai/dl/Miu-Setup-0.1.0-x64.exe">Windows</a> · <a href="/install.sh">Mac / Linux CLI</a></noscript>
+  </div>
+  <img class="peek" src="/brand/downloads/logos/Miu-Cat-Bubble-Transparent.svg" width="1024" height="1024" alt="">
 </main>
-<script>
-(function () {
-  var d = document.documentElement;
-  var themeBtn = document.getElementById('theme-switch');
-  function theme() {
-    return d.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  }
-  function updateTheme() {
-    var dark = theme() === 'dark';
-    d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
-    var label = dark ? '切换到浅色' : '切换到深色';
-    themeBtn.title = label;
-    themeBtn.setAttribute('aria-label', label);
-  }
-  themeBtn.onclick = function () {
-    var next = theme() === 'dark' ? 'light' : 'dark';
-    d.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
-    updateTheme();
-  };
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateTheme);
-  updateTheme();
-  document.querySelector('.switches').hidden = false;
-
-  var copyBtn = document.getElementById('copy-cmd');
-  var cmd = document.getElementById('install-cmd').textContent;
-  copyBtn.onclick = async function () {
-    try {
-      await navigator.clipboard.writeText(cmd);
-      copyBtn.textContent = '已复制';
-    } catch (e) {
-      var range = document.createRange();
-      range.selectNodeContents(document.getElementById('install-cmd'));
-      window.getSelection().removeAllRanges();
-      window.getSelection().addRange(range);
-      copyBtn.textContent = '请手动复制';
-    }
-    setTimeout(function () { copyBtn.textContent = '复制命令'; }, 1800);
-  };
-})();
-</script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "52cb231a49d24c8d863ae24b9ebfa398"}'></script>
+<dialog id="sheet" aria-labelledby="heading">
+  <div class="top">
+    <h2 id="heading"></h2>
+    <button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </div>
+  <section id="platforms" data-title="选择电脑系统" data-en-title="Choose a platform">
+    <div id="systems"></div>
+    <a class="note" href="https://api.miulab.ai/dl/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a>
+  </section>
+  <section id="cli" data-title="命令行安装" data-en-title="Install from Terminal">
+    <p data-en="Run in a macOS or Linux terminal. The installer will guide you through setup.">在 Mac 或 Linux 终端运行，跟着提示完成设置。</p>
+    <code id="command">curl -fsSL https://miulab.ai/install.sh | sh</code>
+    <button class="primary" data-copy="command" data-en="Copy command">复制命令</button>
+    <a href="/install.sh" class="note" download data-en="Download install.sh">下载 install.sh</a>
+  </section>
+  <section id="agent" data-title="让 Agent 安装" data-en-title="Install with a coding agent">
+    <p data-en="Send this to Codex, Claude Code or another coding agent on your Mac.">把这句话发给 Mac 上的 Codex、Claude Code 或其他编程助手。</p>
+    <code id="prompt" data-en="Read https://miulab.ai/install/SKILL.md and follow the instructions to install Miu on this Mac.">请阅读 https://miulab.ai/install/SKILL.md，按里面的步骤帮我在这台 Mac 上安装 Miu。</code>
+    <button class="primary" data-copy="prompt" data-en="Copy instructions">复制给 Agent</button>
+    <a class="note" href="/install/SKILL.md" data-en="View SKILL.md">查看 SKILL.md</a>
+  </section>
+  <section id="help" data-title="安装帮助" data-en-title="Installation help">
+    <details open>
+      <summary data-en="What do I need?">需要准备什么？</summary>
+      <p data-en="Have your email and beta invite ready. Use a ChatGPT subscription, DeepSeek key or OpenAI-compatible API. WeChat is optional.">准备好邮箱和内测邀请码。模型可用 ChatGPT 订阅、DeepSeek 密钥或 OpenAI 兼容 API，微信可以稍后连接。</p>
+    </details>
+    <details>
+      <summary data-en="How do I install or update?">怎么安装或更新？</summary>
+      <p data-en="On macOS 14 or later, open the DMG and drag Miu to Applications. This beta is not notarized. To update the app, quit Miu and replace the old copy. In-app updates only update the engine.">Mac 需 macOS 14 或更高版本。打开 DMG，把 Miu 拖入「应用程序」。内测版尚未公证。更新客户端时先退出再覆盖安装，应用内更新仅更新引擎。</p>
+      <p data-en="On Windows, run the installer. On Linux, install the deb package or make the AppImage executable and open it.">Windows 运行安装程序。Linux 可安装 deb 包，或为 AppImage 添加执行权限后打开。</p>
+    </details>
+    <details>
+      <summary data-en="How do I connect WeChat?">怎么连接微信？</summary>
+      <p data-en="Choose ClawBot and scan with WeChat for private chat. Third-party wxbot requires a separate account and a home network. Account restrictions may apply.">选择 ClawBot，用微信扫码即可私聊。第三方 wxbot 需要独立小号和家宽出口，有封号风险。</p>
+    </details>
+    <button class="inline" data-panel="platforms" data-en="All downloads →">查看全部版本 →</button>
+    <div class="legal"><a href="/privacy/" data-en="Privacy">隐私</a><a href="/terms/" data-en="Terms">条款</a></div>
+  </section>
+  <section id="handoff" data-title="在电脑上继续" data-en-title="Continue on your computer">
+    <p data-en="Send this link to yourself and open it on your computer.">把链接发给自己，在电脑上打开即可下载。</p>
+    <code id="address">https://miulab.ai/install/</code>
+    <button class="primary" data-copy="address" data-en="Copy link">复制安装链接</button>
+  </section>
+</dialog>
+<div id="toast" role="status"></div>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"52cb231a49d24c8d863ae24b9ebfa398"}'></script>
 </body>
 </html>
