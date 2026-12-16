@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>下载 Miu 桌面客户端 · Miu Lab</title>
-<meta name="description" content="Miu 桌面端受邀内测下载（macOS Apple Silicon · Windows 10/11 · Linux）与三步上手指南。">
+<title>下载 Miu · 桌面端与命令行 · Miu Lab</title>
+<meta name="description" content="下载适用于 Intel 和 Apple Silicon 的 Mac 版、Windows 版、Linux x64 和 ARM64 版，或通过命令行安装 Miu。">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:title" content="下载 Miu 桌面客户端 · Miu Lab">
+<meta property="og:title" content="下载 Miu · 桌面端与命令行 · Miu Lab">
 <meta property="og:description" content="Miu 桌面端受邀内测下载（macOS · Windows · Linux）与三步上手指南。">
 <meta property="og:url" content="https://miulab.ai/download/">
 <meta property="og:type" content="website">
@@ -179,6 +179,27 @@ header svg {
   font-variant-numeric: tabular-nums;
 }
 
+.platforms { width:100%; }
+.platform { display:grid; grid-template-columns: 152px 1fr; gap:12px; align-items:center; padding:16px 0; border-top:1px solid var(--line); }
+.platform strong { font-weight:600; }
+.platform small { display:block; font-size:13px; color:var(--mute); }
+.platform .dl-row { gap:8px; }
+.dl-meta a, .terminal a { color:inherit; text-underline-offset:3px; }
+.terminal { margin:32px 0 0; border-top:1px solid var(--ink); padding-top:16px; }
+.terminal h3 { margin:0; font-size:18px; }
+.terminal p { margin:6px 0 12px; font-size:14px; color:var(--ink-2); }
+.terminal .cmd-box { padding:13px 15px; }
+.terminal .cmd-box code { font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.terminal button { padding:6px 10px; }
+@media(max-width:600px) {
+  main header.miu-site-nav {flex-wrap:wrap;}
+  main header.miu-site-nav .miu-right {flex-wrap:wrap;}
+  .platform {grid-template-columns:1fr;gap:8px;}
+  .platform small {display:inline;margin-left:10px;}
+  .dl-btn-alt, .dl-btn {padding:10px 12px;font-size:13px;}
+  .terminal .cmd-box {align-items:stretch;flex-direction:column;}
+  .terminal .cmd-box code {font-size:12px;}
+}
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -305,43 +326,73 @@ footer a:hover { border-color: var(--ink); color: var(--ink); }
   <script src="/site-nav.js"></script>
 
   <section class="hero">
-    <p class="kicker">受邀内测 · 桌面客户端（macOS / Windows / Linux）</p>
-    <h2 class="title">下载 Miu 桌面端</h2>
-    <p class="lead">你的 Personal AI Agent 桌面客户端。内置运行环境与家宽反代，双击安装即可使用，无需终端与 Docker。</p>
-
-    <div class="dl-wrap">
-      <a class="dl-btn" href="https://api.miulab.ai/dl/Miu-0.1.0-arm64.dmg" download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-        <span>下载 macOS 版（Apple Silicon · M1–M4 · 48.1 MB）</span>
-      </a>
-      <div class="dl-row">
-        <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-Setup-0.1.0-x64.exe" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-          <span>Windows 10/11（.exe · 111 MB）</span>
-        </a>
-        <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-x86_64.AppImage" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-          <span>Linux 通用（.AppImage · 151 MB）</span>
-        </a>
-        <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-amd64.deb" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
-          <span>Ubuntu / Debian（.deb · 117 MB）</span>
-        </a>
+    <p class="kicker">受邀内测 · v0.1.0</p>
+    <h2 class="title">下载 Miu</h2>
+    <p class="lead">选择适合你电脑的桌面端，或在 Mac 和 Linux 的终端里安装。</p>
+    <div class="platforms">
+      <div class="platform">
+        <div><strong>macOS</strong><small>14 或更高版本</small></div>
+        <div class="dl-row">
+          <a class="dl-btn" href="https://api.miulab.ai/dl/Miu-0.1.0-universal.dmg" aria-label="下载 macOS Intel 和 Apple Silicon · 92 MB">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+            <span>Intel 和 Apple Silicon · 92 MB</span>
+          </a>
+        </div>
       </div>
-      <p class="dl-meta">版本 v0.1.0 · macOS 需 14+ (Apple Silicon)；Windows / Linux 均支持 x64（内置独立 Node 22 与家宽反代）</p>
+      <div class="platform">
+        <div><strong>Windows</strong><small>10 / 11 · x64</small></div>
+        <div class="dl-row">
+          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-Setup-0.1.0-x64.exe" aria-label="下载 Windows 安装程序 · 111 MB">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+            <span>安装程序 · 111 MB</span>
+          </a>
+        </div>
+      </div>
+      <div class="platform">
+        <div><strong>Linux x64</strong><small>Intel / AMD</small></div>
+        <div class="dl-row">
+          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-x86_64.AppImage" aria-label="下载 Linux x64 AppImage · 138 MB">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+            <span>AppImage · 138 MB</span>
+          </a>
+          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-amd64.deb" aria-label="下载 Linux x64 Debian / Ubuntu · 117 MB">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+            <span>Debian / Ubuntu · 117 MB</span>
+          </a>
+        </div>
+      </div>
+      <div class="platform">
+        <div><strong>Linux ARM64</strong><small>aarch64</small></div>
+        <div class="dl-row">
+          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-arm64.AppImage" aria-label="下载 Linux ARM64 AppImage · 137 MB">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+            <span>AppImage · 137 MB</span>
+          </a>
+          <a class="dl-btn-alt" href="https://api.miulab.ai/dl/Miu-0.1.0-arm64.deb" aria-label="下载 Linux ARM64 Debian / Ubuntu · 111 MB">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+            <span>Debian / Ubuntu · 111 MB</span>
+          </a>
+        </div>
+      </div>
     </div>
+    <p class="dl-meta">Mac 也可下载 <a href="https://api.miulab.ai/dl/Miu-0.1.0-arm64.dmg">Apple Silicon 专用版（48 MB）</a> · <a href="https://api.miulab.ai/dl/SHA256SUMS.txt">SHA-256 校验值</a></p>
+    <section class="terminal" id="cli">
+      <h3>命令行安装 · macOS / Linux</h3>
+      <p>在终端运行下面的命令，按提示登录、取名、选择模型和设置自启。微信可以稍后连接。</p>
+      <div class="cmd-box">
+        <code id="install-cmd">curl -fsSL https://miulab.ai/install.sh | sh</code>
+        <button type="button" class="copy-btn" id="copy-cmd">复制命令</button>
+      </div>
+      <p>支持 x64 和 ARM64，无需 sudo。可先<a href="/install.sh" download>下载脚本</a>查看。中途退出后，重新运行即可继续。</p>
+    </section>
   </section>
 
   <section class="steps" aria-label="三步上手指南">
     <div class="card">
       <span class="num">01</span>
       <h2>下载并打开 Miu</h2>
-      <p><b>macOS</b>：双击 <code>.dmg</code> 拖进「应用程序」打开。内测版暂未公证，若系统拦截，前往「系统设置 → 隐私与安全性」点「仍要打开」或运行：</p>
-      <div class="cmd-box">
-        <code id="xattr-cmd">xattr -cr /Applications/Miu.app</code>
-        <button type="button" class="copy-btn" id="copy-cmd">复制</button>
-      </div>
-      <p><b>Windows</b>：运行 <code>.exe</code>，若 SmartScreen 提示点「更多信息 → 仍要运行」。<b>Linux</b>：安装 <code>.deb</code> 或 <code>chmod +x</code> 运行 <code>.AppImage</code>。</p>
+      <p><b>macOS</b> 打开 DMG，将 Miu 拖入「应用程序」。内测版尚未公证。更新时先退出旧版，再覆盖安装。</p>
+      <p><b>Windows</b> 运行安装程序。<b>Linux</b> 可安装 deb 包，或为 AppImage 添加执行权限后打开。</p>
     </div>
 
     <div class="card">
@@ -351,7 +402,7 @@ footer a:hover { border-color: var(--ink); color: var(--ink); }
         <li><b>邮箱 + 内测码登录</b>：收 6 位验证码进入，联网搜索与画图等云端能力自动配齐</li>
         <li><b>认识你的小猫</b>：起名字、写性格，可选上传自家猫咪照片</li>
         <li><b>接入自己的大脑</b>：支持 ChatGPT / Codex 订阅、DeepSeek 或任意兼容 API</li>
-        <li><b>按需连微信与工具</b>：先扫官方 ClawBot（主号零封号），再按需配 wxbot / Ego Lite / 安卓机</li>
+        <li><b>按需连微信与工具</b>：可选官方 ClawBot 私聊。第三方 wxbot 有封号风险，请使用独立小号</li>
       </ol>
     </div>
 
@@ -359,8 +410,8 @@ footer a:hover { border-color: var(--ink); color: var(--ink); }
       <span class="num">03</span>
       <h2>开始前准备清单</h2>
       <ul>
-        <li><b>任意一直开着的电脑</b>（Mac mini / Mac Studio / 不休眠的 MacBook，或常驻 Windows / Linux 主机均可）</li>
-        <li><b>8 位内测邀请码</b>与常用邮箱</li>
+        <li><b>一台电脑</b>（Mac mini / Mac Studio / MacBook，或常驻 Windows / Linux 主机均可）</li>
+        <li><b>内测邀请码</b>与常用邮箱</li>
         <li><b>模型账号</b>（ChatGPT / Codex 订阅，或 DeepSeek 等 API Key）</li>
         <li><b>微信</b>（主号扫码即可用官方 ClawBot；如需拉群再准备独立小号，客户端内置家宽反代）</li>
       </ul>
@@ -396,14 +447,19 @@ footer a:hover { border-color: var(--ink); color: var(--ink); }
   document.querySelector('.switches').hidden = false;
 
   var copyBtn = document.getElementById('copy-cmd');
-  var cmd = document.getElementById('xattr-cmd').textContent;
-  copyBtn.onclick = function () {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(cmd).then(function () {
-        copyBtn.textContent = '已复制';
-        setTimeout(function () { copyBtn.textContent = '复制'; }, 1600);
-      });
+  var cmd = document.getElementById('install-cmd').textContent;
+  copyBtn.onclick = async function () {
+    try {
+      await navigator.clipboard.writeText(cmd);
+      copyBtn.textContent = '已复制';
+    } catch (e) {
+      var range = document.createRange();
+      range.selectNodeContents(document.getElementById('install-cmd'));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      copyBtn.textContent = '请手动复制';
     }
+    setTimeout(function () { copyBtn.textContent = '复制命令'; }, 1800);
   };
 })();
 </script>
