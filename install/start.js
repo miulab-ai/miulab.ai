@@ -64,9 +64,6 @@ function translate() {
     el.textContent = t(el.dataset.zh, el.dataset.en);
   });
   $('close').ariaLabel = t('关闭', 'Close');
-  $('lead').textContent = mobile
-    ? t('在电脑上安装 Miu，就能在微信里找它。', 'Install Miu on your computer, then chat on WeChat.')
-    : t('把 Miu 装在电脑上，随时在微信里找它。', 'Install Miu on your computer and chat with it on WeChat.');
   const direct = os === 'mac' || os === 'win';
   const label = mobile
     ? canShare
