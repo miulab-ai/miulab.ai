@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
+# Parse the complete installer before running it, including when piped from curl.
+install_miu() {
 umask 077
 for arg in "$@"; do
   case "$arg" in
@@ -1477,3 +1479,5 @@ if [ -t 0 ] || [ -z "$terminal" ]; then
 else
   "$node" "$tmp/install.mjs" "$@" </dev/tty
 fi
+}
+install_miu "$@"
