@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>How to Get AI to Build Good Artifacts · Miu Lab</title>
-<meta name="description" content="Why we deleted 213 KB of positive HTML templates (-93%) after 15 same-model benchmarks across webpages, mobile games, and 3D videos: atomic platform facts, concrete bad-example floors, live demos, and our open-source skill pack.">
+<title>Why did our AI make a dinner invitation look like an admin panel? · Miu Lab</title>
+<meta name="description" content="Compare two versions of a dinner invitation and a coffee guide, watch a drive through the mountains of Sichuan, and try the three skills we gave Miu.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:title" content="How to Get AI to Build Good Artifacts · Miu Lab">
-<meta property="og:description" content="Why we deleted 213 KB of positive templates and kept only atomic platform facts + bad-example floors. Measured telemetry, interactive before/after sliders, playable games, live 3D videos, and open-source skills.">
+<meta property="og:title" content="Why did our AI make a dinner invitation look like an admin panel? · Miu Lab">
+<meta property="og:description" content="Compare two versions of a dinner invitation and a coffee guide, watch a drive through the mountains of Sichuan, and try the three skills we gave Miu.">
 <meta property="og:url" content="https://miulab.ai/artifacts/">
 <meta property="og:type" content="article">
 <script>
@@ -105,47 +105,6 @@ p strong, p b { color: var(--ink); font-weight: 600; }
 .wide { margin: 6px -140px; }
 @media (max-width: 1080px) { .wide { margin: 6px -48px; } }
 @media (max-width: 860px)  { .wide { margin: 6px 0; } }
-
-/* Top 4-KPI measured strip */
-.kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1.5px solid var(--ink);
-  border-bottom: 1px solid var(--line);
-  margin: 4px 0;
-}
-.kpi { padding: 16px 14px 16px 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
-.kpi:not(:first-child) { padding-left: 16px; }
-.kpi:last-child { border-right: 0; padding-right: 0; }
-.kpi-num { font: 700 22px/1.15 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.kpi-lbl { font-size: 13px; line-height: 1.45; color: var(--mute); }
-.kpi-delta { font: 600 12px/1.3 var(--mono); color: var(--good); }
-@media (max-width: 720px) {
-  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi { padding: 14px 10px 14px 0; border-bottom: 1px solid var(--line); }
-  .kpi:nth-child(2n) { border-right: 0; padding-left: 14px; }
-  .kpi:nth-child(2n+1) { padding-left: 0; }
-  .kpi:nth-last-child(-n+2) { border-bottom: 0; }
-}
-
-/* Diagram / chart panel */
-.viz-box {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 20px 22px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.viz-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
-.viz-title { font-size: 15.5px; font-weight: 700; color: var(--ink); }
-.viz-sub { font-size: 13px; color: var(--mute); }
-.viz-svg { display: block; width: 100%; height: auto; }
-.viz-note { font-size: 12.5px; line-height: 1.6; color: var(--mute); border-top: 1px solid var(--line); padding-top: 10px; }
-
-.viz-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-@media (max-width: 760px) { .viz-grid-2 { grid-template-columns: 1fr; } }
 
 /* Interactive Before / After drag slider */
 .ba-block { display: flex; flex-direction: column; gap: 10px; }
@@ -282,104 +241,6 @@ p strong, p b { color: var(--ink); font-weight: 600; }
 .v-title { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.35; }
 .v-copy { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
 
-/* Blue SaaS slop anatomy comparison */
-.anatomy-grid {
-  display: grid;
-  grid-template-columns: 1.12fr 1fr;
-  gap: 18px;
-  align-items: start;
-}
-@media (max-width: 780px) { .anatomy-grid { grid-template-columns: 1fr; } }
-.anatomy-img-wrap {
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--surface-2);
-}
-.anatomy-img-wrap img { display: block; width: 100%; height: auto; }
-.anatomy-cap {
-  padding: 9px 12px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--bad);
-  background: var(--bad-bg);
-  border-top: 1px solid var(--line);
-  font-weight: 600;
-}
-.slop-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.slop-list li {
-  border-left: 2.5px solid var(--bad);
-  padding: 4px 0 4px 12px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-.slop-list li b { color: var(--ink); display: block; font-size: 14px; margin-bottom: 2px; }
-
-/* Optional Brand Token Reference Strip */
-.brand-ref-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
-}
-@media (max-width: 640px) { .brand-ref-strip { grid-template-columns: 1fr; } }
-.b-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-}
-.b-swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  flex: none;
-  border: 1px solid rgba(20, 34, 71, 0.22);
-}
-.b-meta { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; line-height: 1.35; }
-.b-meta strong { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
-.b-meta span { color: var(--mute); }
-
-/* Methodology 2x2 grid & compact comparison table */
-.method-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-@media (max-width: 720px) { .method-grid { grid-template-columns: 1fr; } }
-.m-card {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 16px 18px;
-  background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.m-num { font: 700 12px/1.2 var(--mono); color: var(--good); letter-spacing: 0.04em; }
-.m-title { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
-.m-copy { font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
-
-.m-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.m-table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.55; }
-.m-table th { text-align: left; font-size: 12px; font-weight: 700; font-family: var(--mono); color: var(--mute); padding: 8px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
-.m-table td { padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
-.m-table td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
-.m-table td.m-bad { color: var(--bad); }
-.m-table td.m-good { color: var(--ink); font-weight: 500; }
-
 /* Showcase grid */
 .showcase-grid {
   display: grid;
@@ -437,9 +298,9 @@ footer a:hover { color: var(--ink); }
   body { font-size: 15.5px; }
   .title { font-size: 26px; }
   h2 { font-size: 20px; }
-  .viz-box { padding: 14px 14px 12px; }
 }
 </style>
+<link rel="stylesheet" href="/skill-links.css">
 </head>
 <body>
 <main>
@@ -448,158 +309,60 @@ footer a:hover { color: var(--ink); }
 
 <!-- ===================== CHINESE ARTICLE ===================== -->
 <article class="a-zh" lang="zh">
-  <p class="kicker">Miu Lab · Engineering Note · v2</p>
-  <h1 class="title">怎么让 AI 做出能用的 Artifact：我们为什么删掉了 213 KB 正向模板</h1>
-  <p class="subtitle">给 Personal Agent（Miu）做网页、手机小游戏和 3D 短视频交付时，我们走过两步：先靠反例对照和截屏自检干掉了套娃白卡；接着在 15 道同模型跨品类实测里发现，<b>写死的正向模板反而封死了前沿模型的上限</b>。删掉全部 18 份正向参考 HTML、只留<b>「原子能力 + 平台硬事实 + 差的反例底线」</b>之后，Skill 体积缩掉 93%，效果全面放开。</p>
-  <div class="meta-row">
-    <span>Miu Lab · 2026-12-14</span>
-    <span><a href="#compare-zh">4 组改前/改后</a></span>
-    <span><a href="#unshackled-zh">为什么删模板 &amp; 3D 视频实测</a></span>
-    <span><a href="#slop-zh">蓝色 SaaS 反例解剖</a></span>
-    <span><a href="#pipeline-zh">三栖流水线</a></span>
-    <span><a href="https://github.com/miulab-ai/miu-artifacts" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a></span>
+  <p class="kicker">Miu Lab · 2026-12-14</p>
+  <h1 class="title">为什么 AI 做的请柬看起来像公司后台？</h1>
+  <p>三十岁生日，想约几个朋友吃顿饭。我们让 AI 助手 Miu 做了张能发到群里的请柬。打开一看，左边是当晚的流程，右边是报名表，照片上还盖了枚写着“30”的红蜡印。明明是朋友聚餐，怎么有点像要去参加年会？</p>
+  <p>我们以前总跟 Miu 说“做得高级一点”“别有 AI 味”。这回换个问法。<b>朋友点开请柬，第一眼想知道什么？</b></p>
+  <p>谁过生日，哪天，在哪儿吃，有多少人。把这几件事写在餐桌照片旁边，再留个地方让人回一句“我来”。至于几点上菜、有没有忌口，往下翻的时候再看就行。</p>
+  <div class="skill-links">
+    <strong>给 AI 用的三个 Skill</strong>
+    <div class="skill-actions">
+      <a class="skill-button" href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-page/SKILL.md">做网页</a>
+      <a class="skill-button" href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-game/SKILL.md">做小游戏</a>
+      <a class="skill-button" href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-video/SKILL.md">做视频</a>
+    </div>
+    <code>npx skills add miulab-ai/miu-artifacts</code>
   </div>
 
-  <!-- Real Measured Top KPI Strip -->
-  <div class="kpi-strip" aria-label="核心实测数据">
-    <div class="kpi">
-      <span class="kpi-num">213→15.6KB</span>
-      <span class="kpi-delta">Skill 瘦身 -93%</span>
-      <span class="kpi-lbl">删掉 18 份正向参考 HTML，同时新增视频品类</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-num">1191→192px</span>
-      <span class="kpi-delta">首图提前 84%</span>
-      <span class="kpi-lbl">干掉套壳封面后，选购页首屏直接见实拍图</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-num">15→60 fps</span>
-      <span class="kpi-delta">稳跑 iOS 微信</span>
-      <span class="kpi-lbl">硬件红线写进底线，离屏渲染替代逐帧滤镜</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-num">3 大品类</span>
-      <span class="kpi-delta">15 题同模型实测</span>
-      <span class="kpi-lbl">网页 · 手机小游戏 · 3D 硬件与地形航拍视频</span>
-    </div>
-  </div>
-
-  <p>最开始做 Miu 的网页交付时，我们也在 system prompt 里写过“审美高级”“不要有 AI 味”，结果几乎不起作用——模型不是不会写 CSS，而是它训练语料里的统计均值刚好长成一套 SaaS 官网：深色大封面、套娃圆角白卡、药丸角标、假窗口三色圆点，加上把同一组数字在顶部和下面重复念两遍。</p>
-  <p>我们先用 4 组日常真题采集了 <b>初版（Before）</b> 和 <b>去套壳重构版（After）</b> 在 1120×700 桌面视口下的真实 DOM 数据：</p>
-
-  <!-- DATA VIZ 1: Real Measured Before vs After Telemetry -->
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">图 1 · 4 组真实网页改前 vs 改后 DOM 实测（1120×700 桌面视口）</span>
-        <span class="viz-sub">直接采自本页托管的 8 个在线 HTML 成品</span>
-      </div>
-      <div class="viz-grid-2">
-        <svg class="viz-svg" viewBox="0 0 460 235" role="img" aria-label="核心实拍图或首张交互图距页面顶部的像素距离对比">
-          <text x="0" y="16" font-size="12.5" font-weight="700" fill="var(--ink)">首张核心图 / 交互图距顶部距离（px，越小越好）</text>
-          <line x1="274" y1="32" x2="274" y2="198" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.75"/>
-          <text x="278" y="42" font-size="10.5" font-weight="600" fill="var(--bad)">700px 首屏线（越过即首屏看不见 →）</text>
-          <g stroke="var(--line)" stroke-width="1">
-            <line x1="96" y1="48" x2="96" y2="198"/>
-            <line x1="198" y1="48" x2="198" y2="198" stroke-dasharray="2 3"/>
-            <line x1="299" y1="48" x2="299" y2="198" stroke-dasharray="2 3"/>
-            <line x1="401" y1="48" x2="401" y2="198" stroke-dasharray="2 3"/>
-          </g>
-          <g font-size="11" fill="var(--mute)" font-family="var(--mono)">
-            <text x="96" y="213" text-anchor="middle">0</text>
-            <text x="198" y="213" text-anchor="middle">400px</text>
-            <text x="299" y="213" text-anchor="middle">800px</text>
-            <text x="401" y="213" text-anchor="middle">1200px</text>
-          </g>
-          <text x="88" y="76" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">咖啡机选购</text>
-          <line x1="145" y1="72" x2="398" y2="72" stroke="var(--good)" stroke-width="3" opacity="0.45"/>
-          <circle cx="398" cy="72" r="5.5" fill="var(--bad)"/>
-          <circle cx="145" cy="72" r="6" fill="var(--good)"/>
-          <text x="408" y="76" font-size="11" font-family="var(--mono)" fill="var(--bad)">1191</text>
-          <text x="145" y="60" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">192 (-84%)</text>
-
-          <text x="88" y="122" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">注意力科普</text>
-          <line x1="179" y1="118" x2="334" y2="118" stroke="var(--good)" stroke-width="3" opacity="0.45"/>
-          <circle cx="334" cy="118" r="5.5" fill="var(--bad)"/>
-          <circle cx="179" cy="118" r="6" fill="var(--good)"/>
-          <text x="344" y="122" font-size="11" font-family="var(--mono)" fill="var(--bad)">937</text>
-          <text x="179" y="106" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">328 (-65%)</text>
-
-          <text x="88" y="168" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">财务沙盘</text>
-          <line x1="167" y1="164" x2="232" y2="164" stroke="var(--good)" stroke-width="3" opacity="0.45"/>
-          <circle cx="232" cy="164" r="5.5" fill="var(--bad)"/>
-          <circle cx="167" cy="164" r="6" fill="var(--good)"/>
-          <text x="242" y="168" font-size="11" font-family="var(--mono)" fill="var(--bad)">535</text>
-          <text x="167" y="152" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">278 (-48%)</text>
-
-          <circle cx="102" cy="228" r="4.5" fill="var(--bad)"/><text x="112" y="232" font-size="11.5" fill="var(--mute)">改前（Before）</text>
-          <circle cx="222" cy="228" r="4.5" fill="var(--good)"/><text x="232" y="232" font-size="11.5" fill="var(--mute)">改后（After）</text>
-        </svg>
-
-        <svg class="viz-svg" viewBox="0 0 460 235" role="img" aria-label="4 组案例可见字数改前与改后对比">
-          <text x="0" y="16" font-size="12.5" font-weight="700" fill="var(--ink)">可见字数变化（砍掉铺垫废话，保留真实参数）</text>
-          <g stroke="var(--line)" stroke-width="1">
-            <line x1="88" y1="36" x2="88" y2="198"/>
-            <line x1="210" y1="36" x2="210" y2="198" stroke-dasharray="2 3"/>
-            <line x1="332" y1="36" x2="332" y2="198" stroke-dasharray="2 3"/>
-          </g>
-          <g font-size="11" fill="var(--mute)" font-family="var(--mono)">
-            <text x="88" y="213" text-anchor="middle">0</text>
-            <text x="210" y="213" text-anchor="middle">2,000</text>
-            <text x="332" y="213" text-anchor="middle">4,000</text>
-          </g>
-          <text x="80" y="59" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">咖啡机选购</text>
-          <rect x="88" y="42" width="310" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <rect x="88" y="56" width="111" height="12" rx="2" fill="var(--good)"/>
-          <text x="403" y="52" font-size="11" font-family="var(--mono)" fill="var(--mute)">5,096</text>
-          <text x="205" y="66" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">1,822 (-64%)</text>
-
-          <text x="80" y="99" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">注意力科普</text>
-          <rect x="88" y="82" width="197" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <rect x="88" y="96" width="53" height="12" rx="2" fill="var(--good)"/>
-          <text x="291" y="92" font-size="11" font-family="var(--mono)" fill="var(--mute)">3,242</text>
-          <text x="147" y="106" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">868 (-73%)</text>
-
-          <text x="80" y="139" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">财务沙盘</text>
-          <rect x="88" y="122" width="177" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <rect x="88" y="136" width="106" height="12" rx="2" fill="var(--good)"/>
-          <text x="271" y="132" font-size="11" font-family="var(--mono)" fill="var(--mute)">2,917</text>
-          <text x="200" y="146" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">1,737 (-40%)</text>
-
-          <text x="80" y="179" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">冬夜请柬</text>
-          <rect x="88" y="162" width="70" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <rect x="88" y="176" width="43" height="12" rx="2" fill="var(--good)"/>
-          <text x="164" y="172" font-size="11" font-family="var(--mono)" fill="var(--mute)">1,145</text>
-          <text x="137" y="186" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">701 (-39%)</text>
-
-          <rect x="88" y="222" width="12" height="8" rx="1.5" fill="var(--bad)" opacity="0.45"/><text x="105" y="230" font-size="11.5" fill="var(--mute)">改前字数</text>
-          <rect x="180" y="222" width="12" height="8" rx="1.5" fill="var(--good)"/><text x="197" y="230" font-size="11.5" fill="var(--mute)">改后字数</text>
-        </svg>
-      </div>
-      <div class="viz-note">冬夜请柬初版首屏已有配图，核心改善是去壳（套娃阴影卡 6→0、彩色药丸 20→1）。其余三组总页高平均缩减 44%（咖啡机 4,663→2,762px、注意力 4,706→2,000px、财务沙盘 3,062→1,834px）。</div>
-    </div>
-  </div>
-
-  <h2 id="compare-zh">四组真实网页：拖动滑块对比改前与改后</h2>
-  <p>下面四组都不是摆拍，左右拖动中间滑块看视觉密度差异，也可以直接点开在线页面操作滑块、表格和批注。</p>
-
-  <!-- Interactive Slider 1: Espresso -->
+  <h2 id="compare-zh">改完以后，朋友收到的请柬长这样</h2>
+  <p>左右拖动图片中间的竖线，就能看到同一张请柬改前和改后的样子。下面另外三个例子也可以拖。想试试页面上的按钮，点图片下面的链接。</p>
   <div class="wide ba-block">
     <div class="ba-head">
-      <span class="ba-title">01 · 实物选购页（3000–6000 元家用意式咖啡机）</span>
-      <span class="ba-stat">首图 1191→192px · 字数 -64%</span>
+      <span class="ba-title">01 · 一张三十岁生日请柬</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/zh/espresso-after.webp?v=tall2" alt="咖啡机选购页改后实拍版" width="1120" height="1232" fetchpriority="high">
-      <div class="ba-before-wrap"><img src="img/zh/espresso-before.webp?v=tall2" alt="咖啡机选购页改前初版" width="1120" height="1232" fetchpriority="high"></div>
+      <img src="img/zh/invite-after.webp?v=tall2" alt="冬夜请柬改后连续暖棉纸版" width="1120" height="1232" fetchpriority="high">
+      <div class="ba-before-wrap"><img src="img/zh/invite-before.webp?v=tall2" alt="冬夜请柬改前套娃白卡版" width="1120" height="1232" fetchpriority="high"></div>
+      <div class="ba-divider"><span class="ba-knob">↔</span></div>
+      <span class="ba-tag is-before">BEFORE · 初版</span>
+      <span class="ba-tag is-after">AFTER · 改后</span>
+      <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="拖动对比冬夜请柬改前和改后">
+    </div>
+    <div class="ba-meta">
+      <div>照片上又是标签又是蜡印，连餐桌都被挡住了一角。</div>
+      <div>同一张餐桌照片，去掉蜡印和标签，旁边就有时间、地址和“写我的回执”。</div>
+    </div>
+    <div class="ba-links">
+      <a href="demos/zh/invite-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
+      <a href="demos/zh/invite-after/" target="_blank" rel="noopener">打开改后版 ↗</a>
+    </div>
+  </div>
+  <p>请柬改完，我们又去看 Miu 做的其他网页。每次都先问一句，打开这页的人想干什么？</p>
+  <div class="wide ba-block">
+    <div class="ba-head">
+      <span class="ba-title">02 · 选咖啡机，先看看机器长什么样</span>
+    </div>
+    <div class="ba-stage" data-ba>
+      <img src="img/zh/espresso-after.webp?v=tall2" alt="咖啡机选购页改后实拍版" width="1120" height="1232" loading="lazy">
+      <div class="ba-before-wrap"><img src="img/zh/espresso-before.webp?v=tall2" alt="咖啡机选购页改前初版" width="1120" height="1232" loading="lazy"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE · 初版</span>
       <span class="ba-tag is-after">AFTER · 改后</span>
       <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="拖动对比咖啡机选购页改前和改后">
     </div>
     <div class="ba-meta">
-      <div><b>改前差在哪：</b>深色封面 + 五颗药丸 + 四格统计框 + 两大段铺垫废话，把实拍图硬挤到了 1,191px 以下，推荐卡片全靠纯字硬讲。</div>
-      <div><b>改后怎么破：</b>首屏直接上 5 款机器实拍图、价格、一优一缺，配「只看差异项」参数表与 3 年总成本计算器。</div>
+      <div>预算三千到六千，想买台家用咖啡机。第一版光是看完封面、统计数字和两段介绍，就得往下翻一屏多，才见到第一张机器照片。</div>
+      <div>现在五台机器并排摆着，照片下面就有价格和优缺点。挑出两台拿不准的，还可以只看参数不同的地方，算算用三年要花多少钱。</div>
     </div>
     <div class="ba-links">
       <a href="demos/zh/espresso-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
@@ -607,36 +370,9 @@ footer a:hover { color: var(--ink); }
       <span class="ba-hint">← 左右拖动上方滑块对比 →</span>
     </div>
   </div>
-
-  <!-- Interactive Slider 2: Invite -->
   <div class="wide ba-block">
     <div class="ba-head">
-      <span class="ba-title">02 · 聚会请柬（30 岁冬夜小聚）</span>
-      <span class="ba-stat">阴影套娃卡 6→0 · 药丸 20→1</span>
-    </div>
-    <div class="ba-stage" data-ba>
-      <img src="img/zh/invite-after.webp?v=tall2" alt="冬夜请柬改后连续暖棉纸版" width="1120" height="1232" loading="lazy">
-      <div class="ba-before-wrap"><img src="img/zh/invite-before.webp?v=tall2" alt="冬夜请柬改前套娃白卡版" width="1120" height="1232" loading="lazy"></div>
-      <div class="ba-divider"><span class="ba-knob">↔</span></div>
-      <span class="ba-tag is-before">BEFORE · 初版</span>
-      <span class="ba-tag is-after">AFTER · 改后</span>
-      <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="拖动对比冬夜请柬改前和改后">
-    </div>
-    <div class="ba-meta">
-      <div><b>改前差在哪：</b>深绿底上浮 4 张高圆角白卡、照片压角标 + 假红蜡封、按钮直接印出技术后缀 <code>(.ics)</code>，处处透着 SaaS 弹窗味。</div>
-      <div><b>改后怎么破：</b>一整张暖棉纸、细横线配无遮挡烛光实景图、直角「加入手机日历」与下划线回执，不强涂品牌色。</div>
-    </div>
-    <div class="ba-links">
-      <a href="demos/zh/invite-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
-      <a href="demos/zh/invite-after/" target="_blank" rel="noopener">打开改后版 ↗</a>
-    </div>
-  </div>
-
-  <!-- Interactive Slider 3: Attention -->
-  <div class="wide ba-block">
-    <div class="ba-head">
-      <span class="ba-title">03 · 交互概念科普（Transformer Self-Attention）</span>
-      <span class="ba-stat">首图 937→328px · 字数 -73%</span>
+      <span class="ba-title">03 · 句子里的“它”指的是谁？</span>
     </div>
     <div class="ba-stage" data-ba>
       <img src="img/zh/attention-after.webp?v=tall2" alt="Self-Attention 改后首屏交互弧线图" width="1120" height="1232" loading="lazy">
@@ -647,20 +383,17 @@ footer a:hover { color: var(--ink); }
       <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="拖动对比 Self-Attention 科普页改前和改后">
     </div>
     <div class="ba-meta">
-      <div><b>改前差在哪：</b>顶栏画假 macOS 三色圆点、满屏 Q/K/V 彩色药丸和套娃框，滚一整屏才见到图，同一份权重画了三遍。</div>
-      <div><b>改后怎么破：</b>标题下两句话直接点词看权重（点「它」即刻连向 63%「动物」与 17%「累」），公式推导收进折叠块。</div>
+      <div>我们想解释 AI 读到一个词时，会关注句子里的哪些词。第一版先讲了一屏公式和术语，能动手试的图藏在下面。</div>
+      <div>现在点一下“它”，就能看到线连向“动物”和“累”。线越粗，表示这个例子里分给那个词的注意力越多。想知道怎么算的，再展开公式。</div>
     </div>
     <div class="ba-links">
       <a href="demos/zh/attention-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
       <a href="demos/zh/attention-after/" target="_blank" rel="noopener">打开改后版 ↗</a>
     </div>
   </div>
-
-  <!-- Interactive Slider 4: PnL -->
   <div class="wide ba-block">
     <div class="ba-head">
-      <span class="ba-title">04 · 交互财务沙盘（单 SKU 盈亏平衡与退货率敏感度）</span>
-      <span class="ba-stat">首图 535→278px · 页高 -40%</span>
+      <span class="ba-title">04 · 退货多一点，这单还赚钱吗？</span>
     </div>
     <div class="ba-stage" data-ba>
       <img src="img/zh/pnl-after.webp?v=tall2" alt="财务沙盘改后单屏联动版" width="1120" height="1232" loading="lazy">
@@ -671,8 +404,8 @@ footer a:hover { color: var(--ink); }
       <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="拖动对比财务沙盘改前和改后">
     </div>
     <div class="ba-meta">
-      <div><b>改前差在哪：</b>顶部黄色结论框把 4 个指标念完，下面 4 张大卡原样再念一遍；顶部太高，拖左边滑块时看不到下面的热力矩阵。</div>
-      <div><b>改后怎么破：</b>指标只报一遍，左侧固定 10 个经营参数滑块，拖动时右侧单笔 GMV 瀑布图与退货率×ROI 热力矩阵同屏联动。</div>
+      <div>最上面四个数字，下面又报了一遍。等我把页面翻到能看见盈亏的地方，调退货率的滑块已经看不见了。</div>
+      <div>在电脑上，左手边拖动退货率，右手边就能看到利润怎么变。试着找找，退货率到多少，卖一单就开始亏钱？</div>
     </div>
     <div class="ba-links">
       <a href="demos/zh/pnl-before/" target="_blank" rel="noopener">打开改前版 ↗</a>
@@ -680,106 +413,14 @@ footer a:hover { color: var(--ink); }
     </div>
   </div>
 
-  <!-- ===================== NEW CHAPTER: WHY WE DELETED 213 KB OF POSITIVE TEMPLATES ===================== -->
-  <h2 id="unshackled-zh">真正的转折点：为什么我们把 213 KB 正向模板全删了</h2>
-  <p>如果故事停在上面，大概就是一篇“多写点好参考 HTML 就能做好页面”的经验贴。我们在 v1 里确实这么干过——一口气写了 <b>18 份正向参考 HTML（212.8 KB、3,190 行）</b>，把 6 套预设色板、出行/选购/研报组件写法和游戏模板全塞进了 Skill。</p>
-  <p>直到我们拿同一个前沿模型做了 <b>15 道跨品类实测</b>（12 道网页 + 2 道 3D 视频 + 1 道手机游戏），把带正向模板的 v1、彻底删掉正向模板的 v2 和完全裸跑的 Codex 放在一起盲比，才看清一个反直觉的事实：</p>
-  <p><b>前沿模型自己的美学和工程上限，比我们手写的“正向好例子”高得多。正向模板帮弱模型抬了底，却实打实封死了强模型的顶：</b></p>
-  <p>① <b>网页开始全员撞衫</b>——给了 6 套色板和组件示例，不同题材还是往那几个固定版式里钻；<br>
-     ② <b>视频路线直接被写死</b>——v1 里给视频指定了 HTML + Three.js 模板，结果模型做川西航拍时硬拿倾斜平面图充当 3D 地形，做硬件拆解时拼出几个光秃几何块；<br>
-     ③ <b>一松绑就彻底爆发</b>——删掉全部 18 份正向参考 HTML，只保留<b>原子能力（配音、地图瓦片、引擎库、精灵归一化）+ 差例底线</b>后，同一个模型立刻自己决定用 <b>Metal GPU SDF 光线步进</b> 渲染硬件拆解、用 <b>真实连续 3D DEM 地形网格 + 3D 站点标牌</b> 做川西航拍，画质和镜头直接拉高一个时代。</p>
-
-  <!-- DATA VIZ 2 (NEW): 213KB -> 15.6KB & Floor vs Ceiling Diagram -->
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">图 2 · v1 堆正向模板 vs v2 零模板原子 Skill：体量砍掉 93%，上限彻底放开</span>
-        <span class="viz-sub">实测自 <code>miu-personal-agent</code>（commit <code>8f0189c</code>）与开源仓 <code>miu-artifacts</code>（v2）</span>
-      </div>
-      <div class="viz-grid-2">
-        <!-- Left: Footprint bar comparison -->
-        <svg class="viz-svg" viewBox="0 0 460 220" role="img" aria-label="Skill 体积从 212.8KB 缩减到 15.6KB 的对比柱图">
-          <text x="0" y="16" font-size="12.5" font-weight="700" fill="var(--ink)">Skill 指令与参考文件总体积（KB，越精简越不绑死模型）</text>
-
-          <text x="0" y="50" font-size="12" font-weight="600" fill="var(--ink)">Miu 内部 Skill · v1（含 18 份正向 HTML）</text>
-          <rect x="0" y="58" width="380" height="22" rx="3" fill="var(--bad)" opacity="0.62"/>
-          <text x="10" y="73" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">212.8 KB · 3,190 行 · 仅 2 品类（网页/游戏）</text>
-
-          <text x="0" y="106" font-size="12" font-weight="600" fill="var(--ink)">Miu 内部 Skill · v2（零正向模板，新增视频）</text>
-          <rect x="0" y="114" width="28" height="22" rx="3" fill="var(--good)"/>
-          <text x="36" y="129" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="var(--good)">15.6 KB · 113 行（-93%）· 3 品类全覆盖</text>
-
-          <line x1="0" y1="152" x2="448" y2="152" stroke="var(--line)" stroke-dasharray="3 3"/>
-
-          <text x="0" y="174" font-size="12" font-weight="600" fill="var(--ink)">开源仓 miu-artifacts（v1 14 份模板 → v2 3 套 Skill）</text>
-          <rect x="0" y="182" width="344" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <text x="352" y="192" font-size="11" font-family="var(--mono)" fill="var(--mute)">192.5 KB</text>
-          <rect x="0" y="198" width="23" height="12" rx="2" fill="var(--good)"/>
-          <text x="31" y="208" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">12.8 KB（-93.3%，含 page + game + video）</text>
-        </svg>
-
-        <!-- Right: Floor vs Ceiling regime chart -->
-        <svg class="viz-svg" viewBox="0 0 460 220" role="img" aria-label="三种提示策略的下限与上限区间对比">
-          <text x="0" y="16" font-size="12.5" font-weight="700" fill="var(--ink)">实测产出质量区间：下限（底线）vs 上限（创意/渲染）</text>
-          <!-- Axis -->
-          <line x1="126" y1="36" x2="126" y2="188" stroke="var(--line)"/>
-          <line x1="230" y1="36" x2="230" y2="188" stroke="var(--line)" stroke-dasharray="2 3"/>
-          <line x1="334" y1="36" x2="334" y2="188" stroke="var(--line)" stroke-dasharray="2 3"/>
-          <line x1="438" y1="36" x2="438" y2="188" stroke="var(--line)" stroke-dasharray="2 3"/>
-          <g font-size="10.5" fill="var(--mute)" font-family="var(--mono)">
-            <text x="126" y="204" text-anchor="middle">AI Slop</text>
-            <text x="230" y="204" text-anchor="middle">可用</text>
-            <text x="334" y="204" text-anchor="middle">专业</text>
-            <text x="438" y="204" text-anchor="middle">惊艳</text>
-          </g>
-
-          <!-- Bare model -->
-          <text x="118" y="68" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">裸跑前沿模型</text>
-          <text x="118" y="83" text-anchor="end" font-size="10.5" fill="var(--mute)">无工具 / 无底线</text>
-          <rect x="136" y="58" width="292" height="16" rx="8" fill="var(--mute)" opacity="0.22"/>
-          <circle cx="136" cy="66" r="5" fill="var(--bad)"/>
-          <circle cx="428" cy="66" r="5" fill="var(--good)"/>
-          <text x="282" y="52" text-anchor="middle" font-size="10.5" fill="var(--mute)">上限高，但常掉进蓝色 SaaS / 418 挂图</text>
-
-          <!-- v1 Positive Templates -->
-          <text x="118" y="120" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">v1 堆正向模板</text>
-          <text x="118" y="135" text-anchor="end" font-size="10.5" fill="var(--mute)">18 份预设 HTML</text>
-          <rect x="242" y="110" width="96" height="16" rx="8" fill="var(--bad)" opacity="0.32"/>
-          <circle cx="242" cy="118" r="5" fill="var(--good)"/>
-          <circle cx="338" cy="118" r="5" fill="var(--bad)"/>
-          <text x="290" y="104" text-anchor="middle" font-size="10.5" fill="var(--bad)" font-weight="600">下限稳了，但上限被模板卡死</text>
-
-          <!-- v2 Atomic + Bad Floor -->
-          <text x="118" y="172" text-anchor="end" font-size="12" font-weight="700" fill="var(--good)">v2 原子+反例底线</text>
-          <text x="118" y="187" text-anchor="end" font-size="10.5" fill="var(--good)">零正向模板</text>
-          <rect x="286" y="162" width="152" height="16" rx="8" fill="var(--good)" opacity="0.28"/>
-          <circle cx="286" cy="170" r="5.5" fill="var(--good)"/>
-          <circle cx="438" cy="170" r="6" fill="var(--good)"/>
-          <text x="362" y="156" text-anchor="middle" font-size="10.5" fill="var(--good)" font-weight="700">守住下限，不限上限</text>
-        </svg>
-      </div>
-      <div class="viz-note">一句话结论：<b>把工具和平台硬事实给齐，把绝对不能接受的差例写死，然后把画风、布局和渲染引擎的选择权 100% 还给模型。</b></div>
-    </div>
-  </div>
-
-  <!-- LIVE 3-MODALITY SHOWCASE: 3D VIDEOS + NEW GAMES + INTERACTIVE WEB -->
-  <h3>松绑之后的实测成品：直接在本页播 3D 视频、玩新游戏</h3>
-  <p>下面两支 15 秒竖屏 3D 短片与两款全新交互成品，全部由删掉正向模板后的真小 Miu 自主选定渲染方案产出，直接托管在本站，点播放或点链接就能体验：</p>
-
+  <h2 id="unshackled-zh">那把改好的网页交给 Miu 照着做呢？</h2>
+  <p>我们真这么干了。攒了 18 份样板，连配色都替它挑好了六套。结果下次让它做个人体检记录，又看到了熟悉的公司后台。右上角甚至有个不知道是谁的头像。</p>
+  <img id="slop-zh" src="img/v2/saas-bad-09.webp" width="1200" height="814" style="width:100%;height:auto" loading="lazy" alt="体检记录上方多了一排导航和一个头像">
+  <p>我们拿同一个模型试了 15 个任务，做 12 个网页、两段视频和一个手机游戏。每道题都试了三种做法，分别给它旧版说明、删掉样板后重写的说明，或者干脆什么说明都不给。</p>
+  <p>最容易看出差别的是川西自驾视频。我们想让人看明白，开车翻过折多山，路上到底要爬多高。旧版规定了用什么工具做动画。Miu 把一张平面地图斜过来，镜头倒是飞起来了，山还是平的。</p>
+  <p>后来我们删掉了那 18 份样板，约 213 KB。再做这道题时，我们让 Miu 自己选怎么画。它找来了沿途各处的海拔数据，按高度把山一座座画出来。看下面这段视频，路绕着山往上爬，哪儿是山谷、哪儿是山口，一眼就能看出来。</p>
+  <p>这次连说明也一起改了，没法单凭这 15 道题断定样板总会帮倒忙。但有一条我们决定改。以前会写“用这个工具做动画”，现在会写“让看视频的人能看出这段路是上坡还是下坡”。</p>
   <div class="wide video-grid">
-    <div class="v-card">
-      <div class="v-stage">
-        <video controls playsinline preload="metadata" poster="img/v2/hardware-3d-poster.webp">
-          <source src="demos/video/hardware-3d.mp4" type="video/mp4">
-        </video>
-      </div>
-      <div class="v-body">
-        <span class="v-tag">Video · Metal GPU SDF 光线步进</span>
-        <span class="v-title">3D 硬件拆解：MiuVoice M1 空间音频终端</span>
-        <span class="v-copy">松绑视频渲染路线后，模型自己写了 Metal GPU SDF 着色器渲染四麦阵列 PCB、阳极金属光泽与声波环，叠加 <code>miu video tts</code> 晓伊神经配音与 <code>-16 LUFS</code> 侧链混音，15 秒 30fps 成片仅 2.6 MB 网页秒播。</span>
-      </div>
-    </div>
-
     <div class="v-card">
       <div class="v-stage">
         <video controls playsinline preload="metadata" poster="img/v2/sichuan-3d-map-poster.webp">
@@ -787,19 +428,39 @@ footer a:hover { color: var(--ink); }
         </video>
       </div>
       <div class="v-body">
-        <span class="v-tag">Video · 真实连续 3D DEM 地形航拍</span>
-        <span class="v-title">川西清明四日自驾：G318 翻越 4,298m 折多山</span>
-        <span class="v-copy">彻底告别倾斜平面假 3D：模型自行拉取高程数据构建连续山脊网格、动态荧光路线丝带、随视角移动的 3D 垭口标牌与顶部实时海拔曲线，全片零技术词水印。</span>
+        <span class="v-tag">自驾路线 · 15 秒</span>
+        <span class="v-title">开车翻过折多山</span>
+        <span class="v-copy">看着车走的那条线，再看看上方的海拔曲线。哪一段爬得最快？</span>
       </div>
     </div>
+    <div class="v-card">
+      <div class="v-stage">
+        <video controls playsinline preload="metadata" poster="img/v2/hardware-3d-poster.webp">
+          <source src="demos/video/hardware-3d.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-body">
+        <span class="v-tag">拆开看 · 15 秒</span>
+        <span class="v-title">MiuVoice M1 里面有什么？</span>
+        <span class="v-copy">同样是做动画，这次要看清的是藏在外壳里的四个麦克风。</span>
+      </div>
+    </div>
+
   </div>
 
+
+  <h2 id="pipeline-zh">现在，我们怎么告诉 Miu 哪里做得不好？</h2>
+  <p>拿那张体检表来说。如果只说“别再用蓝色了”，下次可能得到一张绿色的公司后台。我们会问：“我想看今年和去年的检查结果差多少。右上角那个头像是谁？点了能干什么？”</p>
+  <p>有些问题得真的拿手机试。比如有个小游戏，电脑上玩得好好的，用 iPhone 在微信里打开，画面就一卡一卡的。原来每画一帧，程序都要重新算一遍阴影。把阴影提前画好，之后重复用，游戏就流畅多了。我们测了一下，画面从每秒更新约 15 次变成了 60 次。</p>
+  <p>所以现在，Miu 做完网页得自己打开，截张图看看。做完小游戏得动手玩一轮。做完视频得挑几帧看，再听听人声有没有被音乐盖住。这些事写进了开头那三份说明里。</p>
+
+  <h2 id="latest-zh">拿手机试试</h2>
   <div class="wide showcase-grid">
     <div class="sc-card">
       <img src="img/v2/bund-cat.webp" alt="深夜抓猫猫：上海外滩霓虹屋顶单手竖屏小游戏" width="1200" height="750" loading="lazy">
       <div class="sc-body">
-        <div class="sc-title">新实测游戏 · 《深夜抓猫猫》（上海外滩屋顶）</div>
-        <div class="sc-copy">零模板约束下，模型自己画出了东方明珠与外滩霓虹屋顶夜色、自选生图配精灵归一化流程，单文件 1.1 MB 零外部依赖，手机单手滑动稳跑 60fps。</div>
+        <div class="sc-title">深夜抓猫猫</div>
+        <div class="sc-copy">用一根手指在上海外滩的屋顶上抓猫。</div>
         <div class="sc-links">
           <a href="demos/zh/games/bund-cat/" target="_blank" rel="noopener">直接试玩《深夜抓猫猫》↗</a>
         </div>
@@ -809,307 +470,20 @@ footer a:hover { color: var(--ink); }
     <div class="sc-card">
       <img src="img/v2/brand-11.webp" alt="深夜聚会卡片局：将 Miu 品牌色作为可选参考融入波普插画风格" width="1200" height="814" loading="lazy">
       <div class="sc-body">
-        <div class="sc-title">非强制品牌色实测 · 《深夜聚会卡片局》</div>
-        <div class="sc-copy">把 Miu 品牌色（深蓝 <code>#142247</code> + 荧光黄 <code>#EAFE67</code>）作为“仅供参考、不强制”的事实写进 Skill 后，模型自然把品牌高亮融进了波普插画扑克局，既一眼认得出 Miu，又毫无死板企业模板感。</div>
+        <div class="sc-title">深夜聚会卡片局</div>
+        <div class="sc-copy">朋友聚会时可以把手机传一圈，每个人抽一张牌。</div>
         <div class="sc-links">
           <a href="demos/zh/party-cards/" target="_blank" rel="noopener">点开玩《深夜聚会卡片局》↗</a>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- ===================== NEW CHAPTER: BLUE SAAS SLOP ANATOMY & BAD FLOOR ===================== -->
-  <h2 id="slop-zh">只写差的反例：解剖最顽固的「蓝色 SaaS 后台」AI Slop</h2>
-  <p>删掉正向模板后，是不是完全不管审美了？恰恰相反——我们把所有精力用来抓<b>模型最容易偷懒滑进去的差例底线</b>。</p>
-  <p>在 15 题和品牌色 A/B 实测里，我们抓到了一个跨模型通病（连裸跑前沿模型做体检记录、数据面板时也会高频复发）：我们叫它<b>「蓝色 SaaS 后台模板」</b>。下面左边这张就是实测中抓到的真实翻车样本：</p>
-
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">图 3 · 真实翻车解剖：模型做健康/数据页时最容易滑进的「蓝色 SaaS 后台」套路</span>
-        <span class="viz-sub">把具体像素特征写进差例底线，比写十遍“不要 AI 味”管用一百倍</span>
-      </div>
-      <div class="anatomy-grid">
-        <div class="anatomy-img-wrap">
-          <img src="img/v2/saas-bad-09.webp" alt="蓝色 SaaS 后台 AI Slop 真实翻车样本：灰底、等宽白卡、电光蓝渐变主卡、彩色圆角小图标与假顶栏" width="1200" height="814" loading="lazy">
-          <div class="anatomy-cap">反例实拍：明明只是个人体检趋势页，模型却硬套了一整套 B2B 后台壳子</div>
-        </div>
-        <ul class="slop-list">
-          <li><b>① 浅冷灰底 + 等宽圆角白卡阵</b><code>#F4F6FA</code> 浅灰底上硬铺 4 张等宽大圆角白卡，里面千篇一律塞迷你折线和彩色增减箭头，下面再卡片套卡片。</li>
-          <li><b>② 电光蓝渐变首卡 + 伪进度环</b>偷懒拿 <code>#2563EB</code> / <code>#4F46E5</code> 默认平台蓝把第一张 KPI 卡涂成高亮渐变块配白字，视觉喧宾夺主。</li>
-          <li><b>③ 粉/紫/青浅底圆角小图标 + 满屏药丸</b>右侧列表左边硬塞一排粉紫青圆角图标方块，满屏挂 <code>偏高 ↑</code> 类浅底彩色药丸。</li>
-          <li><b>④ 凭空捏造 B2B 顶栏与假头像</b>没人要多页面系统，却硬加蓝方块 Logo、蓝下划线 Tab 和右上角假用户卡通头像。</li>
-        </ul>
-      </div>
-
-      <!-- 3-Modality Bad Floor Table -->
-      <div class="m-table-wrap">
-        <table class="m-table">
-          <thead>
-            <tr>
-              <th>品类</th>
-              <th>只给原子能力与硬事实（不限上限）</th>
-              <th>写死的不可接受差例底线（只守下限）</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>网页 <code>page</code></td>
-              <td>国内高德 GCJ-02 / 海外 Esri WGS-84 双轨地图、实景图 WebP 压图、可选品牌色参考、<code>miu page check --render</code> 双端验收</td>
-              <td class="m-bad">蓝色 SaaS 后台套壳、套娃白卡与药丸、对仗空话、技术词泄露（<code>OSRM/WGS-84/.ics</code>）、390px 蚂蚁字 SVG、破图与横向溢出</td>
-            </tr>
-            <tr>
-              <td>游戏 <code>game</code></td>
-              <td>Matter.js 2D / Three.js 3D / 原生 Canvas 自由选型、可选生图 + <code>sprite_normalize.py</code> 精灵锚点归一化、无登录群榜</td>
-              <td class="m-bad">主循环逐帧 <code>shadowBlur</code> / <code>Path2D clip</code> 致 iOS 掉到 15fps、不锁 <code>touch-action</code>、弹窗穿透、毛坯色块、切后台瞬移、未实玩就交付</td>
-            </tr>
-            <tr>
-              <td>视频 <code>video</code></td>
-              <td>免费神经配音 + 词级时间戳（<code>edge-tts</code>）、可选 HTML 帧步进或 Metal/DEM 原生渲染、H.264 <code>yuv420p</code> + <code>-16 LUFS</code> 混音</td>
-              <td class="m-bad">倾斜平面充当 3D 地形、光秃几何块充当 3D 硬件、“会动的网页”卡片墙、字幕重叠出 9:16 安全区、泄露地图署名词、40MB+ 失控码率</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <p>同样地，关于<b>品牌色</b>我们也踩出了一个清晰边界：以前担心品牌色会让所有页面千篇一律，干脆完全不提；后来把 <b>Miu 品牌色写成一条“仅供参考，不强制，始终以题材最合适配色为准”的事实</b>，结果 5 题 A/B 里有 4 题视觉完成度明显抬升（比如上面的《深夜聚会卡片局》），同时完全没有把请柬或科普强涂成深蓝。<b>告诉模型品牌色，不等于强迫模型用品牌色。</b></p>
-
-  <!-- ===================== PIPELINE & ATOMIC ARCHITECTURE ===================== -->
-  <h2 id="pipeline-zh">升级后的三栖生产与自动验收流水线</h2>
-  <p>把上面所有经验落成工程闭环，就是现在线上跑的这套 5 步流水线——<b>不写死模板，但把机械验真做实</b>：</p>
-
-  <!-- FLOWCHART: v2 3-Modality Pipeline -->
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">图 4 · v2 三栖 Artifact 生产与验收流水线（网页 · 游戏 · 视频）</span>
-        <span class="viz-sub">零正向模板束缚，靠原子工具 + 确定性自动检查 + 像素目检兜底</span>
-      </div>
-      <svg class="viz-svg" viewBox="0 0 960 330" role="img" aria-label="v2 三栖 Artifact 生产与验收流程图">
-        <defs>
-          <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink)"/>
-          </marker>
-          <marker id="arr-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--bad)"/>
-          </marker>
-          <marker id="arr-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--good)"/>
-          </marker>
-        </defs>
-
-        <!-- OLD LANE -->
-        <text x="12" y="24" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--bad)">v1 走过的弯路 · 塞进 213 KB 正向模板（下限稳了，上限被框死）</text>
-        <g font-size="12">
-          <rect x="12" y="36" width="215" height="44" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-opacity="0.45"/>
-          <text x="119" y="55" text-anchor="middle" font-weight="600" fill="var(--ink)">18 份正向 HTML + 固定色板</text>
-          <text x="119" y="71" text-anchor="middle" font-size="11" fill="var(--mute)">212.8 KB · 预设布局与渲染路线</text>
-
-          <line x1="227" y1="58" x2="270" y2="58" stroke="var(--bad)" stroke-width="1.5" marker-end="url(#arr-bad)"/>
-          <rect x="277" y="36" width="275" height="44" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-opacity="0.45"/>
-          <text x="414" y="55" text-anchor="middle" font-weight="600" fill="var(--ink)">模型照抄模板交差</text>
-          <text x="414" y="71" text-anchor="middle" font-size="11" fill="var(--mute)">网页撞衫 · 地图视频做成倾斜平面</text>
-
-          <line x1="552" y1="58" x2="595" y2="58" stroke="var(--bad)" stroke-width="1.5" marker-end="url(#arr-bad)"/>
-          <rect x="602" y="36" width="346" height="44" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-opacity="0.45"/>
-          <text x="775" y="55" text-anchor="middle" font-weight="600" fill="var(--bad)">同模型对比输给未受限的前沿模型</text>
-          <text x="775" y="71" text-anchor="middle" font-size="11" fill="var(--mute)">人手写的模板，成了强模型的天花板</text>
-        </g>
-
-        <line x1="12" y1="102" x2="948" y2="102" stroke="var(--line)" stroke-dasharray="4 4"/>
-        <text x="12" y="128" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--good)">v2 现行闭环 · 15.6 KB 原子事实 + 差例底线 + 确定性验收（零正向模板）</text>
-
-        <!-- Step 1 -->
-        <rect x="12" y="144" width="166" height="96" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
-        <rect x="22" y="154" width="22" height="18" rx="4" fill="#142247"/>
-        <text x="33" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#EAFE67">01</text>
-        <text x="50" y="167" font-size="13" font-weight="700" fill="var(--ink)">读事实 &amp; 划底线</text>
-        <text x="22" y="190" font-size="11.5" fill="var(--ink-2)">3 套极简 SKILL.md</text>
-        <text x="22" y="207" font-size="11.5" fill="var(--ink-2)">蓝色 SaaS / 15fps 底线</text>
-        <text x="22" y="224" font-size="11.5" fill="var(--ink-2)">品牌色仅作可选参考</text>
-
-        <line x1="178" y1="192" x2="202" y2="192" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr-dark)"/>
-
-        <!-- Step 2 -->
-        <rect x="210" y="144" width="174" height="96" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
-        <rect x="220" y="154" width="22" height="18" rx="4" fill="#142247"/>
-        <text x="231" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#EAFE67">02</text>
-        <text x="248" y="167" font-size="13" font-weight="700" fill="var(--ink)">模型自主选路线</text>
-        <text x="220" y="190" font-size="11.5" fill="var(--ink-2)">网页：自定版式/色系</text>
-        <text x="220" y="207" font-size="11.5" fill="var(--ink-2)">游戏：Canvas/Matter/3D</text>
-        <text x="220" y="224" font-size="11.5" fill="var(--ink-2)">视频：GSAP/Metal/DEM</text>
-
-        <line x1="384" y1="192" x2="408" y2="192" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr-dark)"/>
-
-        <!-- Step 3 -->
-        <rect x="416" y="144" width="170" height="96" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
-        <rect x="426" y="154" width="22" height="18" rx="4" fill="#142247"/>
-        <text x="437" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#EAFE67">03</text>
-        <text x="454" y="167" font-size="13" font-weight="700" fill="var(--ink)">按需调原子工具</text>
-        <text x="426" y="190" font-size="11.5" fill="var(--ink-2)">data-miu-* / miu.js</text>
-        <text x="426" y="207" font-size="11.5" fill="var(--ink-2)">sprite_normalize.py</text>
-        <text x="426" y="224" font-size="11.5" fill="var(--ink-2)">miu video tts（晓伊）</text>
-
-        <line x1="586" y1="192" x2="610" y2="192" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr-dark)"/>
-
-        <!-- Step 4 -->
-        <rect x="618" y="144" width="182" height="96" rx="8" fill="#142247" stroke="#142247" stroke-width="1.6"/>
-        <rect x="628" y="154" width="22" height="18" rx="4" fill="#EAFE67"/>
-        <text x="639" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#142247">04</text>
-        <text x="656" y="167" font-size="13" font-weight="700" fill="#FFFFFF">机械验收 + 看图</text>
-        <text x="628" y="190" font-size="11.5" fill="#E8DCC8">miu page check --render</text>
-        <text x="628" y="207" font-size="11.5" fill="#E8DCC8">390/1100px 截屏目检</text>
-        <text x="628" y="224" font-size="11.5" fill="#EAFE67">MP4 抽帧 + ffprobe</text>
-
-        <line x1="800" y1="192" x2="824" y2="192" stroke="var(--good)" stroke-width="1.8" marker-end="url(#arr-good)"/>
-
-        <!-- Step 5 -->
-        <rect x="832" y="144" width="116" height="96" rx="8" fill="var(--good-bg)" stroke="var(--good)" stroke-width="1.5"/>
-        <rect x="842" y="154" width="22" height="18" rx="4" fill="var(--good)"/>
-        <text x="853" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">05</text>
-        <text x="870" y="167" font-size="13" font-weight="700" fill="var(--ink)">压缩上线</text>
-        <text x="842" y="191" font-size="11.5" fill="var(--ink-2)">WebP 压图</text>
-        <text x="842" y="208" font-size="11.5" fill="var(--ink-2)">H.264 秒播</text>
-        <text x="842" y="225" font-size="11.5" fill="var(--good)" font-weight="600">生成独立链接</text>
-
-        <!-- Self-check feedback loop -->
-        <path d="M 709 240 L 709 292 L 501 292 L 501 248" fill="none" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-bad)"/>
-        <rect x="512" y="278" width="186" height="24" rx="12" fill="var(--surface)" stroke="var(--bad)" stroke-opacity="0.5"/>
-        <text x="605" y="294" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--bad)">破图 / 溢出 / 音画异常 → 回炉</text>
-
-        <text x="812" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--good)">通过</text>
-      </svg>
-      <div class="viz-note">我们把容易漏掉的机械检查收进了 <code>miu page check --render</code>（一键查重复 id、悬空 DOM 引用、JS 语法、开放 <code>&lt;path&gt;</code>、技术词泄露、破图、390px/1100px 横向溢出与窄屏 SVG 实显字号），视频则用最终 MP4 抽帧目检 + <code>ffprobe</code> 核验音视频流。</div>
-    </div>
-  </div>
-
-  <!-- ARCHITECTURE DIAGRAM 2: Atomic Layer + Optional Brand Token Reference -->
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">图 5 · 零强制原子能力层（页面自己管布局与配色，宿主只在看到属性时水合）</span>
-        <span class="viz-sub">没有任何强制页脚、强制 Logo 或强制主题色</span>
-      </div>
-      <svg class="viz-svg" viewBox="0 0 960 245" role="img" aria-label="零强制原子能力层架构图">
-        <defs>
-          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink)"/>
-          </marker>
-        </defs>
-        <rect x="220" y="10" width="520" height="44" rx="8" fill="#142247"/>
-        <text x="480" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">单个 HTML / 文件夹：100% 拥有布局、文案、渲染引擎与配色</text>
-
-        <path d="M 330 54 L 330 82 L 145 82 L 145 104" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr2)"/>
-        <rect x="20" y="112" width="250" height="114" rx="8" fill="var(--surface-2)" stroke="var(--line-2)" stroke-dasharray="4 3"/>
-        <text x="145" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">不挂任何 data-miu-* 属性</text>
-        <text x="145" y="164" text-anchor="middle" font-size="12" fill="var(--mute)">100% 原样透传上线</text>
-        <text x="145" y="184" text-anchor="middle" font-size="12" fill="var(--mute)">零强制页脚 · 零强制 Logo</text>
-        <text x="145" y="204" text-anchor="middle" font-size="12" fill="var(--mute)">零额外脚本注入</text>
-
-        <path d="M 600 54 L 600 82 L 620 82 L 620 104" fill="none" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr2)"/>
-        <text x="630" y="77" font-size="11.5" font-weight="600" fill="var(--ink)">按需挂原子属性（多选或单选）</text>
-
-        <rect x="298" y="112" width="206" height="114" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.2"/>
-        <text x="312" y="136" font-size="12.5" font-weight="700" font-family="var(--mono)" fill="var(--ink)">data-miu-mark</text>
-        <text x="312" y="158" font-size="12" fill="var(--ink-2)">· icon：角标 Miu-F + miulab.ai</text>
-        <text x="312" y="178" font-size="12" fill="var(--ink-2)">· bubble：行内绿 MIU 气泡</text>
-        <text x="312" y="198" font-size="12" fill="var(--ink-2)">· peek：贴底探头猫（带气泡）</text>
-        <text x="312" y="216" font-size="11" fill="var(--good)" font-weight="600">→ 带猫眼的标自动注入眼球跟随</text>
-
-        <rect x="518" y="112" width="206" height="114" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.2"/>
-        <text x="532" y="136" font-size="12.5" font-weight="700" font-family="var(--mono)" fill="var(--ink)">save / qr / shrink</text>
-        <text x="532" y="158" font-size="12" fill="var(--ink-2)">· data-miu-save="long" 长图</text>
-        <text x="532" y="178" font-size="12" fill="var(--ink-2)">· data-miu-save="cards" 3:4 卡</text>
-        <text x="532" y="198" font-size="12" fill="var(--ink-2)">· data-miu-qr 自动填回链码</text>
-        <text x="532" y="216" font-size="11" fill="var(--mute)">截长图自动隐藏按钮并回正猫眼</text>
-
-        <rect x="738" y="112" width="206" height="114" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.2"/>
-        <text x="752" y="136" font-size="12.5" font-weight="700" font-family="var(--mono)" fill="var(--ink)">miu.js 三原语</text>
-        <text x="752" y="158" font-size="12" fill="var(--ink-2)">· send：批注/提交叫醒 Agent</text>
-        <text x="752" y="178" font-size="12" fill="var(--ink-2)">· db：无登录小表（投票/榜单）</text>
-        <text x="752" y="198" font-size="12" fill="var(--ink-2)">· room：同房 SSE 实时广播</text>
-        <text x="752" y="216" font-size="11" fill="var(--mute)">同浏览器跨页复用访客昵称</text>
-      </svg>
-
-      <!-- Optional Brand Reference Strip (NOT mandatory palettes) -->
-      <div class="brand-ref-strip" aria-label="Miu 品牌色参考（非强制）">
-        <div class="b-chip">
-          <span class="b-swatch" style="background:#142247"></span>
-          <div class="b-meta"><strong>#142247 · Midnight</strong><span>主色参考（不强制）</span></div>
-        </div>
-        <div class="b-chip">
-          <span class="b-swatch" style="background:#E8DCC8"></span>
-          <div class="b-meta"><strong>#E8DCC8 · Oat</strong><span>暖燕麦面（须配深蓝字）</span></div>
-        </div>
-        <div class="b-chip">
-          <span class="b-swatch" style="background:#EAFE67"></span>
-          <div class="b-meta"><strong>#EAFE67 · Signal</strong><span>荧光高亮（禁配白字）</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== MORE LIVE ARTIFACTS & MOBILE REDLINES ===================== -->
-  <h2 id="latest-zh">更多线上成品与移动端性能红线实测</h2>
-  <p>在电脑浏览器上跑着没问题的写法，一进手机微信立刻露馅。下面三组硬指标是我们把踩坑直接写进底线后的实测对比，后面附上更多可直接体验的交互网页和三款竖屏小游戏：</p>
-
-  <!-- DATA VIZ 3: 3 Engineering Redlines -->
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">图 6 · 移动端真机踩坑与优化实测（帧率 / 交互延迟 / 图片体积）</span>
-        <span class="viz-sub">把硬件与网络事实写成底线，一次修掉反复复发的线上毛病</span>
-      </div>
-      <svg class="viz-svg" viewBox="0 0 960 190" role="img" aria-label="移动端性能红线优化实测柱状图">
-        <g transform="translate(0,0)">
-          <text x="0" y="18" font-size="13" font-weight="700" fill="var(--ink)">① iOS 微信小游戏帧率（fps）</text>
-          <text x="0" y="36" font-size="11.5" fill="var(--mute)">逐帧 shadowBlur + Path2D clip vs 离屏预渲染</text>
-          <text x="0" y="68" font-size="12" fill="var(--ink-2)">改前（每帧滤镜）</text>
-          <rect x="0" y="75" width="68" height="22" rx="3" fill="var(--bad)" opacity="0.65"/>
-          <text x="76" y="91" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--bad)">~15 fps（明显掉帧）</text>
-          <text x="0" y="124" font-size="12" fill="var(--ink-2)">改后（离屏 drawImage）</text>
-          <rect x="0" y="131" width="272" height="22" rx="3" fill="var(--good)"/>
-          <text x="10" y="146" font-size="12" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">60 fps（满帧稳定）</text>
-        </g>
-
-        <line x1="316" y1="6" x2="316" y2="176" stroke="var(--line)"/>
-
-        <g transform="translate(336,0)">
-          <text x="0" y="18" font-size="13" font-weight="700" fill="var(--ink)">② 划词批注打开耗时（ms）</text>
-          <text x="0" y="36" font-size="11.5" fill="var(--mute)">240ms 防抖 + 阻塞 miu.me vs mouseup + 同步名</text>
-          <text x="0" y="68" font-size="12" fill="var(--ink-2)">改前（等防抖 + 网络返回）</text>
-          <rect x="0" y="75" width="272" height="22" rx="3" fill="var(--bad)" opacity="0.65"/>
-          <text x="10" y="90" font-size="12" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">~1,140 ms（点完卡顿）</text>
-          <text x="0" y="124" font-size="12" fill="var(--ink-2)">改后（松手弹钮 + 秒开弹窗）</text>
-          <rect x="0" y="131" width="8" height="22" rx="2" fill="var(--good)"/>
-          <text x="16" y="146" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--good)">11 ms 弹钮 / 1.6 ms 弹窗</text>
-        </g>
-
-        <line x1="652" y1="6" x2="652" y2="176" stroke="var(--line)"/>
-
-        <g transform="translate(672,0)">
-          <text x="0" y="18" font-size="13" font-weight="700" fill="var(--ink)">③ 实景图单张体积（KB）</text>
-          <text x="0" y="36" font-size="11.5" fill="var(--mute)">直传原图 vs 自动转 WebP</text>
-          <text x="0" y="68" font-size="12" fill="var(--ink-2)">改前（未压缩 PNG / JPG）</text>
-          <rect x="0" y="75" width="272" height="22" rx="3" fill="var(--bad)" opacity="0.65"/>
-          <text x="10" y="90" font-size="12" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">~1,480 KB / 张</text>
-          <text x="0" y="124" font-size="12" fill="var(--ink-2)">改后（WebP 压图并自动换链）</text>
-          <rect x="0" y="131" width="16" height="22" rx="2" fill="var(--good)"/>
-          <text x="24" y="146" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--good)">~65 KB / 张（省 95%）</text>
-        </g>
-      </svg>
-    </div>
-  </div>
-
-  <!-- 2 Flagship Web Artifacts -->
   <div class="wide showcase-grid">
     <div class="sc-card">
       <img src="img/zh/latest-tea-charts.webp" alt="中国无糖即饮茶竞争格局研报：多维 SVG 图表与划词批注" width="1200" height="750" loading="lazy">
       <div class="sc-body">
-        <div class="sc-title">交互研报 · 中国无糖即饮茶竞争格局</div>
-        <div class="sc-copy">4 张不同维度 SVG 图表（柱折双轴、份额哑铃、大包装百毫升价格锚、品牌矩阵），任意正文划词可试 11ms 弹出 / 1.6ms 秒开绿气泡批注框。</div>
+        <div class="sc-title">无糖茶，哪家卖得好？</div>
+        <div class="sc-copy">选中一句话，试着写条批注。以前要等一秒多，页面才有反应。后来我们让批注按钮先出现，在后台慢慢读用户名。</div>
         <div class="sc-links">
           <a href="demos/zh/tea-brief/" target="_blank" rel="noopener">点开交互研报（可划词试批注）↗</a>
         </div>
@@ -1118,20 +492,18 @@ footer a:hover { color: var(--ink); }
     <div class="sc-card">
       <img src="img/zh/latest-jingan-dining.webp" alt="上海静安周末聚餐六席比选与群投票：MapLibre 街区步行地图与动眼探头猫" width="1200" height="750" loading="lazy">
       <div class="sc-body">
-        <div class="sc-title">群投票地图页 · 静安周末聚餐六席比选</div>
-        <div class="sc-copy">高德实测坐标 + MapLibre 街区步行路线 + 一键高德导航 + 无登录群投票；页脚与首屏右下角探头猫眼睛会随光标和触摸实时转动。</div>
+        <div class="sc-title">周末去静安，六家餐厅选哪家？</div>
+        <div class="sc-copy">约朋友去静安吃饭，先在地图上看看哪家店离大家都近，再投一票。</div>
         <div class="sc-links">
           <a href="demos/zh/jingan-dining/" target="_blank" rel="noopener">点开群投票地图页 ↗</a>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- 3 Classic Playable Games -->
   <div class="wide games-fig">
     <img src="img/zh/showcase-games.jpg" alt="三款可直接试玩的手机竖屏小游戏：合成大猫猫、夜宵摊保卫战、落日海岸公路" width="1560" height="960" loading="lazy">
     <div class="games-cap">
-      <span>2D 刚体用 Matter.js，3D 上 Three.js，高频率动作类用 Canvas 2D 对象池 + 离屏缓存，配齐顿帧、震屏、五声音阶合成音效。加上面的外滩抓猫，四款小游戏全都可以直接点开玩：</span>
+      <span>这几款游戏也可以直接在浏览器里玩。</span>
       <div class="games-links">
         <a href="demos/zh/games/bund-cat/" target="_blank" rel="noopener">《深夜抓猫猫》↗</a>
         <a href="demos/zh/games/merge-cats/" target="_blank" rel="noopener">《合成大猫猫》↗</a>
@@ -1141,9 +513,8 @@ footer a:hover { color: var(--ink); }
     </div>
   </div>
 
-  <h2>开源仓库（v2 零模板版）</h2>
-  <p>开源仓库 <b>miu-artifacts</b>（MIT 协议，零依赖，零构建）已同步升级到 v2：删掉全部 14 份正向模板 HTML（192.5 KB → <b>12.8 KB，-93.3%</b>），补齐 <code>artifact-page</code>、<code>artifact-game</code>（含精灵图归一化脚本 <code>sprite_normalize.py</code>）与全新 <code>artifact-video</code> 三套 Skill。Claude Code、Codex、Antigravity、Cursor 都能直接装。</p>
-
+  <h2 id="install-zh">怎么用这三个 Skill</h2>
+  <p>装好后，拿你自己的事试一次。比如把聚餐的时间、地点和照片给 AI，跟它说：“帮我做张发到群里的请柬。朋友点开就能看到几点到、去哪儿，最好还能顺手加到日历里。”</p>
   <div class="repo">
     <div><b>miulab-ai/miu-artifacts</b> &nbsp; <a href="https://github.com/miulab-ai/miu-artifacts" target="_blank" rel="noopener">github.com/miulab-ai/miu-artifacts ↗</a></div>
 <pre><code>npx skills add miulab-ai/miu-artifacts
@@ -1161,160 +532,60 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
     </div>
   </div>
 </article>
-
-<!-- ===================== ENGLISH ARTICLE ===================== -->
 <article class="a-en" lang="en">
-  <p class="kicker">Miu Lab · Engineering Note · v2</p>
-  <h1 class="title">How to Get AI to Build Good Artifacts: Why We Deleted 213 KB of Positive Templates</h1>
-  <p class="subtitle">Building webpage, mobile game, and 3D video delivery for our personal agent (Miu) taught us a two-act lesson. First, concrete anti-slop examples and headless screenshots cured nested white cards. Then 15 same-model benchmarks proved that <b>positive HTML templates actually cap frontier models' ceiling</b>. Deleting all 18 positive templates (-93% skill footprint) and keeping only <b>atomic platform facts + a hard bad-example floor</b> unlocked a massive jump across pages, games, and 3D video.</p>
-  <div class="meta-row">
-    <span>Miu Lab · 2026-12-14</span>
-    <span><a href="#compare-en">4 Before/After Sliders</a></span>
-    <span><a href="#unshackled-en">Why We Deleted Templates &amp; 3D Video</a></span>
-    <span><a href="#slop-en">Blue SaaS Anatomy</a></span>
-    <span><a href="#pipeline-en">3-Modality Pipeline</a></span>
-    <span><a href="https://github.com/miulab-ai/miu-artifacts" target="_blank" rel="noopener">GitHub Repo ↗</a></span>
+  <p class="kicker">Miu Lab · 2026-12-14</p>
+  <h1 class="title">Why did our AI make a dinner invitation look like an admin panel?</h1>
+  <p>We asked Miu, our AI assistant, to make an invitation for a 30th birthday dinner. We got four white panels on a dark green background, a wax seal over the photo and a button that expected our friends to know what “.ics” meant.</p>
+  <p>We kept telling Miu to “make it elegant.” Even we couldn’t have said what an elegant calendar button looked like. A much easier question was <b>what happens when a friend taps it?</b> That gave us the label, “Add to calendar.”</p>
+  <div class="skill-links">
+    <strong>Three skills for your AI assistant</strong>
+    <div class="skill-actions">
+      <a class="skill-button" href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-page/SKILL.md">Web pages</a>
+      <a class="skill-button" href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-game/SKILL.md">Games</a>
+      <a class="skill-button" href="https://github.com/miulab-ai/miu-artifacts/blob/main/skills/artifact-video/SKILL.md">Videos</a>
+    </div>
+    <code>npx skills add miulab-ai/miu-artifacts</code>
   </div>
 
-  <!-- Real Measured Top KPI Strip -->
-  <div class="kpi-strip" aria-label="Measured benchmarks">
-    <div class="kpi">
-      <span class="kpi-num">213→15.6KB</span>
-      <span class="kpi-delta">-93% skill footprint</span>
-      <span class="kpi-lbl">Deleted 18 positive HTML templates while adding video</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-num">1191→192px</span>
-      <span class="kpi-delta">-84% scroll to product</span>
-      <span class="kpi-lbl">Distance to first real machine photo after de-shelling</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-num">15→60 fps</span>
-      <span class="kpi-delta">locked on iOS WebView</span>
-      <span class="kpi-lbl">Offscreen sprite caching vs per-frame Canvas filters</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-num">3 Modalities</span>
-      <span class="kpi-delta">15-case same-model test</span>
-      <span class="kpi-lbl">Webpages · mobile games · 3D hardware &amp; terrain video</span>
-    </div>
-  </div>
-
-  <p>Early on we tried writing "good taste," "keep it clean," and "avoid AI slop" in our system prompt—and almost nothing changed. Models already know CSS; their statistical average simply converges on a generic SaaS landing page: dark hero banners, nested rounded white cards, pill badges, fake window dots, and the same KPIs repeated twice.</p>
-  <p>We measured four everyday tasks—both the initial <b>Before</b> outputs and the de-shelled <b>After</b> rebuilds—inside headless Chromium at a 1120×700 desktop viewport:</p>
-
-  <!-- DATA VIZ 1 (EN) -->
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">Fig 1 · Measured Before vs After DOM Telemetry (1120×700 Viewport)</span>
-        <span class="viz-sub">Collected directly from the 8 live HTML pages hosted on this page</span>
-      </div>
-      <div class="viz-grid-2">
-        <svg class="viz-svg" viewBox="0 0 460 235" role="img" aria-label="Distance in pixels to first core photo or interactive diagram">
-          <text x="0" y="16" font-size="12.5" font-weight="700" fill="var(--ink)">Distance to first core photo / diagram (px, lower is better)</text>
-          <line x1="274" y1="32" x2="274" y2="198" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.75"/>
-          <text x="278" y="42" font-size="10.5" font-weight="600" fill="var(--bad)">700px fold (pushed off-screen →)</text>
-          <g stroke="var(--line)" stroke-width="1">
-            <line x1="96" y1="48" x2="96" y2="198"/>
-            <line x1="198" y1="48" x2="198" y2="198" stroke-dasharray="2 3"/>
-            <line x1="299" y1="48" x2="299" y2="198" stroke-dasharray="2 3"/>
-            <line x1="401" y1="48" x2="401" y2="198" stroke-dasharray="2 3"/>
-          </g>
-          <g font-size="11" fill="var(--mute)" font-family="var(--mono)">
-            <text x="96" y="213" text-anchor="middle">0</text>
-            <text x="198" y="213" text-anchor="middle">400px</text>
-            <text x="299" y="213" text-anchor="middle">800px</text>
-            <text x="401" y="213" text-anchor="middle">1200px</text>
-          </g>
-          <text x="88" y="76" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">Espresso</text>
-          <line x1="145" y1="72" x2="398" y2="72" stroke="var(--good)" stroke-width="3" opacity="0.45"/>
-          <circle cx="398" cy="72" r="5.5" fill="var(--bad)"/>
-          <circle cx="145" cy="72" r="6" fill="var(--good)"/>
-          <text x="408" y="76" font-size="11" font-family="var(--mono)" fill="var(--bad)">1191</text>
-          <text x="145" y="60" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">192 (-84%)</text>
-
-          <text x="88" y="122" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">Attention</text>
-          <line x1="179" y1="118" x2="334" y2="118" stroke="var(--good)" stroke-width="3" opacity="0.45"/>
-          <circle cx="334" cy="118" r="5.5" fill="var(--bad)"/>
-          <circle cx="179" cy="118" r="6" fill="var(--good)"/>
-          <text x="344" y="122" font-size="11" font-family="var(--mono)" fill="var(--bad)">937</text>
-          <text x="179" y="106" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">328 (-65%)</text>
-
-          <text x="88" y="168" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">P&amp;L Model</text>
-          <line x1="167" y1="164" x2="232" y2="164" stroke="var(--good)" stroke-width="3" opacity="0.45"/>
-          <circle cx="232" cy="164" r="5.5" fill="var(--bad)"/>
-          <circle cx="167" cy="164" r="6" fill="var(--good)"/>
-          <text x="242" y="168" font-size="11" font-family="var(--mono)" fill="var(--bad)">535</text>
-          <text x="167" y="152" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">278 (-48%)</text>
-
-          <circle cx="102" cy="228" r="4.5" fill="var(--bad)"/><text x="112" y="232" font-size="11.5" fill="var(--mute)">Before</text>
-          <circle cx="185" cy="228" r="4.5" fill="var(--good)"/><text x="195" y="232" font-size="11.5" fill="var(--mute)">After</text>
-        </svg>
-
-        <svg class="viz-svg" viewBox="0 0 460 235" role="img" aria-label="Visible text volume Before vs After">
-          <text x="0" y="16" font-size="12.5" font-weight="700" fill="var(--ink)">Visible copy volume (cutting fluff, keeping specs)</text>
-          <g stroke="var(--line)" stroke-width="1">
-            <line x1="88" y1="36" x2="88" y2="198"/>
-            <line x1="210" y1="36" x2="210" y2="198" stroke-dasharray="2 3"/>
-            <line x1="332" y1="36" x2="332" y2="198" stroke-dasharray="2 3"/>
-          </g>
-          <g font-size="11" fill="var(--mute)" font-family="var(--mono)">
-            <text x="88" y="213" text-anchor="middle">0</text>
-            <text x="210" y="213" text-anchor="middle">2,000</text>
-            <text x="332" y="213" text-anchor="middle">4,000</text>
-          </g>
-          <text x="80" y="59" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">Espresso</text>
-          <rect x="88" y="42" width="310" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <rect x="88" y="56" width="111" height="12" rx="2" fill="var(--good)"/>
-          <text x="403" y="52" font-size="11" font-family="var(--mono)" fill="var(--mute)">5,096</text>
-          <text x="205" y="66" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">1,822 (-64%)</text>
-
-          <text x="80" y="99" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">Attention</text>
-          <rect x="88" y="82" width="197" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <rect x="88" y="96" width="53" height="12" rx="2" fill="var(--good)"/>
-          <text x="291" y="92" font-size="11" font-family="var(--mono)" fill="var(--mute)">3,242</text>
-          <text x="147" y="106" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">868 (-73%)</text>
-
-          <text x="80" y="139" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">P&amp;L Model</text>
-          <rect x="88" y="122" width="177" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <rect x="88" y="136" width="106" height="12" rx="2" fill="var(--good)"/>
-          <text x="271" y="132" font-size="11" font-family="var(--mono)" fill="var(--mute)">2,917</text>
-          <text x="200" y="146" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">1,737 (-40%)</text>
-
-          <text x="80" y="179" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)">Invitation</text>
-          <rect x="88" y="162" width="70" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <rect x="88" y="176" width="43" height="12" rx="2" fill="var(--good)"/>
-          <text x="164" y="172" font-size="11" font-family="var(--mono)" fill="var(--mute)">1,145</text>
-          <text x="137" y="186" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">701 (-39%)</text>
-
-          <rect x="88" y="222" width="12" height="8" rx="1.5" fill="var(--bad)" opacity="0.45"/><text x="105" y="230" font-size="11.5" fill="var(--mute)">Before</text>
-          <rect x="165" y="222" width="12" height="8" rx="1.5" fill="var(--good)"/><text x="182" y="230" font-size="11.5" fill="var(--mute)">After</text>
-        </svg>
-      </div>
-      <div class="viz-note">The invitation already showed a photo above the fold; its win was de-shelling (nested shadow cards 6→0, pill chips 20→1). Across the other three cases, total scroll height shrank by an average of 44% (Espresso 4,663→2,762px, Attention 4,706→2,000px, P&amp;L 3,062→1,834px).</div>
-    </div>
-  </div>
-
-  <h2 id="compare-en">Four real cases: drag to compare Before vs After</h2>
-  <p>Drag the center handle on any pair below, or open both live pages directly to interact with sliders, spec tables, and forms.</p>
-
+  <h2 id="compare-en">Here’s the invitation we’d send</h2>
+  <p>Drag the divider to compare the two versions. The links below each picture open the working pages.</p>
   <div class="wide ba-block">
     <div class="ba-head">
-      <span class="ba-title">01 · Product Buying Guide ($450–$850 Home Espresso Machines)</span>
-      <span class="ba-stat">First photo 1191→192px · Copy -64%</span>
+      <span class="ba-title">01 · A 30th birthday dinner</span>
     </div>
     <div class="ba-stage" data-ba>
-      <img src="img/en/espresso-after.webp?v=tall2" alt="Espresso buying guide after rebuild" width="1120" height="1232" fetchpriority="high">
-      <div class="ba-before-wrap"><img src="img/en/espresso-before.webp?v=tall2" alt="Initial espresso buying guide before rebuild" width="1120" height="1232" fetchpriority="high"></div>
+      <img src="img/en/invite-after.webp?v=tall2" alt="Winter dinner invitation on continuous cotton paper" width="1120" height="1232" fetchpriority="high">
+      <div class="ba-before-wrap"><img src="img/en/invite-before.webp?v=tall2" alt="Initial winter dinner invitation with nested cards and fake wax seal" width="1120" height="1232" fetchpriority="high"></div>
+      <div class="ba-divider"><span class="ba-knob">↔</span></div>
+      <span class="ba-tag is-before">BEFORE</span>
+      <span class="ba-tag is-after">AFTER</span>
+      <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="Compare winter invitation before and after">
+    </div>
+    <div class="ba-meta">
+      <div>A badge and a wax seal covered part of the dinner table.</div>
+      <div>We cleared the photo and put the time, place and RSVP link beside it.</div>
+    </div>
+    <div class="ba-links">
+      <a href="demos/en/invite-before/" target="_blank" rel="noopener">Open Before ↗</a>
+      <a href="demos/en/invite-after/" target="_blank" rel="noopener">Open After ↗</a>
+    </div>
+  </div>
+  <p>We tried the same question on three other pages. What did someone open the page to do?</p>
+  <div class="wide ba-block">
+    <div class="ba-head">
+      <span class="ba-title">02 · Choosing an espresso machine</span>
+    </div>
+    <div class="ba-stage" data-ba>
+      <img src="img/en/espresso-after.webp?v=tall2" alt="Espresso buying guide after rebuild" width="1120" height="1232" loading="lazy">
+      <div class="ba-before-wrap"><img src="img/en/espresso-before.webp?v=tall2" alt="Initial espresso buying guide before rebuild" width="1120" height="1232" loading="lazy"></div>
       <div class="ba-divider"><span class="ba-knob">↔</span></div>
       <span class="ba-tag is-before">BEFORE</span>
       <span class="ba-tag is-after">AFTER</span>
       <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="Compare espresso buying guide before and after">
     </div>
     <div class="ba-meta">
-      <div><b>Before:</b> Dark hero banner, five pill nav links, four stat cards, and two preamble paragraphs push real machine photos down past 1,190px.</div>
-      <div><b>After:</b> Opens straight into real machine photos, prices, one pro/con, a diff-only spec table, and a 3-year total-cost calculator.</div>
+      <div>The first photo was 1,191 pixels down the page, past a banner, four numbers and two paragraphs of introduction.</div>
+      <div>Now you can see five machines and their prices together, hide specs they share and work out what each will cost over three years.</div>
     </div>
     <div class="ba-links">
       <a href="demos/en/espresso-before/" target="_blank" rel="noopener">Open Before ↗</a>
@@ -1322,34 +593,9 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
       <span class="ba-hint">← Drag handle above to compare →</span>
     </div>
   </div>
-
   <div class="wide ba-block">
     <div class="ba-head">
-      <span class="ba-title">02 · Event Invitation (30th Birthday Winter Supper)</span>
-      <span class="ba-stat">Shadow cards 6→0 · Pills 20→1</span>
-    </div>
-    <div class="ba-stage" data-ba>
-      <img src="img/en/invite-after.webp?v=tall2" alt="Winter dinner invitation on continuous cotton paper" width="1120" height="1232" loading="lazy">
-      <div class="ba-before-wrap"><img src="img/en/invite-before.webp?v=tall2" alt="Initial winter dinner invitation with nested cards and fake wax seal" width="1120" height="1232" loading="lazy"></div>
-      <div class="ba-divider"><span class="ba-knob">↔</span></div>
-      <span class="ba-tag is-before">BEFORE</span>
-      <span class="ba-tag is-after">AFTER</span>
-      <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="Compare winter invitation before and after">
-    </div>
-    <div class="ba-meta">
-      <div><b>Before:</b> Four nested white cards floating on dark pine, a badge stamped over the photo, a fake red wax seal, and raw <code>.ics</code> copy on buttons.</div>
-      <div><b>After:</b> Keeps its own warm cotton paper world (zero forced brand colors), crisp hairline rules, unobstructed photo, and clean calendar export.</div>
-    </div>
-    <div class="ba-links">
-      <a href="demos/en/invite-before/" target="_blank" rel="noopener">Open Before ↗</a>
-      <a href="demos/en/invite-after/" target="_blank" rel="noopener">Open After ↗</a>
-    </div>
-  </div>
-
-  <div class="wide ba-block">
-    <div class="ba-head">
-      <span class="ba-title">03 · Interactive Concept Explainer (Transformer Self-Attention)</span>
-      <span class="ba-stat">Diagram 937→328px · Copy -73%</span>
+      <span class="ba-title">03 · What does “it” refer to?</span>
     </div>
     <div class="ba-stage" data-ba>
       <img src="img/en/attention-after.webp?v=tall2" alt="Self-attention explainer with immediate interactive arcs" width="1120" height="1232" loading="lazy">
@@ -1360,19 +606,17 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
       <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="Compare self-attention explainer before and after">
     </div>
     <div class="ba-meta">
-      <div><b>Before:</b> Fake macOS traffic-light dots, colorful Q/K/V pills, and a nested lab box bury the first attention arc below a full screen—then plot the same weights three times.</div>
-      <div><b>After:</b> Clean Distill-style paper surface; click "it" right below the title to see 63% link to "animal" and 17% to "tired," with matrix math tucked in <code>&lt;details&gt;</code>.</div>
+      <div>We wanted to show which words an AI pays attention to as it reads. You had to scroll past the technical vocabulary to reach the first diagram.</div>
+      <div>Click “it” to see lines leading to “animal” and “tired.” A thicker line means more attention in this example. Expand the formulas if you’re curious about the math.</div>
     </div>
     <div class="ba-links">
       <a href="demos/en/attention-before/" target="_blank" rel="noopener">Open Before ↗</a>
       <a href="demos/en/attention-after/" target="_blank" rel="noopener">Open After ↗</a>
     </div>
   </div>
-
   <div class="wide ba-block">
     <div class="ba-head">
-      <span class="ba-title">04 · Financial Sensitivity Sandbox (Single-SKU P&amp;L Model)</span>
-      <span class="ba-stat">Chart 535→278px · Height -40%</span>
+      <span class="ba-title">04 · What if more customers ask for refunds?</span>
     </div>
     <div class="ba-stage" data-ba>
       <img src="img/en/pnl-after.webp?v=tall2" alt="Single-SKU P&L sandbox with one-screen slider linkage" width="1120" height="1232" loading="lazy">
@@ -1383,8 +627,8 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
       <input class="ba-range" type="range" min="0" max="100" value="48" aria-label="Compare single-SKU P&L model before and after">
     </div>
     <div class="ba-meta">
-      <div><b>Before:</b> A tall amber summary box repeats the exact four KPIs shown again in cards right below it, pushing the sensitivity heatmap off-screen when you drag sliders.</div>
-      <div><b>After:</b> Zero KPI duplication: all 10 sliders stay pinned on the left while the GMV waterfall and Return × ROI heatmap update live beside them.</div>
+      <div>Four numbers appeared twice. By the time you scrolled down to the profit chart, the slider for returns was out of sight.</div>
+      <div>On a laptop, drag the return rate on the left and watch profit change on the right. Can you find the point where each sale starts losing money?</div>
     </div>
     <div class="ba-links">
       <a href="demos/en/pnl-before/" target="_blank" rel="noopener">Open Before ↗</a>
@@ -1392,99 +636,14 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
     </div>
   </div>
 
-  <!-- ===================== NEW CHAPTER (EN) ===================== -->
-  <h2 id="unshackled-en">The turning point: why we deleted 213 KB of positive templates</h2>
-  <p>In v1 we thought the answer was writing more positive reference HTML—so we built <b>18 positive templates (212.8 KB, 3,190 lines)</b> covering 6 preset palettes, domain component patterns, and game starters.</p>
-  <p>Then we ran a <b>15-task same-model benchmark</b> across 12 webpages, 2 3D videos, and 1 mobile game, comparing our template-heavy v1 against a zero-template v2 and a bare frontier agent. The result flipped our architecture upside down:</p>
-  <p><b>Frontier models already have a higher aesthetic and engineering ceiling than our hand-written positive templates. Positive templates lifted weak outputs, but quietly capped strong ones:</b></p>
-  <p>1. <b>Pages started looking like our templates</b>—preset palettes and component layouts pushed diverse topics into the same handful of frames.<br>
-     2. <b>Video templates crippled the renderer</b>—prescribing HTML + Three.js in v1 caused the model to fake a 3D map flythrough on a tilted 2D plane and assemble bare geometric blocks for 3D hardware.<br>
-     3. <b>Unshackling unlocked an entire tier jump</b>—once we deleted all 18 positive templates and left only <b>atomic platform facts + a concrete bad-example floor</b>, the exact same model autonomously wrote a <b>Metal GPU SDF raymarcher</b> for the hardware teardown and built a <b>continuous 3D DEM terrain mesh with 3D floating mountain-pass pins</b> for the road-trip flythrough.</p>
-
-  <!-- DATA VIZ 2 (EN) -->
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">Fig 2 · Positive Templates (v1) vs Zero-Template Atomic Skills (v2): -93% Footprint, Uncapped Ceiling</span>
-        <span class="viz-sub">Measured from <code>miu-personal-agent</code> (<code>8f0189c</code>) and open-source <code>miu-artifacts</code> v2</span>
-      </div>
-      <div class="viz-grid-2">
-        <svg class="viz-svg" viewBox="0 0 460 220" role="img" aria-label="Skill footprint reduction from 212.8KB to 15.6KB">
-          <text x="0" y="16" font-size="12.5" font-weight="700" fill="var(--ink)">Total skill instructions &amp; refs (KB — leaner means less boxing in)</text>
-
-          <text x="0" y="50" font-size="12" font-weight="600" fill="var(--ink)">Miu internal skills · v1 (18 positive HTML refs)</text>
-          <rect x="0" y="58" width="380" height="22" rx="3" fill="var(--bad)" opacity="0.62"/>
-          <text x="10" y="73" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">212.8 KB · 3,190 lines · 2 modalities</text>
-
-          <text x="0" y="106" font-size="12" font-weight="600" fill="var(--ink)">Miu internal skills · v2 (0 templates + video added)</text>
-          <rect x="0" y="114" width="28" height="22" rx="3" fill="var(--good)"/>
-          <text x="36" y="129" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="var(--good)">15.6 KB · 113 lines (-93%) · 3 modalities</text>
-
-          <line x1="0" y1="152" x2="448" y2="152" stroke="var(--line)" stroke-dasharray="3 3"/>
-
-          <text x="0" y="174" font-size="12" font-weight="600" fill="var(--ink)">Open-source miu-artifacts (v1 14 refs → v2 3 skills)</text>
-          <rect x="0" y="182" width="344" height="12" rx="2" fill="var(--bad)" opacity="0.38"/>
-          <text x="352" y="192" font-size="11" font-family="var(--mono)" fill="var(--mute)">192.5 KB</text>
-          <rect x="0" y="198" width="23" height="12" rx="2" fill="var(--good)"/>
-          <text x="31" y="208" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--good)">12.8 KB (-93.3%, page + game + video)</text>
-        </svg>
-
-        <svg class="viz-svg" viewBox="0 0 460 220" role="img" aria-label="Floor vs ceiling output range across three skill strategies">
-          <text x="0" y="16" font-size="12.5" font-weight="700" fill="var(--ink)">Observed output range: Floor (reliability) vs Ceiling (craft)</text>
-          <line x1="126" y1="36" x2="126" y2="188" stroke="var(--line)"/>
-          <line x1="230" y1="36" x2="230" y2="188" stroke="var(--line)" stroke-dasharray="2 3"/>
-          <line x1="334" y1="36" x2="334" y2="188" stroke="var(--line)" stroke-dasharray="2 3"/>
-          <line x1="438" y1="36" x2="438" y2="188" stroke="var(--line)" stroke-dasharray="2 3"/>
-          <g font-size="10.5" fill="var(--mute)" font-family="var(--mono)">
-            <text x="126" y="204" text-anchor="middle">AI Slop</text>
-            <text x="230" y="204" text-anchor="middle">Usable</text>
-            <text x="334" y="204" text-anchor="middle">Sharp</text>
-            <text x="438" y="204" text-anchor="middle">Standout</text>
-          </g>
-
-          <text x="118" y="68" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">Bare Frontier Model</text>
-          <text x="118" y="83" text-anchor="end" font-size="10.5" fill="var(--mute)">No tools / no floor</text>
-          <rect x="136" y="58" width="292" height="16" rx="8" fill="var(--mute)" opacity="0.22"/>
-          <circle cx="136" cy="66" r="5" fill="var(--bad)"/>
-          <circle cx="428" cy="66" r="5" fill="var(--good)"/>
-          <text x="282" y="52" text-anchor="middle" font-size="10.5" fill="var(--mute)">High ceiling, slips into Blue SaaS &amp; broken tiles</text>
-
-          <text x="118" y="120" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">v1 Positive Templates</text>
-          <text x="118" y="135" text-anchor="end" font-size="10.5" fill="var(--mute)">18 preset HTML files</text>
-          <rect x="242" y="110" width="96" height="16" rx="8" fill="var(--bad)" opacity="0.32"/>
-          <circle cx="242" cy="118" r="5" fill="var(--good)"/>
-          <circle cx="338" cy="118" r="5" fill="var(--bad)"/>
-          <text x="290" y="104" text-anchor="middle" font-size="10.5" fill="var(--bad)" font-weight="600">Safer floor, but templates cap the ceiling</text>
-
-          <text x="118" y="172" text-anchor="end" font-size="12" font-weight="700" fill="var(--good)">v2 Atomic + Bad Floor</text>
-          <text x="118" y="187" text-anchor="end" font-size="10.5" fill="var(--good)">Zero templates</text>
-          <rect x="286" y="162" width="152" height="16" rx="8" fill="var(--good)" opacity="0.28"/>
-          <circle cx="286" cy="170" r="5.5" fill="var(--good)"/>
-          <circle cx="438" cy="170" r="6" fill="var(--good)"/>
-          <text x="362" y="156" text-anchor="middle" font-size="10.5" fill="var(--good)" font-weight="700">High floor + uncapped ceiling</text>
-        </svg>
-      </div>
-      <div class="viz-note">The rule in one sentence: <b>supply atomic tools and hard platform facts, lock down the unacceptable bad-example floor, and hand 100% of visual direction, layout, and rendering architecture back to the model.</b></div>
-    </div>
-  </div>
-
-  <h3>What unshackling unlocked: play the 3D videos and new demos right here</h3>
-  <p>Both 15-second vertical 3D videos and both interactive demos below were produced autonomously after deleting all positive templates—hosted permanently here so you can watch and play them directly:</p>
-
+  <h2 id="unshackled-en">Could we just give Miu the good examples?</h2>
+  <p>We put together 18 examples and even picked out six color palettes. Then we asked for a personal health log and got another admin panel, complete with a stranger’s avatar in the corner.</p>
+  <img id="slop-en" src="img/v2/saas-bad-09.webp" width="1200" height="814" style="width:100%;height:auto" loading="lazy" alt="A personal health log with a navigation bar and an invented profile picture">
+  <p>We tried 15 tasks with the same model, covering 12 pages, two videos and a phone game. We tried three setups for each task, one with the original guides, one with revised guides without templates and one with no guide at all.</p>
+  <p>The clearest difference showed up in a video of a drive over Zheduo Pass. We wanted to show how steep the climb was. Our old guide specified the animation tools. Miu tilted a flat map. The camera took off, but the mountains stayed flat.</p>
+  <p>We removed all 18 templates, about 213 KB, and let Miu pick the tools. This time it used elevation data to build the terrain. Watch the road wind out of the valley and up to the pass.</p>
+  <p>We changed the instructions too, so these 15 tasks can’t tell us how much of the difference came from removing templates alone. We do know what to ask when we review the next video. Can someone watching it actually see the climb?</p>
   <div class="wide video-grid">
-    <div class="v-card">
-      <div class="v-stage">
-        <video controls playsinline preload="metadata" poster="img/v2/hardware-3d-poster.webp">
-          <source src="demos/video/hardware-3d.mp4" type="video/mp4">
-        </video>
-      </div>
-      <div class="v-body">
-        <span class="v-tag">Video · Metal GPU SDF Raymarching</span>
-        <span class="v-title">3D Hardware Teardown: MiuVoice M1 Spatial Audio</span>
-        <span class="v-copy">Without a rigid browser-slide template, the model wrote a native Metal GPU SDF shader for the 4-mic PCB, anodized finish, and acoustic rings—paired with neural TTS and <code>-16 LUFS</code> sidechain audio mixing (2.6 MB web-streaming H.264).</span>
-      </div>
-    </div>
-
     <div class="v-card">
       <div class="v-stage">
         <video controls playsinline preload="metadata" poster="img/v2/sichuan-3d-map-poster.webp">
@@ -1492,19 +651,39 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
         </video>
       </div>
       <div class="v-body">
-        <span class="v-tag">Video · Continuous 3D DEM Terrain Flythrough</span>
-        <span class="v-title">Western Sichuan G318: Crossing 4,298m Zheduo Pass</span>
-        <span class="v-copy">No tilted flat 2D map shortcuts: real elevation tiles built into a continuous 3D mountain mesh, glowing route ribbon, camera-tracked 3D pass pins, live elevation profile HUD, and zero leaked map attributions.</span>
+        <span class="v-tag">Road trip · 15 seconds</span>
+        <span class="v-title">Driving over Zheduo Pass</span>
+        <span class="v-copy">Follow the route and the elevation chart above it. Where does the road climb fastest?</span>
       </div>
     </div>
+    <div class="v-card">
+      <div class="v-stage">
+        <video controls playsinline preload="metadata" poster="img/v2/hardware-3d-poster.webp">
+          <source src="demos/video/hardware-3d.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-body">
+        <span class="v-tag">Inside the device · 15 seconds</span>
+        <span class="v-title">What’s inside the MiuVoice M1?</span>
+        <span class="v-copy">Watch the case come apart to reveal the four microphones inside.</span>
+      </div>
+    </div>
+
   </div>
 
+
+  <h2 id="pipeline-en">How we give Miu feedback</h2>
+  <p>Take the health log. “Lose the blue” might get us a green admin panel next time. We’d ask, “I want to compare this year’s results with last year’s. Whose face is that in the corner? What happens if I click it?”</p>
+  <p>Some problems only showed up on a phone. In one of our games, motion looked smooth on a laptop but stuttered in WeChat on an iPhone. The game was drawing the same shadows from scratch every frame. Drawing them once and reusing them took that test from about 15 to 60 frames per second.</p>
+  <p>We now ask Miu to open the page and look at a screenshot, play a round of the game, or check frames from the video and listen for music drowning out the narration.</p>
+
+  <h2 id="latest-en">Try these on your phone</h2>
   <div class="wide showcase-grid">
     <div class="sc-card">
       <img src="img/v2/bund-cat.webp" alt="Bund Rooftop Cat Catcher: custom Shanghai skyline mobile game" width="1200" height="750" loading="lazy">
       <div class="sc-body">
-        <div class="sc-title">New Game · Bund Rooftop Cat Catcher</div>
-        <div class="sc-copy">Unconstrained by any starter template, the model illustrated a neon Shanghai Bund rooftop skyline, normalized its sprite assets, and shipped a 1.1 MB zero-dependency HTML file running at 60fps with one-thumb controls.</div>
+        <div class="sc-title">Bund Rooftop Cat Catcher</div>
+        <div class="sc-copy">Catch cats on the rooftops of Shanghai with one thumb.</div>
         <div class="sc-links">
           <a href="demos/zh/games/bund-cat/" target="_blank" rel="noopener">Play Bund Rooftop Cat Catcher ↗</a>
         </div>
@@ -1514,293 +693,18 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
     <div class="sc-card">
       <img src="img/v2/brand-11.webp" alt="Party Card Club: optional Miu brand colors blended naturally into an illustrated card game" width="1200" height="814" loading="lazy">
       <div class="sc-body">
-        <div class="sc-title">Optional Brand Reference · Party Card Club</div>
-        <div class="sc-copy">When Miu's brand colors (<code>#142247</code> Midnight + <code>#EAFE67</code> Signal) were provided as a non-mandatory fact, the model wove them naturally into a pop-art party deck—recognizably Miu, zero corporate stiffness.</div>
+        <div class="sc-title">Party Card Club</div>
+        <div class="sc-copy">Pass the phone around the table and let each friend draw a card.</div>
         <div class="sc-links">
           <a href="demos/zh/party-cards/" target="_blank" rel="noopener">Open Party Card Club ↗</a>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- ===================== BLUE SAAS SLOP ANATOMY (EN) ===================== -->
-  <h2 id="slop-en">Guarding only the floor: dissecting the "Blue SaaS Dashboard" anti-pattern</h2>
-  <p>Deleting positive templates does not mean abandoning taste—it means focusing 100% of your rules on the concrete failure modes models lazily slip into.</p>
-  <p>Across our 15-case and brand-reference A/B runs, one stubborn anti-pattern kept recurring whenever a prompt touched health records, trackers, or personal analytics—even on bare frontier models. We call it the <b>"Blue SaaS Dashboard"</b> fingerprint. Here is a real captured failure on the left:</p>
-
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">Fig 3 · Real Failure Anatomy: The "Blue SaaS Dashboard" AI-Slop Fingerprint</span>
-        <span class="viz-sub">Naming exact pixel habits in a bad-example floor works 100× better than saying "don't look like AI"</span>
-      </div>
-      <div class="anatomy-grid">
-        <div class="anatomy-img-wrap">
-          <img src="img/v2/saas-bad-09.webp" alt="Real Blue SaaS Dashboard AI-slop failure: cool gray backdrop, equal rounded white KPI cards, electric-blue gradient hero card, pastel icon boxes, fake navbar" width="1200" height="814" loading="lazy">
-          <div class="anatomy-cap">Captured failure: a personal health log wrapped inside an unrequested B2B SaaS admin shell</div>
-        </div>
-        <ul class="slop-list">
-          <li><b>1. Cool gray backdrop + equal white KPI cards</b><code>#F4F6FA</code> gray topped with 3–4 identical rounded white cards stuffed with mini sparklines, over more nested white cards.</li>
-          <li><b>2. Electric-blue gradient hero + ring gauge</b>Defaulting to saturated <code>#2563EB</code> / <code>#4F46E5</code> blue with white text on the first metric box.</li>
-          <li><b>3. Pastel icon squares + scattered status pills</b>Pink/purple/teal rounded icon boxes pinned to every row alongside floating colored pill chips.</li>
-          <li><b>4. Unrequested B2B navbar + fake avatar</b>Inventing a blue square logo, underlined tabs, and a cartoon user avatar for a single-page personal file.</li>
-        </ul>
-      </div>
-
-      <div class="m-table-wrap">
-        <table class="m-table">
-          <thead>
-            <tr>
-              <th>Modality</th>
-              <th>Atomic facts &amp; tools (uncapped ceiling)</th>
-              <th>Hard bad-example floor (guard the floor)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Page</td>
-              <td>Dual-track China GCJ-02 / overseas WGS-84 map tiles, WebP image shrink, optional brand palette ref, headless 390px/1100px render check</td>
-              <td class="m-bad">Blue SaaS dashboard shell, nested cards &amp; pills, antithesis slogans, leaked plumbing (<code>OSRM/WGS-84/.ics</code>), tiny 4px mobile SVG text, broken images or overflow</td>
-            </tr>
-            <tr>
-              <td>Game</td>
-              <td>Free choice of Canvas 2D / Matter.js / Three.js, optional imagegen + <code>sprite_normalize.py</code> anchor lock, zero-login leaderboard</td>
-              <td class="m-bad">Per-frame <code>shadowBlur</code> / <code>Path2D clip</code> causing 15fps iOS stalls, missing <code>touch-action: none</code>, modal click-through, raw boxes, tab-switch tunneling</td>
-            </tr>
-            <tr>
-              <td>Video</td>
-              <td>Free neural TTS + word timestamps (<code>edge-tts</code>), optional HTML frame-stepping or native Metal/DEM shaders, H.264 <code>yuv420p</code> + <code>-16 LUFS</code></td>
-              <td class="m-bad">Tilted flat 2D map faking 3D terrain, bare primitive blocks faking 3D hardware, moving-webpage card walls, captions outside 9:16 safe zones, 40MB+ bloat</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <p>The same principle resolved our brand-color dilemma. Forcing a brand theme clashes with invitations and science explainers; hiding brand colors leaves outputs generic. Stating Miu's palette strictly as an <b>optional factual reference</b> ("always choose what fits the subject best") lifted 4 out of 5 A/B test pages immediately while keeping subject-first designs untouched.</p>
-
-  <!-- ===================== PIPELINE (EN) ===================== -->
-  <h2 id="pipeline-en">The v2 three-modality pipeline &amp; zero-forced runtime</h2>
-  <p>Turning these lessons into a repeatable engineering loop gives five steps—<b>zero positive templates, deterministic verification at the gate</b>:</p>
-
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">Fig 4 · v2 Production &amp; Verification Pipeline (Pages · Games · Video)</span>
-        <span class="viz-sub">Atomic platform facts + bad-example floor + free renderer choice + pixel-level verification</span>
-      </div>
-      <svg class="viz-svg" viewBox="0 0 960 330" role="img" aria-label="v2 three-modality artifact production and verification pipeline">
-        <defs>
-          <marker id="arr-dark-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink)"/>
-          </marker>
-          <marker id="arr-bad-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--bad)"/>
-          </marker>
-          <marker id="arr-good-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--good)"/>
-          </marker>
-        </defs>
-
-        <text x="12" y="24" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--bad)">v1 DETOUR · 213 KB of positive HTML templates (higher floor, capped ceiling)</text>
-        <g font-size="12">
-          <rect x="12" y="36" width="215" height="44" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-opacity="0.45"/>
-          <text x="119" y="55" text-anchor="middle" font-weight="600" fill="var(--ink)">18 positive HTML refs</text>
-          <text x="119" y="71" text-anchor="middle" font-size="11" fill="var(--mute)">212.8 KB · preset layouts &amp; stacks</text>
-
-          <line x1="227" y1="58" x2="270" y2="58" stroke="var(--bad)" stroke-width="1.5" marker-end="url(#arr-bad-en)"/>
-          <rect x="277" y="36" width="275" height="44" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-opacity="0.45"/>
-          <text x="414" y="55" text-anchor="middle" font-weight="600" fill="var(--ink)">Model imitates starter code</text>
-          <text x="414" y="71" text-anchor="middle" font-size="11" fill="var(--mute)">Same-looking pages · flat-map video</text>
-
-          <line x1="552" y1="58" x2="595" y2="58" stroke="var(--bad)" stroke-width="1.5" marker-end="url(#arr-bad-en)"/>
-          <rect x="602" y="36" width="346" height="44" rx="6" fill="var(--bad-bg)" stroke="var(--bad)" stroke-opacity="0.45"/>
-          <text x="775" y="55" text-anchor="middle" font-weight="600" fill="var(--bad)">Loses to unshackled frontier runs</text>
-          <text x="775" y="71" text-anchor="middle" font-size="11" fill="var(--mute)">Hand-coded examples become a ceiling</text>
-        </g>
-
-        <line x1="12" y1="102" x2="948" y2="102" stroke="var(--line)" stroke-dasharray="4 4"/>
-        <text x="12" y="128" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--good)">v2 LOOP · 15.6 KB atomic facts + bad-example floor + deterministic checks</text>
-
-        <rect x="12" y="144" width="166" height="96" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
-        <rect x="22" y="154" width="22" height="18" rx="4" fill="#142247"/>
-        <text x="33" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#EAFE67">01</text>
-        <text x="50" y="167" font-size="12.5" font-weight="700" fill="var(--ink)">Facts &amp; Floor</text>
-        <text x="22" y="190" font-size="11.5" fill="var(--ink-2)">3 lean SKILL.md files</text>
-        <text x="22" y="207" font-size="11.5" fill="var(--ink-2)">Blue SaaS / 15fps floor</text>
-        <text x="22" y="224" font-size="11.5" fill="var(--ink-2)">Optional brand ref</text>
-
-        <line x1="178" y1="192" x2="202" y2="192" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr-dark-en)"/>
-
-        <rect x="210" y="144" width="174" height="96" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
-        <rect x="220" y="154" width="22" height="18" rx="4" fill="#142247"/>
-        <text x="231" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#EAFE67">02</text>
-        <text x="248" y="167" font-size="12.5" font-weight="700" fill="var(--ink)">Free Architecture</text>
-        <text x="220" y="190" font-size="11.5" fill="var(--ink-2)">Page: bespoke world</text>
-        <text x="220" y="207" font-size="11.5" fill="var(--ink-2)">Game: 2D / Matter / 3D</text>
-        <text x="220" y="224" font-size="11.5" fill="var(--ink-2)">Video: GSAP/Metal/DEM</text>
-
-        <line x1="384" y1="192" x2="408" y2="192" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr-dark-en)"/>
-
-        <rect x="416" y="144" width="170" height="96" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>
-        <rect x="426" y="154" width="22" height="18" rx="4" fill="#142247"/>
-        <text x="437" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#EAFE67">03</text>
-        <text x="454" y="167" font-size="12.5" font-weight="700" fill="var(--ink)">Atomic Tools</text>
-        <text x="426" y="190" font-size="11.5" fill="var(--ink-2)">data-miu-* / miu.js</text>
-        <text x="426" y="207" font-size="11.5" fill="var(--ink-2)">sprite_normalize.py</text>
-        <text x="426" y="224" font-size="11.5" fill="var(--ink-2)">Neural TTS + subs</text>
-
-        <line x1="586" y1="192" x2="610" y2="192" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr-dark-en)"/>
-
-        <rect x="618" y="144" width="182" height="96" rx="8" fill="#142247" stroke="#142247" stroke-width="1.6"/>
-        <rect x="628" y="154" width="22" height="18" rx="4" fill="#EAFE67"/>
-        <text x="639" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#142247">04</text>
-        <text x="656" y="167" font-size="12.5" font-weight="700" fill="#FFFFFF">Auto + Visual Gate</text>
-        <text x="628" y="190" font-size="11.5" fill="#E8DCC8">miu page check --render</text>
-        <text x="628" y="207" font-size="11.5" fill="#E8DCC8">390/1100px pixel review</text>
-        <text x="628" y="224" font-size="11.5" fill="#EAFE67">MP4 frames + ffprobe</text>
-
-        <line x1="800" y1="192" x2="824" y2="192" stroke="var(--good)" stroke-width="1.8" marker-end="url(#arr-good-en)"/>
-
-        <rect x="832" y="144" width="116" height="96" rx="8" fill="var(--good-bg)" stroke="var(--good)" stroke-width="1.5"/>
-        <rect x="842" y="154" width="22" height="18" rx="4" fill="var(--good)"/>
-        <text x="853" y="167" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">05</text>
-        <text x="870" y="167" font-size="12.5" font-weight="700" fill="var(--ink)">Shrink &amp; Ship</text>
-        <text x="842" y="191" font-size="11.5" fill="var(--ink-2)">WebP shrink</text>
-        <text x="842" y="208" font-size="11.5" fill="var(--ink-2)">H.264 faststart</text>
-        <text x="842" y="225" font-size="11.5" fill="var(--good)" font-weight="600">Publish URL</text>
-
-        <path d="M 709 240 L 709 292 L 501 292 L 501 248" fill="none" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-bad-en)"/>
-        <rect x="506" y="278" width="198" height="24" rx="12" fill="var(--surface)" stroke="var(--bad)" stroke-opacity="0.5"/>
-        <text x="605" y="294" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--bad)">Broken img / overflow / AV → fix</text>
-
-        <text x="812" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--good)">pass</text>
-      </svg>
-      <div class="viz-note">Deterministic checks (<code>miu page check --render</code> for duplicate IDs, dangling DOM refs, JS syntax, unclosed <code>&lt;path&gt;</code>, leaked plumbing, broken images, 390px/1100px overflow, and tiny mobile SVG text; plus MP4 frame extraction and <code>ffprobe</code> for video) catch defects reading source never will.</div>
-    </div>
-  </div>
-
-  <!-- ARCHITECTURE DIAGRAM 2 (EN) -->
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">Fig 5 · Zero-Forced Atomic Runtime Layer</span>
-        <span class="viz-sub">The page owns 100% of its layout and palette; the runtime hydrates only the hooks it sees</span>
-      </div>
-      <svg class="viz-svg" viewBox="0 0 960 245" role="img" aria-label="Zero-forced atomic runtime architecture">
-        <defs>
-          <marker id="arr2-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink)"/>
-          </marker>
-        </defs>
-        <rect x="220" y="10" width="520" height="44" rx="8" fill="#142247"/>
-        <text x="480" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">Single HTML / Folder: Owns 100% of Layout, Copy, Engine &amp; Palette</text>
-
-        <path d="M 330 54 L 330 82 L 145 82 L 145 104" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr2-en)"/>
-        <rect x="20" y="112" width="250" height="114" rx="8" fill="var(--surface-2)" stroke="var(--line-2)" stroke-dasharray="4 3"/>
-        <text x="145" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">No data-miu-* attributes</text>
-        <text x="145" y="164" text-anchor="middle" font-size="12" fill="var(--mute)">Published 100% verbatim</text>
-        <text x="145" y="184" text-anchor="middle" font-size="12" fill="var(--mute)">No forced footer or logo</text>
-        <text x="145" y="204" text-anchor="middle" font-size="12" fill="var(--mute)">Zero injected scripts</text>
-
-        <path d="M 600 54 L 600 82 L 620 82 L 620 104" fill="none" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr2-en)"/>
-        <text x="630" y="77" font-size="11.5" font-weight="600" fill="var(--ink)">Opt-in atomic hooks (mix &amp; match)</text>
-
-        <rect x="298" y="112" width="206" height="114" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.2"/>
-        <text x="312" y="136" font-size="12.5" font-weight="700" font-family="var(--mono)" fill="var(--ink)">data-miu-mark</text>
-        <text x="312" y="158" font-size="12" fill="var(--ink-2)">· icon: corner Miu-F + miulab.ai</text>
-        <text x="312" y="178" font-size="12" fill="var(--ink-2)">· bubble: inline green MIU badge</text>
-        <text x="312" y="198" font-size="12" fill="var(--ink-2)">· peek: bottom cat + green bubble</text>
-        <text x="312" y="216" font-size="11" fill="var(--good)" font-weight="600">→ Auto cursor/touch eye tracking</text>
-
-        <rect x="518" y="112" width="206" height="114" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.2"/>
-        <text x="532" y="136" font-size="12.5" font-weight="700" font-family="var(--mono)" fill="var(--ink)">save / qr / shrink</text>
-        <text x="532" y="158" font-size="12" fill="var(--ink-2)">· data-miu-save="long" PNG</text>
-        <text x="532" y="178" font-size="12" fill="var(--ink-2)">· data-miu-save="cards" 3:4 set</text>
-        <text x="532" y="198" font-size="12" fill="var(--ink-2)">· data-miu-qr live backlink QR</text>
-        <text x="532" y="216" font-size="11" fill="var(--mute)">Auto-hides buttons during capture</text>
-
-        <rect x="738" y="112" width="206" height="114" rx="8" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.2"/>
-        <text x="752" y="136" font-size="12.5" font-weight="700" font-family="var(--mono)" fill="var(--ink)">miu.js primitives</text>
-        <text x="752" y="158" font-size="12" fill="var(--ink-2)">· send: wake agent w/ context</text>
-        <text x="752" y="178" font-size="12" fill="var(--ink-2)">· db: zero-login table / scores</text>
-        <text x="752" y="198" font-size="12" fill="var(--ink-2)">· room: ephemeral SSE room</text>
-        <text x="752" y="216" font-size="11" fill="var(--mute)">Cross-page nickname persistence</text>
-      </svg>
-
-      <div class="brand-ref-strip" aria-label="Optional Miu brand palette reference">
-        <div class="b-chip">
-          <span class="b-swatch" style="background:#142247"></span>
-          <div class="b-meta"><strong>#142247 · Midnight</strong><span>Optional primary ref</span></div>
-        </div>
-        <div class="b-chip">
-          <span class="b-swatch" style="background:#E8DCC8"></span>
-          <div class="b-meta"><strong>#E8DCC8 · Oat</strong><span>Warm neutral (dark text)</span></div>
-        </div>
-        <div class="b-chip">
-          <span class="b-swatch" style="background:#EAFE67"></span>
-          <div class="b-meta"><strong>#EAFE67 · Signal</strong><span>Accent (never white text)</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== MOBILE REDLINES & PLAYABLE GAMES (EN) ===================== -->
-  <h2 id="latest-en">Mobile performance redlines &amp; playable mini-games</h2>
-  <p>Code that feels smooth on a laptop often stutters or stalls inside a mobile WebView. Here are three concrete mobile bottlenecks we turned into hard floor rules—plus four playable games hosted right here:</p>
-
-  <div class="wide">
-    <div class="viz-box">
-      <div class="viz-head">
-        <span class="viz-title">Fig 6 · Measured Mobile &amp; Interaction Redlines</span>
-        <span class="viz-sub">Frame rate, annotation responsiveness, and image payload before vs after</span>
-      </div>
-      <svg class="viz-svg" viewBox="0 0 960 190" role="img" aria-label="Measured mobile performance improvements">
-        <g transform="translate(0,0)">
-          <text x="0" y="18" font-size="12.5" font-weight="700" fill="var(--ink)">1. iOS WebView Game FPS</text>
-          <text x="0" y="36" font-size="11" fill="var(--mute)">Per-frame shadowBlur/clip vs offscreen cache</text>
-          <text x="0" y="68" font-size="12" fill="var(--ink-2)">Before (per-frame filters)</text>
-          <rect x="0" y="75" width="68" height="22" rx="3" fill="var(--bad)" opacity="0.65"/>
-          <text x="76" y="91" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--bad)">~15 fps (stutters)</text>
-          <text x="0" y="124" font-size="12" fill="var(--ink-2)">After (offscreen drawImage)</text>
-          <rect x="0" y="131" width="272" height="22" rx="3" fill="var(--good)"/>
-          <text x="10" y="146" font-size="12" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">60 fps (locked)</text>
-        </g>
-
-        <line x1="316" y1="6" x2="316" y2="176" stroke="var(--line)"/>
-
-        <g transform="translate(336,0)">
-          <text x="0" y="18" font-size="12.5" font-weight="700" fill="var(--ink)">2. Highlight-to-Annotate Latency</text>
-          <text x="0" y="36" font-size="11" fill="var(--mute)">240ms debounce + blocking await vs instant</text>
-          <text x="0" y="68" font-size="12" fill="var(--ink-2)">Before (debounce + network wait)</text>
-          <rect x="0" y="75" width="272" height="22" rx="3" fill="var(--bad)" opacity="0.65"/>
-          <text x="10" y="90" font-size="12" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">~1,140 ms (feels frozen)</text>
-          <text x="0" y="124" font-size="12" fill="var(--ink-2)">After (mouseup + sync name)</text>
-          <rect x="0" y="131" width="8" height="22" rx="2" fill="var(--good)"/>
-          <text x="16" y="146" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--good)">11 ms pill / 1.6 ms sheet</text>
-        </g>
-
-        <line x1="652" y1="6" x2="652" y2="176" stroke="var(--line)"/>
-
-        <g transform="translate(672,0)">
-          <text x="0" y="18" font-size="12.5" font-weight="700" fill="var(--ink)">3. Per-Photo Mobile Payload</text>
-          <text x="0" y="36" font-size="11" fill="var(--mute)">Raw PNG/JPG vs automated WebP shrink</text>
-          <text x="0" y="68" font-size="12" fill="var(--ink-2)">Before (raw assets)</text>
-          <rect x="0" y="75" width="272" height="22" rx="3" fill="var(--bad)" opacity="0.65"/>
-          <text x="10" y="90" font-size="12" font-weight="700" font-family="var(--mono)" fill="#FFFFFF">~1,480 KB / image</text>
-          <text x="0" y="124" font-size="12" fill="var(--ink-2)">After (WebP + auto-relinked)</text>
-          <rect x="0" y="131" width="16" height="22" rx="2" fill="var(--good)"/>
-          <text x="24" y="146" font-size="12" font-weight="700" font-family="var(--mono)" fill="var(--good)">~65 KB (-95%)</text>
-        </g>
-      </svg>
-    </div>
-  </div>
-
   <div class="wide games-fig">
     <img src="img/en/showcase-games.jpg" alt="Three playable mobile portrait games: Merge Cats, Midnight Ramen Stand, and Golden Hour Coastal Run" width="1560" height="960" loading="lazy">
     <div class="games-cap">
-      <span>Matter.js for 2D rigid bodies, Three.js for 3D WebGL, Canvas 2D with pre-allocated object pools and offscreen caching for high-frequency action. Play all four right here:</span>
+      <span>You can play these games in your browser too.</span>
       <div class="games-links">
         <a href="demos/zh/games/bund-cat/" target="_blank" rel="noopener">Bund Rooftop Cat Catcher ↗</a>
         <a href="demos/en/games/merge-cats/" target="_blank" rel="noopener">Merge Cats ↗</a>
@@ -1810,9 +714,8 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
     </div>
   </div>
 
-  <h2>Open-source repository (v2 zero-template release)</h2>
-  <p><b>miu-artifacts</b> (MIT license, zero dependencies, zero build step) is now synced to v2: all 14 positive HTML templates removed (192.5 KB → <b>12.8 KB, -93.3%</b>), shipping three focused skills—<code>artifact-page</code>, <code>artifact-game</code> (with <code>sprite_normalize.py</code>), and the new <code>artifact-video</code>—ready for Claude Code, Codex, Antigravity, and Cursor.</p>
-
+  <h2 id="install-en">How to use the skills</h2>
+  <p>Once you’ve installed the skills, give your assistant a photo, a time and a place. Try asking “Make an invitation I can share in our group chat. My friends should be able to see when and where to meet and add dinner to their calendars.”</p>
   <div class="repo">
     <div><b>miulab-ai/miu-artifacts</b> &nbsp; <a href="https://github.com/miulab-ai/miu-artifacts" target="_blank" rel="noopener">github.com/miulab-ai/miu-artifacts ↗</a></div>
 <pre><code>npx skills add miulab-ai/miu-artifacts
@@ -1830,7 +733,6 @@ cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/</code></pre>
     </div>
   </div>
 </article>
-
   <footer>
     <a href="/">Miu Lab</a>
     <a href="/principles/">Principles</a>

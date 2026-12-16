@@ -1,0 +1,24 @@
+.skill-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 0;
+  border-block: 1px solid var(--line);
+}
+.skill-links strong { font-size: 21px; line-height: 1.4; font-weight: 600; }
+.skill-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.skill-actions a { font-size: 17px; font-weight: 600; line-height: 1.5; }
+.skill-actions .skill-button {
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+}
+.skill-button:hover { opacity: .84; }
+.skill-links code { font-size: 14px; overflow-wrap: anywhere; max-width: 100%; }
+@media (max-width: 540px) {
+  .skill-actions { gap: 10px 14px; }
+  .skill-actions .skill-button { font-size: 16px; padding: 12px 14px; }
+}
