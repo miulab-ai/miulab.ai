@@ -32,6 +32,7 @@ const packages = {
   deb: ['Miu-0.1.0-amd64.deb', 'Ubuntu / Debian', 'amd64 · 117 MB'],
   arm: ['Miu-0.1.0-arm64.AppImage', 'AppImage', 'ARM64 · 137 MB'],
   armdeb: ['Miu-0.1.0-arm64.deb', 'Ubuntu / Debian', 'ARM64 · 111 MB'],
+  bridge: ['miu-bridge/miu-bridge-latest.apk', 'Miu Bridge · Android', 'Android 11+ · v0.2.27 · APK · 6 MB'],
 };
 const packageLink = (key) => {
   const [file, label, info] = packages[key];
@@ -90,12 +91,14 @@ function translate() {
         ? 'x64 / ARM64 · AppImage / deb'
         : 'macOS · Windows · Linux';
   const arm = /arm64|aarch64/i.test(ua);
+  const android = /Android/i.test(ua);
   const desktopLinks = packageLink('mac') + packageLink('win');
+  const bridgeLink = packageLink('bridge');
   const linuxLinks =
     linux('x64', ['x64', 'deb'], os === 'linux' && !arm) +
     linux('ARM64', ['arm', 'armdeb'], os === 'linux' && arm);
   $('systems').innerHTML =
-    (os === 'linux' ? linuxLinks + desktopLinks : desktopLinks + linuxLinks) +
+    (android ? bridgeLink + desktopLinks + linuxLinks : (os === 'linux' ? linuxLinks + desktopLinks : desktopLinks + linuxLinks) + bridgeLink) +
     '<details><summary>' +
     t('仅限 Apple Silicon 的版本', 'Apple Silicon only') +
     '</summary>' +
