@@ -518,7 +518,7 @@ footer a:hover { color: var(--ink); }
     <div class="form-stack">
       <ul class="note-list">
         <li><span data-l="zh" lang="zh"><strong>开箱即用，也可接自有模型</strong>：激活邀请码即可直接对话，也随时支持绑定你的 ChatGPT / Codex 订阅或自有 API Key。</span><span data-l="en"><strong>Ready out of the box</strong>: start chatting right after activation, or connect your own ChatGPT/Codex or API key anytime.</span></li>
-        <li><span data-l="zh" lang="zh"><strong>完整本机与微信能力</strong>：直接操控本机已登录浏览器、文件与桌面应用；支持官方微信助手、独立小号（群聊/朋友圈）及安卓 Miu Bridge。</span><span data-l="en"><strong>Full local &amp; WeChat capabilities</strong>: uses your local browser and files, supporting Official Assistant, dedicated WeChat, and Android Miu Bridge.</span></li>
+        <li><span data-l="zh" lang="zh"><strong>完整本机与微信能力</strong>：直接操控本机已登录浏览器、文件与桌面应用；支持拉进微信群、发朋友圈，以及连接安卓手机操作 App。</span><span data-l="en"><strong>Full local &amp; WeChat capabilities</strong>: uses your local browser and files, with WeChat groups, Moments, and Android app automation.</span></li>
         <li><span data-l="zh" lang="zh"><strong>数据全留本地硬盘</strong>：记忆库、对话历史与私人凭据均保存在你自己的电脑上。</span><span data-l="en"><strong>Data stays on your disk</strong>: memory, chat logs, and private credentials remain local.</span></li>
       </ul>
       <div class="actions">
@@ -689,18 +689,18 @@ footer a:hover { color: var(--ink); }
       </form>
     </section>
 
-    <!-- STEP 2: Official WeChat Assistant (DM-only) + Optional ChatGPT -->
+    <!-- STEP 2: WeChat QR + Optional ChatGPT -->
     <section class="step-sec" id="step-2">
-      <h2 class="step-title"><span data-l="zh" lang="zh">主力微信扫码开聊</span><span data-l="en">Scan with WeChat to start chatting</span></h2>
+      <h2 class="step-title"><span data-l="zh" lang="zh">微信扫码开聊</span><span data-l="en">Scan with WeChat to start chatting</span></h2>
       <p class="step-desc">
-        <span data-l="zh" lang="zh">通过官方微信助手 1v1 私聊，不用额外小号。聊起来后，想连安卓手机操机或装桌面端，直接在微信里问 Miu 即可。</span>
-        <span data-l="en">Connects via the official WeChat Assistant (1-on-1 DM). Once chatting, ask Miu anytime to expand to Android apps or your computer.</span>
+        <span data-l="zh" lang="zh">用微信扫一下确认，Miu 就会出现在你的微信聊天列表里，直接发消息就能聊。想连手机操作 App 或用桌面端功能，直接问它就行。</span>
+        <span data-l="en">Scan and confirm in WeChat—Miu will appear right in your chat list. Ask Miu anytime if you later want Android or desktop features.</span>
       </p>
 
       <div class="form-stack">
         <div class="status-strip" id="cb-connected-bar" hidden>
           <div>
-            <strong id="cb-connected-title"><span data-l="zh" lang="zh">官方微信助手已连接</span><span data-l="en">Official Assistant connected</span></strong>
+            <strong id="cb-connected-title"><span data-l="zh" lang="zh">微信已连接</span><span data-l="en">WeChat connected</span></strong>
             <div class="sub" id="cb-connected-sub" style="margin-top:2px"></div>
           </div>
           <div class="actions">
@@ -714,8 +714,8 @@ footer a:hover { color: var(--ink); }
         </div>
 
         <ol class="note-list" id="cb-guide">
-          <li><span data-l="zh" lang="zh">点击下方按钮生成二维码，直接用你的<strong>主力微信</strong>扫一扫并点确认。</span><span data-l="en">Click below to show the QR code, then scan and confirm with your <strong>main WeChat</strong>.</span></li>
-          <li><span data-l="zh" lang="zh">无需额外小号或配置，确认后即可直接在微信里私聊 Miu。</span><span data-l="en">No extra setup needed—confirm and start chatting with Miu in WeChat right away.</span></li>
+          <li><span data-l="zh" lang="zh">点击下方按钮生成二维码，打开微信扫一扫并点确认。</span><span data-l="en">Click below to show the QR code, then scan and confirm in WeChat.</span></li>
+          <li><span data-l="zh" lang="zh">确认后，Miu 会直接出现在你的微信聊天列表里，发一句「你好」就能开始聊。</span><span data-l="en">Once confirmed, Miu appears right in your WeChat chat list—send "Hello" to start talking.</span></li>
         </ol>
 
         <div class="actions" id="cb-actions">
@@ -748,7 +748,7 @@ footer a:hover { color: var(--ink); }
 
         <div class="done-box" id="cloud-done" hidden>
           <h3><span data-l="zh" lang="zh">Miu 已上线</span><span data-l="en">Your Miu is live</span></h3>
-          <p id="done-desc"><span data-l="zh" lang="zh">现在直接打开微信，给刚刚绑定的助手发一句「你好」，Miu 会立刻回复你。</span><span data-l="en">Open WeChat and send "Hello" to your assistant—Miu will reply right away.</span></p>
+          <p id="done-desc"><span data-l="zh" lang="zh">现在直接打开微信，在聊天列表里找到 Miu 发一句「你好」，它会立刻回复你。</span><span data-l="en">Open WeChat, find Miu in your chat list, and send "Hello"—it will reply right away.</span></p>
           <div class="done-meta">
             <div><span data-l="zh" lang="zh">运行状态</span><span data-l="en">Status</span><strong id="done-state">running</strong></div>
             <div><span data-l="zh" lang="zh">模型</span><span data-l="en">Model</span><strong id="done-model">默认内置</strong></div>
@@ -1140,16 +1140,16 @@ footer a:hover { color: var(--ink); }
     bar.hidden = false;
     bar.classList.toggle('is-stale', S.cbStale);
     $('cb-connected-title').textContent = S.cbStale
-      ? t('微信助手登录已过期，请重新扫码', 'WeChat Assistant session expired—please rescan')
-      : t('官方微信助手已连接', 'Official WeChat Assistant connected');
+      ? t('微信连接已过期，请重新扫码', 'WeChat session expired—please rescan')
+      : t('微信已连接', 'WeChat connected');
     $('cb-connected-sub').textContent = S.cbStale
       ? t('点右侧「重新扫码」即可无缝恢复对话与记忆。', 'Tap Rescan on the right to restore your chat and memory.')
-      : t('直接在微信里给助手发消息即可，无需再选主人。', 'Chat directly with your assistant in WeChat—owner already linked.');
+      : t('打开微信聊天列表就能直接给 Miu 发消息。', 'Open your WeChat chat list and message Miu directly.');
     $('cb-guide').hidden = !S.cbStale;
     $('cb-actions').hidden = !S.cbStale;
     if (!S.cbStale) {
-      $('done-owner').textContent = t('官方微信助手 · 已绑定', 'Official Assistant · Connected');
-      $('done-desc').textContent = t('现在直接打开微信，在刚刚扫码绑定的助手对话框发一句「你好」，Miu 会立刻回复你。', 'Open WeChat and send "Hello" to the assistant you just linked—Miu will reply right away.');
+      $('done-owner').textContent = t('已连接', 'Connected');
+      $('done-desc').textContent = t('现在直接打开微信，在聊天列表里找到 Miu 发一句「你好」，它会立刻回复你。', 'Open WeChat, find Miu in your chat list, and send "Hello"—it will reply right away.');
       $('cloud-done').hidden = false;
     }
   }
@@ -1204,7 +1204,7 @@ footer a:hover { color: var(--ink); }
         $('cb-verify-wrap').hidden = true;
         $('in-cb-code').value = '';
         $('cb-qr-state').textContent = t('等待微信扫码', 'Waiting for WeChat scan');
-        $('cb-qr-hint').textContent = t('请直接用主力微信扫一扫，并在手机上点确认绑定。', 'Scan with your main WeChat and tap Confirm on your phone.');
+        $('cb-qr-hint').textContent = t('打开微信扫一扫，并在手机上点确认。', 'Scan in WeChat and tap Confirm on your phone.');
         setMsg(2, '', '');
         S.cbPolling = true;
         pollCbOnce('');
@@ -1234,7 +1234,7 @@ footer a:hover { color: var(--ink); }
           $('cb-qr-stage').hidden = true;
           $('cb-verify-wrap').hidden = true;
           applyClawbotStatus({ connected: true, stale: false, botId: st.botId, owners: st.owners });
-          setMsg(2, t('微信助手已绑定上线，现在去微信发消息吧！', 'WeChat Assistant is live—send a message in WeChat!'), 'ok');
+          setMsg(2, t('微信已连接上线，去聊天列表里找 Miu 发消息吧！', 'WeChat is connected—find Miu in your chat list and say hi!'), 'ok');
           showStep(2);
         } else if (st.status === 'expired' || st.status === 'verify_code_blocked') {
           stopCbPoll();
@@ -1277,14 +1277,14 @@ footer a:hover { color: var(--ink); }
   });
 
   $('btn-cb-check').addEventListener('click', function () {
-    setMsg(2, t('正在检查微信助手状态...', 'Checking assistant status...'), '');
+    setMsg(2, t('正在检查连接状态...', 'Checking connection status...'), '');
     apiFetch('/cloud/clawbot/status')
       .then(function (cb) {
         applyClawbotStatus(cb);
         showStep(2);
         setMsg(2, cb && cb.connected
-          ? (cb.stale ? t('连接已过期，请重新扫码', 'Session expired—rescan needed') : t('官方微信助手在线', 'Official Assistant connected'))
-          : t('尚未绑定官方微信助手', 'Not yet connected'), cb && cb.connected && !cb.stale ? 'ok' : '');
+          ? (cb.stale ? t('连接已过期，请重新扫码', 'Session expired—rescan needed') : t('微信已连接在线', 'WeChat connected'))
+          : t('尚未连接微信', 'Not yet connected'), cb && cb.connected && !cb.stale ? 'ok' : '');
       })
       .catch(function (err) { setMsg(2, err.message, 'err'); });
   });
@@ -1293,12 +1293,12 @@ footer a:hover { color: var(--ink); }
     var btn = $('btn-cb-logout');
     btn.disabled = true;
     stopCbPoll();
-    setMsg(2, t('正在断开官方微信助手...', 'Disconnecting WeChat Assistant...'), '');
+    setMsg(2, t('正在断开微信连接...', 'Disconnecting WeChat...'), '');
     apiFetch('/cloud/clawbot/logout', { method: 'POST', body: {} })
       .then(function () {
         applyClawbotStatus({ connected: false });
         showStep(2);
-        setMsg(2, t('已断开官方微信助手连接，可重新扫码换号。', 'Disconnected. Scan again to link another WeChat.'), 'ok');
+        setMsg(2, t('已断开微信连接，可重新扫码绑定。', 'Disconnected. Scan again to reconnect WeChat.'), 'ok');
       })
       .catch(function (err) { setMsg(2, err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
