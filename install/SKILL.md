@@ -41,7 +41,12 @@ ls -la "$HOME/miu" 2>/dev/null || echo "DEFAULT_MIU_EMPTY"
 - **Node.js**: requires `v22.5+` (for built-in `node:sqlite`). If missing or older, install Node 22 LTS (`brew install node@22` or `nvm install 22`).
 - **OpenAI check**: `openai:401` is the healthy expected result (unauthenticated reachable). If `000` or `403`, tell the user their Mac needs a working proxy/TUN route to `api.openai.com` and `auth.openai.com` before continuing.
 - **MiuLab Auth check**: expect `{"ok":true,"mailer":true,"wxbotAsset":true}`.
-- **Proxy / VPN split routing (if the Mac runs Clash, Surge, v2rayN, or TUN mode)**: make sure **WeChat domains** (`wechat.com`, `weixin.qq.com`, `qpic.cn`, `qlogo.cn`) and **`go.miulab.ai` / `share.miulab.ai`** (Hong Kong relay) are set to **`DIRECT`** (bypass proxy). Routing WeChat through a proxy causes `wxproxy` (Step 6 Option B) to exit via the proxy IP instead of the user's home broadband IP, risking WeChat logouts. For `api.miulab.ai` (Singapore, used for Auth/OTA/CDN), normal proxy/rule routing is fine — on mainland China Telecom direct lines, routing `api.miulab.ai` through a good proxy node is often much faster than direct for large media files.
+- **Proxy / VPN split routing (if the Mac runs Clash, Surge, v2rayN, or TUN mode)**: make sure **WeChat domains** (`wechat.com`, `weixin.qq.com`, `qpic.cn`, `qlogo.cn`) and **`go.miulab.ai` / `share.miulab.ai`** (Hong Kong relay) are set to **`DIRECT`** (bypass proxy). Routing WeChat through a proxy causes `wxproxy` (Step 6 Option B) to exit via the proxy IP instead of the user's home broadband IP; routing `go.miulab.ai` through an overseas proxy node causes periodic ~15-minute tunnel disconnects. Add these two lines to Clash / Surge / Mihomo rules:
+  ```text
+  DOMAIN,go.miulab.ai,DIRECT
+  IP-CIDR,43.161.250.216/32,DIRECT,no-resolve
+  ```
+  For `api.miulab.ai` (Singapore, used for Auth/OTA/CDN), normal proxy/rule routing is fine — on mainland China Telecom direct lines, routing `api.miulab.ai` through a good proxy node is often much faster than direct for large media files.
 - **Always-on Mac mini**: remind the user to disable automatic sleep in macOS System Settings → Energy / Battery if they want Miu online 24/7.
 
 2. **Choose `$MIU_HOME`, `$CLI_NAME`, and `$LAUNCHD_LABEL`:**
@@ -419,7 +424,12 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 4. **Start the built-in zero-Docker local safe SOCKS5 proxy & fetch the Mac login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
    - **Mandatory — NEVER bare-login without `wxproxy`**: `wxbot` logs into WeChat from a cloud server; logging in without a residential IP proxy (or scanning directly in the wxbot web console without `proxy_code`) triggers immediate WeChat risk alerts / kickouts. Always run the bundled pure-Node `wxproxy-client.mjs setup` with `--auth-base "https://api.miulab.ai/auth"` so the Mac runs `ai.miulab.wxproxy` (~25 MB RAM) and WeChat sees the user's own home broadband IP. Do **not** skip this step and do **not** fall back to bare login if `setup` fails — diagnose and fix it first (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`).
    - **Proxy / TUN caveat (CRITICAL — avoid VPN-node exit!)**: `wxproxy-client.mjs` connects to WeChat over resolved raw IPv4 addresses. Many developers run Clash / Surge / v2rayN in **Global mode** or TUN mode without bypassing China mainland IPs — when that happens, `wxproxy` traffic leaving the Mac gets hijacked into a **shared HK / SG / US VPN datacenter node** instead of the user's home broadband, which triggers WeChat protection even MORE easily than no proxy!
-     - Make sure **Global mode is OFF (use Rule mode)** and **China mainland IPs (`GEOIP,CN,DIRECT`)** + `go.miulab.ai` are set to **`DIRECT`**.
+     - Make sure **Global mode is OFF (use Rule mode)** and **China mainland IPs (`GEOIP,CN,DIRECT`)** + `go.miulab.ai` are set to **`DIRECT`**. Specifically, if the user runs Clash / Mihomo / Surge / v2rayN TUN, add:
+      ```text
+      DOMAIN,go.miulab.ai,DIRECT
+      IP-CIDR,43.161.250.216/32,DIRECT,no-resolve
+      ```
+      Otherwise `go.miulab.ai` often hits `MATCH → PROXY` (overseas node), causing periodic ~15-minute disconnects. Check `$MIU_HOME/run/wxproxy.status.json`: if `relayFakeIp` is `true` or `relayClientIp` differs from the user's home broadband IP, remind the user to add those two `DIRECT` rules before scanning.
      - The script below **automatically tests the real `wxproxy` exit IP before fetching the QR code** and **aborts** if the exit IP looks like a proxy/overseas/HK/MO/TW node (unless the user genuinely lives outside mainland China and confirms their real residential ISP with `WXPROXY_ALLOW_NON_CN=1`).
 
 ```bash
