@@ -7,446 +7,416 @@
 <meta name="description" content="选择云端托管或下载桌面客户端，几分钟就能在微信里开聊。">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#FAF8F4" id="meta-theme">
+<meta name="theme-color" content="#FFFFFF" id="meta-theme">
 <script>
 (function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);
 var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');d.setAttribute('data-ui',l);d.lang=l==='zh'?'zh':'en';}catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
+/* Miu Brand VI 1.1 — Aligned with Miu Desktop (Borderless Buttons, Clean Rows, Inline Editors, QR Modal) */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 100%; }
 
 :root {
-  --miu-midnight: #142247;
-  --miu-oat: #E8DCC8;
-  --miu-signal: #EAFE67;
-  --bg: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-muted: #EFECE5;
-  --ink: #142247;
-  --mute: #55607D;
-  --faint: #7E879E;
-  --line: rgba(20, 34, 71, 0.12);
-  --line-strong: rgba(20, 34, 71, 0.28);
-  --ok: #15803D;
+  --midnight: #142247;
+  --oat: #E8DCC8;
+  --signal: #EAFE67;
+  --bg: #F7F7F8;
+  --paper: #FFFFFF;
+  --field: #F4F5F7;
+  --field-stroke: rgba(20, 34, 71, 0.08);
+  --divider: #ECEEF2;
+  --ink: #111827;
+  --secondary: #6B7280;
+  --quiet: #9CA3AF;
+  --btn-sec-bg: #EBEEF3;
+  --btn-sec-hover: #E1E5EE;
+  --btn-sec-ink: #142247;
+  --editor-bg: #F8FAFC;
+  --ok: #166A4F;
+  --warn: #D97706;
   --err: #DC2626;
+  --shadow: 0 2px 12px rgba(20, 34, 71, 0.04);
   color-scheme: light;
-  --font: "Outfit", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0E1833;
-    --surface: #142247;
-    --surface-muted: rgba(232, 220, 200, 0.08);
+    --bg: #0D162E;
+    --paper: #142247;
+    --field: rgba(255, 255, 255, 0.07);
+    --field-stroke: rgba(232, 220, 200, 0.14);
+    --divider: rgba(232, 220, 200, 0.12);
     --ink: #FFFFFF;
-    --mute: #A7B2CC;
-    --faint: #7683A3;
-    --line: rgba(232, 220, 200, 0.15);
-    --line-strong: rgba(232, 220, 200, 0.34);
+    --secondary: #A7B2CC;
+    --quiet: #7683A3;
+    --btn-sec-bg: rgba(232, 220, 200, 0.12);
+    --btn-sec-hover: rgba(232, 220, 200, 0.2);
+    --btn-sec-ink: #FFFFFF;
+    --editor-bg: rgba(255, 255, 255, 0.04);
     --ok: #4ADE80;
+    --warn: #FBBF24;
     --err: #F87171;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0E1833;
-  --surface: #142247;
-  --surface-muted: rgba(232, 220, 200, 0.08);
+  --bg: #0D162E;
+  --paper: #142247;
+  --field: rgba(255, 255, 255, 0.07);
+  --field-stroke: rgba(232, 220, 200, 0.14);
+  --divider: rgba(232, 220, 200, 0.12);
   --ink: #FFFFFF;
-  --mute: #A7B2CC;
-  --faint: #7683A3;
-  --line: rgba(232, 220, 200, 0.15);
-  --line-strong: rgba(232, 220, 200, 0.34);
+  --secondary: #A7B2CC;
+  --quiet: #7683A3;
+  --btn-sec-bg: rgba(232, 220, 200, 0.12);
+  --btn-sec-hover: rgba(232, 220, 200, 0.2);
+  --btn-sec-ink: #FFFFFF;
+  --editor-bg: rgba(255, 255, 255, 0.04);
   --ok: #4ADE80;
+  --warn: #FBBF24;
   --err: #F87171;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
   color-scheme: dark;
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 400 15.5px/1.68 var(--font);
+  font: 400 14.5px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
   padding: 0 max(20px, env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
 }
-main { max-width: 680px; margin: 0 auto; }
+main { max-width: 700px; margin: 0 auto; }
 
+input, textarea, button, select { font-family: inherit; outline: none; }
+
+/* Intro */
 .intro {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 4px 0 22px;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0 22px;
 }
-.intro-left { display: flex; align-items: flex-start; gap: 14px; }
-.intro-mark { width: 46px; height: 46px; flex: 0 0 auto; border-radius: 6px; display: block; }
-h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.22; font-weight: 600; letter-spacing: -0.02em; }
-.sub { margin: 0; font-size: 14.5px; color: var(--mute); }
+.intro-mark { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 12px; display: block; }
+h1 { margin: 0 0 2px; font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); }
+.sub { margin: 0; font-size: 14px; color: var(--secondary); }
 
-/* Top-level mode choice: distinct segmented cards (never confused with step progress) */
+/* Top-level Mode Switcher (Cloud | Desktop) */
 .deploy-pick {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 6px;
-  border-radius: 10px;
-  background: var(--surface-muted);
-  border: 1px solid var(--line);
-  margin: 0 0 26px;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--btn-sec-bg);
+  margin: 0 0 18px;
 }
 .deploy-btn {
   appearance: none;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  padding: 12px 14px;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 14px;
   text-align: left;
   cursor: pointer;
-  color: var(--mute);
-  font: 600 15px/1.35 var(--font);
-  min-height: 60px;
+  color: var(--secondary);
+  font: 600 14.5px/1.3 var(--font);
+  min-height: 56px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+  transition: background .14s ease, color .14s ease, box-shadow .14s ease;
 }
 .deploy-btn small {
   display: block;
-  margin-top: 3px;
-  font-size: 12.5px;
+  margin-top: 2px;
+  font-size: 12px;
   font-weight: 400;
-  color: var(--faint);
+  color: var(--quiet);
 }
 .deploy-btn:hover { color: var(--ink); }
 .deploy-btn.is-active {
-  background: var(--surface);
+  background: var(--paper);
   color: var(--ink);
-  border-color: var(--line-strong);
-  box-shadow: 0 1px 3px rgba(20, 34, 71, 0.08);
+  box-shadow: 0 1px 4px rgba(20, 34, 71, 0.08);
 }
-.deploy-btn.is-active small { color: var(--mute); }
-:root[data-shown-theme="dark"] .deploy-btn.is-active {
-  background: var(--miu-midnight);
-  border-color: rgba(234, 254, 103, 0.45);
+.deploy-btn.is-active small { color: var(--secondary); }
+
+/* Main Pure White Surface (Miu Desktop detail card) */
+.surface {
+  background: var(--paper);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 26px 28px 28px;
 }
 
-.acct-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 0 14px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 20px;
-  font-size: 13.5px;
-  color: var(--mute);
-}
-.acct-bar strong { color: var(--ink); font-weight: 600; }
-
-/* Linear 2-step progress indicator (unmistakably step progress, not tabs) */
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 24px;
-}
-.step-node {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 6px 0;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  color: var(--faint);
-  font: 500 14.5px/1.25 var(--font);
-  transition: color .14s ease;
-}
-.step-node:disabled { cursor: default; opacity: .7; }
-.step-dot {
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  border: 1.5px solid var(--line-strong);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font: 600 12.5px/1 var(--mono);
-  color: var(--faint);
-  flex: 0 0 auto;
-  transition: background .14s ease, border-color .14s ease, color .14s ease;
-}
-.step-node.is-active { color: var(--ink); font-weight: 600; }
-.step-node.is-active .step-dot {
-  background: var(--miu-midnight);
-  border-color: var(--miu-midnight);
-  color: #FFFFFF;
-}
-:root[data-shown-theme="dark"] .step-node.is-active .step-dot {
-  background: var(--miu-signal);
-  border-color: var(--miu-signal);
-  color: var(--miu-midnight);
-}
-.step-node.is-done { color: var(--ok); }
-.step-node.is-done .step-dot {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: #FFFFFF;
-}
-.step-line {
-  flex: 1 1 24px;
-  height: 1px;
-  background: var(--line-strong);
-  min-width: 18px;
-}
-.step-line.is-done { background: var(--ok); }
-
-.step-sec { display: none; padding-bottom: 12px; }
-.step-sec.is-active { display: block; }
-.step-title { margin: 0 0 6px; font-size: 19px; font-weight: 600; line-height: 1.3; }
-.step-desc { margin: 0 0 22px; font-size: 14.5px; color: var(--mute); }
-
-.form-stack { display: flex; flex-direction: column; gap: 20px; max-width: 560px; width: 100%; }
-.row-inline { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; width: 100%; }
-.row-inline > * { min-width: 0; }
-.row-inline .field { flex: 1 1 200px; min-width: 0; }
-label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mute); }
-input[type="email"], input[type="text"], input[type="password"], input[type="url"] {
-  width: 100%;
-  font: 400 16px/1.5 var(--font);
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line-strong);
-  border-radius: 0;
-  padding: 9px 0;
-  outline: none;
-  -webkit-appearance: none;
-}
-input:focus { border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
-:root[data-shown-theme="dark"] input:focus { border-bottom-color: var(--miu-signal); }
-.mono-in { font-family: var(--mono); letter-spacing: .06em; }
-
-.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* ---------- Borderless Button System (exact Miu Desktop VI 1.1) ---------- */
 .btn {
-  appearance: none;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 6px;
-  background: var(--miu-signal);
-  color: var(--miu-midnight);
-  border: 0;
-  font: 600 15px/1 var(--font);
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-decoration: none;
-  transition: filter .14s ease, transform .14s ease;
-}
-.btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
-.btn:disabled { opacity: .45; cursor: default; transform: none; }
-.btn-ghost {
-  appearance: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
-  font: 500 14px/1 var(--font);
+  gap: 6px;
+  border: none;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 16px;
+  min-height: 38px;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.14s ease, transform 0.1s ease, background 0.14s ease, filter 0.14s ease;
 }
-.btn-ghost:hover { border-color: var(--ink); }
-.btn-ghost:disabled { opacity: .45; cursor: default; }
-.btn-link {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 6px 0;
-  min-height: 44px;
-  color: var(--mute);
-  font: 500 13.5px/1 var(--font);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-}
-.btn-link:hover { color: var(--ink); }
+.btn:active:not(:disabled) { transform: scale(0.985); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-lg { padding: 11px 20px; min-height: 44px; font-size: 14.5px; border-radius: 11px; }
 
-.msg { margin: 4px 0 0; font-size: 14px; min-height: 22px; color: var(--mute); }
+.btn-primary {
+  background: var(--midnight);
+  color: #FFFFFF;
+}
+:root[data-shown-theme="dark"] .btn-primary {
+  background: var(--signal);
+  color: var(--midnight);
+}
+.btn-primary:hover:not(:disabled) { opacity: 0.9; }
+
+.btn-spark {
+  background: var(--signal);
+  color: var(--midnight);
+  font-weight: 700;
+}
+.btn-spark:hover:not(:disabled) { filter: brightness(0.96); }
+
+.btn-secondary {
+  background: var(--btn-sec-bg);
+  color: var(--btn-sec-ink);
+  font-weight: 500;
+}
+.btn-secondary:hover:not(:disabled) { background: var(--btn-sec-hover); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--secondary);
+  font-weight: 500;
+  padding: 8px 10px;
+}
+.btn-ghost:hover:not(:disabled) { color: var(--ink); }
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--err);
+  font-weight: 500;
+  padding: 8px 10px;
+}
+.btn-danger-ghost:hover:not(:disabled) { opacity: 0.78; }
+
+/* ---------- Soft Filled Inputs (exact Miu Desktop VI 1.1) ---------- */
+.input {
+  width: 100%;
+  height: 42px;
+  background: var(--field);
+  border: 1px solid var(--field-stroke);
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.input:focus {
+  border-color: rgba(20, 34, 71, 0.28);
+  background: var(--paper);
+}
+:root[data-shown-theme="dark"] .input:focus {
+  border-color: rgba(234, 254, 103, 0.55);
+}
+.mono { font-family: var(--mono); letter-spacing: 0.03em; }
+
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--secondary); }
+.form-stack { display: flex; flex-direction: column; gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.row-inline { display: flex; gap: 10px; align-items: flex-end; }
+.row-inline .field { flex: 1; min-width: 0; }
+.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+
+.msg { margin: 2px 0 0; font-size: 13px; min-height: 18px; color: var(--secondary); }
 .msg.ok { color: var(--ok); }
 .msg.err { color: var(--err); }
 
-.note-list {
-  margin: 0;
-  padding: 14px 0 14px 18px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-  color: var(--mute);
-}
-.note-list li + li { margin-top: 6px; }
-.note-list strong { color: var(--ink); }
-
-.qr-stage {
+/* Linear 2-step indicator (signed-out onboarding only) */
+.stepper {
   display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
   align-items: center;
-  padding: 18px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.step-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+.step-item.is-active { color: var(--ink); font-weight: 600; }
+.step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--btn-sec-bg);
+  color: var(--secondary);
+  font: 700 11.5px/1 var(--mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-item.is-active .step-dot {
+  background: var(--midnight);
+  color: #FFFFFF;
+}
+:root[data-shown-theme="dark"] .step-item.is-active .step-dot {
+  background: var(--signal);
+  color: var(--midnight);
+}
+.step-line { flex: 1; height: 1px; background: var(--divider); }
+
+.sec-h { margin: 0 0 4px; font-size: 18px; font-weight: 700; color: var(--ink); }
+.sec-p { margin: 0 0 18px; font-size: 13.5px; color: var(--secondary); }
+
+/* ---------- Miu Desktop "My Miu" Management Rows ---------- */
+.me-cat-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 0 18px;
+  border-bottom: 1px solid var(--divider);
+}
+.cat-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--midnight);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: block;
+}
+.me-cat-name { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.me-cat-meta { font-size: 12.5px; color: var(--secondary); margin-top: 2px; }
+.me-cat-meta.ok { color: var(--ok); }
+
+.me-section-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--midnight);
+  margin: 22px 0 6px;
+}
+:root[data-shown-theme="dark"] .me-section-title { color: var(--oat); }
+
+.me-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.me-row:last-child { border-bottom: 0; }
+.me-row-info { min-width: 0; flex: 1; }
+.me-row-title { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+.me-row-sub { font-size: 12.5px; color: var(--secondary); margin-top: 3px; line-height: 1.5; }
+.me-row-sub.ok { color: var(--ok); }
+.me-row-sub.warn { color: var(--warn); }
+.me-row-sub.err { color: var(--err); }
+.me-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+
+/* On-demand Inline Editor (exact Miu Desktop pattern) */
+.inline-editor {
+  background: var(--editor-bg);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 8px 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.err-list { margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--secondary); display: flex; flex-direction: column; gap: 6px; }
+.err-list code { font-family: var(--mono); color: var(--ink); font-size: 11.5px; }
+
+.me-footer-bar {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Centered QR / Confirm Modal (exact Miu Desktop VI 1.1) ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+.modal-card {
+  width: 400px;
+  max-width: 100%;
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(20, 34, 71, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.modal-card h3 { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--ink); }
+.qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  text-align: center;
 }
 .qr-box {
-  width: 208px;
-  height: 208px;
+  width: 212px;
+  height: 212px;
   background: #FFFFFF;
-  border: 1px solid var(--line);
-  padding: 8px;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 1px 6px rgba(20, 34, 71, 0.08);
   display: grid;
   place-items: center;
-  flex: 0 0 auto;
 }
-.qr-box img, .qr-box svg { width: 100%; height: 100%; display: block; object-fit: contain; }
-.qr-meta { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; }
-.qr-state { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0; }
-.qr-hint { font-size: 13.5px; color: var(--mute); margin: 0; }
-
-details.adv {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-details.adv summary {
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--mute);
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-details.adv summary:hover { color: var(--ink); }
-.adv-body { padding: 12px 0 4px; display: flex; flex-direction: column; gap: 14px; }
-
-.done-box {
-  background: var(--miu-midnight);
-  color: #FFFFFF;
-  border-radius: 10px;
-  padding: 24px;
-  margin-top: 16px;
-}
-.done-box h3 { margin: 0 0 8px; font-size: 19px; color: var(--miu-signal); font-weight: 600; }
-.done-box p { margin: 0 0 12px; font-size: 14.5px; color: var(--miu-oat); }
-.done-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  padding: 12px 0 16px;
-  border-top: 1px solid rgba(232, 220, 200, 0.18);
-  border-bottom: 1px solid rgba(232, 220, 200, 0.18);
-  margin-bottom: 16px;
-  font-size: 13px;
-}
-.done-meta span { color: rgba(232, 220, 200, 0.72); font-size: 12px; }
-.done-meta strong { display: block; margin-top: 2px; color: #FFFFFF; font-weight: 600; }
-.done-tip {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(232, 220, 200, 0.18);
-  font-size: 13.5px;
-  color: var(--miu-oat);
-  line-height: 1.65;
-}
-.done-tip strong { color: #FFFFFF; font-weight: 600; }
-.done-tip a { color: var(--miu-signal); text-decoration: underline; text-underline-offset: 3px; }
-
-.status-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.status-strip strong { color: var(--ok); font-weight: 600; }
-.status-strip.is-stale strong { color: var(--err); }
-
-select.field-sel {
-  width: 100%;
-  font: 400 15px/1.5 var(--font);
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line-strong);
-  border-radius: 0;
-  padding: 9px 0;
-  outline: none;
-}
-.console-panel {
-  margin: 0 0 24px;
-  padding: 18px 0 20px;
-  border-bottom: 1px solid var(--line);
-}
-.console-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.console-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
-.sub-step-h { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ink); }
-.err-log {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-}
-.err-log li {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--mute);
-  word-break: break-word;
-}
-.err-log code { font-family: var(--mono); font-size: 12px; color: var(--ink); }
-.btn-danger {
-  appearance: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--err);
-  border: 1px solid var(--err);
-  font: 600 14px/1 var(--font);
-  cursor: pointer;
-}
-.btn-danger:disabled { opacity: .45; cursor: default; }
-
-.local-panel { padding: 4px 0 12px; }
+.qr-box svg { width: 100%; height: 100%; display: block; }
+.qr-state { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.qr-hint { margin: 0; font-size: 13px; color: var(--secondary); }
 
 footer {
-  margin-top: 44px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  font-size: 13.5px;
-  color: var(--mute);
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+  font-size: 13px;
+  color: var(--secondary);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -457,14 +427,14 @@ footer a:hover { color: var(--ink); }
 
 [data-l="zh"], :root[data-ui="zh"] [data-l="en"] { display: none; }
 :root[data-ui="zh"] [data-l="zh"] { display: inline; }
+
 @media (max-width: 560px) {
-  .deploy-btn { padding: 10px 11px; font-size: 14px; }
-  .stepper { gap: 8px; }
-  .step-node { font-size: 13.5px; gap: 8px; }
-  .qr-box { width: 188px; height: 188px; }
+  .surface { padding: 20px 18px 22px; }
+  .grid-2 { grid-template-columns: 1fr; }
   .row-inline { flex-direction: column; align-items: stretch; }
-  .row-inline .field { flex: none; width: 100%; }
-  .row-inline .btn, .row-inline .btn-ghost { width: 100%; }
+  .row-inline .btn { width: 100%; }
+  .me-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .me-cat-header { flex-wrap: wrap; }
 }
 </style>
 </head>
@@ -474,355 +444,315 @@ footer a:hover { color: var(--ink); }
   <script src="/site-nav.js"></script>
 
   <section class="intro">
-    <div class="intro-left">
-      <svg class="intro-mark" viewBox="0 0 1024 1024" aria-hidden="true">
-        <rect width="1024" height="1024" fill="#142247"/>
-        <path fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
-        <path fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
-        <path fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
-        <path fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
-        <path fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
-        <path fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
-        <path fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
-        <path fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
-      </svg>
-      <div>
-        <h1><span data-l="zh" lang="zh">开通你的 Miu</span><span data-l="en">Start with Miu</span></h1>
-        <p class="sub">
-          <span data-l="zh" lang="zh">选择云端托管或下载桌面客户端，几分钟就能在微信里开聊。</span>
-          <span data-l="en">Choose cloud hosting or install the desktop app—start chatting in WeChat in minutes.</span>
-        </p>
-      </div>
+    <svg class="intro-mark" viewBox="0 0 1024 1024" aria-hidden="true">
+      <rect width="1024" height="1024" fill="#142247"/>
+      <path fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+      <path fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+      <path fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+      <path fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+      <path fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+      <path fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+      <path fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+      <path fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+    </svg>
+    <div>
+      <h1><span data-l="zh" lang="zh">开通你的 Miu</span><span data-l="en">Start with Miu</span></h1>
+      <p class="sub">
+        <span data-l="zh" lang="zh">选择云端托管或下载桌面客户端，几分钟就能在微信里开聊。</span>
+        <span data-l="en">Choose cloud hosting or the desktop app—start chatting in WeChat in minutes.</span>
+      </p>
     </div>
   </section>
 
-  <!-- Top-level segmented mode selector -->
+  <!-- Top-level Mode Switcher -->
   <div class="deploy-pick" role="tablist" aria-label="Deployment mode">
-    <button type="button" class="deploy-btn is-active" id="deploy-cloud" role="tab" aria-selected="true" data-deploy="cloud">
+    <button type="button" class="deploy-btn is-active" id="deploy-cloud" role="tab" aria-selected="true">
       <span><span data-l="zh" lang="zh">云端托管</span><span data-l="en">Cloud Hosted</span></span>
-      <small><span data-l="zh" lang="zh">免装软件 · 2 步扫码开聊</span><span data-l="en">No install · scan to chat in 2 steps</span></small>
+      <small><span data-l="zh" lang="zh">免装软件 · 微信扫码开聊</span><span data-l="en">No install · scan to chat</span></small>
     </button>
-    <button type="button" class="deploy-btn" id="deploy-local" role="tab" aria-selected="false" data-deploy="local">
+    <button type="button" class="deploy-btn" id="deploy-local" role="tab" aria-selected="false">
       <span><span data-l="zh" lang="zh">桌面客户端</span><span data-l="en">Desktop App</span></span>
       <small><span data-l="zh" lang="zh">macOS / Windows / Linux · 群聊与本机应用</span><span data-l="en">macOS / Windows / Linux · groups &amp; local apps</span></small>
     </button>
   </div>
 
   <!-- MODE 2: Desktop App -->
-  <section class="local-panel" id="local-setup" hidden>
-    <h2 class="step-title"><span data-l="zh" lang="zh">在你的电脑上安装 Miu 桌面版</span><span data-l="en">Install Miu Desktop on Your Computer</span></h2>
-    <p class="step-desc">
-      <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64）。适合手头有常开电脑、希望使用微信群聊、朋友圈与本机环境的用户。</span>
-      <span data-l="en">Available for macOS (Apple Silicon), Windows 10/11 (x64), and Linux (x64) for full WeChat group, Moments, and local app support.</span>
+  <section class="surface" id="local-setup" hidden>
+    <h2 class="sec-h"><span data-l="zh" lang="zh">安装 Miu 桌面版</span><span data-l="en">Install Miu Desktop</span></h2>
+    <p class="sec-p">
+      <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64），适合需要进微信群、发朋友圈和操控本机浏览器的用户。</span>
+      <span data-l="en">Available for macOS, Windows, and Linux for WeChat groups, Moments, and local browser control.</span>
     </p>
-    <div class="form-stack">
-      <ul class="note-list">
-        <li><span data-l="zh" lang="zh"><strong>开箱即用，也可接自有模型</strong>：激活邀请码即可直接对话，也随时支持绑定你的 ChatGPT / Codex 订阅或自有 API Key。</span><span data-l="en"><strong>Ready out of the box</strong>: start chatting right after activation, or connect your own ChatGPT/Codex or API key anytime.</span></li>
-        <li><span data-l="zh" lang="zh"><strong>完整本机与微信能力</strong>：直接操控本机已登录浏览器、文件与桌面应用；支持拉进微信群、发朋友圈，以及连接安卓手机操作 App。</span><span data-l="en"><strong>Full local &amp; WeChat capabilities</strong>: uses your local browser and files, with WeChat groups, Moments, and Android app automation.</span></li>
-        <li><span data-l="zh" lang="zh"><strong>数据全留本地硬盘</strong>：记忆库、对话历史与私人凭据均保存在你自己的电脑上。</span><span data-l="en"><strong>Data stays on your disk</strong>: memory, chat logs, and private credentials remain local.</span></li>
-      </ul>
-      <div class="actions">
-        <a class="btn" href="/download/">
-          <span data-l="zh" lang="zh">前往下载桌面客户端 →</span><span data-l="en">Download Desktop App →</span>
-        </a>
-        <a class="btn-ghost" href="/install/">
-          <span data-l="zh" lang="zh">命令行安装指南</span><span data-l="en">CLI install guide</span>
-        </a>
-        <button type="button" class="btn-link" id="btn-back-cloud">
-          <span data-l="zh" lang="zh">改用云端托管</span><span data-l="en">Use Cloud instead</span>
-        </button>
+
+    <div class="me-row">
+      <div class="me-row-info">
+        <div class="me-row-title"><span data-l="zh" lang="zh">开箱即聊，也支持自带模型</span><span data-l="en">Ready out of the box</span></div>
+        <div class="me-row-sub"><span data-l="zh" lang="zh">激活邀请码即可直接对话，也随时支持绑定 ChatGPT / Codex 订阅或自有 API Key。</span><span data-l="en">Start chatting right after activation, or bind your own ChatGPT/Codex or API key anytime.</span></div>
       </div>
+    </div>
+    <div class="me-row">
+      <div class="me-row-info">
+        <div class="me-row-title"><span data-l="zh" lang="zh">完整本机与微信能力</span><span data-l="en">Full local &amp; WeChat capabilities</span></div>
+        <div class="me-row-sub"><span data-l="zh" lang="zh">操控本机已登录浏览器与本地文件，支持拉进微信群、发朋友圈，以及连接安卓手机操作 App。</span><span data-l="en">Uses your local browser and files, with WeChat groups, Moments, and Android app control.</span></div>
+      </div>
+    </div>
+    <div class="me-row">
+      <div class="me-row-info">
+        <div class="me-row-title"><span data-l="zh" lang="zh">数据全留自己硬盘</span><span data-l="en">Data stays on your disk</span></div>
+        <div class="me-row-sub"><span data-l="zh" lang="zh">记忆库、对话历史与私人凭据均保存在你自己的电脑上。</span><span data-l="en">Memory, chat history, and credentials remain local.</span></div>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:20px">
+      <a class="btn btn-spark btn-lg" href="/download/"><span data-l="zh" lang="zh">前往下载桌面客户端 →</span><span data-l="en">Download Desktop App →</span></a>
+      <a class="btn btn-secondary btn-lg" href="/install/"><span data-l="zh" lang="zh">命令行安装指南</span><span data-l="en">CLI install guide</span></a>
+      <button type="button" class="btn btn-ghost" id="btn-back-cloud"><span data-l="zh" lang="zh">改用云端托管</span><span data-l="en">Use Cloud instead</span></button>
     </div>
   </section>
 
-  <!-- MODE 1: Cloud Hosted (2-step linear progress wizard) -->
-  <div id="cloud-setup">
-    <div class="acct-bar" id="acct-bar" hidden>
-      <div>
-        <span data-l="zh" lang="zh">当前账号：</span><span data-l="en">Signed in: </span>
-        <strong id="acct-email"></strong>
-        <span id="acct-container" style="margin-left:8px"></span>
-      </div>
-      <div style="display:flex;gap:14px;align-items:center">
-        <button type="button" class="btn-link" id="btn-toggle-console">
-          <span data-l="zh" lang="zh">管理 Miu</span><span data-l="en">Manage Miu</span>
-        </button>
-        <button type="button" class="btn-link" id="btn-logout">
-          <span data-l="zh" lang="zh">退出登录</span><span data-l="en">Sign out</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Self-Service User Console -->
-    <section class="console-panel" id="cloud-console" hidden>
-      <div class="console-head">
-        <h2><span data-l="zh" lang="zh">我的云端 Miu 控制台</span><span data-l="en">Cloud Miu Console</span></h2>
-        <div class="actions">
-          <button type="button" class="btn-ghost" id="btn-con-refresh">
-            <span data-l="zh" lang="zh">刷新状态</span><span data-l="en">Refresh</span>
-          </button>
-          <button type="button" class="btn" id="btn-con-restart">
-            <span data-l="zh" lang="zh">重启 Miu</span><span data-l="en">Restart Miu</span>
-          </button>
-        </div>
+  <!-- MODE 1: Cloud Surface -->
+  <section class="surface" id="cloud-setup">
+    <!-- SIGNED-OUT: Step 1 Email Login -->
+    <div id="view-login">
+      <div class="stepper" aria-label="Setup steps">
+        <span class="step-item is-active"><span class="step-dot">1</span><span data-l="zh" lang="zh">验证邮箱</span><span data-l="en">Verify email</span></span>
+        <span class="step-line" aria-hidden="true"></span>
+        <span class="step-item"><span class="step-dot">2</span><span data-l="zh" lang="zh">微信扫码开聊</span><span data-l="en">Scan WeChat</span></span>
       </div>
 
-      <div class="form-stack">
-        <p class="sub" id="con-summary" style="margin:0"></p>
-
-        <div class="row-inline">
-          <label class="field">
-            <span><span data-l="zh" lang="zh">你的称呼</span><span data-l="en">Your name</span></span>
-            <input type="text" id="con-owner" maxlength="40" placeholder="Alex / 小王">
-          </label>
-          <label class="field">
-            <span><span data-l="zh" lang="zh">猫咪名字</span><span data-l="en">Assistant name</span></span>
-            <input type="text" id="con-cat" maxlength="32" placeholder="Miu">
-          </label>
-        </div>
-
-        <div class="row-inline">
-          <label class="field">
-            <span><span data-l="zh" lang="zh">运行模型</span><span data-l="en">Model</span></span>
-            <select id="con-model" class="field-sel">
-              <option value="deepseek/deepseek-flash">默认内置模型</option>
-              <option value="chatgpt/gpt-6.3-astra">chatgpt/gpt-6.3-astra（需绑定 ChatGPT）</option>
-              <option value="chatgpt/gpt-6.2-astra">chatgpt/gpt-6.2-astra（需绑定 ChatGPT）</option>
-              <option value="chatgpt/gpt-6.1-terra">chatgpt/gpt-6.1-terra（需绑定 ChatGPT）</option>
-              <option value="openai/gpt-5.4">openai/gpt-5.4（需自有 OpenAI Key）</option>
-            </select>
-          </label>
-          <button type="button" class="btn-ghost" id="btn-con-save">
-            <span data-l="zh" lang="zh">保存设置</span><span data-l="en">Save settings</span>
-          </button>
-        </div>
-
-        <div>
-          <p class="sub-step-h" style="margin-bottom:8px"><span data-l="zh" lang="zh">近期运行日志（最近 5 条异常）</span><span data-l="en">Recent errors (last 5)</span></p>
-          <ul class="err-log" id="con-errors">
-            <li><span data-l="zh" lang="zh">点击「刷新状态」加载诊断信息</span><span data-l="en">Click Refresh to load diagnostics</span></li>
-          </ul>
-        </div>
-
-        <p class="msg" id="msg-con" role="status" aria-live="polite"></p>
-
-        <details class="adv" style="margin-top:4px">
-          <summary style="color:var(--err)"><span data-l="zh" lang="zh">危险区：彻底清空并注销我的云端数据</span><span data-l="en">Danger zone: purge &amp; delete my cloud data</span></summary>
-          <div class="adv-body">
-            <p class="sub" style="margin:0"><span data-l="zh" lang="zh">此操作将永久删除你的云端容器、记忆库、对话历史和授权凭证，不可恢复。请输入 <code>DELETE</code> 后确认。</span><span data-l="en">Permanently deletes your container, memory, chat logs, and credentials. Type <code>DELETE</code> to confirm.</span></p>
-            <div class="row-inline">
-              <label class="field">
-                <span><span data-l="zh" lang="zh">输入 DELETE 确认</span><span data-l="en">Type DELETE</span></span>
-                <input type="text" id="con-del-confirm" class="mono-in" placeholder="DELETE">
-              </label>
-              <button type="button" class="btn-danger" id="btn-con-destroy">
-                <span data-l="zh" lang="zh">确认清空数据</span><span data-l="en">Purge cloud data</span>
-              </button>
-            </div>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <!-- Linear 2-step progress indicator -->
-    <nav class="stepper" aria-label="Setup progress">
-      <button type="button" class="step-node is-active" data-step="1" id="tab-1">
-        <span class="step-dot" id="dot-1">1</span>
-        <span><span data-l="zh" lang="zh">验证邮箱与邀请码</span><span data-l="en">Verify email</span></span>
-      </button>
-      <span class="step-line" id="step-line-1" aria-hidden="true"></span>
-      <button type="button" class="step-node" data-step="2" id="tab-2" disabled>
-        <span class="step-dot" id="dot-2">2</span>
-        <span><span data-l="zh" lang="zh">扫码接入微信</span><span data-l="en">Connect WeChat</span></span>
-      </button>
-    </nav>
-
-    <!-- STEP 1: Email OTP + Invite Code + Provision -->
-    <section class="step-sec is-active" id="step-1">
-      <h2 class="step-title"><span data-l="zh" lang="zh">验证邮箱并创建云端 Miu</span><span data-l="en">Verify email &amp; create your Miu</span></h2>
-      <p class="step-desc">
-        <span data-l="zh" lang="zh">首次开通需要 8 位内测邀请码（没有？去 <a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">登记排队</a>）；已开通老用户直接验证码登录即可恢复状态。</span>
+      <h2 class="sec-h"><span data-l="zh" lang="zh">登录并创建云端 Miu</span><span data-l="en">Sign in &amp; create your cloud Miu</span></h2>
+      <p class="sec-p">
+        <span data-l="zh" lang="zh">首次开通需要 8 位内测邀请码（没有？去 <a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">登记排队</a>）；已开通用户直接验证码登录即可。</span>
         <span data-l="en">First-time setup requires an 8-character invite code (<a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">join waitlist</a>). Returning users sign in with email code only.</span>
       </p>
 
       <form class="form-stack" id="f-login" novalidate>
         <div class="row-inline">
           <label class="field">
-            <span><span data-l="zh" lang="zh">邮箱地址 *</span><span data-l="en">Email *</span></span>
-            <input type="email" id="in-email" required autocomplete="email" placeholder="you@example.com">
+            <span><span data-l="zh" lang="zh">邮箱地址</span><span data-l="en">Email</span></span>
+            <input type="email" class="input" id="in-email" required autocomplete="email" placeholder="you@example.com">
           </label>
-          <button type="button" class="btn" id="btn-send-otp">
+          <button type="button" class="btn btn-spark btn-lg" id="btn-send-otp">
             <span data-l="zh" lang="zh">发送验证码</span><span data-l="en">Send code</span>
           </button>
         </div>
 
-        <div id="otp-block" hidden class="form-stack" style="gap:18px">
-          <div class="row-inline">
+        <div id="otp-block" hidden class="form-stack">
+          <div class="grid-2">
             <label class="field">
-              <span><span data-l="zh" lang="zh">6 位邮箱验证码 *</span><span data-l="en">6-digit code *</span></span>
-              <input type="text" id="in-otp" class="mono-in" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code">
+              <span><span data-l="zh" lang="zh">6 位邮箱验证码</span><span data-l="en">6-digit code</span></span>
+              <input type="text" class="input mono" id="in-otp" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code">
             </label>
             <label class="field" id="invite-wrap">
-              <span><span data-l="zh" lang="zh">8 位内测邀请码 *</span><span data-l="en">Invite code *</span></span>
-              <input type="text" id="in-invite" class="mono-in" maxlength="16" placeholder="MIU-XXXX-XXXX">
+              <span><span data-l="zh" lang="zh">8 位内测邀请码</span><span data-l="en">Invite code</span></span>
+              <input type="text" class="input mono" id="in-invite" maxlength="16" placeholder="MIU-XXXX-XXXX">
             </label>
           </div>
-
-          <div class="row-inline">
+          <div class="grid-2">
             <label class="field">
               <span><span data-l="zh" lang="zh">你的称呼（选填）</span><span data-l="en">Your name (optional)</span></span>
-              <input type="text" id="in-owner" maxlength="40" placeholder="Alex / 小王">
+              <input type="text" class="input" id="in-owner" maxlength="40" placeholder="Alex / 小王">
             </label>
             <label class="field">
               <span><span data-l="zh" lang="zh">给猫咪起个名（选填）</span><span data-l="en">Assistant name (optional)</span></span>
-              <input type="text" id="in-cat" maxlength="32" placeholder="Miu">
+              <input type="text" class="input" id="in-cat" maxlength="32" placeholder="Miu">
             </label>
           </div>
-
           <div class="actions">
-            <button type="submit" class="btn" id="btn-verify">
-              <span data-l="zh" lang="zh">登录并进入下一步</span><span data-l="en">Sign in &amp; continue</span>
+            <button type="submit" class="btn btn-primary btn-lg" id="btn-verify">
+              <span data-l="zh" lang="zh">登录并继续</span><span data-l="en">Sign in &amp; continue</span>
             </button>
           </div>
         </div>
         <p class="msg" id="msg-1" role="status" aria-live="polite"></p>
       </form>
-    </section>
+    </div>
 
-    <!-- STEP 2: WeChat QR + Optional ChatGPT -->
-    <section class="step-sec" id="step-2">
-      <h2 class="step-title"><span data-l="zh" lang="zh">微信扫码开聊</span><span data-l="en">Scan with WeChat to start chatting</span></h2>
-      <p class="step-desc">
-        <span data-l="zh" lang="zh">用微信扫一下确认，Miu 就会出现在你的微信聊天列表里，直接发消息就能聊。想连手机操作 App 或用桌面端功能，直接问它就行。</span>
-        <span data-l="en">Scan and confirm in WeChat—Miu will appear right in your chat list. Ask Miu anytime if you later want Android or desktop features.</span>
-      </p>
-
-      <div class="form-stack">
-        <div class="status-strip" id="cb-connected-bar" hidden>
-          <div>
-            <strong id="cb-connected-title"><span data-l="zh" lang="zh">微信已连接</span><span data-l="en">WeChat connected</span></strong>
-            <div class="sub" id="cb-connected-sub" style="margin-top:2px"></div>
-          </div>
-          <div class="actions">
-            <button type="button" class="btn-ghost" id="btn-cb-rescan">
-              <span data-l="zh" lang="zh">重新扫码</span><span data-l="en">Rescan</span>
-            </button>
-            <button type="button" class="btn-link" id="btn-cb-logout">
-              <span data-l="zh" lang="zh">断开连接</span><span data-l="en">Disconnect</span>
-            </button>
-          </div>
+    <!-- SIGNED-IN: Miu Desktop "My Miu" Clean Row-Based Management Surface -->
+    <div id="view-dashboard" hidden>
+      <!-- Cat Header -->
+      <div class="me-cat-header">
+        <svg class="cat-avatar" viewBox="0 0 1024 1024" aria-hidden="true">
+          <rect width="1024" height="1024" fill="#142247"/>
+          <path fill="#E8DCC8" d="M 620 1024 C 599.93 978.57 585.01 928.63 565.5 874.5 C 447.62 892.12 341.74 872.46 304.0 763.0 C 283.11 696.28 297.91 641.36 301.5 595.0 C 231.35 499.72 181.77 377.73 204.5 351.5 C 222.51 330.71 332.14 365.66 411.0 397.5 C 470.29 347.29 548.04 311.35 622.5 296.0 C 647.71 219.42 688.04 108.6 719.2 108.6 C 751.66 108.6 811.49 216.28 845.2 337.0 C 895.27 373.99 962.05 401.02 993.5 489.0 C 1013.99 547.97 992.4 608.52 950.5 662.0 C 976.82 682.46 998.74 695.72 1024.0 709.0 L 1024 1024 Z"/>
+          <path fill="#EAFE67" d="M 397.005 609.125 C 397.005 562.115 435.115 524.005 482.125 524.005 C 529.135 524.005 567.245 562.115 567.245 609.125 C 567.245 656.135 529.135 694.245 482.125 694.245 C 435.115 694.245 397.005 656.135 397.005 609.125 Z"/>
+          <path fill="#142247" d="M 413.250 604.125 C 413.250 568.019 442.519 538.750 478.625 538.750 C 514.731 538.750 544.000 568.019 544.000 604.125 C 544.000 640.231 514.731 669.500 478.625 669.500 C 442.519 669.500 413.250 640.231 413.250 604.125 Z"/>
+          <path fill="#FFFFFF" d="M 439.375 577.375 C 439.375 567.158 447.658 558.875 457.875 558.875 C 468.092 558.875 476.375 567.158 476.375 577.375 C 476.375 587.592 468.092 595.875 457.875 595.875 C 447.658 595.875 439.375 587.592 439.375 577.375 Z"/>
+          <path fill="#EAFE67" d="M 658.005 487.125 C 658.005 440.115 696.115 402.005 743.125 402.005 C 790.135 402.005 828.245 440.115 828.245 487.125 C 828.245 534.135 790.135 572.245 743.125 572.245 C 696.115 572.245 658.005 534.135 658.005 487.125 Z"/>
+          <path fill="#142247" d="M 674.250 482.125 C 674.250 446.019 703.519 416.750 739.625 416.750 C 775.731 416.750 805.000 446.019 805.000 482.125 C 805.000 518.231 775.731 547.500 739.625 547.500 C 703.519 547.500 674.250 518.231 674.250 482.125 Z"/>
+          <path fill="#FFFFFF" d="M 700.375 455.375 C 700.375 445.158 708.658 436.875 718.875 436.875 C 729.092 436.875 737.375 445.158 737.375 455.375 C 737.375 465.592 729.092 473.875 718.875 473.875 C 708.658 473.875 700.375 465.592 700.375 455.375 Z"/>
+          <path fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
+        </svg>
+        <div style="flex:1;min-width:0">
+          <div class="me-cat-name" id="dash-cat-name">小 Miu</div>
+          <div class="me-cat-meta ok" id="dash-engine-meta">● 云端运行中</div>
         </div>
-
-        <ol class="note-list" id="cb-guide">
-          <li><span data-l="zh" lang="zh">点击下方按钮生成二维码，打开微信扫一扫并点确认。</span><span data-l="en">Click below to show the QR code, then scan and confirm in WeChat.</span></li>
-          <li><span data-l="zh" lang="zh">确认后，Miu 会直接出现在你的微信聊天列表里，发一句「你好」就能开始聊。</span><span data-l="en">Once confirmed, Miu appears right in your WeChat chat list—send "Hello" to start talking.</span></li>
-        </ol>
-
-        <div class="actions" id="cb-actions">
-          <button type="button" class="btn" id="btn-cb-qr">
-            <span data-l="zh" lang="zh">获取微信绑定二维码</span><span data-l="en">Get WeChat QR code</span>
-          </button>
-          <button type="button" class="btn-ghost" id="btn-cb-check">
-            <span data-l="zh" lang="zh">刷新连接状态</span><span data-l="en">Refresh status</span>
-          </button>
+        <div class="me-row-actions">
+          <button type="button" class="btn btn-secondary" id="btn-con-refresh"><span data-l="zh" lang="zh">刷新</span><span data-l="en">Refresh</span></button>
+          <button type="button" class="btn btn-secondary" id="btn-con-restart"><span data-l="zh" lang="zh">重启</span><span data-l="en">Restart</span></button>
         </div>
-
-        <div class="qr-stage" id="cb-qr-stage" hidden>
-          <div class="qr-box" id="cb-qr-box" aria-label="Official WeChat QR"></div>
-          <div class="qr-meta">
-            <p class="qr-state" id="cb-qr-state"></p>
-            <p class="qr-hint" id="cb-qr-hint"></p>
-            <div id="cb-verify-wrap" hidden class="form-stack" style="gap:10px;margin-top:6px">
-              <label class="field">
-                <span><span data-l="zh" lang="zh">输入微信手机上显示的验证码</span><span data-l="en">Enter verification code shown in WeChat</span></span>
-                <input type="text" id="in-cb-code" class="mono-in" inputmode="numeric" maxlength="12" placeholder="123456">
-              </label>
-              <button type="button" class="btn" id="btn-cb-verify">
-                <span data-l="zh" lang="zh">提交验证码</span><span data-l="en">Submit code</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <p class="msg" id="msg-2" role="status" aria-live="polite"></p>
-
-        <div class="done-box" id="cloud-done" hidden>
-          <h3><span data-l="zh" lang="zh">Miu 已上线</span><span data-l="en">Your Miu is live</span></h3>
-          <p id="done-desc"><span data-l="zh" lang="zh">现在直接打开微信，在聊天列表里找到 Miu 发一句「你好」，它会立刻回复你。</span><span data-l="en">Open WeChat, find Miu in your chat list, and send "Hello"—it will reply right away.</span></p>
-          <div class="done-meta">
-            <div><span data-l="zh" lang="zh">运行状态</span><span data-l="en">Status</span><strong id="done-state">running</strong></div>
-            <div><span data-l="zh" lang="zh">模型</span><span data-l="en">Model</span><strong id="done-model">默认内置</strong></div>
-            <div><span data-l="zh" lang="zh">微信连接</span><span data-l="en">WeChat</span><strong id="done-owner">—</strong></div>
-          </div>
-          <div class="actions">
-            <button type="button" class="btn" id="btn-wake-now">
-              <span data-l="zh" lang="zh">立即唤醒 / 刷新状态</span><span data-l="en">Wake / Refresh</span>
-            </button>
-          </div>
-          <div class="done-tip">
-            <strong><span data-l="zh" lang="zh">按需扩展：手机操机 / 桌面全功能</span><span data-l="en">Expand anytime: Android apps or Desktop</span></strong><br>
-            <span data-l="zh" lang="zh">想点外卖、刷小红书或订票？在安卓手机装 <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a> 把连接文字发给微信里的 Miu 即可；想拉群、发朋友圈或操作电脑，可切换下载 <a href="/download/">桌面客户端</a>。</span>
-            <span data-l="en">Need Android app automation? Install <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a> and paste its link to Miu in WeChat. Need WeChat groups or local browser access? Install the <a href="/download/">Desktop App</a>.</span>
-          </div>
-        </div>
-
-        <!-- Optional: Upgrade to own ChatGPT / Codex subscription or OpenAI API key -->
-        <details class="adv" id="opt-chatgpt-box">
-          <summary>
-            <span data-l="zh" lang="zh">可选：绑定你自己的 ChatGPT 订阅或 OpenAI API Key</span>
-            <span data-l="en">Optional: connect your own ChatGPT plan or OpenAI API key</span>
-          </summary>
-          <div class="adv-body">
-            <div id="cg-already" class="status-strip" hidden>
-              <div>
-                <strong><span data-l="zh" lang="zh">ChatGPT 订阅已授权</span><span data-l="en">ChatGPT connected</span></strong>
-                <div class="sub" id="cg-already-meta" style="margin-top:2px"></div>
-              </div>
-              <button type="button" class="btn-ghost" id="btn-cg-reauth">
-                <span data-l="zh" lang="zh">重新授权</span><span data-l="en">Reconnect</span>
-              </button>
-            </div>
-
-            <div id="cg-flow" class="form-stack" style="gap:14px">
-              <ol class="note-list">
-                <li><span data-l="zh" lang="zh">点击下方打开 OpenAI 官方登录页，用你的 ChatGPT Plus / Pro 账号同意授权。</span><span data-l="en">Open OpenAI sign-in and approve with your ChatGPT Plus / Pro account.</span></li>
-                <li><span data-l="zh" lang="zh">授权后浏览器会跳到无法访问的 <code>127.0.0.1</code> 地址，完整复制地址栏链接粘贴到下方即可切换。</span><span data-l="en">Copy the full unreachable <code>127.0.0.1</code> callback URL and paste it below.</span></li>
-              </ol>
-              <div class="actions">
-                <button type="button" class="btn-ghost" id="btn-cg-start">
-                  <span data-l="zh" lang="zh">打开 ChatGPT 登录页</span><span data-l="en">Open ChatGPT sign-in</span>
-                </button>
-                <a id="cg-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-link" hidden>
-                  <span data-l="zh" lang="zh">未弹出？点此手动打开</span><span data-l="en">Popup blocked? Open link</span>
-                </a>
-              </div>
-              <div id="cg-paste-wrap" hidden class="form-stack" style="gap:12px">
-                <label class="field">
-                  <span><span data-l="zh" lang="zh">粘贴授权后的 127.0.0.1 回调网址 *</span><span data-l="en">Paste the 127.0.0.1 callback URL *</span></span>
-                  <input type="url" id="in-cg-cb" placeholder="http://127.0.0.1:1455/auth/callback?code=...&state=...">
-                </label>
-                <div class="actions">
-                  <button type="button" class="btn" id="btn-cg-finish">
-                    <span data-l="zh" lang="zh">完成 ChatGPT 绑定</span><span data-l="en">Complete ChatGPT link</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="row-inline" style="padding-top:10px;border-top:1px solid var(--line)">
-              <label class="field">
-                <span><span data-l="zh" lang="zh">或写入自有 OpenAI API Key</span><span data-l="en">Or save an OpenAI API Key</span></span>
-                <input type="password" id="in-api-key" placeholder="sk-...">
-              </label>
-              <button type="button" class="btn-ghost" id="btn-save-apikey">
-                <span data-l="zh" lang="zh">保存 Key</span><span data-l="en">Save key</span>
-              </button>
-            </div>
-            <p class="msg" id="msg-cg" role="status" aria-live="polite"></p>
-          </div>
-        </details>
       </div>
-    </section>
+
+      <p class="msg" id="msg-dash" role="status" aria-live="polite" style="margin-top:10px"></p>
+
+      <!-- Section 1: WeChat Connection -->
+      <div class="me-section-title"><span data-l="zh" lang="zh">微信连接</span><span data-l="en">WeChat</span></div>
+      <div class="me-row">
+        <div class="me-row-info">
+          <div class="me-row-title"><span data-l="zh" lang="zh">微信聊天</span><span data-l="en">WeChat Chat</span></div>
+          <div class="me-row-sub" id="dash-wx-sub">检测中...</div>
+        </div>
+        <div class="me-row-actions">
+          <button type="button" class="btn btn-spark" id="btn-wx-qr-open"><span data-l="zh" lang="zh">扫码连接微信</span><span data-l="en">Scan WeChat QR</span></button>
+          <button type="button" class="btn btn-danger-ghost" id="btn-wx-logout" hidden><span data-l="zh" lang="zh">断开</span><span data-l="en">Disconnect</span></button>
+        </div>
+      </div>
+
+      <!-- Section 2: Identity & Preferences -->
+      <div class="me-section-title"><span data-l="zh" lang="zh">小猫设定</span><span data-l="en">Profile</span></div>
+      <div class="me-row">
+        <div class="me-row-info">
+          <div class="me-row-title"><span data-l="zh" lang="zh">称呼与名字</span><span data-l="en">Names</span></div>
+          <div class="me-row-sub" id="dash-profile-sub">Miu</div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-profile"><span data-l="zh" lang="zh">修改</span><span data-l="en">Edit</span></button>
+      </div>
+      <div class="inline-editor" id="editor-profile" hidden>
+        <div class="grid-2">
+          <label class="field">
+            <span><span data-l="zh" lang="zh">你的称呼</span><span data-l="en">Your name</span></span>
+            <input type="text" class="input" id="con-owner" maxlength="40" placeholder="Alex / 小王">
+          </label>
+          <label class="field">
+            <span><span data-l="zh" lang="zh">小猫名字</span><span data-l="en">Assistant name</span></span>
+            <input type="text" class="input" id="con-cat" maxlength="32" placeholder="Miu">
+          </label>
+        </div>
+        <div class="actions">
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-primary" id="btn-save-profile"><span data-l="zh" lang="zh">保存</span><span data-l="en">Save</span></button>
+        </div>
+      </div>
+
+      <!-- Section 3: Brain / Model -->
+      <div class="me-section-title"><span data-l="zh" lang="zh">大脑与模型</span><span data-l="en">Model</span></div>
+      <div class="me-row">
+        <div class="me-row-info">
+          <div class="me-row-title" id="dash-brain-title"><span data-l="zh" lang="zh">默认内置</span><span data-l="en">Built-in default</span></div>
+          <div class="me-row-sub" id="dash-brain-sub"><span data-l="zh" lang="zh">开箱即用，也可随时切换为你自己的 ChatGPT 订阅或 API Key</span><span data-l="en">Ready out of the box, or connect your own ChatGPT plan or API key</span></div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-brain"><span data-l="zh" lang="zh">切换模型</span><span data-l="en">Change</span></button>
+      </div>
+      <div class="inline-editor" id="editor-brain" hidden>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" data-brain-tab="builtin" id="btab-builtin"><span data-l="zh" lang="zh">默认内置</span><span data-l="en">Built-in</span></button>
+          <button type="button" class="btn btn-secondary" data-brain-tab="chatgpt" id="btab-chatgpt">ChatGPT / Codex</button>
+          <button type="button" class="btn btn-secondary" data-brain-tab="apikey" id="btab-apikey">OpenAI API Key</button>
+        </div>
+
+        <div id="bpane-builtin" class="actions">
+          <span class="me-row-sub" style="margin:0;flex:1"><span data-l="zh" lang="zh">使用云端默认内置模型，无需配置任何密钥。</span><span data-l="en">Uses the built-in cloud model with zero key setup.</span></span>
+          <button type="button" class="btn btn-primary" id="btn-use-builtin"><span data-l="zh" lang="zh">使用默认</span><span data-l="en">Use default</span></button>
+        </div>
+
+        <div id="bpane-chatgpt" hidden class="form-stack" style="gap:10px">
+          <div id="cg-already" class="me-row-sub ok" hidden></div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="btn-cg-start"><span data-l="zh" lang="zh">打开 OpenAI 授权页</span><span data-l="en">Open OpenAI sign-in</span></button>
+            <a id="cg-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" hidden><span data-l="zh" lang="zh">手动打开链接 ↗</span><span data-l="en">Open link ↗</span></a>
+          </div>
+          <div id="cg-paste-wrap" hidden class="row-inline">
+            <label class="field">
+              <span><span data-l="zh" lang="zh">授权后复制 127.0.0.1 回调网址粘到这里</span><span data-l="en">Paste the 127.0.0.1 callback URL</span></span>
+              <input type="url" class="input mono" id="in-cg-cb" placeholder="http://127.0.0.1:1455/auth/callback?code=...&state=...">
+            </label>
+            <button type="button" class="btn btn-primary" id="btn-cg-finish"><span data-l="zh" lang="zh">完成绑定</span><span data-l="en">Link</span></button>
+          </div>
+          <div class="row-inline" id="cg-model-row" hidden>
+            <label class="field">
+              <span><span data-l="zh" lang="zh">订阅模型</span><span data-l="en">Subscription model</span></span>
+              <select id="con-model" class="input">
+                <option value="chatgpt/gpt-6.3-astra">chatgpt/gpt-6.3-astra（推荐）</option>
+                <option value="chatgpt/gpt-6.2-astra">chatgpt/gpt-6.2-astra</option>
+                <option value="chatgpt/gpt-6.1-terra">chatgpt/gpt-6.1-terra</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-secondary" id="btn-save-model"><span data-l="zh" lang="zh">应用</span><span data-l="en">Apply</span></button>
+          </div>
+        </div>
+
+        <div id="bpane-apikey" hidden class="row-inline">
+          <input type="password" class="input mono" id="in-api-key" placeholder="sk-..." style="flex:1">
+          <button type="button" class="btn btn-primary" id="btn-save-apikey"><span data-l="zh" lang="zh">保存</span><span data-l="en">Save</span></button>
+        </div>
+        <p class="msg" id="msg-brain" role="status" aria-live="polite" style="margin:0"></p>
+      </div>
+
+      <!-- Section 4: Extensions & Diagnostics -->
+      <div class="me-section-title"><span data-l="zh" lang="zh">扩展与运行状态</span><span data-l="en">Extensions &amp; Status</span></div>
+      <div class="me-row">
+        <div class="me-row-info">
+          <div class="me-row-title"><span data-l="zh" lang="zh">安卓手机操机（Miu Bridge）</span><span data-l="en">Android App Control (Miu Bridge)</span></div>
+          <div class="me-row-sub"><span data-l="zh" lang="zh">需要点外卖、刷小红书或订票时，在安卓机装 Miu Bridge 把连接文字发给微信里的 Miu 即可。</span><span data-l="en">Install Miu Bridge on Android and send the link text to Miu in WeChat.</span></div>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer"><span data-l="zh" lang="zh">下载 ↗</span><span data-l="en">Download ↗</span></a>
+      </div>
+      <div class="me-row">
+        <div class="me-row-info">
+          <div class="me-row-title"><span data-l="zh" lang="zh">运行诊断</span><span data-l="en">Diagnostics</span></div>
+          <div class="me-row-sub" id="dash-diag-sub"><span data-l="zh" lang="zh">近期运行正常，无异常报错</span><span data-l="en">Healthy—no recent errors</span></div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-logs"><span data-l="zh" lang="zh">查看日志</span><span data-l="en">Logs</span></button>
+      </div>
+      <div class="inline-editor" id="editor-logs" hidden>
+        <ul class="err-list" id="con-errors">
+          <li><span data-l="zh" lang="zh">暂无异常日志</span><span data-l="en">No recent errors</span></li>
+        </ul>
+      </div>
+
+      <!-- Account Footer Bar -->
+      <div class="me-footer-bar">
+        <span class="me-row-sub" id="dash-acct-email" style="margin:0"></span>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" id="btn-logout"><span data-l="zh" lang="zh">退出登录</span><span data-l="en">Sign out</span></button>
+          <button type="button" class="btn btn-danger-ghost" id="btn-toggle-destroy"><span data-l="zh" lang="zh">清空云端数据</span><span data-l="en">Purge data</span></button>
+        </div>
+      </div>
+
+      <div class="inline-editor" id="editor-destroy" hidden>
+        <div class="me-row-sub err"><span data-l="zh" lang="zh">此操作将永久删除你的云端实例、记忆库与聊天记录，不可恢复。输入 DELETE 确认：</span><span data-l="en">Permanently deletes your cloud instance, memory, and chat history. Type DELETE to confirm:</span></div>
+        <div class="row-inline">
+          <input type="text" class="input mono" id="con-del-confirm" placeholder="DELETE" style="flex:1">
+          <button type="button" class="btn btn-danger-ghost" id="btn-con-destroy" style="background:rgba(220,38,38,0.1);padding:9px 16px"><span data-l="zh" lang="zh">确认清空</span><span data-l="en">Purge</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Centered WeChat QR Modal (exact Miu Desktop VI 1.1) -->
+  <div class="modal-backdrop" id="qr-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+      <div class="modal-head">
+        <h3 id="qr-modal-title"><span data-l="zh" lang="zh">微信扫码连接</span><span data-l="en">Scan with WeChat</span></h3>
+        <button type="button" class="btn btn-ghost" id="btn-qr-close" style="padding:4px 8px">✕</button>
+      </div>
+      <div class="qr-wrap">
+        <div class="qr-box" id="cb-qr-box" aria-label="WeChat QR"></div>
+        <p class="qr-state" id="cb-qr-state"></p>
+        <p class="qr-hint" id="cb-qr-hint"></p>
+      </div>
+      <div id="cb-verify-wrap" hidden class="form-stack" style="gap:10px">
+        <label class="field">
+          <span><span data-l="zh" lang="zh">输入微信手机上显示的验证码</span><span data-l="en">Verification code from WeChat</span></span>
+          <input type="text" class="input mono" id="in-cb-code" inputmode="numeric" maxlength="12" placeholder="123456">
+        </label>
+        <button type="button" class="btn btn-primary" id="btn-cb-verify"><span data-l="zh" lang="zh">提交验证码</span><span data-l="en">Submit code</span></button>
+      </div>
+      <div class="actions" style="justify-content:flex-end">
+        <button type="button" class="btn btn-secondary" id="btn-qr-refresh"><span data-l="zh" lang="zh">刷新二维码</span><span data-l="en">Refresh QR</span></button>
+        <button type="button" class="btn btn-ghost" id="btn-qr-cancel"><span data-l="zh" lang="zh">关闭</span><span data-l="en">Close</span></button>
+      </div>
+    </div>
   </div>
 
   <footer>
@@ -834,7 +764,7 @@ footer a:hover { color: var(--ink); }
       <a href="/privacy/"><span data-l="zh" lang="zh">隐私</span><span data-l="en">Privacy</span></a>
       <a href="/terms/"><span data-l="zh" lang="zh">条款</span><span data-l="en">Terms</span></a>
     </div>
-    <span style="color:var(--faint)">Miu Lab</span>
+    <span style="color:var(--quiet)">Miu Lab</span>
   </footer>
 </main>
 
@@ -847,7 +777,7 @@ footer a:hover { color: var(--ink); }
     token: '',
     email: '',
     userId: '',
-    step: 1,
+    brainTab: 'builtin',
     cgSessionId: '',
     cbSessionId: '',
     cbPollTimer: null,
@@ -998,23 +928,6 @@ footer a:hover { color: var(--ink); }
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><rect width="'+n+'" height="'+n+'" fill="#fff"/><path fill="#142247" d="'+d+'"/></svg>';
   }
 
-  function showStep(n) {
-    S.step = n;
-    var step1Done = Boolean(S.token);
-    var step2Done = Boolean(S.cbConnected && !S.cbStale);
-    for (var i = 1; i <= 2; i++) {
-      $('step-' + i).classList.toggle('is-active', i === n);
-      var node = $('tab-' + i);
-      node.classList.toggle('is-active', i === n);
-      if (S.token) node.disabled = false;
-    }
-    $('tab-1').classList.toggle('is-done', step1Done && n !== 1);
-    $('dot-1').textContent = (step1Done && n !== 1) ? '✓' : '1';
-    $('step-line-1').classList.toggle('is-done', step1Done);
-    $('tab-2').classList.toggle('is-done', step2Done);
-    $('dot-2').textContent = step2Done ? '✓' : '2';
-  }
-
   function setDeployMode(mode) {
     var isLocal = mode === 'local';
     $('deploy-cloud').classList.toggle('is-active', !isLocal);
@@ -1029,35 +942,56 @@ footer a:hover { color: var(--ink); }
   $('btn-back-cloud').addEventListener('click', function () { setDeployMode('cloud'); });
   if (new URLSearchParams(location.search).get('mode') === 'local') setDeployMode('local');
 
-  for (var ti = 1; ti <= 2; ti++) {
-    (function (n) {
-      $('tab-' + n).addEventListener('click', function () {
-        if (n > 1 && !S.token) return;
-        showStep(n);
-      });
-    })(ti);
+  function setSignedIn(loggedIn) {
+    $('view-login').hidden = loggedIn;
+    $('view-dashboard').hidden = !loggedIn;
   }
+
+  function setBrainTab(tab) {
+    S.brainTab = tab;
+    ['builtin', 'chatgpt', 'apikey'].forEach(function (k) {
+      var b = $('btab-' + k);
+      b.className = 'btn ' + (k === tab ? 'btn-primary' : 'btn-secondary');
+      $('bpane-' + k).hidden = k !== tab;
+    });
+  }
+  ['builtin', 'chatgpt', 'apikey'].forEach(function (k) {
+    $('btab-' + k).addEventListener('click', function () { setBrainTab(k); });
+  });
+
+  function toggleEditor(editorId, btnId, openText, closeText) {
+    var el = $(editorId);
+    var opening = el.hidden;
+    el.hidden = !opening;
+    if (btnId) $(btnId).textContent = opening ? closeText : openText;
+  }
+  $('btn-toggle-profile').addEventListener('click', function () {
+    toggleEditor('editor-profile', 'btn-toggle-profile', t('修改', 'Edit'), t('收起', 'Close'));
+  });
+  $('btn-toggle-brain').addEventListener('click', function () {
+    toggleEditor('editor-brain', 'btn-toggle-brain', t('切换模型', 'Change'), t('收起', 'Close'));
+  });
+  $('btn-toggle-logs').addEventListener('click', function () {
+    toggleEditor('editor-logs', 'btn-toggle-logs', t('查看日志', 'Logs'), t('收起', 'Hide'));
+  });
+  $('btn-toggle-destroy').addEventListener('click', function () {
+    var el = $('editor-destroy');
+    el.hidden = !el.hidden;
+  });
 
   function saveSession(token, email, userId) {
     S.token = token; S.email = email; S.userId = userId || '';
     try { sessionStorage.setItem('miu_cloud_tok', token); sessionStorage.setItem('miu_cloud_email', email); } catch (e) {}
-    $('acct-email').textContent = email;
-    $('acct-bar').hidden = false;
-    $('tab-2').disabled = false;
+    $('dash-acct-email').textContent = email;
+    setSignedIn(true);
   }
 
   $('btn-logout').addEventListener('click', function () {
-    stopCbPoll();
+    closeQrModal();
     S.token = ''; S.email = ''; S.userId = ''; S.cgReady = false; S.cgEmail = '';
     S.cbConnected = false; S.cbStale = false; S.cbSessionId = '';
     try { sessionStorage.removeItem('miu_cloud_tok'); sessionStorage.removeItem('miu_cloud_email'); } catch (e) {}
-    $('acct-bar').hidden = true;
-    $('cloud-console').hidden = true;
-    $('cb-connected-bar').hidden = true;
-    $('cb-qr-stage').hidden = true;
-    $('cloud-done').hidden = true;
-    $('tab-2').disabled = true;
-    showStep(1);
+    setSignedIn(false);
   });
 
   // Step 1: Send OTP
@@ -1075,17 +1009,15 @@ footer a:hover { color: var(--ink); }
         $('otp-block').hidden = false;
         $('invite-wrap').hidden = Boolean(data.existingUser);
         setMsg(1, data.existingUser
-          ? t('验证码已发送，老用户无需邀请码，填验证码即可登录。', 'Code sent. Returning user: enter the 6-digit code to sign in.')
+          ? t('验证码已发送，已开通用户直接填验证码登录即可。', 'Code sent. Enter the 6-digit code to sign in.')
           : t('验证码已发送至邮箱，请填入验证码和 8 位内测邀请码。', 'Code sent. Enter the 6-digit code and your invite code.'), 'ok');
         $('in-otp').focus();
       })
-      .catch(function (err) {
-        setMsg(1, err.message, 'err');
-      })
+      .catch(function (err) { setMsg(1, err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
   });
 
-  // Step 1: Verify & Provision cloud container
+  // Step 1: Verify & Provision
   $('f-login').addEventListener('submit', function (e) {
     e.preventDefault();
     var email = $('in-email').value.trim();
@@ -1099,7 +1031,7 @@ footer a:hover { color: var(--ink); }
     }
     var btn = $('btn-verify');
     btn.disabled = true;
-    setMsg(1, t('正在验证登录并准备你的云端 Miu...', 'Signing in & preparing your cloud Miu...'), '');
+    setMsg(1, t('正在验证登录并准备云端 Miu...', 'Signing in & preparing your cloud Miu...'), '');
     apiFetch('/email/verify', {
       method: 'POST',
       auth: false,
@@ -1112,105 +1044,149 @@ footer a:hover { color: var(--ink); }
         if (catName) provBody.catName = catName;
         return apiFetch('/cloud/provision', { method: 'POST', body: provBody });
       })
-      .then(function (prov) {
-        $('acct-container').textContent = '· ' + (prov.state || 'running');
-        $('done-state').textContent = prov.state || 'running';
+      .then(function () {
         setMsg(1, '', '');
-        return refreshAllCloudStates(true);
+        return refreshDashboard(true);
       })
-      .catch(function (err) {
-        setMsg(1, err.message, 'err');
-      })
+      .catch(function (err) { setMsg(1, err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
   });
 
-  function applyClawbotStatus(cb) {
-    if (!cb || !cb.connected) {
-      S.cbConnected = false;
-      S.cbStale = false;
-      $('cb-connected-bar').hidden = true;
-      $('cb-guide').hidden = false;
-      $('cb-actions').hidden = false;
-      $('cloud-done').hidden = true;
-      return;
-    }
-    S.cbConnected = true;
-    S.cbStale = Boolean(cb.stale);
-    var bar = $('cb-connected-bar');
-    bar.hidden = false;
-    bar.classList.toggle('is-stale', S.cbStale);
-    $('cb-connected-title').textContent = S.cbStale
-      ? t('微信连接已过期，请重新扫码', 'WeChat session expired—please rescan')
-      : t('微信已连接', 'WeChat connected');
-    $('cb-connected-sub').textContent = S.cbStale
-      ? t('点右侧「重新扫码」即可无缝恢复对话与记忆。', 'Tap Rescan on the right to restore your chat and memory.')
-      : t('打开微信聊天列表就能直接给 Miu 发消息。', 'Open your WeChat chat list and message Miu directly.');
-    $('cb-guide').hidden = !S.cbStale;
-    $('cb-actions').hidden = !S.cbStale;
-    if (!S.cbStale) {
-      $('done-owner').textContent = t('已连接', 'Connected');
-      $('done-desc').textContent = t('现在直接打开微信，在聊天列表里找到 Miu 发一句「你好」，它会立刻回复你。', 'Open WeChat, find Miu in your chat list, and send "Hello"—it will reply right away.');
-      $('cloud-done').hidden = false;
+  function applyWechatRow(cb) {
+    var connected = Boolean(cb && cb.connected);
+    var stale = Boolean(cb && cb.stale);
+    S.cbConnected = connected;
+    S.cbStale = stale;
+    var sub = $('dash-wx-sub');
+    var btn = $('btn-wx-qr-open');
+    var logoutBtn = $('btn-wx-logout');
+    if (connected && !stale) {
+      sub.textContent = t('已连接，打开微信聊天列表即可直接给 Miu 发消息', 'Connected—find Miu in your WeChat chat list to talk');
+      sub.className = 'me-row-sub ok';
+      btn.textContent = t('重新扫码', 'Rescan');
+      btn.className = 'btn btn-secondary';
+      logoutBtn.hidden = false;
+    } else if (connected && stale) {
+      sub.textContent = t('连接已过期，重新扫码即可无缝恢复对话与记忆', 'Session expired—rescan to restore chat & memory');
+      sub.className = 'me-row-sub err';
+      btn.textContent = t('重新扫码恢复', 'Rescan now');
+      btn.className = 'btn btn-spark';
+      logoutBtn.hidden = false;
+    } else {
+      sub.textContent = t('未连接，打开微信扫一下即可出现在你的聊天列表里', 'Not connected—scan in WeChat to add Miu to your chat list');
+      sub.className = 'me-row-sub warn';
+      btn.textContent = t('扫码连接微信', 'Scan WeChat QR');
+      btn.className = 'btn btn-spark';
+      logoutBtn.hidden = true;
     }
   }
 
-  function refreshAllCloudStates(autoAdvance) {
+  function refreshDashboard(autoPromptQr) {
     return Promise.all([
-      apiFetch('/cloud/status').catch(function () { return null; }),
+      apiFetch('/cloud/console').catch(function () { return null; }),
       apiFetch('/cloud/chatgpt/status').catch(function () { return null; }),
       apiFetch('/cloud/clawbot/status').catch(function () { return null; })
     ]).then(function (res) {
-      var st = res[0], cg = res[1], cb = res[2];
-      var u = st && st.users && st.users[0];
-      if (u) {
-        $('acct-container').textContent = '· ' + (u.running ? t('运行中', 'running') : t('休眠中', 'sleeping'));
-        $('done-state').textContent = u.running ? (t('运行中', 'running') + (u.memory ? ' (' + u.memory + ')' : '')) : t('休眠待唤醒', 'sleeping');
-      }
+      var c = res[0], cg = res[1], cb = res[2];
+      var u = c && c.container ? c.container : {};
+      var catName = (c && c.catName) || '小 Miu';
+      var ownerName = (c && c.ownerName) || '';
+      $('dash-cat-name').textContent = catName;
+      $('con-cat').value = catName;
+      $('con-owner').value = ownerName;
+      $('dash-profile-sub').textContent = ownerName
+        ? (catName + ' · ' + t('称呼你为 ', 'calls you ') + ownerName)
+        : catName;
+
+      var meta = $('dash-engine-meta');
+      meta.textContent = (u.running ? t('● 云端运行中', '● Cloud running') : t('● 休眠待唤醒', '● Sleeping')) +
+        (u.memory ? ' · ' + u.memory : '') +
+        (c && c.engineVersion ? ' · v' + c.engineVersion : '');
+      meta.className = 'me-cat-meta' + (u.running ? ' ok' : '');
+
       if (cg && cg.signedIn) {
         S.cgReady = true;
         S.cgEmail = cg.email || 'ChatGPT';
+        $('dash-brain-title').textContent = 'ChatGPT / Codex · ' + S.cgEmail;
+        $('dash-brain-sub').textContent = (c && c.models && c.models.router)
+          ? (t('当前模型：', 'Active model: ') + c.models.router)
+          : t('已使用你的 ChatGPT 订阅', 'Using your ChatGPT subscription');
+        $('cg-already').textContent = t('已绑定：', 'Linked: ') + S.cgEmail;
         $('cg-already').hidden = false;
-        $('cg-flow').hidden = true;
-        $('cg-already-meta').textContent = S.cgEmail + (cg.plan ? ' · ' + t('订阅额度已激活', 'Subscription active') : '');
-        $('done-model').textContent = 'ChatGPT · ' + S.cgEmail;
+        $('cg-model-row').hidden = false;
+        if (c && c.models && c.models.router && c.models.router.indexOf('chatgpt/') === 0) {
+          $('con-model').value = c.models.router;
+        }
       } else {
         S.cgReady = false;
         S.cgEmail = '';
+        $('dash-brain-title').textContent = t('默认内置', 'Built-in default');
+        $('dash-brain-sub').textContent = t('开箱即用，也可随时切换为你自己的 ChatGPT 订阅或 API Key', 'Ready out of the box, or connect your own ChatGPT plan or API key');
         $('cg-already').hidden = true;
-        $('cg-flow').hidden = false;
-        $('done-model').textContent = t('默认内置', 'Built-in default');
+        $('cg-model-row').hidden = true;
       }
-      applyClawbotStatus(cb);
-      showStep(autoAdvance ? 2 : S.step);
+
+      var errs = c && Array.isArray(c.recentErrors) ? c.recentErrors : [];
+      var ul = $('con-errors');
+      ul.innerHTML = '';
+      if (!errs.length) {
+        $('dash-diag-sub').textContent = t('近期运行正常，无异常报错', 'Healthy—no recent errors');
+        $('dash-diag-sub').className = 'me-row-sub ok';
+        var okLi = document.createElement('li');
+        okLi.textContent = t('暂无异常日志', 'No recent errors');
+        ul.appendChild(okLi);
+      } else {
+        $('dash-diag-sub').textContent = t('最近有 ' + errs.length + ' 条运行异常，点右侧查看', errs.length + ' recent error(s)');
+        $('dash-diag-sub').className = 'me-row-sub warn';
+        errs.forEach(function (er) {
+          var li = document.createElement('li');
+          var code = document.createElement('code');
+          code.textContent = (er.ts ? String(er.ts).slice(11, 19) + ' ' : '') + '[' + (er.role || 'daemon') + '] ';
+          li.appendChild(code);
+          li.appendChild(document.createTextNode(er.summary || ''));
+          ul.appendChild(li);
+        });
+      }
+
+      applyWechatRow(cb);
+      if (autoPromptQr && (!cb || !cb.connected || cb.stale)) {
+        openQrModal();
+      }
     });
   }
 
-  // Official WeChat Assistant (ClawBot) QR + Sequential Poll + Verify Code
+  // QR Modal + Sequential Poll
   function stopCbPoll() {
     S.cbPolling = false;
     if (S.cbPollTimer) { clearTimeout(S.cbPollTimer); S.cbPollTimer = null; }
   }
 
-  function startCbQr() {
+  function closeQrModal() {
     stopCbPoll();
-    var btn = $('btn-cb-qr');
-    btn.disabled = true;
-    setMsg(2, t('正在生成微信绑定二维码...', 'Requesting WeChat QR code...'), '');
+    $('qr-modal').hidden = true;
+  }
+
+  function openQrModal() {
+    stopCbPoll();
+    $('qr-modal').hidden = false;
+    $('cb-qr-box').innerHTML = '';
+    $('cb-verify-wrap').hidden = true;
+    $('in-cb-code').value = '';
+    $('cb-qr-state').textContent = t('正在生成二维码...', 'Generating QR code...');
+    $('cb-qr-hint').textContent = t('请稍候', 'Please wait');
     apiFetch('/cloud/clawbot/qr/start', { method: 'POST', body: {} })
       .then(function (data) {
         S.cbSessionId = data.sessionId || '';
         $('cb-qr-box').innerHTML = data.qrUrl ? renderQrSvg(data.qrUrl) : '';
-        $('cb-qr-stage').hidden = false;
-        $('cb-verify-wrap').hidden = true;
-        $('in-cb-code').value = '';
-        $('cb-qr-state').textContent = t('等待微信扫码', 'Waiting for WeChat scan');
-        $('cb-qr-hint').textContent = t('打开微信扫一扫，并在手机上点确认。', 'Scan in WeChat and tap Confirm on your phone.');
-        setMsg(2, '', '');
+        $('cb-qr-state').textContent = t('打开微信扫一扫', 'Scan in WeChat');
+        $('cb-qr-hint').textContent = t('在手机上点确认后，Miu 会立刻出现在你的微信聊天列表里。', 'Tap Confirm on your phone and Miu will appear in your WeChat chat list.');
         S.cbPolling = true;
         pollCbOnce('');
       })
-      .catch(function (err) { setMsg(2, err.message, 'err'); })
-      .finally(function () { btn.disabled = false; });
+      .catch(function (err) {
+        $('cb-qr-state').textContent = t('获取二维码失败', 'Failed to load QR');
+        $('cb-qr-hint').textContent = err.message;
+      });
   }
 
   function pollCbOnce(verifyCode) {
@@ -1220,29 +1196,26 @@ footer a:hover { color: var(--ink); }
       .then(function (st) {
         if (!S.cbPolling) return;
         if (st.status === 'scanned') {
-          $('cb-qr-state').textContent = t('已扫码，请在手机微信上点确认', 'Scanned—tap Confirm in WeChat');
+          $('cb-qr-state').textContent = t('已扫码，请在手机上点确认', 'Scanned—tap Confirm on phone');
           $('cb-verify-wrap').hidden = true;
           S.cbPollTimer = setTimeout(function () { pollCbOnce(''); }, 700);
         } else if (st.status === 'need_verifycode') {
           $('cb-qr-state').textContent = t('需要输入安全验证码', 'Verification code required');
-          $('cb-qr-hint').textContent = t('请在下方输入手机微信显示的验证码并提交。', 'Enter the verification code displayed in WeChat below.');
+          $('cb-qr-hint').textContent = t('请输入微信手机上显示的验证码并提交。', 'Enter the verification code shown in WeChat.');
           $('cb-verify-wrap').hidden = false;
           $('in-cb-code').focus();
         } else if (st.status === 'confirmed' || st.connected) {
-          stopCbPoll();
+          closeQrModal();
           S.cbSessionId = '';
-          $('cb-qr-stage').hidden = true;
-          $('cb-verify-wrap').hidden = true;
-          applyClawbotStatus({ connected: true, stale: false, botId: st.botId, owners: st.owners });
-          setMsg(2, t('微信已连接上线，去聊天列表里找 Miu 发消息吧！', 'WeChat is connected—find Miu in your chat list and say hi!'), 'ok');
-          showStep(2);
+          applyWechatRow({ connected: true, stale: false });
+          setMsg('dash', t('微信已连接上线！去聊天列表找 Miu 发一句「你好」吧。', 'WeChat connected! Say hi to Miu in your chat list.'), 'ok');
         } else if (st.status === 'expired' || st.status === 'verify_code_blocked') {
           stopCbPoll();
           S.cbSessionId = '';
           $('cb-verify-wrap').hidden = true;
           $('cb-qr-state').textContent = st.status === 'verify_code_blocked'
-            ? t('验证次数过多，请重新获取二维码', 'Too many verification attempts—request a new QR')
-            : t('二维码已过期，请重新获取', 'QR expired—request a new one');
+            ? t('验证次数过多，请点下方刷新二维码', 'Too many attempts—refresh QR')
+            : t('二维码已过期，请点下方刷新', 'QR expired—click Refresh');
         } else {
           S.cbPollTimer = setTimeout(function () { pollCbOnce(''); }, 900);
         }
@@ -1252,65 +1225,95 @@ footer a:hover { color: var(--ink); }
         if (err && err.status === 404) {
           stopCbPoll();
           S.cbSessionId = '';
-          $('cb-qr-state').textContent = t('二维码已失效，请重新获取', 'QR session expired—request a new one');
+          $('cb-qr-state').textContent = t('二维码已失效，请点下方刷新', 'QR expired—click Refresh');
           return;
         }
         S.cbPollTimer = setTimeout(function () { pollCbOnce(''); }, 2000);
       });
   }
 
-  $('btn-cb-qr').addEventListener('click', startCbQr);
-  $('btn-cb-rescan').addEventListener('click', function () {
-    $('cb-actions').hidden = false;
-    startCbQr();
-  });
+  $('btn-wx-qr-open').addEventListener('click', openQrModal);
+  $('btn-qr-refresh').addEventListener('click', openQrModal);
+  $('btn-qr-close').addEventListener('click', closeQrModal);
+  $('btn-qr-cancel').addEventListener('click', closeQrModal);
+  $('qr-modal').addEventListener('click', function (e) { if (e.target === this) closeQrModal(); });
 
   $('btn-cb-verify').addEventListener('click', function () {
     var code = $('in-cb-code').value.trim();
-    if (!code || !S.cbSessionId) {
-      setMsg(2, t('请输入手机上显示的验证码', 'Enter the verification code'), 'err');
-      return;
-    }
-    setMsg(2, t('正在提交验证码...', 'Submitting code...'), '');
+    if (!code || !S.cbSessionId) return;
+    $('cb-qr-state').textContent = t('正在提交验证码...', 'Submitting code...');
     S.cbPolling = true;
     pollCbOnce(code);
   });
 
-  $('btn-cb-check').addEventListener('click', function () {
-    setMsg(2, t('正在检查连接状态...', 'Checking connection status...'), '');
-    apiFetch('/cloud/clawbot/status')
-      .then(function (cb) {
-        applyClawbotStatus(cb);
-        showStep(2);
-        setMsg(2, cb && cb.connected
-          ? (cb.stale ? t('连接已过期，请重新扫码', 'Session expired—rescan needed') : t('微信已连接在线', 'WeChat connected'))
-          : t('尚未连接微信', 'Not yet connected'), cb && cb.connected && !cb.stale ? 'ok' : '');
-      })
-      .catch(function (err) { setMsg(2, err.message, 'err'); });
-  });
-
-  $('btn-cb-logout').addEventListener('click', function () {
-    var btn = $('btn-cb-logout');
+  $('btn-wx-logout').addEventListener('click', function () {
+    var btn = this;
     btn.disabled = true;
-    stopCbPoll();
-    setMsg(2, t('正在断开微信连接...', 'Disconnecting WeChat...'), '');
+    setMsg('dash', t('正在断开微信连接...', 'Disconnecting WeChat...'), '');
     apiFetch('/cloud/clawbot/logout', { method: 'POST', body: {} })
       .then(function () {
-        applyClawbotStatus({ connected: false });
-        showStep(2);
-        setMsg(2, t('已断开微信连接，可重新扫码绑定。', 'Disconnected. Scan again to reconnect WeChat.'), 'ok');
+        applyWechatRow({ connected: false });
+        setMsg('dash', t('已断开微信连接，可随时重新扫码。', 'Disconnected. Scan again anytime.'), 'ok');
       })
-      .catch(function (err) { setMsg(2, err.message, 'err'); })
+      .catch(function (err) { setMsg('dash', err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
   });
 
-  // Optional ChatGPT OAuth / OpenAI Key handlers
-  $('btn-cg-reauth').addEventListener('click', function () { $('cg-already').hidden = true; $('cg-flow').hidden = false; });
+  // Dashboard Actions
+  $('btn-con-refresh').addEventListener('click', function () {
+    setMsg('dash', t('正在刷新状态...', 'Refreshing...'), '');
+    refreshDashboard(false).then(function () { setMsg('dash', '', ''); });
+  });
+
+  $('btn-con-restart').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    setMsg('dash', t('正在重启云端 Miu（约 3–5 秒）...', 'Restarting Miu...'), '');
+    apiFetch('/cloud/restart', { method: 'POST', body: {} })
+      .then(function () {
+        setMsg('dash', t('Miu 已重启上线', 'Miu restarted'), 'ok');
+        return refreshDashboard(false);
+      })
+      .catch(function (err) { setMsg('dash', err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('btn-save-profile').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    apiFetch('/cloud/settings', {
+      method: 'POST',
+      body: {
+        ownerName: $('con-owner').value.trim() || undefined,
+        catName: $('con-cat').value.trim() || undefined
+      }
+    })
+      .then(function () {
+        $('editor-profile').hidden = true;
+        $('btn-toggle-profile').textContent = t('修改', 'Edit');
+        setMsg('dash', t('设定已保存', 'Saved'), 'ok');
+        return refreshDashboard(false);
+      })
+      .catch(function (err) { setMsg('dash', err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('btn-use-builtin').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    apiFetch('/cloud/settings', { method: 'POST', body: { model: 'deepseek/deepseek-flash' } })
+      .then(function () {
+        setMsg('brain', t('已切换回默认内置模型', 'Switched to built-in model'), 'ok');
+        return refreshDashboard(false);
+      })
+      .catch(function (err) { setMsg('brain', err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
 
   $('btn-cg-start').addEventListener('click', function () {
-    var btn = $('btn-cg-start');
+    var btn = this;
     btn.disabled = true;
-    setMsg('cg', t('正在生成 OpenAI 授权链接...', 'Preparing OpenAI sign-in link...'), '');
+    setMsg('brain', t('正在生成 OpenAI 授权链接...', 'Preparing OpenAI sign-in...'), '');
     apiFetch('/cloud/chatgpt/start', { method: 'POST', body: { redirectPort: 1455 } })
       .then(function (data) {
         S.cgSessionId = data.sessionId;
@@ -1319,174 +1322,82 @@ footer a:hover { color: var(--ink); }
         a.hidden = false;
         $('cg-paste-wrap').hidden = false;
         window.open(data.authorizeUrl, '_blank', 'noopener,noreferrer');
-        setMsg('cg', t('已打开登录页。完成后请复制地址栏 127.0.0.1 网址粘到下方。', 'Sign-in opened. Paste the 127.0.0.1 callback URL below once finished.'), 'ok');
+        setMsg('brain', t('已打开登录页，完成后复制 127.0.0.1 回调网址粘到下方。', 'Sign-in opened. Paste the 127.0.0.1 callback URL below.'), 'ok');
       })
-      .catch(function (err) { setMsg('cg', err.message, 'err'); })
+      .catch(function (err) { setMsg('brain', err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
   });
 
   $('btn-cg-finish').addEventListener('click', function () {
     var cbUrl = $('in-cg-cb').value.trim();
-    if (!S.cgSessionId) {
-      setMsg('cg', t('请先点击上方按钮打开 ChatGPT 登录页', 'Open ChatGPT sign-in first'), 'err');
+    if (!S.cgSessionId || !cbUrl || cbUrl.indexOf('code=') === -1) {
+      setMsg('brain', t('请先打开授权页并粘贴包含 code= 的完整回调网址', 'Paste the full callback URL containing code='), 'err');
       return;
     }
-    if (!cbUrl || cbUrl.indexOf('code=') === -1) {
-      setMsg('cg', t('请粘贴包含 code= 的完整回调网址', 'Paste the full callback URL containing code='), 'err');
-      return;
-    }
-    var btn = $('btn-cg-finish');
+    var btn = this;
     btn.disabled = true;
-    setMsg('cg', t('正在换取凭证并切换模型...', 'Exchanging credentials & switching model...'), '');
-    apiFetch('/cloud/chatgpt/finish', {
-      method: 'POST',
-      body: { sessionId: S.cgSessionId, callbackUrl: cbUrl }
-    })
-      .then(function (data) {
-        S.cgReady = true;
-        S.cgEmail = data.email || 'ChatGPT';
-        $('done-model').textContent = 'ChatGPT · ' + S.cgEmail;
-        $('cg-already-meta').textContent = S.cgEmail + (data.plan ? ' · ' + t('订阅额度已激活', 'Subscription active') : '');
-        $('cg-already').hidden = false;
-        $('cg-flow').hidden = true;
-        setMsg('cg', t('ChatGPT 授权成功，已切换模型！', 'ChatGPT connected and activated!'), 'ok');
+    setMsg('brain', t('正在绑定 ChatGPT...', 'Linking ChatGPT...'), '');
+    apiFetch('/cloud/chatgpt/finish', { method: 'POST', body: { sessionId: S.cgSessionId, callbackUrl: cbUrl } })
+      .then(function () {
+        $('in-cg-cb').value = '';
+        $('cg-paste-wrap').hidden = true;
+        setMsg('brain', t('ChatGPT 订阅已绑定并生效', 'ChatGPT connected'), 'ok');
+        return refreshDashboard(false);
       })
-      .catch(function (err) { setMsg('cg', err.message, 'err'); })
+      .catch(function (err) { setMsg('brain', err.message, 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('btn-save-model').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    apiFetch('/cloud/settings', { method: 'POST', body: { model: $('con-model').value } })
+      .then(function () {
+        setMsg('brain', t('模型已切换并生效', 'Model updated'), 'ok');
+        return refreshDashboard(false);
+      })
+      .catch(function (err) { setMsg('brain', err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
   });
 
   $('btn-save-apikey').addEventListener('click', function () {
     var key = $('in-api-key').value.trim();
-    if (!key) { setMsg('cg', t('请输入 API Key', 'Enter an API key'), 'err'); return; }
-    var btn = $('btn-save-apikey');
+    if (!key) { setMsg('brain', t('请输入 API Key', 'Enter an API key'), 'err'); return; }
+    var btn = this;
     btn.disabled = true;
     apiFetch('/cloud/provision', { method: 'POST', body: { openaiApiKey: key } })
       .then(function () {
         $('in-api-key').value = '';
-        $('done-model').textContent = 'OpenAI API Key';
-        setMsg('cg', t('API Key 已保存并生效', 'API key saved'), 'ok');
+        setMsg('brain', t('API Key 已保存并生效', 'API key saved'), 'ok');
+        return refreshDashboard(false);
       })
-      .catch(function (err) { setMsg('cg', err.message, 'err'); })
-      .finally(function () { btn.disabled = false; });
-  });
-
-  $('btn-wake-now').addEventListener('click', function () {
-    var btn = $('btn-wake-now');
-    btn.disabled = true;
-    apiFetch('/cloud/wake', { method: 'POST', body: {} })
-      .then(function (w) {
-        $('done-state').textContent = w.alreadyRunning
-          ? t('在线运行中', 'online')
-          : t('已唤醒', 'woken') + ' (' + Math.round((w.wakeMs || 0) / 100) / 10 + 's)';
-        setMsg(2, t('Miu 已在线', 'Miu is awake'), 'ok');
-      })
-      .catch(function (err) { setMsg(2, err.message, 'err'); })
-      .finally(function () { btn.disabled = false; });
-  });
-
-  // Self-Service User Console handlers
-  function loadConsole() {
-    setMsg('con', t('正在读取云端状态...', 'Loading cloud status...'), '');
-    return apiFetch('/cloud/console')
-      .then(function (c) {
-        var u = c.container || {};
-        $('con-summary').textContent =
-          (u.running ? t('状态：运行中', 'Status: running') : t('状态：休眠中', 'Status: sleeping')) +
-          (u.memory ? ' · 内存 ' + u.memory : '') +
-          (c.engineVersion ? ' · 版本 ' + c.engineVersion : '') +
-          (u.routerBusy ? ' · ' + t('正在对话中', 'chat active') : '');
-        if (c.ownerName) $('con-owner').value = c.ownerName;
-        if (c.catName) $('con-cat').value = c.catName;
-        if (c.models && c.models.router) $('con-model').value = c.models.router;
-        var ul = $('con-errors');
-        ul.innerHTML = '';
-        var errs = Array.isArray(c.recentErrors) ? c.recentErrors : [];
-        if (!errs.length) {
-          var okLi = document.createElement('li');
-          okLi.textContent = t('近期运行正常，无异常报错。', 'Healthy—no recent errors.');
-          ul.appendChild(okLi);
-        } else {
-          errs.forEach(function (er) {
-            var li = document.createElement('li');
-            var meta = document.createElement('code');
-            meta.textContent = (er.ts ? String(er.ts).slice(11, 19) + ' ' : '') + '[' + (er.role || 'daemon') + '] ';
-            li.appendChild(meta);
-            li.appendChild(document.createTextNode(er.summary || ''));
-            ul.appendChild(li);
-          });
-        }
-        setMsg('con', '', '');
-      })
-      .catch(function (err) { setMsg('con', err.message, 'err'); });
-  }
-
-  $('btn-toggle-console').addEventListener('click', function () {
-    var panel = $('cloud-console');
-    var opening = panel.hidden;
-    panel.hidden = !opening;
-    if (opening) loadConsole();
-  });
-
-  $('btn-con-refresh').addEventListener('click', loadConsole);
-
-  $('btn-con-restart').addEventListener('click', function () {
-    var btn = $('btn-con-restart');
-    btn.disabled = true;
-    setMsg('con', t('正在重启你的云端 Miu（约 3-5 秒）...', 'Restarting your Miu...'), '');
-    apiFetch('/cloud/restart', { method: 'POST', body: {} })
-      .then(function () {
-        setMsg('con', t('Miu 已重启上线！', 'Miu restarted!'), 'ok');
-        return Promise.all([loadConsole(), refreshAllCloudStates(false)]);
-      })
-      .catch(function (err) { setMsg('con', err.message, 'err'); })
-      .finally(function () { btn.disabled = false; });
-  });
-
-  $('btn-con-save').addEventListener('click', function () {
-    var btn = $('btn-con-save');
-    btn.disabled = true;
-    setMsg('con', t('正在保存设置...', 'Saving settings...'), '');
-    apiFetch('/cloud/settings', {
-      method: 'POST',
-      body: {
-        ownerName: $('con-owner').value.trim() || undefined,
-        catName: $('con-cat').value.trim() || undefined,
-        model: $('con-model').value || undefined
-      }
-    })
-      .then(function () {
-        setMsg('con', t('设置已保存并生效！', 'Settings saved!'), 'ok');
-        return loadConsole();
-      })
-      .catch(function (err) { setMsg('con', err.message, 'err'); })
+      .catch(function (err) { setMsg('brain', err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
   });
 
   $('btn-con-destroy').addEventListener('click', function () {
-    var confirmText = $('con-del-confirm').value.trim();
-    if (confirmText.toUpperCase() !== 'DELETE') {
-      setMsg('con', t('请先输入 DELETE 确认清空数据', 'Type DELETE to confirm'), 'err');
+    if ($('con-del-confirm').value.trim().toUpperCase() !== 'DELETE') {
+      setMsg('dash', t('请先输入 DELETE 确认清空数据', 'Type DELETE to confirm'), 'err');
       return;
     }
-    var btn = $('btn-con-destroy');
+    var btn = this;
     btn.disabled = true;
-    setMsg('con', t('正在彻底清空云端容器与数据...', 'Purging cloud container & data...'), '');
     apiFetch('/cloud/destroy', { method: 'POST', body: { confirmText: 'DELETE' } })
       .then(function () {
         $('con-del-confirm').value = '';
         $('btn-logout').click();
-        setMsg(1, t('你的云端 Miu 容器和数据已彻底清空。', 'Your cloud container and data have been purged.'), 'ok');
+        setMsg(1, t('你的云端实例与数据已彻底清空。', 'Your cloud instance and data have been purged.'), 'ok');
       })
-      .catch(function (err) { setMsg('con', err.message, 'err'); })
+      .catch(function (err) { setMsg('dash', err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
   });
 
-  // Restore active session on reload
+  // Restore session on load
   if (S.token) {
     apiFetch('/me')
       .then(function (me) {
         saveSession(S.token, me.email || S.email, me.userId || '');
-        return refreshAllCloudStates(true);
+        return refreshDashboard(false);
       })
       .catch(function () {
         S.token = '';
