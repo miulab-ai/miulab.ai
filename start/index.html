@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>开通 Miu · Miu Lab</title>
-<meta name="description" content="选择云端运行或本地运行，几分钟就能在微信里开聊。">
+<meta name="description" content="免安装微信扫码开聊，或安装电脑完整版解锁群聊与本机应用。">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF" id="meta-theme">
@@ -503,8 +503,8 @@ footer a:hover { color: var(--ink); }
     <div>
       <h1><span data-l="zh" lang="zh">开通你的 Miu</span><span data-l="en">Start with Miu</span></h1>
       <p class="sub">
-        <span data-l="zh" lang="zh">选择云端运行或本地运行，几分钟就能在微信里开聊。</span>
-        <span data-l="en">Choose Cloud or Local—start chatting in WeChat in minutes.</span>
+        <span data-l="zh" lang="zh">先在微信里免安装体验，或直接安装电脑完整版。</span>
+        <span data-l="en">Try instantly in WeChat with no install, or install the full desktop edition.</span>
       </p>
     </div>
   </section>
@@ -512,21 +512,21 @@ footer a:hover { color: var(--ink); }
   <!-- Top-level Mode Switcher -->
   <div class="deploy-pick" role="tablist" aria-label="Deployment mode">
     <button type="button" class="deploy-btn is-active" id="deploy-cloud" role="tab" aria-selected="true">
-      <span><span data-l="zh" lang="zh">云端运行</span><span data-l="en">Run in Cloud</span></span>
-      <small><span data-l="zh" lang="zh">免装软件 · 微信扫码开聊</span><span data-l="en">No install · scan to chat</span></small>
+      <span><span data-l="zh" lang="zh">免安装体验</span><span data-l="en">Instant Try</span></span>
+      <small><span data-l="zh" lang="zh">微信扫码即聊 · 零安装上手</span><span data-l="en">No install · scan to chat in WeChat</span></small>
     </button>
     <button type="button" class="deploy-btn" id="deploy-local" role="tab" aria-selected="false">
-      <span><span data-l="zh" lang="zh">本地运行</span><span data-l="en">Run Locally</span></span>
-      <small><span data-l="zh" lang="zh">在自己电脑上跑 · 群聊与本机应用</span><span data-l="en">On your computer · groups &amp; local apps</span></small>
+      <span><span data-l="zh" lang="zh">安装完整版</span><span data-l="en">Install Full Edition</span></span>
+      <small><span data-l="zh" lang="zh">装在自己电脑 · 群聊、本机应用与手机操机</span><span data-l="en">On your computer · groups, local apps &amp; phone</span></small>
     </button>
   </div>
 
-  <!-- MODE 2: Local Run -->
+  <!-- MODE 2: Full Desktop Edition -->
   <section class="surface" id="local-setup" hidden>
-    <h2 class="sec-h"><span data-l="zh" lang="zh">在自己电脑上运行 Miu</span><span data-l="en">Run Miu Locally</span></h2>
+    <h2 class="sec-h"><span data-l="zh" lang="zh">安装电脑完整版 Miu</span><span data-l="en">Install Full Desktop Miu</span></h2>
     <p class="sec-p">
-      <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64），适合需要进微信群、发朋友圈和操控本机浏览器的用户。</span>
-      <span data-l="en">Available for macOS, Windows, and Linux for WeChat groups, Moments, and local browser control.</span>
+      <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64），解锁全部本机、微信群聊与安卓操机能力。</span>
+      <span data-l="en">Available for macOS, Windows, and Linux with full local apps, WeChat groups, and Android control.</span>
     </p>
 
     <div class="me-row">
@@ -549,9 +549,9 @@ footer a:hover { color: var(--ink); }
     </div>
 
     <div class="actions" style="margin-top:20px">
-      <a class="btn btn-spark btn-lg" href="/download/"><span data-l="zh" lang="zh">下载本地安装包 →</span><span data-l="en">Download Local App →</span></a>
+      <a class="btn btn-spark btn-lg" href="/download/"><span data-l="zh" lang="zh">下载完整版安装包 →</span><span data-l="en">Download Full App →</span></a>
       <a class="btn btn-secondary btn-lg" href="/install/"><span data-l="zh" lang="zh">命令行安装指南</span><span data-l="en">CLI install guide</span></a>
-      <button type="button" class="btn btn-ghost" id="btn-back-cloud"><span data-l="zh" lang="zh">改用云端运行</span><span data-l="en">Run in Cloud instead</span></button>
+      <button type="button" class="btn btn-ghost" id="btn-back-cloud"><span data-l="zh" lang="zh">先免安装体验</span><span data-l="en">Try without install</span></button>
     </div>
   </section>
 
@@ -565,7 +565,7 @@ footer a:hover { color: var(--ink); }
         <span class="step-item"><span class="step-dot">2</span><span data-l="zh" lang="zh">微信扫码开聊</span><span data-l="en">Scan WeChat</span></span>
       </div>
 
-      <h2 class="sec-h"><span data-l="zh" lang="zh">登录并创建云端 Miu</span><span data-l="en">Sign in &amp; create your cloud Miu</span></h2>
+      <h2 class="sec-h"><span data-l="zh" lang="zh">登录并免安装开聊</span><span data-l="en">Sign in &amp; start chatting</span></h2>
       <p class="sec-p">
         <span data-l="zh" lang="zh">首次开通需要 8 位内测邀请码（没有？去 <a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">登记排队</a>）；已开通用户直接验证码登录即可。</span>
         <span data-l="en">First-time setup requires an 8-character invite code (<a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">join waitlist</a>). Returning users sign in with email code only.</span>
@@ -751,12 +751,12 @@ footer a:hover { color: var(--ink); }
         <p class="msg" id="msg-brain" role="status" aria-live="polite" style="margin:0"></p>
       </div>
 
-      <!-- Section 4: Extensions & Diagnostics -->
-      <div class="me-section-title"><span data-l="zh" lang="zh">扩展与运行状态</span><span data-l="en">Extensions &amp; Status</span></div>
+      <!-- Section 4: Connected Devices & Diagnostics -->
+      <div class="me-section-title"><span data-l="zh" lang="zh">连接的设备与数据</span><span data-l="en">Connected Devices &amp; Data</span></div>
       <div class="me-row">
         <div class="me-row-info">
-          <div class="me-row-title"><span data-l="zh" lang="zh">安卓手机操机（Miu Bridge）</span><span data-l="en">Android App Control (Miu Bridge)</span></div>
-          <div class="me-row-sub"><span data-l="zh" lang="zh">需要点外卖、刷小红书或订票时，在安卓机装 Miu Bridge 把连接文字发给微信里的 Miu 即可。</span><span data-l="en">Install Miu Bridge on Android and send the link text to Miu in WeChat.</span></div>
+          <div class="me-row-title"><span data-l="zh" lang="zh">连接安卓手机</span><span data-l="en">Connect Android Phone</span></div>
+          <div class="me-row-sub"><span data-l="zh" lang="zh">让 Miu 帮点外卖、刷小红书或订票；在安卓机安装连接组件并把连接文字发给微信里的 Miu 即可。</span><span data-l="en">Let Miu use Android apps for delivery, travel, and shopping.</span></div>
         </div>
         <a class="btn btn-secondary" href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer"><span data-l="zh" lang="zh">下载 ↗</span><span data-l="en">Download ↗</span></a>
       </div>
