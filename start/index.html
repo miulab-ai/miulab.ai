@@ -763,12 +763,12 @@ footer a:hover { color: var(--ink); }
       <div class="me-row">
         <div class="me-row-info">
           <div class="me-row-title"><span data-l="zh" lang="zh">同步与迁移</span><span data-l="en">Sync &amp; Migration</span></div>
-          <div class="me-row-sub" id="dash-sync-sub"><span data-l="zh" lang="zh">随时在云端与本地之间迁移全部记忆与相册；同邮箱登录本地版也可一键接管。</span><span data-l="en">Move your memory and cat photos between Cloud and Local anytime, or sign in locally with the same email for one-click handoff.</span></div>
+          <div class="me-row-sub" id="dash-sync-sub"><span data-l="zh" lang="zh">云端与本地完整双向迁移：包含记忆库、近期对话、定时提醒、相册、表情包及微信与模型登录态。</span><span data-l="en">Full two-way Cloud ↔ Local migration: memory, recent chats, reminders, cat photos, stickers, and session handoff.</span></div>
         </div>
         <button type="button" class="btn btn-secondary" id="btn-toggle-sync"><span data-l="zh" lang="zh">迁移 / 备份</span><span data-l="en">Transfer</span></button>
       </div>
       <div class="inline-editor" id="editor-sync" hidden>
-        <div class="me-row-sub" style="margin:0"><span data-l="zh" lang="zh">快照包含你的记忆库、小猫相册与联系人（不含密码和登录凭证）。切到本地运行时建议先暂停云端，避免两头同时回消息。</span><span data-l="en">Snapshots include memory, cat photos, and contacts (never credentials). Pause Cloud when handing off to Local so both do not reply simultaneously.</span></div>
+        <div class="me-row-sub" style="margin:0"><span data-l="zh" lang="zh">「暂停云端并导出」会打入完整迁移包（含微信与模型登录态，迁到本地无需重扫）；「仅导出备份」不含登录态，适合日常存盘。</span><span data-l="en">"Pause Cloud &amp; Export" packs everything including WeChat &amp; model sessions for seamless local handoff; "Backup only" omits credentials.</span></div>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="btn-snap-handoff"><span data-l="zh" lang="zh">暂停云端并导出快照</span><span data-l="en">Pause Cloud &amp; Export</span></button>
           <button type="button" class="btn btn-secondary" id="btn-snap-export"><span data-l="zh" lang="zh">仅导出备份</span><span data-l="en">Backup only</span></button>
