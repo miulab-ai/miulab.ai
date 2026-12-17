@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>开通 Miu · Miu Lab</title>
-<meta name="description" content="2 步免费开通云端 Miu 官方微信私聊，内置免费 DeepSeek 额度；也支持下载桌面客户端解锁群聊与本机能力。">
+<meta name="description" content="选择云端托管或下载桌面客户端，几分钟就能在微信里开聊。">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#FAF8F4" id="meta-theme">
@@ -25,7 +25,7 @@ html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 
   --miu-signal: #EAFE67;
   --bg: #FAF8F4;
   --surface: #FFFFFF;
-  --surface-warm: #F4EFE6;
+  --surface-muted: #EFECE5;
   --ink: #142247;
   --mute: #55607D;
   --faint: #7E879E;
@@ -41,7 +41,7 @@ html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 
   :root:not([data-theme="light"]) {
     --bg: #0E1833;
     --surface: #142247;
-    --surface-warm: rgba(232, 220, 200, 0.06);
+    --surface-muted: rgba(232, 220, 200, 0.08);
     --ink: #FFFFFF;
     --mute: #A7B2CC;
     --faint: #7683A3;
@@ -55,7 +55,7 @@ html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 
 :root[data-theme="dark"] {
   --bg: #0E1833;
   --surface: #142247;
-  --surface-warm: rgba(232, 220, 200, 0.06);
+  --surface-muted: rgba(232, 220, 200, 0.08);
   --ink: #FFFFFF;
   --mute: #A7B2CC;
   --faint: #7683A3;
@@ -79,13 +79,59 @@ main { max-width: 680px; margin: 0 auto; }
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 4px 0 24px;
-  border-bottom: 1px solid var(--line);
+  padding: 4px 0 22px;
 }
 .intro-left { display: flex; align-items: flex-start; gap: 14px; }
 .intro-mark { width: 46px; height: 46px; flex: 0 0 auto; border-radius: 6px; display: block; }
 h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.22; font-weight: 600; letter-spacing: -0.02em; }
 .sub { margin: 0; font-size: 14.5px; color: var(--mute); }
+
+/* Top-level mode choice: distinct segmented cards (never confused with step progress) */
+.deploy-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  margin: 0 0 26px;
+}
+.deploy-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--mute);
+  font: 600 15px/1.35 var(--font);
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.deploy-btn small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+.deploy-btn:hover { color: var(--ink); }
+.deploy-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: 0 1px 3px rgba(20, 34, 71, 0.08);
+}
+.deploy-btn.is-active small { color: var(--mute); }
+:root[data-shown-theme="dark"] .deploy-btn.is-active {
+  background: var(--miu-midnight);
+  border-color: rgba(234, 254, 103, 0.45);
+}
 
 .acct-bar {
   display: flex;
@@ -93,19 +139,20 @@ h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.22; font-weight: 600; lett
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 0;
+  padding: 10px 0 14px;
   border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
   font-size: 13.5px;
   color: var(--mute);
 }
 .acct-bar strong { color: var(--ink); font-weight: 600; }
 
-/* Linear 2-step progress indicator (unmistakably a wizard stepper, never tabs) */
+/* Linear 2-step progress indicator (unmistakably step progress, not tabs) */
 .stepper {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 24px 0 26px;
+  margin: 0 0 24px;
 }
 .step-node {
   appearance: none;
@@ -253,22 +300,6 @@ input:focus { border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
 .note-list li + li { margin-top: 6px; }
 .note-list strong { color: var(--ink); }
 
-.quota-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  font-size: 13.5px;
-  color: var(--mute);
-}
-.quota-strip strong { color: var(--ink); font-weight: 600; }
-.quota-nums { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
-
 .qr-stage {
   display: flex;
   flex-wrap: wrap;
@@ -367,9 +398,8 @@ select.field-sel {
   outline: none;
 }
 .console-panel {
-  margin: 18px 0 24px;
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
+  margin: 0 0 24px;
+  padding: 18px 0 20px;
   border-bottom: 1px solid var(--line);
 }
 .console-head {
@@ -409,33 +439,7 @@ select.field-sel {
 }
 .btn-danger:disabled { opacity: .45; cursor: default; }
 
-/* Calm secondary section for Desktop App (clearly separated, never competing as a duplicate tab) */
-.alt-desktop {
-  margin-top: 40px;
-  padding: 22px 24px;
-  border-radius: 10px;
-  background: var(--surface-warm);
-  border: 1px solid var(--line);
-}
-.alt-desktop-kicker {
-  margin: 0 0 6px;
-  font: 600 12px/1.2 var(--mono);
-  letter-spacing: .04em;
-  color: var(--faint);
-  text-transform: uppercase;
-}
-.alt-desktop h2 {
-  margin: 0 0 8px;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-.alt-desktop p {
-  margin: 0 0 16px;
-  font-size: 14px;
-  color: var(--mute);
-  line-height: 1.62;
-}
+.local-panel { padding: 4px 0 12px; }
 
 footer {
   margin-top: 44px;
@@ -454,13 +458,13 @@ footer a:hover { color: var(--ink); }
 [data-l="zh"], :root[data-ui="zh"] [data-l="en"] { display: none; }
 :root[data-ui="zh"] [data-l="zh"] { display: inline; }
 @media (max-width: 560px) {
+  .deploy-btn { padding: 10px 11px; font-size: 14px; }
   .stepper { gap: 8px; }
   .step-node { font-size: 13.5px; gap: 8px; }
   .qr-box { width: 188px; height: 188px; }
   .row-inline { flex-direction: column; align-items: stretch; }
   .row-inline .field { flex: none; width: 100%; }
   .row-inline .btn, .row-inline .btn-ghost { width: 100%; }
-  .alt-desktop { padding: 18px; }
 }
 </style>
 </head>
@@ -483,15 +487,55 @@ footer a:hover { color: var(--ink); }
         <path fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
       </svg>
       <div>
-        <h1><span data-l="zh" lang="zh">2 步免费开通你的 Miu</span><span data-l="en">Start Your Free Cloud Miu in 2 Steps</span></h1>
+        <h1><span data-l="zh" lang="zh">开通你的 Miu</span><span data-l="en">Start with Miu</span></h1>
         <p class="sub">
-          <span data-l="zh" lang="zh">免装软件、免配 Key——内置免费 DeepSeek 额度（每日 $2 / 每月 $20），主力微信扫码直接私聊。</span>
-          <span data-l="en">No install or API key needed—includes free DeepSeek quota ($2/day, $20/mo). Scan with WeChat and start chatting.</span>
+          <span data-l="zh" lang="zh">选择云端托管或下载桌面客户端，几分钟就能在微信里开聊。</span>
+          <span data-l="en">Choose cloud hosting or install the desktop app—start chatting in WeChat in minutes.</span>
         </p>
       </div>
     </div>
   </section>
 
+  <!-- Top-level segmented mode selector -->
+  <div class="deploy-pick" role="tablist" aria-label="Deployment mode">
+    <button type="button" class="deploy-btn is-active" id="deploy-cloud" role="tab" aria-selected="true" data-deploy="cloud">
+      <span><span data-l="zh" lang="zh">云端托管</span><span data-l="en">Cloud Hosted</span></span>
+      <small><span data-l="zh" lang="zh">免装软件 · 2 步扫码开聊</span><span data-l="en">No install · scan to chat in 2 steps</span></small>
+    </button>
+    <button type="button" class="deploy-btn" id="deploy-local" role="tab" aria-selected="false" data-deploy="local">
+      <span><span data-l="zh" lang="zh">桌面客户端</span><span data-l="en">Desktop App</span></span>
+      <small><span data-l="zh" lang="zh">macOS / Windows / Linux · 群聊与本机应用</span><span data-l="en">macOS / Windows / Linux · groups &amp; local apps</span></small>
+    </button>
+  </div>
+
+  <!-- MODE 2: Desktop App -->
+  <section class="local-panel" id="local-setup" hidden>
+    <h2 class="step-title"><span data-l="zh" lang="zh">在你的电脑上安装 Miu 桌面版</span><span data-l="en">Install Miu Desktop on Your Computer</span></h2>
+    <p class="step-desc">
+      <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64）。适合手头有常开电脑、希望使用微信群聊、朋友圈与本机环境的用户。</span>
+      <span data-l="en">Available for macOS (Apple Silicon), Windows 10/11 (x64), and Linux (x64) for full WeChat group, Moments, and local app support.</span>
+    </p>
+    <div class="form-stack">
+      <ul class="note-list">
+        <li><span data-l="zh" lang="zh"><strong>开箱即用，也可接自有模型</strong>：激活邀请码即可直接对话，也随时支持绑定你的 ChatGPT / Codex 订阅或自有 API Key。</span><span data-l="en"><strong>Ready out of the box</strong>: start chatting right after activation, or connect your own ChatGPT/Codex or API key anytime.</span></li>
+        <li><span data-l="zh" lang="zh"><strong>完整本机与微信能力</strong>：直接操控本机已登录浏览器、文件与桌面应用；支持官方微信助手、独立小号（群聊/朋友圈）及安卓 Miu Bridge。</span><span data-l="en"><strong>Full local &amp; WeChat capabilities</strong>: uses your local browser and files, supporting Official Assistant, dedicated WeChat, and Android Miu Bridge.</span></li>
+        <li><span data-l="zh" lang="zh"><strong>数据全留本地硬盘</strong>：记忆库、对话历史与私人凭据均保存在你自己的电脑上。</span><span data-l="en"><strong>Data stays on your disk</strong>: memory, chat logs, and private credentials remain local.</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="/download/">
+          <span data-l="zh" lang="zh">前往下载桌面客户端 →</span><span data-l="en">Download Desktop App →</span>
+        </a>
+        <a class="btn-ghost" href="/install/">
+          <span data-l="zh" lang="zh">命令行安装指南</span><span data-l="en">CLI install guide</span>
+        </a>
+        <button type="button" class="btn-link" id="btn-back-cloud">
+          <span data-l="zh" lang="zh">改用云端托管</span><span data-l="en">Use Cloud instead</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODE 1: Cloud Hosted (2-step linear progress wizard) -->
   <div id="cloud-setup">
     <div class="acct-bar" id="acct-bar" hidden>
       <div>
@@ -541,7 +585,7 @@ footer a:hover { color: var(--ink); }
           <label class="field">
             <span><span data-l="zh" lang="zh">运行模型</span><span data-l="en">Model</span></span>
             <select id="con-model" class="field-sel">
-              <option value="deepseek/deepseek-flash">deepseek/deepseek-flash（免费内置 · 默认）</option>
+              <option value="deepseek/deepseek-flash">默认内置模型</option>
               <option value="chatgpt/gpt-6.3-astra">chatgpt/gpt-6.3-astra（需绑定 ChatGPT）</option>
               <option value="chatgpt/gpt-6.2-astra">chatgpt/gpt-6.2-astra（需绑定 ChatGPT）</option>
               <option value="chatgpt/gpt-6.1-terra">chatgpt/gpt-6.1-terra（需绑定 ChatGPT）</option>
@@ -580,7 +624,7 @@ footer a:hover { color: var(--ink); }
       </div>
     </section>
 
-    <!-- Linear 2-step progress bar -->
+    <!-- Linear 2-step progress indicator -->
     <nav class="stepper" aria-label="Setup progress">
       <button type="button" class="step-node is-active" data-step="1" id="tab-1">
         <span class="step-dot" id="dot-1">1</span>
@@ -595,7 +639,7 @@ footer a:hover { color: var(--ink); }
 
     <!-- STEP 1: Email OTP + Invite Code + Provision -->
     <section class="step-sec is-active" id="step-1">
-      <h2 class="step-title"><span data-l="zh" lang="zh">第 1 步：验证邮箱并创建云端 Miu</span><span data-l="en">Step 1: Verify email &amp; create your Miu</span></h2>
+      <h2 class="step-title"><span data-l="zh" lang="zh">验证邮箱并创建云端 Miu</span><span data-l="en">Verify email &amp; create your Miu</span></h2>
       <p class="step-desc">
         <span data-l="zh" lang="zh">首次开通需要 8 位内测邀请码（没有？去 <a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">登记排队</a>）；已开通老用户直接验证码登录即可恢复状态。</span>
         <span data-l="en">First-time setup requires an 8-character invite code (<a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">join waitlist</a>). Returning users sign in with email code only.</span>
@@ -637,7 +681,7 @@ footer a:hover { color: var(--ink); }
 
           <div class="actions">
             <button type="submit" class="btn" id="btn-verify">
-              <span data-l="zh" lang="zh">登录并进入第 2 步</span><span data-l="en">Sign in &amp; continue</span>
+              <span data-l="zh" lang="zh">登录并进入下一步</span><span data-l="en">Sign in &amp; continue</span>
             </button>
           </div>
         </div>
@@ -645,23 +689,15 @@ footer a:hover { color: var(--ink); }
       </form>
     </section>
 
-    <!-- STEP 2: Official WeChat Assistant (DM-only) + Free DeepSeek Quota + Optional ChatGPT -->
+    <!-- STEP 2: Official WeChat Assistant (DM-only) + Optional ChatGPT -->
     <section class="step-sec" id="step-2">
-      <h2 class="step-title"><span data-l="zh" lang="zh">第 2 步：主力微信扫码开聊</span><span data-l="en">Step 2: Scan with WeChat to start chatting</span></h2>
+      <h2 class="step-title"><span data-l="zh" lang="zh">主力微信扫码开聊</span><span data-l="en">Scan with WeChat to start chatting</span></h2>
       <p class="step-desc">
-        <span data-l="zh" lang="zh">接入官方合规微信助手（1v1 私聊），不用额外小号。聊起来后，想连安卓手机操机或装电脑全功能版，直接在微信里问 Miu 即可。</span>
+        <span data-l="zh" lang="zh">通过官方微信助手 1v1 私聊，不用额外小号。聊起来后，想连安卓手机操机或装桌面端，直接在微信里问 Miu 即可。</span>
         <span data-l="en">Connects via the official WeChat Assistant (1-on-1 DM). Once chatting, ask Miu anytime to expand to Android apps or your computer.</span>
       </p>
 
       <div class="form-stack">
-        <div class="quota-strip" id="llm-quota-strip">
-          <div>
-            <span data-l="zh" lang="zh">当前模型：</span><span data-l="en">Model: </span>
-            <strong id="llm-model-label">DeepSeek Flash（免费内置）</strong>
-          </div>
-          <span class="quota-nums" id="llm-quota-nums">$0.00 / $2.00 今日 · $0.00 / $20.00 本月</span>
-        </div>
-
         <div class="status-strip" id="cb-connected-bar" hidden>
           <div>
             <strong id="cb-connected-title"><span data-l="zh" lang="zh">官方微信助手已连接</span><span data-l="en">Official Assistant connected</span></strong>
@@ -679,7 +715,7 @@ footer a:hover { color: var(--ink); }
 
         <ol class="note-list" id="cb-guide">
           <li><span data-l="zh" lang="zh">点击下方按钮生成二维码，直接用你的<strong>主力微信</strong>扫一扫并点确认。</span><span data-l="en">Click below to show the QR code, then scan and confirm with your <strong>main WeChat</strong>.</span></li>
-          <li><span data-l="zh" lang="zh">确认后立刻在微信里私聊 Miu，平时想加装手机操机或桌面端，直接告诉 Miu 就行。</span><span data-l="en">Start chatting right away—Miu will guide you if you later want Android or desktop features.</span></li>
+          <li><span data-l="zh" lang="zh">无需额外小号或配置，确认后即可直接在微信里私聊 Miu。</span><span data-l="en">No extra setup needed—confirm and start chatting with Miu in WeChat right away.</span></li>
         </ol>
 
         <div class="actions" id="cb-actions">
@@ -715,7 +751,7 @@ footer a:hover { color: var(--ink); }
           <p id="done-desc"><span data-l="zh" lang="zh">现在直接打开微信，给刚刚绑定的助手发一句「你好」，Miu 会立刻回复你。</span><span data-l="en">Open WeChat and send "Hello" to your assistant—Miu will reply right away.</span></p>
           <div class="done-meta">
             <div><span data-l="zh" lang="zh">运行状态</span><span data-l="en">Status</span><strong id="done-state">running</strong></div>
-            <div><span data-l="zh" lang="zh">当前模型</span><span data-l="en">Model</span><strong id="done-model">DeepSeek Flash · 免费</strong></div>
+            <div><span data-l="zh" lang="zh">模型</span><span data-l="en">Model</span><strong id="done-model">默认内置</strong></div>
             <div><span data-l="zh" lang="zh">微信连接</span><span data-l="en">WeChat</span><strong id="done-owner">—</strong></div>
           </div>
           <div class="actions">
@@ -725,7 +761,7 @@ footer a:hover { color: var(--ink); }
           </div>
           <div class="done-tip">
             <strong><span data-l="zh" lang="zh">按需扩展：手机操机 / 桌面全功能</span><span data-l="en">Expand anytime: Android apps or Desktop</span></strong><br>
-            <span data-l="zh" lang="zh">想点外卖、刷小红书或订票？在安卓手机装 <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a> 把连接文字发给微信里的 Miu 即可；想拉群、发朋友圈或操作电脑，直接装 <a href="/download/">桌面客户端</a>。</span>
+            <span data-l="zh" lang="zh">想点外卖、刷小红书或订票？在安卓手机装 <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a> 把连接文字发给微信里的 Miu 即可；想拉群、发朋友圈或操作电脑，可切换下载 <a href="/download/">桌面客户端</a>。</span>
             <span data-l="en">Need Android app automation? Install <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a> and paste its link to Miu in WeChat. Need WeChat groups or local browser access? Install the <a href="/download/">Desktop App</a>.</span>
           </div>
         </div>
@@ -733,8 +769,8 @@ footer a:hover { color: var(--ink); }
         <!-- Optional: Upgrade to own ChatGPT / Codex subscription or OpenAI API key -->
         <details class="adv" id="opt-chatgpt-box">
           <summary>
-            <span data-l="zh" lang="zh">可选：切换为你自己的 ChatGPT 订阅或 OpenAI API Key</span>
-            <span data-l="en">Optional: switch to your own ChatGPT plan or OpenAI API key</span>
+            <span data-l="zh" lang="zh">可选：绑定你自己的 ChatGPT 订阅或 OpenAI API Key</span>
+            <span data-l="en">Optional: connect your own ChatGPT plan or OpenAI API key</span>
           </summary>
           <div class="adv-body">
             <div id="cg-already" class="status-strip" hidden>
@@ -788,27 +824,6 @@ footer a:hover { color: var(--ink); }
       </div>
     </section>
   </div>
-
-  <!-- Secondary option: Desktop App (calm editorial card below wizard, zero duplicate tabs) -->
-  <section class="alt-desktop" id="local-setup" aria-labelledby="desktop-alt-h">
-    <p class="alt-desktop-kicker">MACOS · WINDOWS · LINUX</p>
-    <h2 id="desktop-alt-h">
-      <span data-l="zh" lang="zh">有常开电脑？安装桌面客户端解锁全功能</span>
-      <span data-l="en">Have an always-on computer? Install the Desktop App</span>
-    </h2>
-    <p>
-      <span data-l="zh" lang="zh">云端版专注零门槛 1v1 微信私聊；如果你需要拉微信群、发朋友圈、操控本机已登录浏览器或读写本地文件，直接安装桌面客户端——同样内置免费 DeepSeek 额度（每日 $2 / 每月 $20），数据全留自己硬盘。</span>
-      <span data-l="en">Cloud hosting is built for instant 1-on-1 WeChat DM. Install the desktop app on macOS, Windows, or Linux to unlock WeChat groups, Moments, local browser, and local files—with the same free DeepSeek quota included.</span>
-    </p>
-    <div class="actions">
-      <a class="btn-ghost" href="/download/">
-        <span data-l="zh" lang="zh">下载桌面客户端 →</span><span data-l="en">Download Desktop App →</span>
-      </a>
-      <a class="btn-link" href="/install/">
-        <span data-l="zh" lang="zh">命令行安装指南</span><span data-l="en">CLI install guide</span>
-      </a>
-    </div>
-  </section>
 
   <footer>
     <div style="display:flex;gap:18px;flex-wrap:wrap">
@@ -1000,10 +1015,19 @@ footer a:hover { color: var(--ink); }
     $('dot-2').textContent = step2Done ? '✓' : '2';
   }
 
-  if (new URLSearchParams(location.search).get('mode') === 'local') {
-    var localEl = $('local-setup');
-    if (localEl && localEl.scrollIntoView) setTimeout(function () { localEl.scrollIntoView({ behavior: 'smooth' }); }, 150);
+  function setDeployMode(mode) {
+    var isLocal = mode === 'local';
+    $('deploy-cloud').classList.toggle('is-active', !isLocal);
+    $('deploy-cloud').setAttribute('aria-selected', !isLocal ? 'true' : 'false');
+    $('deploy-local').classList.toggle('is-active', isLocal);
+    $('deploy-local').setAttribute('aria-selected', isLocal ? 'true' : 'false');
+    $('cloud-setup').hidden = isLocal;
+    $('local-setup').hidden = !isLocal;
   }
+  $('deploy-cloud').addEventListener('click', function () { setDeployMode('cloud'); });
+  $('deploy-local').addEventListener('click', function () { setDeployMode('local'); });
+  $('btn-back-cloud').addEventListener('click', function () { setDeployMode('cloud'); });
+  if (new URLSearchParams(location.search).get('mode') === 'local') setDeployMode('local');
 
   for (var ti = 1; ti <= 2; ti++) {
     (function (n) {
@@ -1061,7 +1085,7 @@ footer a:hover { color: var(--ink); }
       .finally(function () { btn.disabled = false; });
   });
 
-  // Step 1: Verify & Provision cloud container (pre-wired with free DeepSeek)
+  // Step 1: Verify & Provision cloud container
   $('f-login').addEventListener('submit', function (e) {
     e.preventDefault();
     var email = $('in-email').value.trim();
@@ -1130,23 +1154,13 @@ footer a:hover { color: var(--ink); }
     }
   }
 
-  function applyLlmUsage(u) {
-    if (!u || !u.available || !u.daily || !u.monthly) return;
-    var du = Number(u.daily.usedUsd || 0).toFixed(2);
-    var dl = Number(u.daily.limitUsd || 2).toFixed(2);
-    var mu = Number(u.monthly.usedUsd || 0).toFixed(2);
-    var ml = Number(u.monthly.limitUsd || 20).toFixed(2);
-    $('llm-quota-nums').textContent = '$' + du + ' / $' + dl + ' ' + t('今日', 'today') + ' · $' + mu + ' / $' + ml + ' ' + t('本月', 'month');
-  }
-
   function refreshAllCloudStates(autoAdvance) {
     return Promise.all([
       apiFetch('/cloud/status').catch(function () { return null; }),
       apiFetch('/cloud/chatgpt/status').catch(function () { return null; }),
-      apiFetch('/cloud/clawbot/status').catch(function () { return null; }),
-      apiFetch('/cloud/llm/usage').catch(function () { return null; })
+      apiFetch('/cloud/clawbot/status').catch(function () { return null; })
     ]).then(function (res) {
-      var st = res[0], cg = res[1], cb = res[2], lu = res[3];
+      var st = res[0], cg = res[1], cb = res[2];
       var u = st && st.users && st.users[0];
       if (u) {
         $('acct-container').textContent = '· ' + (u.running ? t('运行中', 'running') : t('休眠中', 'sleeping'));
@@ -1158,17 +1172,14 @@ footer a:hover { color: var(--ink); }
         $('cg-already').hidden = false;
         $('cg-flow').hidden = true;
         $('cg-already-meta').textContent = S.cgEmail + (cg.plan ? ' · ' + t('订阅额度已激活', 'Subscription active') : '');
-        $('llm-model-label').textContent = 'ChatGPT (' + S.cgEmail + ')';
         $('done-model').textContent = 'ChatGPT · ' + S.cgEmail;
       } else {
         S.cgReady = false;
         S.cgEmail = '';
         $('cg-already').hidden = true;
         $('cg-flow').hidden = false;
-        $('llm-model-label').textContent = t('DeepSeek Flash（免费内置）', 'DeepSeek Flash (Free Built-in)');
-        $('done-model').textContent = t('DeepSeek Flash · 免费', 'DeepSeek Flash · Free');
+        $('done-model').textContent = t('默认内置', 'Built-in default');
       }
-      applyLlmUsage(lu);
       applyClawbotStatus(cb);
       showStep(autoAdvance ? 2 : S.step);
     });
@@ -1267,14 +1278,9 @@ footer a:hover { color: var(--ink); }
 
   $('btn-cb-check').addEventListener('click', function () {
     setMsg(2, t('正在检查微信助手状态...', 'Checking assistant status...'), '');
-    Promise.all([
-      apiFetch('/cloud/clawbot/status'),
-      apiFetch('/cloud/llm/usage').catch(function () { return null; })
-    ])
-      .then(function (res) {
-        var cb = res[0], lu = res[1];
+    apiFetch('/cloud/clawbot/status')
+      .then(function (cb) {
         applyClawbotStatus(cb);
-        applyLlmUsage(lu);
         showStep(2);
         setMsg(2, cb && cb.connected
           ? (cb.stale ? t('连接已过期，请重新扫码', 'Session expired—rescan needed') : t('官方微信助手在线', 'Official Assistant connected'))
@@ -1339,7 +1345,6 @@ footer a:hover { color: var(--ink); }
       .then(function (data) {
         S.cgReady = true;
         S.cgEmail = data.email || 'ChatGPT';
-        $('llm-model-label').textContent = 'ChatGPT (' + S.cgEmail + ')';
         $('done-model').textContent = 'ChatGPT · ' + S.cgEmail;
         $('cg-already-meta').textContent = S.cgEmail + (data.plan ? ' · ' + t('订阅额度已激活', 'Subscription active') : '');
         $('cg-already').hidden = false;
@@ -1358,7 +1363,6 @@ footer a:hover { color: var(--ink); }
     apiFetch('/cloud/provision', { method: 'POST', body: { openaiApiKey: key } })
       .then(function () {
         $('in-api-key').value = '';
-        $('llm-model-label').textContent = 'OpenAI API Key';
         $('done-model').textContent = 'OpenAI API Key';
         setMsg('cg', t('API Key 已保存并生效', 'API key saved'), 'ok');
       })
@@ -1369,16 +1373,11 @@ footer a:hover { color: var(--ink); }
   $('btn-wake-now').addEventListener('click', function () {
     var btn = $('btn-wake-now');
     btn.disabled = true;
-    Promise.all([
-      apiFetch('/cloud/wake', { method: 'POST', body: {} }),
-      apiFetch('/cloud/llm/usage').catch(function () { return null; })
-    ])
-      .then(function (res) {
-        var w = res[0], lu = res[1];
+    apiFetch('/cloud/wake', { method: 'POST', body: {} })
+      .then(function (w) {
         $('done-state').textContent = w.alreadyRunning
           ? t('在线运行中', 'online')
           : t('已唤醒', 'woken') + ' (' + Math.round((w.wakeMs || 0) / 100) / 10 + 's)';
-        applyLlmUsage(lu);
         setMsg(2, t('Miu 已在线', 'Miu is awake'), 'ok');
       })
       .catch(function (err) { setMsg(2, err.message, 'err'); })
