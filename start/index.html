@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>开通 Miu · Miu Lab</title>
-<meta name="description" content="选择云端托管或下载桌面客户端，几分钟就能在微信里开聊。">
+<meta name="description" content="选择云端运行或本地运行，几分钟就能在微信里开聊。">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF" id="meta-theme">
@@ -349,6 +349,51 @@ h1 { margin: 0 0 2px; font-size: 22px; line-height: 1.25; font-weight: 700; lett
 .err-list { margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--secondary); display: flex; flex-direction: column; gap: 6px; }
 .err-list code { font-family: var(--mono); color: var(--ink); font-size: 11.5px; }
 
+/* Cat Reference Photo Album Grid */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+.photo-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--field);
+}
+.photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-del {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(17, 24, 39, 0.72);
+  color: #FFFFFF;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.12s ease;
+}
+.photo-del:hover { background: var(--err); }
+.photo-empty {
+  font-size: 12.5px;
+  color: var(--quiet);
+  padding: 8px 0 2px;
+}
+
 .me-footer-bar {
   margin-top: 22px;
   padding-top: 16px;
@@ -458,8 +503,8 @@ footer a:hover { color: var(--ink); }
     <div>
       <h1><span data-l="zh" lang="zh">开通你的 Miu</span><span data-l="en">Start with Miu</span></h1>
       <p class="sub">
-        <span data-l="zh" lang="zh">选择云端托管或下载桌面客户端，几分钟就能在微信里开聊。</span>
-        <span data-l="en">Choose cloud hosting or the desktop app—start chatting in WeChat in minutes.</span>
+        <span data-l="zh" lang="zh">选择云端运行或本地运行，几分钟就能在微信里开聊。</span>
+        <span data-l="en">Choose Cloud or Local—start chatting in WeChat in minutes.</span>
       </p>
     </div>
   </section>
@@ -467,18 +512,18 @@ footer a:hover { color: var(--ink); }
   <!-- Top-level Mode Switcher -->
   <div class="deploy-pick" role="tablist" aria-label="Deployment mode">
     <button type="button" class="deploy-btn is-active" id="deploy-cloud" role="tab" aria-selected="true">
-      <span><span data-l="zh" lang="zh">云端托管</span><span data-l="en">Cloud Hosted</span></span>
+      <span><span data-l="zh" lang="zh">云端运行</span><span data-l="en">Run in Cloud</span></span>
       <small><span data-l="zh" lang="zh">免装软件 · 微信扫码开聊</span><span data-l="en">No install · scan to chat</span></small>
     </button>
     <button type="button" class="deploy-btn" id="deploy-local" role="tab" aria-selected="false">
-      <span><span data-l="zh" lang="zh">桌面客户端</span><span data-l="en">Desktop App</span></span>
-      <small><span data-l="zh" lang="zh">macOS / Windows / Linux · 群聊与本机应用</span><span data-l="en">macOS / Windows / Linux · groups &amp; local apps</span></small>
+      <span><span data-l="zh" lang="zh">本地运行</span><span data-l="en">Run Locally</span></span>
+      <small><span data-l="zh" lang="zh">在自己电脑上跑 · 群聊与本机应用</span><span data-l="en">On your computer · groups &amp; local apps</span></small>
     </button>
   </div>
 
-  <!-- MODE 2: Desktop App -->
+  <!-- MODE 2: Local Run -->
   <section class="surface" id="local-setup" hidden>
-    <h2 class="sec-h"><span data-l="zh" lang="zh">安装 Miu 桌面版</span><span data-l="en">Install Miu Desktop</span></h2>
+    <h2 class="sec-h"><span data-l="zh" lang="zh">在自己电脑上运行 Miu</span><span data-l="en">Run Miu Locally</span></h2>
     <p class="sec-p">
       <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64），适合需要进微信群、发朋友圈和操控本机浏览器的用户。</span>
       <span data-l="en">Available for macOS, Windows, and Linux for WeChat groups, Moments, and local browser control.</span>
@@ -486,14 +531,14 @@ footer a:hover { color: var(--ink); }
 
     <div class="me-row">
       <div class="me-row-info">
-        <div class="me-row-title"><span data-l="zh" lang="zh">开箱即聊，也支持自带模型</span><span data-l="en">Ready out of the box</span></div>
-        <div class="me-row-sub"><span data-l="zh" lang="zh">激活邀请码即可直接对话，也随时支持绑定 ChatGPT / Codex 订阅或自有 API Key。</span><span data-l="en">Start chatting right after activation, or bind your own ChatGPT/Codex or API key anytime.</span></div>
+        <div class="me-row-title"><span data-l="zh" lang="zh">完整本机与微信能力</span><span data-l="en">Full local &amp; WeChat capabilities</span></div>
+        <div class="me-row-sub"><span data-l="zh" lang="zh">操控本机已登录浏览器与本地文件，支持拉进微信群、发朋友圈，以及连接安卓手机操作 App。</span><span data-l="en">Uses your local browser and files, with WeChat groups, Moments, and Android app control.</span></div>
       </div>
     </div>
     <div class="me-row">
       <div class="me-row-info">
-        <div class="me-row-title"><span data-l="zh" lang="zh">完整本机与微信能力</span><span data-l="en">Full local &amp; WeChat capabilities</span></div>
-        <div class="me-row-sub"><span data-l="zh" lang="zh">操控本机已登录浏览器与本地文件，支持拉进微信群、发朋友圈，以及连接安卓手机操作 App。</span><span data-l="en">Uses your local browser and files, with WeChat groups, Moments, and Android app control.</span></div>
+        <div class="me-row-title"><span data-l="zh" lang="zh">与云端记忆无缝衔接</span><span data-l="en">Seamless handoff from Cloud</span></div>
+        <div class="me-row-sub"><span data-l="zh" lang="zh">用同一邮箱登录本地版，可把云端的全部记忆与小猫相册一键迁到本地继续养；云端自动暂停，两头不会冲突。</span><span data-l="en">Sign in with the same email to transfer your cloud memory and cat photos locally—cloud pauses cleanly to avoid conflicts.</span></div>
       </div>
     </div>
     <div class="me-row">
@@ -504,9 +549,9 @@ footer a:hover { color: var(--ink); }
     </div>
 
     <div class="actions" style="margin-top:20px">
-      <a class="btn btn-spark btn-lg" href="/download/"><span data-l="zh" lang="zh">前往下载桌面客户端 →</span><span data-l="en">Download Desktop App →</span></a>
+      <a class="btn btn-spark btn-lg" href="/download/"><span data-l="zh" lang="zh">下载本地安装包 →</span><span data-l="en">Download Local App →</span></a>
       <a class="btn btn-secondary btn-lg" href="/install/"><span data-l="zh" lang="zh">命令行安装指南</span><span data-l="en">CLI install guide</span></a>
-      <button type="button" class="btn btn-ghost" id="btn-back-cloud"><span data-l="zh" lang="zh">改用云端托管</span><span data-l="en">Use Cloud instead</span></button>
+      <button type="button" class="btn btn-ghost" id="btn-back-cloud"><span data-l="zh" lang="zh">改用云端运行</span><span data-l="en">Run in Cloud instead</span></button>
     </div>
   </section>
 
@@ -634,8 +679,26 @@ footer a:hover { color: var(--ink); }
         </div>
       </div>
 
-      <!-- Section 3: Brain / Model -->
-      <div class="me-section-title"><span data-l="zh" lang="zh">大脑与模型</span><span data-l="en">Model</span></div>
+      <div class="me-row">
+        <div class="me-row-info">
+          <div class="me-row-title"><span data-l="zh" lang="zh">小猫相册</span><span data-l="en">Cat Photos</span></div>
+          <div class="me-row-sub" id="dash-photos-sub"><span data-l="zh" lang="zh">暂未上传，默认使用内置形象</span><span data-l="en">No photos yet—using default look</span></div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-photos"><span data-l="zh" lang="zh">管理相册</span><span data-l="en">Manage</span></button>
+      </div>
+      <div class="inline-editor" id="editor-photos" hidden>
+        <div class="me-row-sub" style="margin:0"><span data-l="zh" lang="zh">上传你家猫的照片（最多 6 张，支持 JPG / PNG / WebP），Miu 发图和做表情包都会参考它的样子。</span><span data-l="en">Upload up to 6 photos of your cat (JPG/PNG/WebP). Miu uses them as visual reference when generating images and stickers.</span></div>
+        <div class="photo-grid" id="photo-grid"></div>
+        <div class="actions">
+          <input type="file" id="in-photo-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <button type="button" class="btn btn-primary" id="btn-upload-photo"><span data-l="zh" lang="zh">+ 上传照片</span><span data-l="en">+ Upload photos</span></button>
+          <span class="me-row-sub" id="photo-quota-hint" style="margin:0">0 / 6</span>
+        </div>
+        <p class="msg" id="msg-photos" role="status" aria-live="polite" style="margin:0"></p>
+      </div>
+
+      <!-- Section 3: Model -->
+      <div class="me-section-title"><span data-l="zh" lang="zh">模型</span><span data-l="en">Model</span></div>
       <div class="me-row">
         <div class="me-row-info">
           <div class="me-row-title" id="dash-brain-title"><span data-l="zh" lang="zh">默认内置</span><span data-l="en">Built-in default</span></div>
@@ -697,6 +760,24 @@ footer a:hover { color: var(--ink); }
         </div>
         <a class="btn btn-secondary" href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer"><span data-l="zh" lang="zh">下载 ↗</span><span data-l="en">Download ↗</span></a>
       </div>
+      <div class="me-row">
+        <div class="me-row-info">
+          <div class="me-row-title"><span data-l="zh" lang="zh">同步与迁移</span><span data-l="en">Sync &amp; Migration</span></div>
+          <div class="me-row-sub" id="dash-sync-sub"><span data-l="zh" lang="zh">随时在云端与本地之间迁移全部记忆与相册；同邮箱登录本地版也可一键接管。</span><span data-l="en">Move your memory and cat photos between Cloud and Local anytime, or sign in locally with the same email for one-click handoff.</span></div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-sync"><span data-l="zh" lang="zh">迁移 / 备份</span><span data-l="en">Transfer</span></button>
+      </div>
+      <div class="inline-editor" id="editor-sync" hidden>
+        <div class="me-row-sub" style="margin:0"><span data-l="zh" lang="zh">快照包含你的记忆库、小猫相册与联系人（不含密码和登录凭证）。切到本地运行时建议先暂停云端，避免两头同时回消息。</span><span data-l="en">Snapshots include memory, cat photos, and contacts (never credentials). Pause Cloud when handing off to Local so both do not reply simultaneously.</span></div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btn-snap-handoff"><span data-l="zh" lang="zh">暂停云端并导出快照</span><span data-l="en">Pause Cloud &amp; Export</span></button>
+          <button type="button" class="btn btn-secondary" id="btn-snap-export"><span data-l="zh" lang="zh">仅导出备份</span><span data-l="en">Backup only</span></button>
+          <input type="file" id="in-snap-file" accept=".tar.gz,.tgz,application/gzip,application/x-gzip" hidden>
+          <button type="button" class="btn btn-secondary" id="btn-snap-import"><span data-l="zh" lang="zh">从本地快照恢复到云端</span><span data-l="en">Restore from local</span></button>
+        </div>
+        <p class="msg" id="msg-sync" role="status" aria-live="polite" style="margin:0"></p>
+      </div>
+
       <div class="me-row">
         <div class="me-row-info">
           <div class="me-row-title"><span data-l="zh" lang="zh">运行诊断</span><span data-l="en">Diagnostics</span></div>
@@ -785,7 +866,10 @@ footer a:hover { color: var(--ink); }
     cbConnected: false,
     cbStale: false,
     cgReady: false,
-    cgEmail: ''
+    cgEmail: '',
+    photos: [],
+    maxPhotos: 6,
+    photoUrls: []
   };
 
   try {
@@ -968,8 +1052,16 @@ footer a:hover { color: var(--ink); }
   $('btn-toggle-profile').addEventListener('click', function () {
     toggleEditor('editor-profile', 'btn-toggle-profile', t('修改', 'Edit'), t('收起', 'Close'));
   });
+  $('btn-toggle-photos').addEventListener('click', function () {
+    var opening = $('editor-photos').hidden;
+    toggleEditor('editor-photos', 'btn-toggle-photos', t('管理相册', 'Manage'), t('收起', 'Close'));
+    if (opening && S.token) loadPhotos();
+  });
   $('btn-toggle-brain').addEventListener('click', function () {
     toggleEditor('editor-brain', 'btn-toggle-brain', t('切换模型', 'Change'), t('收起', 'Close'));
+  });
+  $('btn-toggle-sync').addEventListener('click', function () {
+    toggleEditor('editor-sync', 'btn-toggle-sync', t('迁移 / 备份', 'Transfer'), t('收起', 'Close'));
   });
   $('btn-toggle-logs').addEventListener('click', function () {
     toggleEditor('editor-logs', 'btn-toggle-logs', t('查看日志', 'Logs'), t('收起', 'Hide'));
@@ -988,8 +1080,10 @@ footer a:hover { color: var(--ink); }
 
   $('btn-logout').addEventListener('click', function () {
     closeQrModal();
+    revokePhotoUrls();
     S.token = ''; S.email = ''; S.userId = ''; S.cgReady = false; S.cgEmail = '';
     S.cbConnected = false; S.cbStale = false; S.cbSessionId = '';
+    S.photos = [];
     try { sessionStorage.removeItem('miu_cloud_tok'); sessionStorage.removeItem('miu_cloud_email'); } catch (e) {}
     setSignedIn(false);
   });
@@ -1097,6 +1191,11 @@ footer a:hover { color: var(--ink); }
       $('dash-profile-sub').textContent = ownerName
         ? (catName + ' · ' + t('称呼你为 ', 'calls you ') + ownerName)
         : catName;
+
+      var photoCount = c && typeof c.photoCount === 'number' ? c.photoCount : 0;
+      S.maxPhotos = (c && typeof c.maxPhotos === 'number' && c.maxPhotos > 0) ? c.maxPhotos : 6;
+      updatePhotoSummary(photoCount);
+      if (!$('editor-photos').hidden) loadPhotos();
 
       var meta = $('dash-engine-meta');
       meta.textContent = (u.running ? t('● 云端运行中', '● Cloud running') : t('● 休眠待唤醒', '● Sleeping')) +
@@ -1373,6 +1472,239 @@ footer a:hover { color: var(--ink); }
       })
       .catch(function (err) { setMsg('brain', err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
+  });
+
+  // ---- Cat Reference Photo Album ----
+  function revokePhotoUrls() {
+    (S.photoUrls || []).forEach(function (u) {
+      try { URL.revokeObjectURL(u); } catch (e) {}
+    });
+    S.photoUrls = [];
+  }
+
+  function updatePhotoSummary(count) {
+    var n = Number(count) || 0;
+    var max = S.maxPhotos || 6;
+    $('dash-photos-sub').textContent = n > 0
+      ? t('已上传 ' + n + ' 张参考照片（上限 ' + max + ' 张）', n + ' reference photo(s) uploaded (max ' + max + ')')
+      : t('暂未上传，默认使用内置形象', 'No photos yet—using default look');
+    $('photo-quota-hint').textContent = n + ' / ' + max;
+    $('btn-upload-photo').disabled = n >= max;
+  }
+
+  function renderPhotoGrid(photos) {
+    revokePhotoUrls();
+    S.photos = Array.isArray(photos) ? photos : [];
+    updatePhotoSummary(S.photos.length);
+    var grid = $('photo-grid');
+    grid.innerHTML = '';
+    if (!S.photos.length) {
+      var empty = document.createElement('div');
+      empty.className = 'photo-empty';
+      empty.textContent = t('还没有照片，点下方按钮上传你家猫的照片吧。', 'No photos yet. Click below to upload.');
+      grid.appendChild(empty);
+      return;
+    }
+    S.photos.forEach(function (p) {
+      var tile = document.createElement('div');
+      tile.className = 'photo-tile';
+      var img = document.createElement('img');
+      img.alt = p.name;
+      img.loading = 'lazy';
+      tile.appendChild(img);
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'photo-del';
+      del.title = t('删除', 'Delete');
+      del.textContent = '×';
+      del.addEventListener('click', function () { deletePhoto(p.name, del); });
+      tile.appendChild(del);
+      grid.appendChild(tile);
+
+      fetch(API + '/cloud/photos/' + encodeURIComponent(p.name), {
+        headers: { authorization: 'Bearer ' + S.token }
+      }).then(function (r) {
+        if (!r.ok) throw new Error('load failed');
+        return r.blob();
+      }).then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        S.photoUrls.push(url);
+        img.src = url;
+      }).catch(function () {});
+    });
+  }
+
+  function loadPhotos() {
+    if (!S.token) return Promise.resolve();
+    return apiFetch('/cloud/photos')
+      .then(function (data) {
+        if (data && typeof data.maxPhotos === 'number') S.maxPhotos = data.maxPhotos;
+        renderPhotoGrid((data && data.photos) || []);
+      })
+      .catch(function (err) { setMsg('photos', err.message, 'err'); });
+  }
+
+  function deletePhoto(name, btn) {
+    if (btn) btn.disabled = true;
+    setMsg('photos', t('正在删除...', 'Deleting...'), '');
+    apiFetch('/cloud/photos', { method: 'DELETE', body: { name: name } })
+      .then(function (data) {
+        renderPhotoGrid((data && data.photos) || []);
+        setMsg('photos', t('已删除', 'Deleted'), 'ok');
+      })
+      .catch(function (err) {
+        if (btn) btn.disabled = false;
+        setMsg('photos', err.message, 'err');
+      });
+  }
+
+  function resizeImageToJpegBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error(t('读取图片失败', 'Failed to read image'))); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error(t('图片格式无法解析，请选 JPG / PNG / WebP', 'Unsupported image format'))); };
+        img.onload = function () {
+          var maxDim = 1024;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) return reject(new Error(t('图片尺寸无效', 'Invalid image dimensions')));
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.max(1, Math.round(h * maxDim / w)); w = maxDim; }
+            else { w = Math.max(1, Math.round(w * maxDim / h)); h = maxDim; }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+            resolve(dataUrl);
+          } catch (e) {
+            reject(new Error(t('图片压缩失败', 'Failed to encode image')));
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  $('btn-upload-photo').addEventListener('click', function () {
+    $('in-photo-file').value = '';
+    $('in-photo-file').click();
+  });
+
+  $('in-photo-file').addEventListener('change', function () {
+    var files = Array.from(this.files || []);
+    if (!files.length) return;
+    var remain = Math.max(0, (S.maxPhotos || 6) - (S.photos ? S.photos.length : 0));
+    if (remain <= 0) {
+      setMsg('photos', t('最多上传 6 张照片，请先删除不需要的', 'At most 6 photos allowed'), 'err');
+      return;
+    }
+    var queue = files.slice(0, remain);
+    var btn = $('btn-upload-photo');
+    btn.disabled = true;
+    setMsg('photos', t('正在压缩并上传 ' + queue.length + ' 张照片...', 'Uploading ' + queue.length + ' photo(s)...'), '');
+    var chain = Promise.resolve();
+    var lastPhotos = null;
+    queue.forEach(function (file) {
+      chain = chain.then(function () {
+        return resizeImageToJpegBase64(file).then(function (dataUrl) {
+          return apiFetch('/cloud/photos', { method: 'POST', body: { dataBase64: dataUrl } });
+        }).then(function (res) {
+          if (res && Array.isArray(res.photos)) lastPhotos = res.photos;
+        });
+      });
+    });
+    chain
+      .then(function () {
+        if (lastPhotos) renderPhotoGrid(lastPhotos);
+        else return loadPhotos();
+        setMsg('photos', t('照片已上传', 'Photo(s) uploaded'), 'ok');
+      })
+      .catch(function (err) { setMsg('photos', err.message, 'err'); })
+      .finally(function () {
+        btn.disabled = (S.photos ? S.photos.length : 0) >= (S.maxPhotos || 6);
+      });
+  });
+
+  // ---- Cloud <-> Local Snapshot Sync ----
+  function downloadSnapshot(pauseCloud, btn) {
+    if (btn) btn.disabled = true;
+    setMsg('sync', pauseCloud
+      ? t('正在暂停云端并打包记忆与相册快照...', 'Pausing cloud and exporting snapshot...')
+      : t('正在打包记忆与相册快照...', 'Exporting snapshot...'), '');
+    var q = pauseCloud ? '?pauseCloud=1' : '';
+    fetch(API + '/cloud/snapshot' + q, {
+      method: 'GET',
+      headers: { authorization: 'Bearer ' + S.token }
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.json().catch(function () { return {}; }).then(function (j) {
+          throw new Error(j.msg || j.error || ('HTTP ' + res.status));
+        });
+      }
+      return res.blob();
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'miu-snapshot-' + new Date().toISOString().slice(0, 10) + '.tar.gz';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+      setMsg('sync', pauseCloud
+        ? t('云端已暂停，快照已下载。现在可以打开本地版 Miu 导入并继续聊天。', 'Cloud paused and snapshot downloaded. Open local Miu to import and continue.')
+        : t('快照备份已下载。', 'Snapshot downloaded.'), 'ok');
+      if (pauseCloud) return refreshDashboard(false);
+    }).catch(function (err) {
+      setMsg('sync', err.message, 'err');
+    }).finally(function () {
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  $('btn-snap-handoff').addEventListener('click', function () { downloadSnapshot(true, this); });
+  $('btn-snap-export').addEventListener('click', function () { downloadSnapshot(false, this); });
+  $('btn-snap-import').addEventListener('click', function () {
+    $('in-snap-file').value = '';
+    $('in-snap-file').click();
+  });
+  $('in-snap-file').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      setMsg('sync', t('快照文件超过 25 MB 上限', 'Snapshot exceeds 25 MB limit'), 'err');
+      return;
+    }
+    var btn = $('btn-snap-import');
+    btn.disabled = true;
+    setMsg('sync', t('正在上传并恢复记忆与相册到云端...', 'Uploading and restoring snapshot to cloud...'), '');
+    fetch(API + '/cloud/snapshot', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer ' + S.token,
+        'content-type': 'application/gzip'
+      },
+      body: file
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (!res.ok) throw new Error(j.msg || j.error || ('HTTP ' + res.status));
+        return j;
+      });
+    }).then(function () {
+      setMsg('sync', t('已从本地快照恢复并重新启动云端 Miu', 'Snapshot restored and cloud Miu restarted'), 'ok');
+      return refreshDashboard(false);
+    }).catch(function (err) {
+      setMsg('sync', err.message, 'err');
+    }).finally(function () {
+      btn.disabled = false;
+    });
   });
 
   $('btn-con-destroy').addEventListener('click', function () {
