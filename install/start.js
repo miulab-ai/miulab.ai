@@ -171,3 +171,32 @@ translate();
 const deepLink = () => showPanel(location.hash.slice(1));
 deepLink();
 window.addEventListener('hashchange', deepLink);
+
+(function loadReleaseMeta() {
+  var el = document.getElementById('release-meta-link');
+  if (!el) return;
+  var latest = null;
+  var relDate = '';
+  function paint() {
+    var zh = document.documentElement.getAttribute('data-ui') === 'zh';
+    if (latest) {
+      el.textContent = zh
+        ? ('最新版本 v' + latest + (relDate ? '（' + relDate + '）' : '') + ' · 查看更新日志 ↗')
+        : ('Latest v' + latest + (relDate ? ' (' + relDate + ')' : '') + ' · Changelog ↗');
+    } else {
+      el.textContent = zh ? '查看更新日志 ↗' : 'View changelog ↗';
+    }
+  }
+  paint();
+  fetch('/changelog/releases.json', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d.latest) {
+        latest = d.latest;
+        relDate = (d.releases && d.releases[0] && d.releases[0].date) || '';
+        paint();
+      }
+    })
+    .catch(function () {});
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ui'] });
+})();

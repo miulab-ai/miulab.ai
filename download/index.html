@@ -34,6 +34,7 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
       <button id="more" data-panel="platforms" data-en="Other platforms">其他版本</button>
     </div>
     <p id="detail"></p>
+    <p id="release-meta" style="margin:6px 0 0;font-size:13px;color:var(--mute,#55607D)"><a href="/changelog/" style="color:inherit;text-decoration:underline;text-underline-offset:3px" id="release-meta-link">查看更新日志 ↗</a></p>
     <div class="methods">
       <button data-panel="cli"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6M13 18h7"/></svg><span data-en="Terminal">命令行安装</span></button>
       <button data-panel="agent"><svg viewBox="0 0 24 24"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2v6m-3-3h6"/></svg><span data-en="Coding agent">让 Agent 安装</span></button>
@@ -46,6 +47,7 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
   <footer>
     <div class="foot-links">
       <a href="https://jinshang.ai"><span data-l="en">Jin Shang</span><span data-l="zh" lang="zh">尚晋</span></a>
+      <a href="/changelog/"><span data-l="en">Changelog</span><span data-l="zh" lang="zh">更新日志</span></a>
       <a href="/privacy/"><span data-l="en">Privacy</span><span data-l="zh" lang="zh">隐私</span></a>
       <a href="/terms/"><span data-l="en">Terms</span><span data-l="zh" lang="zh">条款</span></a>
     </div>
