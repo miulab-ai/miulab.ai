@@ -653,32 +653,8 @@ footer a:hover { color: var(--ink); }
         </div>
       </div>
 
-      <!-- Section 2: Identity & Preferences -->
+      <!-- Section 2: Cat Photos & Persona Note -->
       <div class="me-section-title"><span data-l="zh" lang="zh">小猫设定</span><span data-l="en">Profile</span></div>
-      <div class="me-row">
-        <div class="me-row-info">
-          <div class="me-row-title"><span data-l="zh" lang="zh">称呼与名字</span><span data-l="en">Names</span></div>
-          <div class="me-row-sub" id="dash-profile-sub">Miu</div>
-        </div>
-        <button type="button" class="btn btn-secondary" id="btn-toggle-profile"><span data-l="zh" lang="zh">修改</span><span data-l="en">Edit</span></button>
-      </div>
-      <div class="inline-editor" id="editor-profile" hidden>
-        <div class="grid-2">
-          <label class="field">
-            <span><span data-l="zh" lang="zh">你的称呼</span><span data-l="en">Your name</span></span>
-            <input type="text" class="input" id="con-owner" maxlength="40" placeholder="Alex / 小王">
-          </label>
-          <label class="field">
-            <span><span data-l="zh" lang="zh">小猫名字</span><span data-l="en">Assistant name</span></span>
-            <input type="text" class="input" id="con-cat" maxlength="32" placeholder="Miu">
-          </label>
-        </div>
-        <div class="actions">
-          <div class="spacer"></div>
-          <button type="button" class="btn btn-primary" id="btn-save-profile"><span data-l="zh" lang="zh">保存</span><span data-l="en">Save</span></button>
-        </div>
-      </div>
-
       <div class="me-row">
         <div class="me-row-info">
           <div class="me-row-title"><span data-l="zh" lang="zh">小猫相册</span><span data-l="en">Cat Photos</span></div>
@@ -696,6 +672,7 @@ footer a:hover { color: var(--ink); }
         </div>
         <p class="msg" id="msg-photos" role="status" aria-live="polite" style="margin:0"></p>
       </div>
+      <div class="me-row-sub" style="margin:8px 0 4px"><span data-l="zh" lang="zh">想改小猫的名字、性格或对你的称呼？直接在微信里跟它说就行。</span><span data-l="en">Want to change Miu's name, personality, or what it calls you? Just tell it in WeChat.</span></div>
 
       <!-- Section 3: Model -->
       <div class="me-section-title"><span data-l="zh" lang="zh">模型</span><span data-l="en">Model</span></div>
@@ -1065,9 +1042,6 @@ footer a:hover { color: var(--ink); }
     el.hidden = !opening;
     if (btnId) $(btnId).textContent = opening ? closeText : openText;
   }
-  $('btn-toggle-profile').addEventListener('click', function () {
-    toggleEditor('editor-profile', 'btn-toggle-profile', t('修改', 'Edit'), t('收起', 'Close'));
-  });
   $('btn-toggle-photos').addEventListener('click', function () {
     var opening = $('editor-photos').hidden;
     toggleEditor('editor-photos', 'btn-toggle-photos', t('管理相册', 'Manage'), t('收起', 'Close'));
@@ -1202,13 +1176,7 @@ footer a:hover { color: var(--ink); }
       if (inv && inv.ok) renderInvites(inv);
       var u = c && c.container ? c.container : {};
       var catName = (c && c.catName) || '小 Miu';
-      var ownerName = (c && c.ownerName) || '';
       $('dash-cat-name').textContent = catName;
-      $('con-cat').value = catName;
-      $('con-owner').value = ownerName;
-      $('dash-profile-sub').textContent = ownerName
-        ? (catName + ' · ' + t('称呼你为 ', 'calls you ') + ownerName)
-        : catName;
 
       var photoCount = c && typeof c.photoCount === 'number' ? c.photoCount : 0;
       S.maxPhotos = (c && typeof c.maxPhotos === 'number' && c.maxPhotos > 0) ? c.maxPhotos : 6;
@@ -1389,26 +1357,6 @@ footer a:hover { color: var(--ink); }
     apiFetch('/cloud/restart', { method: 'POST', body: {} })
       .then(function () {
         setMsg('dash', t('Miu 已重启上线', 'Miu restarted'), 'ok');
-        return refreshDashboard(false);
-      })
-      .catch(function (err) { setMsg('dash', err.message, 'err'); })
-      .finally(function () { btn.disabled = false; });
-  });
-
-  $('btn-save-profile').addEventListener('click', function () {
-    var btn = this;
-    btn.disabled = true;
-    apiFetch('/cloud/settings', {
-      method: 'POST',
-      body: {
-        ownerName: $('con-owner').value.trim() || undefined,
-        catName: $('con-cat').value.trim() || undefined
-      }
-    })
-      .then(function () {
-        $('editor-profile').hidden = true;
-        $('btn-toggle-profile').textContent = t('修改', 'Edit');
-        setMsg('dash', t('设定已保存', 'Saved'), 'ok');
         return refreshDashboard(false);
       })
       .catch(function (err) { setMsg('dash', err.message, 'err'); })
