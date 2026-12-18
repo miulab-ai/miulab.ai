@@ -1,25 +1,31 @@
 {
   "latest": "2026.12.18.10",
   "desktopAppVersion": "0.1.0",
-  "updatedAt": "2026-12-18T23:56:00+08:00",
+  "updatedAt": "2026-12-19T00:03:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "startUrl": "https://miulab.ai/start/",
   "releases": [
     {
       "version": "2026.12.18.10",
       "date": "2026-12-18",
-      "channels": ["Mac App", "Windows", "Linux"],
-      "titleZh": "全平台聊天支持剪贴板直接粘贴发图、思考中/断线状态区分与百分比额度条",
-      "titleEn": "Direct clipboard image paste, thinking vs disconnected status, and unified percentage credits bar",
+      "channels": ["Mac App", "Windows", "Linux", "引擎 OTA", "云端版"],
+      "titleZh": "粘贴截图发图、百分比额度条，与本地完整能力一键补齐（miu tools）及桌面端 OTA 提醒",
+      "titleEn": "Clipboard image paste, unified credits bar, one-click local capability installer (miu tools) & desktop OTA checks",
       "itemsZh": [
         "Mac / Windows / Linux 聊天窗口支持 ⌘V / Ctrl+V 直接粘贴剪贴板截图或图片文件并上传发送（普通文字粘贴不受影响）",
         "顶栏与输入框上方明确区分「思考中…」与「连接已断开 · 重连中」，不再把断线误看成小猫在思考",
-        "「能力与通道」页新增本月免费额度百分比进度条与邀请好友双向 +50% 额度奖励卡片"
+        "「能力与通道」页新增本月免费额度百分比进度条与邀请好友双向 +50% 额度奖励卡片",
+        "新增 `miu tools check` / `miu tools install all` 一键自检与安装本机 `ffmpeg`、`yt-dlp`、`poppler` 及高精度 PDF 解析环境，装完重启即可解锁全部本地插件",
+        "补齐云端文档转换（/doc）与语音转写（/asr）自动回退，并修复桌面端 Miu 主动提醒与查询引擎更新",
+        "微信支持下载合并转发聊天记录中的视频与文件，并支持群聊 @所有人（带权限与风控边界）"
       ],
       "itemsEn": [
         "Added direct Cmd+V / Ctrl+V clipboard screenshot and image pasting in Mac, Windows, and Linux chat",
         "Clearly separated Thinking… from Disconnected · Reconnecting in both the chat header and bottom status bar",
-        "Added unified percentage monthly credits bar and bidirectional +50% invite reward card"
+        "Added unified percentage monthly credits bar and bidirectional +50% invite reward card",
+        "Added `miu tools check` and `miu tools install all` to inspect and install ffmpeg, yt-dlp, poppler, and local PDF reader dependencies automatically",
+        "Enabled cloud LibreOffice (/doc) and transcription (/asr) fallbacks and activated proactive OTA update checks for Desktop App installs",
+        "Added WeChat merged-record video/file downloads and group @all support with permission guardrails"
       ]
     },
     {
