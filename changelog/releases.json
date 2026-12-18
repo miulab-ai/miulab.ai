@@ -1,0 +1,72 @@
+{
+  "latest": "2026.12.18.7",
+  "desktopAppVersion": "0.1.0",
+  "updatedAt": "2026-12-18T20:48:00+08:00",
+  "downloadUrl": "https://miulab.ai/download/",
+  "startUrl": "https://miulab.ai/start/",
+  "releases": [
+    {
+      "version": "2026.12.18.7",
+      "date": "2026-12-18",
+      "channels": ["Mac App", "Windows", "Linux", "云端版", "引擎 OTA"],
+      "titleZh": "桌面端两栏重设计、拖拽发文件、字号调节与云端自助发码",
+      "titleEn": "Two-column desktop redesign, drag-and-drop files, font scaling & cloud self-service invites",
+      "itemsZh": [
+        "Mac / Windows / Linux 桌面端改版：去掉多余三栏空白，改为紧凑两栏导航，全量文案去黑话",
+        "聊天窗口支持直接拖拽发送多张图片及 PDF、文档、代码等任意本机文件",
+        "新增全局字体大小四档调节（小 / 标准 / 偏大 / 超大），支持 ⌘/Ctrl + / - / 0 快捷键与百分比浮层提示",
+        "修复从设置页切回聊天时没有停在最新一条消息底部的问题",
+        "主窗口「设置 → 通用」新增「引擎更新 / 检查更新」入口",
+        "修复 Mac 开启本机家宽网络偶发 launchctl bootstrap code 5 报错",
+        "修复云端版无法自助生成邀请码的问题（云端 Miu 直接发码 + miulab.ai/start 网页自助发码双通道均已可用）"
+      ],
+      "itemsEn": [
+        "Redesigned Mac / Windows / Linux desktop into a clean two-column layout with plain-language labels",
+        "Added drag-and-drop for multiple images and arbitrary local files directly into chat",
+        "Added 4-level font size controls with Cmd/Ctrl + / - / 0 shortcuts and floating percentage HUD",
+        "Fixed chat scroll position not staying at the latest message when switching back from Settings",
+        "Added Check for Updates directly in the main Settings window",
+        "Fixed macOS launchctl bootstrap EIO (code 5) race when starting local wxproxy",
+        "Enabled self-service invite code generation for cloud users both in chat and on miulab.ai/start"
+      ]
+    },
+    {
+      "version": "2026.12.18.6",
+      "date": "2026-12-18",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "Miu 原生掌握 wxbot 配置、版本介绍对齐与 ClawBot 防顶号提醒",
+      "titleEn": "Native wxbot-setup skill, aligned edition guide & ClawBot single-binding reminder",
+      "itemsZh": [
+        "新增 Miu 原生 wxbot 配置技能：直接把 App Key / App Secret 发给 Miu 即可自动建设备、拉家宽隧道并复制 SOCKS5 代理码",
+        "优化 wxbot 登录流程：建好设备并复制 SOCKS5 代理码后，由用户在控制台手动扫码与过安全验证",
+        "对齐「免安装体验（云端版）」与「安装完整版（本地版）」说明，补充单微信号仅支持绑定一个 ClawBot 防顶号提醒",
+        "修复 Windows / Linux 桌面版首次配对小猫偶发 404 的问题"
+      ],
+      "itemsEn": [
+        "Added native wxbot-setup skill so Miu can configure devices and local wxproxy directly from chat",
+        "Simplified wxbot login: Miu provisions the device and copies the SOCKS5 proxyCode for manual console QR & verification",
+        "Aligned Instant Try (Cloud) vs Full Edition (Desktop) wording and added single-ClawBot binding reminder",
+        "Fixed Windows / Linux desktop 404 during initial local agent pairing"
+      ]
+    },
+    {
+      "version": "2026.12.17.16",
+      "date": "2026-12-17",
+      "channels": ["Mac App", "Windows", "Linux", "引擎 OTA"],
+      "titleZh": "全平台内置免费模型、云端一键接管本地与代理直连检测",
+      "titleEn": "Built-in free DeepSeek quota, one-click Cloud-to-Local takeover & relay direct-rule check",
+      "itemsZh": [
+        "桌面端全平台默认同步内测自带免费 DeepSeek、生图与搜索配额，零门槛开箱即聊",
+        "新增「一键接管到本地」：手机端先体验过云端 Miu 的用户可把记忆与相册完整迁回本机并暂停云端",
+        "新增家宽隧道 Fake-IP / 海外出口自动检测与一键复制 Clash 直连规则，解决每 15 分钟断线问题",
+        "正式发布 Windows x64 与 Linux x64 / ARM64 桌面安装包"
+      ],
+      "itemsEn": [
+        "Synced built-in free DeepSeek, image, and search quotas across all desktop platforms",
+        "Added one-click Cloud-to-Local snapshot takeover with automatic cloud pause",
+        "Added Fake-IP / overseas relay detection with one-click Clash DIRECT rules copy",
+        "Launched Windows x64 and Linux x64 / ARM64 desktop installers"
+      ]
+    }
+  ]
+}
