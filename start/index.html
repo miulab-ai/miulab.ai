@@ -728,6 +728,25 @@ footer a:hover { color: var(--ink); }
         <p class="msg" id="msg-brain" role="status" aria-live="polite" style="margin:0"></p>
       </div>
 
+      <!-- Unified Percentage Credits Bar (base monthly pool + permanent invite bonus, zero dollars shown) -->
+      <div id="credits-card" hidden style="margin:12px 0 6px;padding:14px 16px;border-radius:12px;background:rgba(20,34,71,0.035);display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="font-size:13.5px;font-weight:600;color:var(--ink)" id="credits-base-line">本月免费额度：剩余 100%</div>
+          <div style="font-size:12px;color:var(--mute)" id="credits-reset-line">每月 1 号自动回满 100%</div>
+        </div>
+        <div style="height:7px;border-radius:99px;background:rgba(20,34,71,0.1);overflow:hidden">
+          <div id="credits-base-bar" style="height:100%;width:100%;border-radius:99px;background:#142247;transition:width .25s ease"></div>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="font-size:13.5px;font-weight:600;color:#15803D" id="credits-bonus-line">邀请加油包：+0%</div>
+          <div style="font-size:12px;color:var(--mute)" id="credits-bonus-sub">跨月不清零，本月基础额度用完后自动接续</div>
+        </div>
+        <div id="credits-nudge" hidden style="margin-top:2px;padding:10px 12px;border-radius:10px;background:rgba(234,254,103,0.32);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <span style="font-size:12.5px;font-weight:500;color:#142247" id="credits-nudge-text">邀请 1 位好友开始用 Miu，双方各得 +50% 永不过期加油包</span>
+          <button type="button" class="btn btn-primary" id="btn-credits-invite" style="padding:6px 12px;font-size:12.5px"><span data-l="zh" lang="zh">生成邀请码</span><span data-l="en">Invite friend</span></button>
+        </div>
+      </div>
+
       <!-- Section 4: Connected Devices & Diagnostics -->
       <div class="me-section-title"><span data-l="zh" lang="zh">连接的设备与数据</span><span data-l="en">Connected Devices &amp; Data</span></div>
       <div class="me-row">
@@ -1170,10 +1189,12 @@ footer a:hover { color: var(--ink); }
       apiFetch('/cloud/console').catch(function () { return null; }),
       apiFetch('/cloud/chatgpt/status').catch(function () { return null; }),
       apiFetch('/cloud/clawbot/status').catch(function () { return null; }),
-      apiFetch('/invites').catch(function () { return null; })
+      apiFetch('/invites').catch(function () { return null; }),
+      apiFetch('/credits').catch(function () { return null; })
     ]).then(function (res) {
-      var c = res[0], cg = res[1], cb = res[2], inv = res[3];
+      var c = res[0], cg = res[1], cb = res[2], inv = res[3], cr = res[4];
       if (inv && inv.ok) renderInvites(inv);
+      if (cr && cr.ok) renderCredits(cr);
       var u = c && c.container ? c.container : {};
       var catName = (c && c.catName) || '小 Miu';
       $('dash-cat-name').textContent = catName;
@@ -1597,6 +1618,44 @@ footer a:hover { color: var(--ink); }
         btn.disabled = (S.photos ? S.photos.length : 0) >= (S.maxPhotos || 6);
       });
   });
+
+  // ---- Unified Percentage Credits ----
+  function renderCredits(cr) {
+    var card = $('credits-card');
+    if (!card || !cr || cr.available === false) return;
+    card.hidden = false;
+    var basePct = Math.max(0, Math.min(100, Math.round(Number(cr.baseRemainingPct || 0))));
+    var bonusPct = Math.max(0, Math.round(Number(cr.bonusRemainingPct || 0)));
+    var rewardPct = Math.round(Number(cr.rewardPerInvitePct || 50));
+    $('credits-base-line').textContent = t('本月免费额度：剩余 ' + basePct + '%', 'Monthly free quota: ' + basePct + '% remaining');
+    $('credits-reset-line').textContent = t('每月 1 号自动回满 100%', 'Resets to 100% on the 1st of each month');
+    var bar = $('credits-base-bar');
+    if (bar) {
+      bar.style.width = basePct + '%';
+      bar.style.background = basePct <= 20 ? '#D97706' : '#142247';
+    }
+    $('credits-bonus-line').textContent = t('邀请加油包：+' + bonusPct + '%', 'Invite bonus pack: +' + bonusPct + '%');
+    $('credits-bonus-sub').textContent = t('跨月不清零，本月基础额度用完后自动接续', 'Never expires; used automatically after monthly quota');
+    var nudge = $('credits-nudge');
+    if (nudge) {
+      nudge.hidden = basePct > 20;
+      $('credits-nudge-text').textContent = t(
+        '邀请 1 位好友开始用 Miu，双方各得 +' + rewardPct + '% 永不过期加油包',
+        'Invite 1 friend to Miu and both get a +' + rewardPct + '% never-expiring bonus'
+      );
+    }
+  }
+
+  if ($('btn-credits-invite')) {
+    $('btn-credits-invite').addEventListener('click', function () {
+      var ed = $('editor-invites');
+      if (ed) {
+        ed.hidden = false;
+        loadInvites();
+        ed.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  }
 
   // ---- Self-service Invites ----
   function inviteStatusText(status) {
