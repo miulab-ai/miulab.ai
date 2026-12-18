@@ -1,10 +1,25 @@
 {
-  "latest": "2026.12.18.7",
+  "latest": "2026.12.18.8",
   "desktopAppVersion": "0.1.0",
-  "updatedAt": "2026-12-18T20:48:00+08:00",
+  "updatedAt": "2026-12-18T21:28:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "startUrl": "https://miulab.ai/start/",
   "releases": [
+    {
+      "version": "2026.12.18.8",
+      "date": "2026-12-18",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "Miu 支持实时查询官网更新日志并对比本机版本",
+      "titleEn": "Live changelog lookup and local version comparison",
+      "itemsZh": [
+        "Miu 支持实时读取 miulab.ai/changelog/releases.json，对比本机版本号并直接告诉你有哪些新更新、是否需要升级",
+        "同步全四仓最新引擎、插件与交接稳定性修复（三端对齐）"
+      ],
+      "itemsEn": [
+        "Miu can now fetch miulab.ai/changelog/releases.json to compare against the local engine version and summarize new updates",
+        "Aligned latest engine, plugin, and handoff reliability fixes across OTA, Cloud, and local installs"
+      ]
+    },
     {
       "version": "2026.12.18.7",
       "date": "2026-12-18",
