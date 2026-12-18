@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>开通 Miu · Miu Lab</title>
-<meta name="description" content="免安装微信扫码开聊，或安装电脑完整版解锁群聊与本机应用。">
+<meta name="description" content="安装电脑完整版 Miu，在家里常开设备上解锁微信群聊、朋友圈、本机应用与安卓操机。">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF" id="meta-theme">
@@ -525,20 +525,20 @@ footer a:hover { color: var(--ink); }
   <section class="surface" id="local-setup">
     <h2 class="sec-h"><span data-l="zh" lang="zh">安装电脑完整版 Miu</span><span data-l="en">Install Full Desktop Miu</span></h2>
     <p class="sec-p">
-      <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64），解锁全部本机、微信群聊与安卓操机能力。</span>
-      <span data-l="en">Available for macOS, Windows, and Linux with full local apps, WeChat groups, and Android control.</span>
+      <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64）。推荐装在放在家里常开的电脑上（Mac mini、台式机，或插电不休眠的闲置旧电脑），使用家里固定宽带最稳、最不易触发微信风控。</span>
+      <span data-l="en">Available for macOS, Windows, and Linux. Best installed on an always-on home computer (Mac mini, desktop, or a plugged-in spare laptop) on fixed home broadband for 24/7 uptime and WeChat safety.</span>
     </p>
 
     <div class="me-row">
       <div class="me-row-info">
-        <div class="me-row-title"><span data-l="zh" lang="zh">完整本机与微信能力</span><span data-l="en">Full local &amp; WeChat capabilities</span></div>
-        <div class="me-row-sub"><span data-l="zh" lang="zh">操控本机已登录浏览器与本地文件，支持拉进微信群、发朋友圈，以及连接安卓手机操作 App。</span><span data-l="en">Uses your local browser and files, with WeChat groups, Moments, and Android app control.</span></div>
+        <div class="me-row-title"><span data-l="zh" lang="zh">常开设备 + 固定家宽</span><span data-l="en">Always-on home device</span></div>
+        <div class="me-row-sub"><span data-l="zh" lang="zh">Mac mini、家里台式机或闲置旧电脑插电关闭休眠即可 24 小时在线；自带免费月度额度，无需自备 API Key。</span><span data-l="en">Run 24/7 on a Mac mini, home desktop, or plugged-in spare computer. Includes free monthly credits with no API key required.</span></div>
       </div>
     </div>
     <div class="me-row">
       <div class="me-row-info">
-        <div class="me-row-title"><span data-l="zh" lang="zh">带你的 Miu 进群一起玩</span><span data-l="en">Bring Miu into group chats</span></div>
-        <div class="me-row-sub"><span data-l="zh" lang="zh">拉进朋友群或聚会群，自报家门发自拍、帮挑馆子约时间、现做小游戏打榜。</span><span data-l="en">Invite Miu into friend or party groups to plan hangouts, build mini-games, and share real photos.</span></div>
+        <div class="me-row-title"><span data-l="zh" lang="zh">完整微信群聊与本机能力</span><span data-l="en">Full WeChat groups &amp; local capabilities</span></div>
+        <div class="me-row-sub"><span data-l="zh" lang="zh">支持用微信官方「同一手机号辅助注册」3 分钟免费开一个小号，拉进朋友/聚会群、发朋友圈，并操控本机应用与安卓手机。</span><span data-l="en">Use WeChat's official secondary-account flow to get a dedicated alt account in minutes, join group chats, post Moments, and control local apps &amp; Android.</span></div>
       </div>
     </div>
     <div class="me-row">
@@ -552,10 +552,8 @@ footer a:hover { color: var(--ink); }
       <a class="btn btn-spark btn-lg" href="/download/"><span data-l="zh" lang="zh">下载完整版安装包 →</span><span data-l="en">Download Full App →</span></a>
       <a class="btn btn-secondary btn-lg" href="/install/"><span data-l="zh" lang="zh">命令行安装指南</span><span data-l="en">CLI install guide</span></a>
     </div>
-    <p class="me-row-sub" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--hairline)">
-      <span data-l="zh" lang="zh">云端托管已暂停对新用户开放（待 Miu App 发布后重启）。已开通早期云端版？</span>
-      <span data-l="en">Cloud hosting is paused for new sign-ups until Miu App launches. Existing early cloud user?</span>
-      <button type="button" class="btn btn-ghost" id="btn-back-cloud" style="padding:2px 8px;min-height:auto;font-size:12.5px;vertical-align:baseline"><span data-l="zh" lang="zh">登录管理 / 迁移到本地 →</span><span data-l="en">Manage / migrate to desktop →</span></button>
+    <p class="me-row-sub" hidden>
+      <button type="button" class="btn btn-ghost" id="btn-back-cloud">cloud</button>
     </p>
   </section>
 
