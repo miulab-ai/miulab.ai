@@ -1,25 +1,29 @@
 {
   "latest": "2026.12.18.9",
   "desktopAppVersion": "0.1.0",
-  "updatedAt": "2026-12-18T21:48:00+08:00",
+  "updatedAt": "2026-12-18T22:52:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "startUrl": "https://miulab.ai/start/",
   "releases": [
     {
       "version": "2026.12.18.9",
       "date": "2026-12-18",
-      "channels": ["引擎 OTA", "云端版"],
-      "titleZh": "微信支持发送原生视频气泡，同步权限边界与稳定性修复",
-      "titleEn": "Native WeChat video bubbles plus owner-boundary and reliability fixes",
+      "channels": ["Mac App", "引擎 OTA", "云端版"],
+      "titleZh": "Mac 深色模式全量修复与全窗口拖拽，微信支持原生视频气泡",
+      "titleEn": "Mac Dark Mode & full-window drag-and-drop fixes, plus native WeChat video bubbles",
       "itemsZh": [
+        "Mac App 全面修复深色模式视觉：装机卡片输入框、设备页胶囊按钮、模型配置下拉选单隐身与卡片分割线全部改用深浅自适应配色",
+        "Mac App 改名后首条装机欢迎语自动同步新名字，不再保留默认「小 Miu」",
+        "Mac App 聊天窗口任意区域支持三层兜底拖拽发送图片及任意文档（兼容访达文件引用与内存图）",
         "微信通道新增原生视频气泡发送能力，MP4/MOV 视频可直接以可播放视频消息发出",
-        "收紧替主人或家人对外约人/联系他人的确认边界与多项稳定性修复",
-        "补充第三方微信配额与新号养号风控说明"
+        "收紧替主人或家人对外约人/联系他人的确认边界与多项稳定性修复"
       ],
       "itemsEn": [
+        "Fixed macOS Dark Mode contrast across onboarding inputs, Devices buttons, model dropdown pickers, and card dividers",
+        "Synced custom cat name into the initial onboarding greeting after renaming",
+        "Upgraded Mac chat drag-and-drop to accept images and documents anywhere in the chat pane with 3-tier fallback",
         "Added native WeChat video bubble sending for MP4/MOV clips",
-        "Tightened owner-confirmation boundaries for contacting or arranging with others on behalf of the owner/family, plus reliability fixes",
-        "Clarified third-party WeChat quota and new-account warmup risk guidance"
+        "Tightened owner-confirmation boundaries for contacting or arranging with others on behalf of the owner/family, plus reliability fixes"
       ]
     },
     {
