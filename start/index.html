@@ -501,28 +501,28 @@ footer a:hover { color: var(--ink); }
       <path fill="#142247" d="M 637.243 587.370 C 663.526 575.114 667.813 581.942 658.261 604.050 C 654.392 614.681 647.141 618.062 636.510 614.193 C 613.435 607.299 610.960 599.626 637.243 587.370 Z"/>
     </svg>
     <div>
-      <h1><span data-l="zh" lang="zh">开通你的 Miu</span><span data-l="en">Start with Miu</span></h1>
+      <h1><span data-l="zh" lang="zh">安装你的 Miu</span><span data-l="en">Install your Miu</span></h1>
       <p class="sub">
-        <span data-l="zh" lang="zh">先在微信里免安装体验，或直接安装电脑完整版。</span>
-        <span data-l="en">Try instantly in WeChat with no install, or install the full desktop edition.</span>
+        <span data-l="zh" lang="zh">装在自己电脑上的完整版私人助理，支持拉进微信群、发朋友圈与安卓手机操机。</span>
+        <span data-l="en">Full desktop personal assistant with WeChat groups, Moments, and Android control.</span>
       </p>
     </div>
   </section>
 
-  <!-- Top-level Mode Switcher -->
-  <div class="deploy-pick" role="tablist" aria-label="Deployment mode">
-    <button type="button" class="deploy-btn is-active" id="deploy-cloud" role="tab" aria-selected="true">
-      <span><span data-l="zh" lang="zh">免安装体验</span><span data-l="en">Instant Try</span></span>
-      <small><span data-l="zh" lang="zh">零安装扫码即聊 · 仅 1 对 1 私聊</span><span data-l="en">No install · WeChat 1-on-1 DM only</span></small>
+  <!-- Top-level Mode Switcher (hidden while cloud onboarding is paused for new users) -->
+  <div class="deploy-pick" role="tablist" aria-label="Deployment mode" hidden>
+    <button type="button" class="deploy-btn" id="deploy-cloud" role="tab" aria-selected="false">
+      <span><span data-l="zh" lang="zh">早期云端版</span><span data-l="en">Early Cloud</span></span>
+      <small><span data-l="zh" lang="zh">仅限已开通老用户管理与迁移</span><span data-l="en">Existing cloud users only</span></small>
     </button>
-    <button type="button" class="deploy-btn" id="deploy-local" role="tab" aria-selected="false">
+    <button type="button" class="deploy-btn is-active" id="deploy-local" role="tab" aria-selected="true">
       <span><span data-l="zh" lang="zh">安装完整版</span><span data-l="en">Install Full Edition</span></span>
       <small><span data-l="zh" lang="zh">装在自己电脑 · 群聊、本机应用与手机操机</span><span data-l="en">On your computer · groups, local apps &amp; phone</span></small>
     </button>
   </div>
 
-  <!-- MODE 2: Full Desktop Edition -->
-  <section class="surface" id="local-setup" hidden>
+  <!-- PRIMARY: Full Desktop Edition -->
+  <section class="surface" id="local-setup">
     <h2 class="sec-h"><span data-l="zh" lang="zh">安装电脑完整版 Miu</span><span data-l="en">Install Full Desktop Miu</span></h2>
     <p class="sec-p">
       <span data-l="zh" lang="zh">支持 macOS（Apple Silicon）、Windows 10/11（64位）与 Linux（x64），解锁全部本机、微信群聊与安卓操机能力。</span>
@@ -537,8 +537,8 @@ footer a:hover { color: var(--ink); }
     </div>
     <div class="me-row">
       <div class="me-row-info">
-        <div class="me-row-title"><span data-l="zh" lang="zh">与云端记忆无缝衔接</span><span data-l="en">Seamless handoff from Cloud</span></div>
-        <div class="me-row-sub"><span data-l="zh" lang="zh">用同一邮箱登录本地版，可把云端的全部记忆与小猫相册一键迁到本地继续养；云端自动暂停，两头不会冲突。</span><span data-l="en">Sign in with the same email to transfer your cloud memory and cat photos locally—cloud pauses cleanly to avoid conflicts.</span></div>
+        <div class="me-row-title"><span data-l="zh" lang="zh">带你的 Miu 进群一起玩</span><span data-l="en">Bring Miu into group chats</span></div>
+        <div class="me-row-sub"><span data-l="zh" lang="zh">拉进朋友群或聚会群，自报家门发自拍、帮挑馆子约时间、现做小游戏打榜。</span><span data-l="en">Invite Miu into friend or party groups to plan hangouts, build mini-games, and share real photos.</span></div>
       </div>
     </div>
     <div class="me-row">
@@ -551,24 +551,25 @@ footer a:hover { color: var(--ink); }
     <div class="actions" style="margin-top:20px">
       <a class="btn btn-spark btn-lg" href="/download/"><span data-l="zh" lang="zh">下载完整版安装包 →</span><span data-l="en">Download Full App →</span></a>
       <a class="btn btn-secondary btn-lg" href="/install/"><span data-l="zh" lang="zh">命令行安装指南</span><span data-l="en">CLI install guide</span></a>
-      <button type="button" class="btn btn-ghost" id="btn-back-cloud"><span data-l="zh" lang="zh">先免安装体验</span><span data-l="en">Try without install</span></button>
     </div>
+    <p class="me-row-sub" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--hairline)">
+      <span data-l="zh" lang="zh">云端托管已暂停对新用户开放（待 Miu App 发布后重启）。已开通早期云端版？</span>
+      <span data-l="en">Cloud hosting is paused for new sign-ups until Miu App launches. Existing early cloud user?</span>
+      <button type="button" class="btn btn-ghost" id="btn-back-cloud" style="padding:2px 8px;min-height:auto;font-size:12.5px;vertical-align:baseline"><span data-l="zh" lang="zh">登录管理 / 迁移到本地 →</span><span data-l="en">Manage / migrate to desktop →</span></button>
+    </p>
   </section>
 
-  <!-- MODE 1: Cloud Surface -->
-  <section class="surface" id="cloud-setup">
+  <!-- LEGACY: Cloud Surface (existing early cloud users only) -->
+  <section class="surface" id="cloud-setup" hidden>
     <!-- SIGNED-OUT: Step 1 Email Login -->
     <div id="view-login">
-      <div class="stepper" aria-label="Setup steps">
-        <span class="step-item is-active"><span class="step-dot">1</span><span data-l="zh" lang="zh">验证邮箱</span><span data-l="en">Verify email</span></span>
-        <span class="step-line" aria-hidden="true"></span>
-        <span class="step-item"><span class="step-dot">2</span><span data-l="zh" lang="zh">微信扫码开聊</span><span data-l="en">Scan WeChat</span></span>
+      <div class="actions" style="margin-bottom:14px">
+        <button type="button" class="btn btn-ghost" id="btn-back-local" style="padding:4px 10px;min-height:auto;font-size:13px"><span data-l="zh" lang="zh">← 返回安装电脑完整版</span><span data-l="en">← Back to Full Desktop Edition</span></button>
       </div>
-
-      <h2 class="sec-h"><span data-l="zh" lang="zh">登录并免安装开聊</span><span data-l="en">Sign in &amp; start chatting</span></h2>
+      <h2 class="sec-h"><span data-l="zh" lang="zh">早期云端版管理登录</span><span data-l="en">Early Cloud Console Sign-in</span></h2>
       <p class="sec-p">
-        <span data-l="zh" lang="zh">首次开通需要 8 位内测邀请码（没有？去 <a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">登记排队</a>）；已开通用户直接验证码登录即可。</span>
-        <span data-l="en">First-time setup requires an 8-character invite code (<a href="/waitlist/" style="color:inherit;text-decoration:underline;text-underline-offset:3px">join waitlist</a>). Returning users sign in with email code only.</span>
+        <span data-l="zh" lang="zh">仅限已开通早期云端版的老用户登录管理相册、绑定状态或导出快照迁到本地完整版；新用户请直接安装电脑完整版。</span>
+        <span data-l="en">For existing early cloud users to manage photos or export snapshots to the full desktop edition. New users should install the desktop edition.</span>
       </p>
 
       <form class="form-stack" id="f-login" novalidate>
@@ -1036,7 +1037,10 @@ footer a:hover { color: var(--ink); }
   $('deploy-cloud').addEventListener('click', function () { setDeployMode('cloud'); });
   $('deploy-local').addEventListener('click', function () { setDeployMode('local'); });
   $('btn-back-cloud').addEventListener('click', function () { setDeployMode('cloud'); });
-  if (new URLSearchParams(location.search).get('mode') === 'local') setDeployMode('local');
+  if ($('btn-back-local')) $('btn-back-local').addEventListener('click', function () { setDeployMode('local'); });
+  var initMode = new URLSearchParams(location.search).get('mode');
+  if (initMode === 'cloud' || S.token) setDeployMode('cloud');
+  else setDeployMode('local');
 
   function setSignedIn(loggedIn) {
     $('view-login').hidden = loggedIn;
