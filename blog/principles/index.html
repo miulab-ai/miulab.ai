@@ -84,11 +84,11 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
 
 <article class="a-zh" lang="zh">
   <h2 class="title" style="border:0;margin:0;padding:0;">做 Agent 的工程与设计原则</h2>
-  <p class="date">Miu Lab · 2026-12-13</p>
+  <p class="date">Miu Lab · 2026-12-13（更新于 2026-12-18）</p>
 
   <div class="skill-links">
     <strong>这篇文章就是一个 Skill</strong>
-    <p>6 章、44 条原则，每条都有正反例。下载后可以直接交给你的 Agent。</p>
+    <p>6 章、48 条原则，每条都有正反例。下载后可以直接交给你的 Agent。</p>
     <div class="skill-actions">
       <a class="skill-button" href="/skills/miu-agent-principles/SKILL.md" download="SKILL.md">下载 SKILL.md</a>
       <a href="https://gist.github.com/js8544/fa8ba38827614f2c91b9580f1fb4bd4b">在 GitHub 上看全文 ↗</a>
@@ -173,17 +173,17 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
       </div>
     </div>
     <div class="item">
-      <p class="item-head"><span class="num">2.4</span><b>让 agent 多看。</b>harness 不替它藏、不替它裁、不替它截短。需要约束时，告诉它机制、后果和真实数字，由它决定。</p>
+      <p class="item-head"><span class="num">2.4</span><b>让 agent 多看。</b>harness 不替它藏、不替它裁、不替它截短。需要约束时，告诉它机制、后果和真实数字，由它决定（到物理上下文上限时按 3.8 / 3.14 / 3.15 成块翻篇或裁剪属于物理机制，不算替它藏）。</p>
       <div class="ex">
         <p class="no">交接最多写 2000 字，超出的部分直接截掉；在群里只给它看记忆的「公开部分」。</p>
         <p class="ok">告诉它：这个对话的预算是 3 万 token，上一份交接占了 7 千，折叠后原文还剩多少。在群里发的话，群里每个人都看得到。写多长、说什么，它自己定。</p>
       </div>
     </div>
     <div class="item">
-      <p class="item-head"><span class="num">2.5</span><b>给它的事实必须为真。</b>一句不实的描述，会让模型自己去补规矩。</p>
+      <p class="item-head"><span class="num">2.5</span><b>给它的事实必须为真。</b>一句不实的描述，会让模型自己去补规矩；技能说明书里要求的动作也必须匹配调用者的真实权限和沙盒边界。</p>
       <div class="ex">
-        <p class="no">交接提示里写「之后你只能看到这份交接」，可实际上系统提示和记忆每轮都会带上。模型信了这句，就把所有规矩整段抄进交接，过时的规矩也跟着一路传下去。</p>
-        <p class="ok">照实写出每一轮都会带上的东西。</p>
+        <p class="no">交接提示里写「之后你只能看到这份交接」，可实际上系统提示和记忆每轮都会带上，模型就把所有规矩整段抄进交接；或者在技能里教受沙盒隔离的 agent 直接读写密钥目录、让没有发消息能力的后台角色调用发送命令。</p>
+        <p class="ok">照实写出每一轮都会带上的东西；涉及跨沙盒或密钥的操作收成受控命令，技能只写当前角色真实能调的能力。</p>
       </div>
     </div>
     <div class="item">
@@ -214,20 +214,27 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
         <p class="ok">照常把近期动态和记忆带在身上，在当前状态里说清此刻在哪个群、谁看得到，由模型自己决定什么能说、什么不能说。</p>
       </div>
     </div>
+    <div class="item">
+      <p class="item-head"><span class="num">2.10</span><b>不为假想风险过度设限，用户同意的事就顺畅办。</b>守住极少数真正的系统级硬边界（如密钥隔离、未经同意的付款与不可逆破坏），其余日常操作（系统权限弹窗、常规操作确认、经用户明确同意的配置或文件修改等）一律顺畅放行，不靠层层保守护栏让 agent 死活拒干、毁掉使用体验。</p>
+      <div class="ex">
+        <p class="no">用户已经明确同意修改配置或正常操作 App，agent 仍被多余的只读锁、泛化禁绕行或过度保守的提示卡死，反复拒绝帮忙点系统权限弹窗或改文件。</p>
+        <p class="ok">仅隔离密钥目录等极少数系统硬边界；App 常规系统权限弹窗直接放行，经用户明确确认的修改与操作顺畅完成。</p>
+      </div>
+    </div>
   </div>
 
   <h2 id="zh-s3">三、Prompt 和上下文</h2>
   <p class="lead">在一个长期运行的 agent 里，上下文不只是静态的系统提示，还包括每轮注入的状态、历史对话、工具返回、模型自己写下的记忆和交接，以及前台派给后台的任务说明。这部分既决定行为质量，也直接决定 prefix cache 命中率、响应速度和长程稳定性。</p>
   <div class="items">
     <div class="item">
-      <p class="item-head"><span class="num">3.1</span><b>只讲能力、边界和后果。</b>不说教，不写工作流建议，不写针对模型习惯的「不要做 X」。</p>
+      <p class="item-head"><span class="num">3.1</span><b>只讲能力、边界和后果。</b>不说教，不写工作流建议，不写针对模型习惯的「不要做 X」。硬边界（钱、隐私、不可逆破坏、密钥沙盒）与客观能力限制算边界；教它怎么干活更好、分几步走或「别忘做 X」算说教。</p>
       <div class="ex">
         <p class="no">「尽量在 8 步以内答完」「用户没问起就不要顺带汇报」「多做几件事，发现好东西马上告诉他」。</p>
         <p class="ok">「你能用这些命令」「花钱和对外公开发布之前要用户同意」「你发的公开动态，朋友和用户都看得到，他们不知道前因后果」。</p>
       </div>
     </div>
     <div class="item">
-      <p class="item-head"><span class="num">3.2</span><b>先改工具。</b>模型做得不好，先修 bug、补能力、把报错写清楚，不往提示词里加「遇到 X 要 Y」。</p>
+      <p class="item-head"><span class="num">3.2</span><b>先改工具。</b>模型做得不好，先修 bug、补能力、把报错写清楚，涉及跨沙盒或密钥的操作收成受控命令，不往提示词里加「遇到 X 要 Y」。</p>
       <div class="ex">
         <p class="no">agent 发的动态总是纯文字，就在提示词里加一句「发动态要配图」。</p>
         <p class="ok">查下来是发动态的命令本来就发不了图。补上发图的能力。</p>
@@ -322,6 +329,27 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
       <div class="ex">
         <p class="no">每张图一律按 1500 token 估算，高像素截图实耗 1.5 万 token 却一直以为没超 4 万上限，拖着 8 万多 token 跑了十几轮。</p>
         <p class="ok">线程翻篇和任务压缩优先按模型返回的实际输入 token 数判定，估算只作没有实报时的兜底。</p>
+      </div>
+    </div>
+    <div class="item">
+      <p class="item-head"><span class="num">3.16</span><b>只画底线反例，不给正向模板。</b>技能和创作类提示词只写原子工具事实与不可接受的烂样子，不给固定版式、话术套路或「第一步…第二步…」流程清单，把结构和创意留给模型。</p>
+      <div class="ex">
+        <p class="no">社媒技能里堆十几行分场景写作教程和套话模板，或把每个网页都锁死成固定蓝白卡片布局，结果每次输出千篇一律充满 AI 味。</p>
+        <p class="ok">只写清工具能力、素材事实和明确不能接受的坏样子（如拿静态图拼接冒充动态实拍），版式与写法由模型按具体内容决定。</p>
+      </div>
+    </div>
+    <div class="item">
+      <p class="item-head"><span class="num">3.17</span><b>让 agent 持续写入的上下文，必须同时写清退场条件和塞满后果。</b>记忆、交接、待办、笔记这类会滚大的文件，只鼓励记不写怎么清，很快就会只进不出撑爆预算。</p>
+      <div class="ex">
+        <p class="no">只告诉它「没记的过后就只剩原始记录」，结果进行中的草稿流水全写进日记，周期定时任务也全标成待办，把真正悬着的事挤出上下文上限。</p>
+        <p class="ok">同时写明哪些原文和产物已自动留盘不用重抄、哪些不算待办、过期或完结后怎么移出，以及塞满会挤掉什么。</p>
+      </div>
+    </div>
+    <div class="item">
+      <p class="item-head"><span class="num">3.18</span><b>具体反例优先于抽象禁令，留存以实跑为准。</b>压高频翻车句式或腔调时，写抽象形容词常常零效果，直接点名具体坏模式才管用；每次增删提示词都按 5.4 用真实上下文对跑验证，没效果的立刻删，模型换代后不再犯的旧反例定期清。</p>
+      <div class="ex">
+        <p class="no">往提示词里写「别用评论员开场白」「说话自然些」，实跑仍然次次撞出同类套话，或者攒下一堆早就不生效的旧禁令占着前缀。</p>
+        <p class="ok">直接点名真实高频翻车起手（如「最……的是」「值得关注的是」），实跑确认压下来才保留；验证无效或新模型已不再犯的句子立刻删掉。</p>
       </div>
     </div>
   </div>
@@ -455,7 +483,7 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
 
   <div class="skill-links">
     <strong>这篇文章就是一个 Skill</strong>
-    <p>6 章、44 条原则，每条都有正反例。下载后可以直接交给你的 Agent。</p>
+    <p>6 章、48 条原则，每条都有正反例。下载后可以直接交给你的 Agent。</p>
     <div class="skill-actions">
       <a class="skill-button" href="/skills/miu-agent-principles/SKILL.md" download="SKILL.md">下载 SKILL.md</a>
       <a href="https://gist.github.com/js8544/fa8ba38827614f2c91b9580f1fb4bd4b">在 GitHub 上看全文 ↗</a>
@@ -466,11 +494,11 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
 
 <article class="a-en" lang="en">
   <h2 class="title" style="border:0;margin:0;padding:0;">Design Principles for Agents</h2>
-  <p class="date">Miu Lab · 2026-12-13</p>
+  <p class="date">Miu Lab · 2026-12-13 (Updated 2026-12-18)</p>
 
   <div class="skill-links">
     <strong>Get the full article as a skill</strong>
-    <p>All six chapters and 44 pairs of examples in one file, in Chinese.</p>
+    <p>All six chapters and 48 pairs of examples in one file, in Chinese.</p>
     <div class="skill-actions">
       <a class="skill-button" href="/skills/miu-agent-principles/SKILL.md" download="SKILL.md">Download SKILL.md</a>
       <a href="https://gist.github.com/js8544/fa8ba38827614f2c91b9580f1fb4bd4b">View GitHub Gist ↗</a>
@@ -555,17 +583,17 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
       </div>
     </div>
     <div class="item">
-      <p class="item-head"><span class="num">2.4</span><b>Let the agent see more.</b> The harness does not hide, trim, or truncate on the agent's behalf. When constraints matter, give it the mechanism, consequences, and real numbers.</p>
+      <p class="item-head"><span class="num">2.4</span><b>Let the agent see more.</b> The harness does not hide, trim, or truncate on the agent's behalf. When constraints matter, give it the mechanism, consequences, and real numbers (chunked rollovers or trimming at physical context limits under 3.8 / 3.14 / 3.15 are physical mechanics, not preemptive hiding).</p>
       <div class="ex">
         <p class="no">Hard-capping handovers at 2,000 characters and slicing off the rest; showing only the "public slice" of memory in group chats.</p>
         <p class="ok">Tell it the real numbers: the budget is 30k tokens, the previous handover takes 7k, and this is how much raw history remains. In a group chat, everyone in the group sees what you send. Let it decide.</p>
       </div>
     </div>
     <div class="item">
-      <p class="item-head"><span class="num">2.5</span><b>Facts given to the agent must be true.</b> One untrue statement makes the model invent workarounds.</p>
+      <p class="item-head"><span class="num">2.5</span><b>Facts given to the agent must be true.</b> One untrue statement makes the model invent workarounds, and actions described in skills must match the caller's real permissions and sandbox boundaries.</p>
       <div class="ex">
-        <p class="no">Telling the handover prompt "after this you will only see this handover" when system prompts and memory are actually re-injected every turn—causing the model to copy stale rules forward forever.</p>
-        <p class="ok">State accurately what is carried on every turn and what is not.</p>
+        <p class="no">Telling the handover prompt "after this you will only see this handover" when system prompts and memory are re-injected every turn; or writing a skill that tells a sandboxed agent to read an isolated secrets directory or tells a background role without send rights to message the user directly.</p>
+        <p class="ok">State accurately what is carried on every turn and what is not; wrap cross-sandbox or secret operations as controlled commands and document only what the caller can actually run.</p>
       </div>
     </div>
     <div class="item">
@@ -596,20 +624,27 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
         <p class="ok">Carry memory and recent activity as usual, state clearly which room it is in and who can read it, and trust the model to judge what to say.</p>
       </div>
     </div>
+    <div class="item">
+      <p class="item-head"><span class="num">2.10</span><b>Do not over-restrict for hypothetical risks; execute what the user approved smoothly.</b> Guard only the small set of true system-level hard boundaries (secret isolation, unapproved spending, and irreversible destruction). Let routine actions—OS permission prompts, ordinary confirmations, and user-approved edits—go through cleanly instead of piling up conservative locks that make the agent refuse to help.</p>
+      <div class="ex">
+        <p class="no">Even after the user explicitly agrees to edit a config file or tap an app permission dialog, redundant read-only locks or overly defensive rules keep the agent stonewalling.</p>
+        <p class="ok">Enforce hard isolation only on true system boundaries like secrets; allow routine OS permission prompts and carry out user-approved edits cleanly.</p>
+      </div>
+    </div>
   </div>
 
   <h2 id="en-s3">3. Prompts and Context</h2>
   <p class="lead">In a long-running agent, context is far more than a static system prompt. It includes per-turn state, conversation history, tool outputs, memories and handovers written by the model itself, and instructions passed from a front-end router to background workers. How this context is structured determines both behavior quality and prefix-cache efficiency.</p>
   <div class="items">
     <div class="item">
-      <p class="item-head"><span class="num">3.1</span><b>State capabilities, boundaries, and consequences only.</b> No lecturing, no workflow coaching, and no "don't do X" patches aimed at model quirks.</p>
+      <p class="item-head"><span class="num">3.1</span><b>State capabilities, boundaries, and consequences only.</b> No lecturing, no workflow coaching, and no "don't do X" patches aimed at model quirks. Hard boundaries (money, privacy, irreversible harm, secret sandboxes) and objective capability limits are boundaries; telling the model how to work better, step checklists, or "don't forget X" is coaching.</p>
       <div class="ex">
         <p class="no">"Try to finish within 8 steps." "Don't report extra things unless asked." "Do more on your own and tell the user right away when you find something good."</p>
         <p class="ok">"Here are the commands you have." "Get user approval before spending money or posting publicly." "Public posts are visible to friends and the user without surrounding context."</p>
       </div>
     </div>
     <div class="item">
-      <p class="item-head"><span class="num">3.2</span><b>Fix the tool first.</b> When the model underperforms, fix bugs, add missing capabilities, and clarify error messages before adding prompt patches.</p>
+      <p class="item-head"><span class="num">3.2</span><b>Fix the tool first.</b> When the model underperforms, fix bugs, add missing capabilities, clarify error messages, and wrap cross-sandbox or secret operations as controlled commands before adding prompt patches.</p>
       <div class="ex">
         <p class="no">The agent keeps publishing text-only posts, so you add "always attach an image" to the prompt.</p>
         <p class="ok">You check the code and find the post command could not upload images in the first place. Add image support to the command.</p>
@@ -704,6 +739,27 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
       <div class="ex">
         <p class="no">Estimating every image as 1,500 tokens when high-resolution screenshots actually cost 15,000, leaving a thread running at 80k+ tokens for a dozen turns while thinking it is under 40k.</p>
         <p class="ok">Trigger rollovers and compactions from the model's reported input token usage, using estimates only as a fallback.</p>
+      </div>
+    </div>
+    <div class="item">
+      <p class="item-head"><span class="num">3.16</span><b>Set a bad-example floor; do not prescribe positive templates.</b> Skills and creative prompts should state atomic tool facts and unacceptable failure modes, not fixed layouts, copywriting formulas, or step-by-step checklists—leave structure and creative choices to the model.</p>
+      <div class="ex">
+        <p class="no">Packing a social-post skill with a dozen lines of formulaic writing tutorials, or locking every web page into the same blue-and-white KPI card template until every output looks like AI slop.</p>
+        <p class="ok">State only tool capabilities, asset facts, and clear quality floors (e.g., never pass static-image slideshows off as live video), letting the model choose layout and phrasing for each topic.</p>
+      </div>
+    </div>
+    <div class="item">
+      <p class="item-head"><span class="num">3.17</span><b>Whenever the agent writes to persistent context, specify exit criteria and overflow consequences too.</b> Memory, handovers, active workstreams, and daily notes grow monotonically if prompts encourage writing without explaining what gets retired.</p>
+      <div class="ex">
+        <p class="no">Telling the agent only "anything you don't note down is left in raw logs," causing in-progress drafts to flood daily notes and recurring cron jobs to be tagged as open todos until real pending items get pushed out of budget.</p>
+        <p class="ok">State explicitly what raw logs and artifacts are already preserved on disk, what does not belong in pending lists, how completed or stale items leave, and what gets evicted when the budget fills.</p>
+      </div>
+    </div>
+    <div class="item">
+      <p class="item-head"><span class="num">3.18</span><b>Concrete anti-patterns beat abstract bans, and survival requires real-context A/B proof.</b> Vague labels like "sound human" or "avoid pundit intros" often have zero effect on recurring clichés; name the concrete bad pattern, verify every prompt change with real-context A/B runs (5.4), delete rules that fail to move the needle, and prune old patches once newer models stop making that mistake.</p>
+      <div class="ex">
+        <p class="no">Writing "avoid commentator openings" and "be natural" while real runs still hit the exact same cliché every time—or keeping stale model-era bans in the prefix forever.</p>
+        <p class="ok">Name the actual recurring bad opener pattern directly, keep it only after real-context A/B testing confirms it drops the failure rate, and delete rules that show no gain or are obsolete.</p>
       </div>
     </div>
   </div>
@@ -837,7 +893,7 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
 
   <div class="skill-links">
     <strong>Get the full article as a skill</strong>
-    <p>All six chapters and 44 pairs of examples in one file, in Chinese.</p>
+    <p>All six chapters and 48 pairs of examples in one file, in Chinese.</p>
     <div class="skill-actions">
       <a class="skill-button" href="/skills/miu-agent-principles/SKILL.md" download="SKILL.md">Download SKILL.md</a>
       <a href="https://gist.github.com/js8544/fa8ba38827614f2c91b9580f1fb4bd4b">View GitHub Gist ↗</a>
