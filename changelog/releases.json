@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.18.9",
+  "latest": "2026.12.18.10",
   "desktopAppVersion": "0.1.0",
-  "updatedAt": "2026-12-18T22:52:00+08:00",
+  "updatedAt": "2026-12-18T23:56:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "startUrl": "https://miulab.ai/start/",
   "releases": [
+    {
+      "version": "2026.12.18.10",
+      "date": "2026-12-18",
+      "channels": ["Mac App", "Windows", "Linux"],
+      "titleZh": "全平台聊天支持剪贴板直接粘贴发图、思考中/断线状态区分与百分比额度条",
+      "titleEn": "Direct clipboard image paste, thinking vs disconnected status, and unified percentage credits bar",
+      "itemsZh": [
+        "Mac / Windows / Linux 聊天窗口支持 ⌘V / Ctrl+V 直接粘贴剪贴板截图或图片文件并上传发送（普通文字粘贴不受影响）",
+        "顶栏与输入框上方明确区分「思考中…」与「连接已断开 · 重连中」，不再把断线误看成小猫在思考",
+        "「能力与通道」页新增本月免费额度百分比进度条与邀请好友双向 +50% 额度奖励卡片"
+      ],
+      "itemsEn": [
+        "Added direct Cmd+V / Ctrl+V clipboard screenshot and image pasting in Mac, Windows, and Linux chat",
+        "Clearly separated Thinking… from Disconnected · Reconnecting in both the chat header and bottom status bar",
+        "Added unified percentage monthly credits bar and bidirectional +50% invite reward card"
+      ]
+    },
     {
       "version": "2026.12.18.9",
       "date": "2026-12-18",
