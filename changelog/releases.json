@@ -8,16 +8,20 @@
     {
       "version": "2026.12.18.8",
       "date": "2026-12-18",
-      "channels": ["引擎 OTA", "云端版"],
-      "titleZh": "Miu 支持实时查询官网更新日志并对比本机版本",
-      "titleEn": "Live changelog lookup and local version comparison",
+      "channels": ["Mac App", "引擎 OTA", "云端版"],
+      "titleZh": "Mac 快捷键/文档拖拽/切页保活修复，与 Miu 实时查询更新日志",
+      "titleEn": "Mac IME shortcuts, document drop & tab scroll fixes, plus live changelog lookup",
       "itemsZh": [
-        "Miu 支持实时读取 miulab.ai/changelog/releases.json，对比本机版本号并直接告诉你有哪些新更新、是否需要升级",
-        "同步全四仓最新引擎、插件与交接稳定性修复（三端对齐）"
+        "Mac App 修复中文/注音输入法与输入框聚焦下按 ⌘+ / ⌘- / ⌘0 无响应并响提示音的问题",
+        "Mac App 加固从访达拖拽 PDF、Word 等任意文档到聊天窗口的读取与发送",
+        "Mac App 切去「能力与通道 / 设备 / 设置」再切回「对话」时聊天视图常驻保活，彻底解决停在上方十几条的问题",
+        "Miu 支持实时读取 miulab.ai/changelog/releases.json，对比本机版本号并直接告诉你有哪些新更新"
       ],
       "itemsEn": [
-        "Miu can now fetch miulab.ai/changelog/releases.json to compare against the local engine version and summarize new updates",
-        "Aligned latest engine, plugin, and handoff reliability fixes across OTA, Cloud, and local installs"
+        "Fixed Mac Cmd+ / Cmd- / Cmd0 shortcuts under CJK/Zhuyin IME and while typing in the composer",
+        "Hardened Finder drag-and-drop for PDF, Word, and arbitrary local documents into Mac chat",
+        "Kept the Mac chat view mounted across tab switches so scroll position always stays at the latest message",
+        "Miu can now fetch miulab.ai/changelog/releases.json to compare against the local engine version and summarize new updates"
       ]
     },
     {
