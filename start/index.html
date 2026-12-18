@@ -780,6 +780,22 @@ footer a:hover { color: var(--ink); }
 
       <div class="me-row">
         <div class="me-row-info">
+          <div class="me-row-title"><span data-l="zh" lang="zh">邀请朋友</span><span data-l="en">Invite Friends</span></div>
+          <div class="me-row-sub" id="dash-invite-sub"><span data-l="zh" lang="zh">查看你的专属内测邀请码与剩余名额</span><span data-l="en">View and mint your personal beta invite codes</span></div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-invites"><span data-l="zh" lang="zh">生成邀请码</span><span data-l="en">Invites</span></button>
+      </div>
+      <div class="inline-editor" id="editor-invites" hidden>
+        <div class="row-inline">
+          <input type="text" class="input" id="in-invite-note" maxlength="60" placeholder="给谁用（可选备注，如：小明）" style="flex:1">
+          <button type="button" class="btn btn-primary" id="btn-mint-invite"><span data-l="zh" lang="zh">生成 1 个邀请码</span><span data-l="en">Mint code</span></button>
+        </div>
+        <div id="invite-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <p class="msg" id="msg-invite" role="status" aria-live="polite" style="margin:0"></p>
+      </div>
+
+      <div class="me-row">
+        <div class="me-row-info">
           <div class="me-row-title"><span data-l="zh" lang="zh">运行诊断</span><span data-l="en">Diagnostics</span></div>
           <div class="me-row-sub" id="dash-diag-sub"><span data-l="zh" lang="zh">近期运行正常，无异常报错</span><span data-l="en">Healthy—no recent errors</span></div>
         </div>
@@ -1179,9 +1195,11 @@ footer a:hover { color: var(--ink); }
     return Promise.all([
       apiFetch('/cloud/console').catch(function () { return null; }),
       apiFetch('/cloud/chatgpt/status').catch(function () { return null; }),
-      apiFetch('/cloud/clawbot/status').catch(function () { return null; })
+      apiFetch('/cloud/clawbot/status').catch(function () { return null; }),
+      apiFetch('/invites').catch(function () { return null; })
     ]).then(function (res) {
-      var c = res[0], cg = res[1], cb = res[2];
+      var c = res[0], cg = res[1], cb = res[2], inv = res[3];
+      if (inv && inv.ok) renderInvites(inv);
       var u = c && c.container ? c.container : {};
       var catName = (c && c.catName) || '小 Miu';
       var ownerName = (c && c.ownerName) || '';
@@ -1631,6 +1649,116 @@ footer a:hover { color: var(--ink); }
         btn.disabled = (S.photos ? S.photos.length : 0) >= (S.maxPhotos || 6);
       });
   });
+
+  // ---- Self-service Invites ----
+  function inviteStatusText(status) {
+    if (status === 'active') return t('未使用', 'Unused');
+    if (status === 'used') return t('已激活', 'Used');
+    if (status === 'revoked') return t('已作废', 'Revoked');
+    if (status === 'pending') return t('激活中', 'Pending');
+    return String(status || '');
+  }
+
+  function renderInvites(data) {
+    var quota = Number(data && data.inviteQuota || 0);
+    var minted = Number(data && data.mintedCount || 0);
+    var remaining = Math.max(0, typeof data.remaining === 'number' ? data.remaining : (quota - minted));
+    var sub = $('dash-invite-sub');
+    if (sub) {
+      sub.textContent = t(
+        '剩余 ' + remaining + ' / ' + quota + ' 个邀请名额（已发 ' + minted + ' 个）',
+        remaining + ' / ' + quota + ' invite slots remaining (' + minted + ' issued)'
+      );
+      sub.className = 'me-row-sub' + (remaining > 0 ? ' ok' : '');
+    }
+    var btnMint = $('btn-mint-invite');
+    if (btnMint) btnMint.disabled = remaining <= 0;
+    var list = $('invite-list');
+    if (!list) return;
+    list.innerHTML = '';
+    var items = Array.isArray(data && data.invites) ? data.invites : [];
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'me-row-sub';
+      empty.style.margin = '0';
+      empty.textContent = t('还没有生成过邀请码，点上方按钮即可生成并复制发给朋友。', 'No invite codes minted yet.');
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (it) {
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(20,34,71,0.035)';
+      var left = document.createElement('div');
+      left.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px';
+      var codeEl = document.createElement('code');
+      codeEl.className = 'mono';
+      codeEl.style.fontWeight = '600';
+      codeEl.textContent = it.code || '';
+      var badge = document.createElement('span');
+      badge.className = 'me-row-sub' + (it.status === 'active' ? ' ok' : '');
+      badge.style.margin = '0';
+      badge.textContent = '[' + inviteStatusText(it.status) + ']' + (it.note ? ' · ' + it.note : '');
+      left.appendChild(codeEl);
+      left.appendChild(badge);
+      row.appendChild(left);
+      if (it.status === 'active' && it.code) {
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-secondary';
+        copyBtn.style.cssText = 'padding:5px 10px;font-size:12px';
+        copyBtn.textContent = t('复制', 'Copy');
+        copyBtn.addEventListener('click', function () {
+          var shareText = it.code;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareText).then(function () {
+              copyBtn.textContent = t('已复制', 'Copied');
+              setTimeout(function () { copyBtn.textContent = t('复制', 'Copy'); }, 1800);
+            }).catch(function () {});
+          }
+        });
+        row.appendChild(copyBtn);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  function loadInvites() {
+    return apiFetch('/invites').then(function (data) {
+      if (data && data.ok) renderInvites(data);
+    }).catch(function (err) {
+      setMsg('invite', err.message, 'err');
+    });
+  }
+
+  if ($('btn-toggle-invites')) {
+    $('btn-toggle-invites').addEventListener('click', function () {
+      var ed = $('editor-invites');
+      ed.hidden = !ed.hidden;
+      if (!ed.hidden) loadInvites();
+    });
+  }
+
+  if ($('btn-mint-invite')) {
+    $('btn-mint-invite').addEventListener('click', function () {
+      var btn = $('btn-mint-invite');
+      var note = ($('in-invite-note') ? $('in-invite-note').value : '').trim();
+      btn.disabled = true;
+      setMsg('invite', t('正在生成专属邀请码...', 'Minting invite code...'), '');
+      apiFetch('/invites/mint', { method: 'POST', body: note ? { note: note } : {} })
+        .then(function (data) {
+          if ($('in-invite-note')) $('in-invite-note').value = '';
+          if (data && data.code && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(data.code).catch(function () {});
+          }
+          setMsg('invite', t('已生成邀请码并复制：' + (data.code || '') + '（让朋友打开 miulab.ai/start/ 使用）', 'Minted & copied: ' + (data.code || '')), 'ok');
+          return loadInvites();
+        })
+        .catch(function (err) {
+          setMsg('invite', err.message, 'err');
+          btn.disabled = false;
+        });
+    });
+  }
 
   // ---- Cloud <-> Local Snapshot Sync ----
   function downloadSnapshot(pauseCloud, btn) {
