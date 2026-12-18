@@ -1145,7 +1145,7 @@ footer a:hover { color: var(--ink); }
     var btn = $('btn-wx-qr-open');
     var logoutBtn = $('btn-wx-logout');
     if (connected && !stale) {
-      sub.textContent = t('已连接，打开微信聊天列表即可直接给 Miu 发消息', 'Connected—find Miu in your WeChat chat list to talk');
+      sub.textContent = t('已连接 · 微信官方要求由你先开口，去微信给「ClawBot」发句「嗨」，它立刻露脸跟你打招呼', 'Connected—WeChat requires you to message first; say "Hi" to ClawBot in WeChat to wake it up');
       sub.className = 'me-row-sub ok';
       btn.textContent = t('重新扫码', 'Rescan');
       btn.className = 'btn btn-secondary';
