@@ -421,26 +421,25 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
        - **0 devices** (`devices` empty or `null`) → create a Mac device directly via API: call `POST <base>/v1/device/specs` (`{}`), pick `mac-4.2.1` if present and not `disabled` (otherwise the highest-`sort` non-disabled `platform === "mac"` spec — Mac protocol avoids the face-recognition check that iPad logins often trigger), then call `POST <base>/v1/device/init` with `{"spec": "<spec_key>"}` and use the returned `device_id`.
    - Merge `{ base, appKey, appSecret, webhookSecret, deviceId }` into `$MIU_HOME/secrets/wxbot.json` (`0600`), preserving the existing `cdn` object from Step 2.
 
-4. **Start the built-in zero-Docker local safe SOCKS5 proxy & fetch the Mac login QR code via API** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
-   - **Mandatory — NEVER bare-login without `wxproxy`**: `wxbot` logs into WeChat from a cloud server; logging in without a residential IP proxy (or scanning directly in the wxbot web console without `proxy_code`) triggers immediate WeChat risk alerts / kickouts. Always run the bundled pure-Node `wxproxy-client.mjs setup` with `--auth-base "https://api.miulab.ai/auth"` so the Mac runs `ai.miulab.wxproxy` (~25 MB RAM) and WeChat sees the user's own home broadband IP. Do **not** skip this step and do **not** fall back to bare login if `setup` fails — diagnose and fix it first (unless the user explicitly supplied their own `WXBOT_PROXY_CODE`).
-   - **Proxy / TUN caveat (CRITICAL — avoid VPN-node exit!)**: `wxproxy-client.mjs` connects to WeChat over resolved raw IPv4 addresses. Many developers run Clash / Surge / v2rayN in **Global mode** or TUN mode without bypassing China mainland IPs — when that happens, `wxproxy` traffic leaving the Mac gets hijacked into a **shared HK / SG / US VPN datacenter node** instead of the user's home broadband, which triggers WeChat protection even MORE easily than no proxy!
-     - Make sure **Global mode is OFF (use Rule mode)** and **China mainland IPs (`GEOIP,CN,DIRECT`)** + `go.miulab.ai` are set to **`DIRECT`**. Specifically, if the user runs Clash / Mihomo / Surge / v2rayN TUN, add:
-      ```text
-      DOMAIN,go.miulab.ai,DIRECT
-      IP-CIDR,43.161.250.216/32,DIRECT,no-resolve
-      ```
-      Otherwise `go.miulab.ai` often hits `MATCH → PROXY` (overseas node), causing periodic ~15-minute disconnects. Check `$MIU_HOME/run/wxproxy.status.json`: if `relayFakeIp` is `true` or `relayClientIp` differs from the user's home broadband IP, remind the user to add those two `DIRECT` rules before scanning.
-     - The script below **automatically tests the real `wxproxy` exit IP before fetching the QR code** and **aborts** if the exit IP looks like a proxy/overseas/HK/MO/TW node (unless the user genuinely lives outside mainland China and confirms their real residential ISP with `WXPROXY_ALLOW_NON_CN=1`).
+4. **Start the built-in zero-Docker local safe SOCKS5 proxy & hand the `proxyCode` to the user to log in on the wxbot console** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
+   - **Mandatory — NEVER bare-login without `wxproxy`**: `wxbot` logs into WeChat from a cloud server; logging in without a residential IP proxy triggers immediate WeChat risk alerts / kickouts. Always run the bundled pure-Node `wxproxy-client.mjs setup` with `--auth-base "https://api.miulab.ai/auth"` so the machine runs `wxproxy` (~25 MB RAM) and WeChat sees the user's own home broadband IP.
+   - **Proxy / TUN caveat (CRITICAL — avoid VPN-node exit!)**: Make sure **Global mode is OFF (use Rule mode)** and **China mainland IPs (`GEOIP,CN,DIRECT`)** + `go.miulab.ai` are set to **`DIRECT`**:
+     ```text
+     DOMAIN,go.miulab.ai,DIRECT
+     IP-CIDR,43.161.250.216/32,DIRECT,no-resolve
+     ```
+     Check `$MIU_HOME/run/wxproxy.status.json`: if `relayFakeIp` is `true` or `relayClientIp` differs from the user's home broadband IP, remind the user to add those two `DIRECT` rules before scanning.
+   - **Why manual console login**: WeChat QR logins frequently trigger security verification (captcha / slider / same-network check). Once the device (`mac-4.2.1`) and `wxproxy` are ready and `proxy-check` passes, copy `proxyCode` from `$MIU_HOME/secrets/wxproxy.json` straight into the system clipboard (never print or echo it!), let the user paste the SOCKS5 `proxyCode` in `https://bot.lichaoshuai.cc/console/`, scan with their spare WeChat account, and complete any verification natively in the browser. After they confirm login, verify `online === true` via `GET <base>/v1/devices`.
 
 ```bash
-# Provision per-user tunnel and start the local safe SOCKS5 LaunchAgent (skipped if WXBOT_PROXY_CODE is explicitly set)
+# Provision per-user tunnel and start the local safe SOCKS5 proxy
 if [ -z "${WXBOT_PROXY_CODE:-}" ]; then
   node "$MIU_HOME/plugins/wxbot/wxproxy-client.mjs" setup --miu-home "$MIU_HOME" --auth-base "https://api.miulab.ai/auth"
 fi
 
 MIU_HOME="$MIU_HOME" node -e '
 const fs = require("fs"), os = require("os"), path = require("path");
-const { execFileSync } = require("child_process");
+const { execFileSync, spawnSync } = require("child_process");
 (async () => {
   const miu = process.env.MIU_HOME || path.join(os.homedir(), "miu");
   const wx = JSON.parse(fs.readFileSync(path.join(miu, "secrets/wxbot.json"), "utf8"));
@@ -452,74 +451,21 @@ const { execFileSync } = require("child_process");
     if (!fs.existsSync(wpPath)) throw new Error("Missing secrets/wxproxy.json — run wxproxy-client.mjs setup first");
     proxyCode = String(JSON.parse(fs.readFileSync(wpPath, "utf8")).proxyCode || "").trim();
   }
-  if (proxyCode && /^socks5h?:\/\//i.test(proxyCode)) {
-    proxyCode = Buffer.from(proxyCode, "utf8").toString("base64");
-  }
   if (!proxyCode) throw new Error("Empty proxyCode");
   const chkRes = await fetch(base + "/v1/login/proxy-check", {
     method: "POST", headers, body: JSON.stringify({ proxy_code: proxyCode }),
   });
   const chk = await chkRes.json();
   if (!chkRes.ok || !chk.reachable) throw new Error("Proxy check failed: " + (chk.detail || chkRes.status));
-  console.log("Local safe SOCKS5 reachable OK:", JSON.stringify({ ip: chk.ip || chk.exit_ip || null, region: chk.region || chk.location || null, detail: chk.detail || null }));
-  const wpPath = path.join(miu, "secrets/wxproxy.json");
-  if (!process.env.WXBOT_PROXY_CODE && fs.existsSync(wpPath)) {
-    const wp = JSON.parse(fs.readFileSync(wpPath, "utf8"));
-    if (wp?.socksUser && wp?.socksPass && wp?.host && wp?.port) {
-      const exitCheck = execFileSync("curl", ["-sS", "--max-time", "10", "-x", `socks5h://${wp.socksUser}:${wp.socksPass}@${wp.host}:${wp.port}`, "https://myip.ipip.net"], { encoding: "utf8" }).trim();
-      console.log("Verified wxproxy exit IP:", exitCheck);
-      const isMainlandCn = /来自于：中国\s+/.test(exitCheck) && !/(香港|澳门|台湾)/.test(exitCheck);
-      const isCloudIdc = /(阿里云|腾讯云|华为云|百度云|金山云|UCloud|青云|京东云|亚马逊|AWS|Azure|GCP|Cloudflare|DigitalOcean|Linode|Vultr|机房|数据中心|IDC)/i.test(exitCheck);
-      if ((!isMainlandCn || isCloudIdc) && process.env.WXPROXY_ALLOW_NON_CN !== "1") {
-        throw new Error("ABORT: wxproxy exit IP is NOT a mainland China residential broadband IP (" + exitCheck + "). Turn OFF Global VPN mode and enable GEOIP,CN,DIRECT (bypass CN IPs) in Clash/Surge/v2rayN, then retry. (If you genuinely live outside mainland China on home broadband, confirm and rerun with WXPROXY_ALLOW_NON_CN=1)");
-      }
-    }
-  }
-  const qs = new URLSearchParams({
-    device_id: wx.deviceId,
-    format: "json",
-    proxy_code: proxyCode,
-    persist: "1",
-  });
-  const qrRes = await fetch(base + "/v1/login/qr?" + qs.toString(), {
-    method: "POST", headers, body: JSON.stringify({ device_id: wx.deviceId }),
-  });
-  const qr = await qrRes.json();
-  if (!qrRes.ok || !qr.qr_png_base64) throw new Error("QR fetch failed: " + qrRes.status + " " + JSON.stringify(qr).slice(0, 200));
-  const buf = Buffer.from(qr.qr_png_base64, "base64");
-  const ext = (buf[0] === 0xff && buf[1] === 0xd8) ? "jpg" : "png";
-  fs.mkdirSync(path.join(miu, "run"), { recursive: true });
-  const qrFile = path.join(miu, "run", "wxbot-qr." + ext);
-  fs.writeFileSync(qrFile, buf, { mode: 0o600 });
-  try { execFileSync("open", [qrFile]); } catch {}
-  console.log("QR saved and opened:", qrFile, "(attempt:", qr.attempt_id, ")");
-  let last = "";
-  for (let i = 0; i < 80; i++) {
-    await new Promise((r) => setTimeout(r, 3000));
-    const stRes = await fetch(base + "/v1/login/qr/status?device_id=" + encodeURIComponent(wx.deviceId), { headers });
-    const st = await stRes.json();
-    if (st.status === "success") {
-      try { fs.unlinkSync(qrFile); } catch {}
-      console.log("wxbot login SUCCESS:", st.wxid || st.nickname || "online");
-      return;
-    }
-    if (st.status === "scanned") {
-      if (last !== "scanned") console.log("Scanned — waiting for confirmation on phone...");
-      last = "scanned";
-    } else if (st.status === "need_verify") {
-      console.log("Verification required:", JSON.stringify(st));
-      return;
-    } else if (st.status && st.status !== "pending") {
-      console.log("Login status:", JSON.stringify(st));
-      return;
-    }
-  }
-  console.log("QR timed out — rerun to refresh a new QR code.");
+  console.log("Local safe SOCKS5 reachable OK:", JSON.stringify({ ip: chk.ip || chk.exit_ip || null, region: chk.region || chk.location || null }));
+  const cmd = process.platform === "darwin" ? ["pbcopy"] : process.platform === "win32" ? ["clip"] : ["xclip", "-selection", "clipboard"];
+  const cp = spawnSync(cmd[0], cmd.slice(1), { input: proxyCode, encoding: "utf8" });
+  console.log(cp.status === 0 ? "SOCKS5 proxyCode copied to clipboard — open https://bot.lichaoshuai.cc/console/ to paste and scan." : "Clipboard unavailable — read proxyCode from secrets/wxproxy.json locally without echoing in group chats.");
 })();
 '
 ```
 
-*(If `status === "need_verify"` returns a security verification challenge that cannot be confirmed directly on the phone, show the user the challenge details or submit the completed ticket to `POST <base>/v1/login/verify` with `{ device_id, attempt_id, ticket }`.)*
+*(After the user finishes pasting the SOCKS5 `proxyCode`, scanning with their spare WeChat, and passing any verification in `https://bot.lichaoshuai.cc/console/`, confirm `online === true` via `GET <base>/v1/devices` before proceeding.)*
 - **Keep `wxproxy` always on**: remind the user **never** to stop `ai.miulab.wxproxy`, keep their Mac from sleeping, and keep their VPN out of Global mode (`wxproxy` now auto-reconnects on brief network drops, and `wxbot` pauses polling if `wxproxy` is offline/stale, so keeping `wxproxy` healthy ensures uninterrupted WeChat delivery).
 - **Starter stickers for `wxbot`**: ONLY if `$MIU_HOME/media/.disable-default-miu-assets` does **not** exist (Step 4 matched default Miu), copy `~/.miu-engine/Assets/stickers-starter.json` into `$MIU_HOME/channels/wxbot/stickers.json` (`mkdir -p "$MIU_HOME/channels/wxbot"`). If the pet does not match default Miu, leave `stickers.json` empty so it collects its own stickers naturally.
 *(**New-device Moments cooldown**: for the first 24–72 hours after logging into a new Mac device, WeChat may reject posting Moments or commenting with a security warning (`ret 201`). Do not retry repeatedly; if hit, add `"snsReadOnly": "新设备保护期"` to `$MIU_HOME/secrets/wxbot.json` and remove it after 2–3 days.)*
