@@ -1,10 +1,31 @@
 {
-  "latest": "2026.12.19.1",
+  "latest": "2026.12.19.2",
   "desktopAppVersion": "0.1.0",
-  "updatedAt": "2026-12-19T09:42:00+08:00",
+  "updatedAt": "2026-12-19T18:13:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "startUrl": "https://miulab.ai/start/",
   "releases": [
+    {
+      "version": "2026.12.19.2",
+      "date": "2026-12-19",
+      "channels": ["Mac App", "Windows", "Linux", "引擎 OTA", "云端版"],
+      "titleZh": "全链路稳定性与体验收口：沙盒云端文档/转写、微信视频与动图加固、原子分享发布与桌面端拖放/任务栏优化",
+      "titleEn": "End-to-end reliability & UX polish: sandboxed cloud doc/ASR, WeChat media hardening, atomic sharing & desktop fixes",
+      "itemsZh": [
+        "修复沙盒内云端文档转换（/doc）与语音转写（/asr）断链，补齐统一额度账本封顶与无限额账号生图放行",
+        "网页/小游戏分享升级为原子版本化发布与并发上传池，避免发布中途出现半成品链接",
+        "微信通道加固动图压缩阶梯（≤56KB）、视频上传失败快速降级与托管媒体 CDN 自动兜底",
+        "强化 `miu tools` 真实云端状态检测与 PDF 环境原子暂存安装，新增一键扫码设备配对接口",
+        "桌面端修复输入框获焦拖放、菜单栏提醒与任务展开详情、断网消息暂存及未配微信小号引导流程"
+      ],
+      "itemsEn": [
+        "Fixed sandboxed cloud LibreOffice (/doc) and transcription (/asr) routing, capped credit ledger deductions, and fixed unlimited-tier image credits",
+        "Upgraded web/game sharing to atomic versioned staging with concurrent upload pooling",
+        "Hardened WeChat animated sticker sizing (<=56KB), video upload fast-fail fallback, and managed CDN auto-heal",
+        "Fixed real cloud availability checks and atomic PDF venv staging in `miu tools`, and added one-scan QR device pairing endpoints",
+        "Fixed desktop focused-composer drag-and-drop, menu-bar task/reminder detail expansion, offline send persistence, and guided WeChat setup"
+      ]
+    },
     {
       "version": "2026.12.19.1",
       "date": "2026-12-19",
