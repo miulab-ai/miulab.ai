@@ -1,10 +1,29 @@
 {
-  "latest": "2026.12.19.2",
-  "desktopAppVersion": "0.1.0",
-  "updatedAt": "2026-12-19T18:13:00+08:00",
+  "latest": "2026.12.19.3",
+  "desktopAppVersion": "2026.12.19.3",
+  "androidAppVersion": "2026.12.19.3",
+  "updatedAt": "2026-12-19T18:55:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
-  "startUrl": "https://miulab.ai/start/",
   "releases": [
+    {
+      "version": "2026.12.19.3",
+      "date": "2026-12-19",
+      "channels": ["Android", "Mac App", "Windows", "Linux", "云端版"],
+      "titleZh": "全平台统一下载入口与版本号（v2026.12.19.3），Android 版 Miu 对标 Mac 完整装机体验",
+      "titleEn": "Unified v2026.12.19.3 release across Mac, Windows, Linux & Android with full in-app Android onboarding",
+      "itemsZh": [
+        "官网统一收口到 /download/（Mac / Windows / Linux / Android 四端对齐同一版本号 v2026.12.19.3）",
+        "Android 版 Miu 全面对标 Mac 本地装机流程：App 内原生完成小猫介绍、大脑配置、一键本机家宽出口与远程操机、微信小号扫码及绑定主号",
+        "修复 Android 首次登录时因登录页卸载取消 bootstrap 协程导致进入空聊天页、未自动弹出装机小 Miu 引导的问题",
+        "加固 Android 后台保活（PARTIAL_WAKE_LOCK + WifiLock + 20 秒隧道心跳 + Wi-Fi 断网秒重连）"
+      ],
+      "itemsEn": [
+        "Unified /download/ across Mac, Windows, Linux, and Android on consistent CalVer versioning (v2026.12.19.3)",
+        "Brought Miu Android to Mac-parity in-app conversational onboarding (cat intro, brain setup, one-tap home exit + remote phone control, and in-app WeChat QR + owner linking)",
+        "Fixed an Android first-login coroutine cancellation race where unmounting the login screen aborted bootstrap() before opening onboarding",
+        "Hardened Android background keepalive with WakeLock, WifiLock, 20s tunnel heartbeat, and instant Wi-Fi recovery"
+      ]
+    },
     {
       "version": "2026.12.19.2",
       "date": "2026-12-19",
