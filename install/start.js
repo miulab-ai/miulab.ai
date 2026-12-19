@@ -21,7 +21,7 @@ const hashPlat = (location.hash || '').replace(/^#/, '').toLowerCase();
 let selected = VALID_PLATS.includes(hashPlat) ? hashPlat : detectedOs;
 
 const base = 'https://api.miulab.ai/dl/';
-const androidApkUrl = base + 'Miu-android-latest.apk';
+const androidApkUrl = base + 'Miu-android-0.3.0.apk';
 const icons = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm-4 3h2m3-7h2"/>',
@@ -30,13 +30,13 @@ const icon = (name) => '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[na
 const t = (cn, en) => (document.documentElement.dataset.ui === 'zh' ? cn : en);
 
 const packages = {
-  mac: ['Miu-0.1.0-universal.dmg', 'Mac', 'macOS 14+ · Intel / Apple Silicon · 92 MB'],
-  win: ['Miu-Setup-0.1.0-x64.exe', 'Windows', 'Windows 10 / 11 · x64 · 111 MB'],
-  x64: ['Miu-0.1.0-x86_64.AppImage', 'AppImage · x64', '138 MB'],
-  deb: ['Miu-0.1.0-amd64.deb', 'Ubuntu / Debian · x64', '117 MB'],
-  arm: ['Miu-0.1.0-arm64.AppImage', 'AppImage · ARM64', '137 MB'],
-  armdeb: ['Miu-0.1.0-arm64.deb', 'Ubuntu / Debian · ARM64', '111 MB'],
-  android: ['Miu-android-latest.apk', 'Android', 'Android 11+ · v0.3.0 · 32 MB'],
+  mac: ['Miu-0.1.0-universal.dmg', 'Mac', 'v0.1.0 · macOS 14+ · Intel / Apple Silicon · 112 MB'],
+  win: ['Miu-Setup-0.1.0-x64.exe', 'Windows', 'v0.1.0 · Windows 10 / 11 · x64 · 111 MB'],
+  x64: ['Miu-0.1.0-x86_64.AppImage', 'AppImage · x64', 'v0.1.0 · 139 MB'],
+  deb: ['Miu-0.1.0-amd64.deb', 'Ubuntu / Debian · x64', 'v0.1.0 · 118 MB'],
+  arm: ['Miu-0.1.0-arm64.AppImage', 'AppImage · ARM64', 'v0.1.0 · 137 MB'],
+  armdeb: ['Miu-0.1.0-arm64.deb', 'Ubuntu / Debian · ARM64', 'v0.1.0 · 112 MB'],
+  android: ['Miu-android-0.3.0.apk', 'Android', 'v0.3.0 · Android 11+ · 32 MB'],
 };
 
 const packageLink = (key) => {
@@ -177,13 +177,13 @@ function renderPrimary() {
   } else if (selected === 'linux') {
     primary.innerHTML = icon('download') + '<span>' + t('选择 Linux 安装包', 'Get Linux') + '</span>';
     primary.href = '#platforms';
-    $('detail').textContent = 'x64 / ARM64 · AppImage / deb';
+    $('detail').textContent = 'v0.1.0 · x64 / ARM64 · AppImage / deb';
   } else {
     primary.innerHTML = icon('download') + '<span>' + t('下载 Android 版', 'Download for Android') + '</span>';
     primary.href = androidApkUrl;
     $('detail').textContent = t(
-      'Android 11+ · v0.3.0 · 装好打开 Miu 即可在 App 内完成全部配置，无需电脑',
-      'Android 11+ · v0.3.0 · Install and open Miu to complete setup in-app',
+      'v0.3.0 · Android 11+ · 32 MB · 装好打开 Miu 即可完成配置，无需电脑',
+      'v0.3.0 · Android 11+ · 32 MB · Install and open Miu to complete setup in-app',
     );
   }
 }
@@ -203,7 +203,7 @@ function translate() {
   const linuxSection =
     '<details ' +
     (selected === 'linux' ? 'open' : '') +
-    '><summary><span>Linux<small>x64 / ARM64 · AppImage / deb</small></span></summary>' +
+    '><summary><span>Linux<small>v0.1.0 · x64 / ARM64 · AppImage / deb</small></span></summary>' +
     ['x64', 'deb', 'arm', 'armdeb'].map(packageLink).join('') +
     '</details>';
 
