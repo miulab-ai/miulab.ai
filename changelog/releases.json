@@ -1,10 +1,29 @@
 {
-  "latest": "2026.12.19.3",
-  "desktopAppVersion": "2026.12.19.3",
-  "androidAppVersion": "2026.12.19.3",
-  "updatedAt": "2026-12-19T18:55:00+08:00",
+  "latest": "2026.12.19.4",
+  "desktopAppVersion": "2026.12.19.4",
+  "androidAppVersion": "2026.12.19.4",
+  "updatedAt": "2026-12-19T19:16:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.19.4",
+      "date": "2026-12-19",
+      "channels": ["Android", "云端版"],
+      "titleZh": "Android 装机体验打磨：自动滚到底部、操机权限 3 步指引、独立微信号自备凭据与二维码跨设备分享",
+      "titleEn": "Android onboarding polish: auto-scroll, 3-step accessibility guide, self-serve wxbot credentials & QR share",
+      "itemsZh": [
+        "修复装机卡片按钮文字裁切，聊天列表新回复与卡片渲染后自动平滑滚到最底部",
+        "开启手机操机权限前增加 3 步系统设置路径指引弹窗，不再直接裸跳辅助功能顶层页",
+        "重排聊天方式顺位（① Miu App 内直接聊 → ② 微信官方助手 1 对 1 私聊 → ③ 独立微信号），各渠道卡片均支持随时「换其他聊天方式」返回",
+        "独立微信号改为用户自备协议凭据（新增原生 4 行凭据粘贴卡片），登录码新增高清白边与「分享二维码到另一台设备」功能以适配微信相机扫码要求"
+      ],
+      "itemsEn": [
+        "Fixed onboarding card button clipping and added smooth auto-scroll to the bottom on every new reply/card",
+        "Added a 3-step accessibility guide dialog before launching Android Accessibility Settings",
+        "Reordered chat channel picker (1. Miu App -> 2. Official WeChat Assistant -> 3. Independent WeChat) with a Switch Channel escape button on every card",
+        "Switched independent WeChat on Android to self-serve 4-line protocol credentials and added padded QR sharing for cross-device WeChat camera scanning"
+      ]
+    },
     {
       "version": "2026.12.19.3",
       "date": "2026-12-19",
