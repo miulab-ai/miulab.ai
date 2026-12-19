@@ -877,15 +877,15 @@ footer a:hover { color: var(--ink); }
     <div class="mode-panel" id="panel-wxbot">
       <div class="form-stack">
         <p class="sub" style="margin:0">
-          <span data-l="zh" lang="zh">请务必使用<strong>单独的微信小号</strong>扫码（不要用主力微信），并按顺序完成下面 3 步：</span>
-          <span data-l="en">Use a <strong>dedicated secondary WeChat account</strong> (never your main WeChat) and follow the 3 steps below:</span>
+          <span data-l="zh" lang="zh">请务必使用<strong>单独的微信小号</strong>扫码（不要用主力微信），并按顺序完成以下步骤：</span>
+          <span data-l="en">Use a <strong>dedicated secondary WeChat account</strong> (never your main WeChat) and follow the steps below:</span>
         </p>
 
-        <!-- B1: Self-serve wxbot 4-line credentials -->
-        <div class="sub-step">
+        <!-- B1: Self-serve wxbot 4-line credentials (hidden automatically when platform-managed) -->
+        <div class="sub-step" id="wx-creds-step">
           <p class="sub-step-h">
-            <span data-l="zh" lang="zh">① 配置小号协议凭证（去 <a href="https://bot.lichaoshuai.cc" target="_blank" rel="noopener noreferrer">bot.lichaoshuai.cc</a> 注册并复制 4 行凭证）</span>
-            <span data-l="en">1. Save protocol credentials (register at <a href="https://bot.lichaoshuai.cc" target="_blank" rel="noopener noreferrer">bot.lichaoshuai.cc</a>)</span>
+            <span data-l="zh" lang="zh">协议凭证</span>
+            <span data-l="en">Protocol credentials</span>
           </p>
           <div class="status-strip" id="wx-creds-bar" hidden>
             <div>
@@ -909,33 +909,60 @@ footer a:hover { color: var(--ink); }
           </div>
         </div>
 
-        <!-- B2: Home broadband exit via MiuBridge (prevents WeChat same-network alert) -->
+        <!-- B2: One-scan Android pairing (install APK + auto-bind home egress & remote bridge) -->
         <div class="sub-step">
           <p class="sub-step-h">
-            <span data-l="zh" lang="zh">② 挂家里宽带出口（强烈推荐，防止微信弹「同一网络」风控）</span>
-            <span data-l="en">2. Attach home broadband exit (prevents WeChat network mismatch alert)</span>
+            <span data-l="zh" lang="zh">① 闲置安卓机安装 Miu Bridge 并一码配对（家宽出口 + 远程操机）</span>
+            <span data-l="en">1. Install Miu Bridge on Android &amp; pair in one scan (home exit + phone control)</span>
           </p>
           <p class="sub" style="margin:0">
-            <span data-l="zh" lang="zh">用连着<strong>同一家里 Wi-Fi</strong> 的闲置旧安卓机（装好 Miu Bridge）扫下面配对码，让登录端和扫码手机保持同一出口 IP；扫微信前请关闭手机上的全局代理。</span>
-            <span data-l="en">Scan with Miu Bridge on a spare Android phone on the same home Wi-Fi so WeChat sees the same IP.</span>
+            <span data-l="zh" lang="zh">在连着<strong>家里 Wi-Fi</strong> 的安卓机上装好 Miu Bridge（保持插电、关闭全局代理），扫一次配对码即可同时打通家宽出口和手机远程操机。</span>
+            <span data-l="en">Install Miu Bridge on an always-on Android phone on your home Wi-Fi, then scan one QR to link both home exit and remote control.</span>
           </p>
-          <div class="actions">
-            <button type="button" class="btn-ghost" id="btn-gen-bridge-qr">
-              <span data-l="zh" lang="zh">生成旧安卓机一键配对码</span><span data-l="en">Generate Android pairing QR</span>
+          <div class="status-strip" id="bridge-connected-bar" hidden>
+            <div>
+              <strong id="bridge-connected-title"><span data-l="zh" lang="zh">安卓手机已连接</span><span data-l="en">Android phone connected</span></strong>
+              <div class="sub" id="bridge-connected-meta" style="margin-top:2px"></div>
+            </div>
+            <button type="button" class="btn-link" id="btn-bridge-repair">
+              <span data-l="zh" lang="zh">重新配对</span><span data-l="en">Re-pair</span>
             </button>
+          </div>
+          <div class="actions" id="bridge-actions">
+            <a class="btn-ghost" href="https://api.miulab.ai/dl/MiuBridge-latest.apk" download>
+              <span data-l="zh" lang="zh">下载 Miu Bridge APK</span><span data-l="en">Download Miu Bridge APK</span>
+            </a>
+            <button type="button" class="btn-ghost" id="btn-apk-qr">
+              <span data-l="zh" lang="zh">手机扫码下载</span><span data-l="en">APK QR</span>
+            </button>
+            <button type="button" class="btn" id="btn-gen-bridge-qr">
+              <span data-l="zh" lang="zh">生成一键配对码</span><span data-l="en">Generate pairing QR</span>
+            </button>
+          </div>
+          <div class="qr-stage" id="apk-qr-stage" hidden>
+            <div class="qr-box" id="apk-qr-box" aria-label="MiuBridge APK download QR"></div>
+            <div class="qr-meta">
+              <p class="qr-state"><span data-l="zh" lang="zh">安卓手机扫码直接下载安装包</span><span data-l="en">Scan with Android to download APK</span></p>
+              <p class="qr-hint"><span data-l="zh" lang="zh">装好打开 Miu Bridge 完成首次权限引导后，再点「生成一键配对码」。</span><span data-l="en">Install &amp; open Miu Bridge, then generate the pairing QR.</span></p>
+            </div>
           </div>
           <div class="qr-stage" id="bridge-qr-stage" hidden>
             <div class="qr-box" id="bridge-qr-box" aria-label="MiuBridge pairing QR"></div>
             <div class="qr-meta">
-              <p class="qr-state"><span data-l="zh" lang="zh">用旧安卓机系统相机扫码</span><span data-l="en">Scan with your Android camera</span></p>
-              <p class="qr-hint"><span data-l="zh" lang="zh">扫码拉起 Miu Bridge 点确认开启家庭网络后，配置码已自动填入下方，直接点第 ③ 步获取二维码即可。</span><span data-l="en">Opens Miu Bridge to enable your home exit automatically.</span></p>
-              <button type="button" class="btn-link" id="btn-copy-bridge-uri" style="align-self:flex-start">
-                <span data-l="zh" lang="zh">复制配对链接</span><span data-l="en">Copy pairing link</span>
-              </button>
+              <p class="qr-state" id="bridge-qr-state"><span data-l="zh" lang="zh">用安卓系统相机扫码（等待手机确认…）</span><span data-l="en">Scan with Android camera (waiting…)</span></p>
+              <p class="qr-hint"><span data-l="zh" lang="zh">扫码后会自动拉起 Miu Bridge，点「确认」即同时开启家宽出口和远程操机；若相机无法拉起，可复制下方链接粘贴到 Miu Bridge → 家庭网络出口。</span><span data-l="en">Opens Miu Bridge and binds both home exit &amp; remote control automatically.</span></p>
+              <div class="actions" style="margin-top:4px;gap:12px">
+                <a class="btn-ghost" id="btn-open-bridge-uri" href="#" style="padding:7px 12px;font-size:13px">
+                  <span data-l="zh" lang="zh">在本机 Miu Bridge 打开</span><span data-l="en">Open in Miu Bridge</span>
+                </a>
+                <button type="button" class="btn-link" id="btn-copy-bridge-uri">
+                  <span data-l="zh" lang="zh">复制配对链接</span><span data-l="en">Copy pairing link</span>
+                </button>
+              </div>
             </div>
           </div>
           <details class="adv" style="margin-top:0;padding-top:4px;border-top:0">
-            <summary><span data-l="zh" lang="zh">或手动粘贴专属网络码（选填）</span><span data-l="en">Or paste a custom exit code (optional)</span></summary>
+            <summary><span data-l="zh" lang="zh">高级：手动粘贴专属网络码（选填）</span><span data-l="en">Advanced: custom exit code (optional)</span></summary>
             <div class="adv-body">
               <label class="field">
                 <span><span data-l="zh" lang="zh">专属网络码</span><span data-l="en">Exit code</span></span>
@@ -948,8 +975,8 @@ footer a:hover { color: var(--ink); }
         <!-- B3: Scan WeChat QR & pick owner -->
         <div class="sub-step">
           <p class="sub-step-h">
-            <span data-l="zh" lang="zh">③ 用微信小号扫码并点选主号</span>
-            <span data-l="en">3. Scan with secondary WeChat &amp; pick owner</span>
+            <span data-l="zh" lang="zh">② 用手机上的微信扫码并点选主号</span>
+            <span data-l="en">2. Scan with secondary WeChat &amp; pick owner</span>
           </p>
           <div class="actions">
             <button type="button" class="btn" id="btn-wx-qr">
@@ -1016,9 +1043,9 @@ footer a:hover { color: var(--ink); }
           </button>
         </div>
         <div class="done-tip">
-          <strong><span data-l="zh" lang="zh">可选：连接安卓手机（让 Miu 帮你操作手机 App）</span><span data-l="en">Optional: connect an Android phone</span></strong><br>
-          <span data-l="zh" lang="zh">需要点外卖、刷小红书或订票时，在安卓手机安装 <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a> 并开启远程中继，点击 App 里的「连接一个 agent」，把复制出来的连接文字直接发给微信里的 Miu 即可自动绑定。</span>
-          <span data-l="en">To let Miu operate Android apps (food delivery, travel, etc.), install <a href="https://github.com/miulab-ai/miu-bridge/releases/latest" target="_blank" rel="noopener noreferrer">Miu Bridge</a>, enable remote relay, tap "Connect an agent", and paste the copied text directly to Miu in WeChat.</span>
+          <strong><span data-l="zh" lang="zh">安卓手机远程操机</span><span data-l="en">Android phone control</span></strong><br>
+          <span data-l="zh" lang="zh">若已通过上方一码配对绑定 Miu Bridge，远程操机与家宽出口均已就绪，可以直接在微信里让 Miu 帮你点外卖、刷小红书或查手机 App。最新版安装包：<a href="https://api.miulab.ai/dl/MiuBridge-latest.apk" download>Miu Bridge APK ↗</a></span>
+          <span data-l="en">If you paired Miu Bridge above, both home exit and remote phone control are already active. Latest APK: <a href="https://api.miulab.ai/dl/MiuBridge-latest.apk" download>Miu Bridge APK ↗</a></span>
         </div>
       </div>
     </div>
@@ -1102,10 +1129,10 @@ footer a:hover { color: var(--ink); }
     });
   }
 
-  // Zero-dependency QR renderer (byte mode, level M, v1..10, max 213 UTF-8 bytes)
-  var QR_ECC = [10,16,26,18,24,16,18,22,22,26];
-  var QR_BLK = [1,1,1,2,2,4,4,4,5,5];
-  var QR_ALN = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  // Zero-dependency QR renderer (byte mode, level M, v1..16, max 450 UTF-8 bytes)
+  var QR_ECC = [10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28];
+  var QR_BLK = [1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10];
+  var QR_ALN = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74]];
   function qrRawMod(v){var r=(16*v+128)*v+64;if(v>=2){var n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36;}return r;}
   function qrDataCw(v){return Math.floor(qrRawMod(v)/8)-QR_ECC[v-1]*QR_BLK[v-1];}
   function qrMul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11d);z^=((y>>>i)&1)*x;}return z;}
@@ -1114,8 +1141,8 @@ footer a:hover { color: var(--ink); }
   function renderQrSvg(text) {
     var bytes = Array.from(new TextEncoder().encode(String(text)));
     var v = 1;
-    while (v <= 10 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > qrDataCw(v) * 8) v++;
-    if (v > 10) return '';
+    while (v <= 16 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > qrDataCw(v) * 8) v++;
+    if (v > 16) return '';
     var cap = qrDataCw(v) * 8, bits = [];
     function put(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
     put(4, 4); put(bytes.length, v < 10 ? 8 : 16);
@@ -1373,13 +1400,40 @@ footer a:hover { color: var(--ink); }
   }
 
   function applyWxCredsStatus(wc) {
+    var managed = Boolean(wc && wc.managed);
     var ready = Boolean(wc && wc.configured);
-    $('wx-creds-bar').hidden = !ready;
-    $('wx-creds-form').hidden = ready;
-    if (ready) {
+    var stepEl = $('wx-creds-step');
+    if (stepEl) stepEl.hidden = managed;
+    $('wx-creds-bar').hidden = !ready || managed;
+    $('wx-creds-form').hidden = ready || managed;
+    if (ready && !managed) {
       $('wx-creds-meta').textContent = (wc.appKeyMasked ? 'App Key: ' + wc.appKeyMasked : '') +
         (wc.deviceId ? ' · ' + t('设备已初始化', 'Device initialized') : ' · ' + t('扫码时自动初始化新设备', 'Auto-inits device on QR'));
     }
+  }
+
+  function applyDevicesStatus(devRes) {
+    var list = (devRes && Array.isArray(devRes.devices)) ? devRes.devices : [];
+    var android = list.find(function (d) { return d.kind === 'android' && (d.egressEnabled || d.bridgeBound); }) || list.find(function (d) { return d.kind === 'android'; });
+    var bar = $('bridge-connected-bar');
+    if (!bar) return false;
+    if (android) {
+      bar.hidden = false;
+      $('bridge-connected-title').textContent = t('已连接：', 'Connected: ') + (android.name || android.model || android.deviceId);
+      var caps = [];
+      if (android.egressEnabled) caps.push(t('家宽出口就绪', 'Home exit ready'));
+      if (android.bridgeBound) caps.push(t('远程操机就绪', 'Remote control ready'));
+      $('bridge-connected-meta').textContent = caps.join(' · ') || t('已绑定', 'Bound');
+      $('bridge-qr-stage').hidden = true;
+      $('apk-qr-stage').hidden = true;
+      return true;
+    }
+    bar.hidden = true;
+    return false;
+  }
+
+  function stopDevicePoll() {
+    if (S.devicePollTimer) { clearInterval(S.devicePollTimer); S.devicePollTimer = null; }
   }
 
   function refreshAllCloudStates(autoAdvance) {
@@ -1388,9 +1442,10 @@ footer a:hover { color: var(--ink); }
       apiFetch('/cloud/chatgpt/status').catch(function () { return null; }),
       apiFetch('/cloud/clawbot/status').catch(function () { return null; }),
       apiFetch('/cloud/wxbot/config').catch(function () { return null; }),
-      apiFetch('/cloud/wxbot/qr/status').catch(function () { return null; })
+      apiFetch('/cloud/wxbot/qr/status').catch(function () { return null; }),
+      apiFetch('/cloud/devices').catch(function () { return null; })
     ]).then(function (res) {
-      var st = res[0], cg = res[1], cb = res[2], wc = res[3], wx = res[4];
+      var st = res[0], cg = res[1], cb = res[2], wc = res[3], wx = res[4], devs = res[5];
       var u = st && st.users && st.users[0];
       if (u) {
         $('acct-container').textContent = '· ' + (u.running ? t('运行中', 'running') : t('休眠中', 'sleeping'));
@@ -1406,16 +1461,21 @@ footer a:hover { color: var(--ink); }
         S.cgReady = false;
         $('cg-already').hidden = true;
         $('cg-flow').hidden = false;
+        $('done-cg').textContent = t('免费额度', 'Free credits');
       }
       applyClawbotStatus(cb);
       applyWxCredsStatus(wc);
+      applyDevicesStatus(devs);
+      var wantAndroid = /[?&]mode=android(?:&|$)/i.test(location.search || '');
       if (wx && (wx.online || wx.status === 'success')) {
         S.wxOnline = true;
         loadFriends();
         if (!S.cbConnected) setWxMode('wxbot');
+      } else if (wantAndroid || (wc && wc.managed && !S.cbConnected)) {
+        setWxMode('wxbot');
       }
       if (autoAdvance) {
-        showStep(S.cgReady ? 3 : 2);
+        showStep((S.cgReady || wantAndroid || (wc && wc.managed)) ? 3 : 2);
       } else {
         showStep(S.step);
       }
@@ -1637,21 +1697,49 @@ footer a:hover { color: var(--ink); }
       .finally(function () { btn.disabled = false; });
   });
 
-  $('btn-gen-bridge-qr').addEventListener('click', function () {
+  var APK_DL_URL = 'https://api.miulab.ai/dl/MiuBridge-latest.apk';
+  if ($('btn-apk-qr')) {
+    $('btn-apk-qr').addEventListener('click', function () {
+      var stg = $('apk-qr-stage');
+      if (!stg.hidden) { stg.hidden = true; return; }
+      $('apk-qr-box').innerHTML = renderQrSvg(APK_DL_URL);
+      stg.hidden = false;
+    });
+  }
+
+  function startBridgePairQr() {
     var btn = $('btn-gen-bridge-qr');
     btn.disabled = true;
-    apiFetch('/wxproxy/provision', { method: 'POST', body: {} })
+    stopDevicePoll();
+    apiFetch('/cloud/devices/pair-qr', { method: 'POST', body: {} })
       .then(function (data) {
-        var uri = 'miubridge://setup?proxy_ws=' + encodeURIComponent(data.wsUrl) + '&proxy_token=' + encodeURIComponent(data.tunnelToken);
+        var uri = data.uri;
         S.bridgeUri = uri;
-        $('in-proxy-code').value = data.proxyCode || '';
+        if ($('btn-open-bridge-uri')) $('btn-open-bridge-uri').href = uri;
+        $('apk-qr-stage').hidden = true;
         $('bridge-qr-box').innerHTML = renderQrSvg(uri);
+        $('bridge-qr-state').textContent = t('用安卓系统相机扫码（等待手机确认…）', 'Scan with Android camera (waiting…)');
         $('bridge-qr-stage').hidden = false;
-        setMsg(3, t('已生成旧安卓机一键配对二维码并自动填入代理码。', 'Android pairing QR ready and proxy code filled.'), 'ok');
+        setMsg(3, t('已生成一键配对二维码，用安卓手机扫码确认后会自动绑定家宽出口和远程操机。', 'Pairing QR ready—scan on Android to auto-bind home exit & remote control.'), 'ok');
+        var pollCount = 0;
+        S.devicePollTimer = setInterval(function () {
+          if (!S.token || ++pollCount > 120) { stopDevicePoll(); return; }
+          apiFetch('/cloud/devices').then(function (devRes) {
+            if (applyDevicesStatus(devRes)) {
+              stopDevicePoll();
+              setMsg(3, t('安卓手机已自动绑定完成（家宽出口 + 远程操机就绪）！现在直接点下方「获取小号登录二维码」。', 'Android bound (home exit + remote control ready)! Click Get WeChat QR below.'), 'ok');
+            }
+          }).catch(function () {});
+        }, 2500);
       })
       .catch(function (err) { setMsg(3, err.message, 'err'); })
       .finally(function () { btn.disabled = false; });
-  });
+  }
+
+  $('btn-gen-bridge-qr').addEventListener('click', startBridgePairQr);
+  if ($('btn-bridge-repair')) {
+    $('btn-bridge-repair').addEventListener('click', startBridgePairQr);
+  }
 
   $('btn-copy-bridge-uri').addEventListener('click', function () {
     if (!S.bridgeUri) return;
