@@ -1,10 +1,25 @@
 {
-  "latest": "2026.12.20.2",
-  "desktopAppVersion": "2026.12.20.2",
-  "androidAppVersion": "2026.12.20.2",
-  "updatedAt": "2026-12-20T02:35:00+08:00",
+  "latest": "2026.12.20.4",
+  "desktopAppVersion": "2026.12.20.4",
+  "androidAppVersion": "2026.12.20.4",
+  "updatedAt": "2026-12-20T03:00:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.20.4",
+      "date": "2026-12-20",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "全平台紧急修复 v2026.12.20.4：恢复对话收尾稳定性，并同步零隐私纯整数使用统计与分享归因",
+      "titleEn": "Hotfix v2026.12.20.4 across all platforms: fixed turn-completion crash plus privacy-safe integer-only usage counts & share attribution",
+      "itemsZh": [
+        "紧急修复上一版打包混淆在部分对话收尾时触发运行时报错的问题，全面恢复稳定运行（保留系统日志脱敏与加密打包保护）",
+        "同步上线零隐私纯整数使用统计（零聊天原文、零用户 ID、零哈希）与分享徽章归因支持"
+      ],
+      "itemsEn": [
+        "Fixed a runtime crash during conversation turn completion introduced by aggressive JS obfuscation while keeping log redaction and encrypted asset protection",
+        "Included privacy-safe integer-only usage counts and share badge attribution support across all platforms"
+      ]
+    },
     {
       "version": "2026.12.20.2",
       "date": "2026-12-20",
