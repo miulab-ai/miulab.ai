@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Keeping Prompt Cache Above 95% with a 5-Layer Context Stack · Miu Lab</title>
+<meta name="description" content="How ordering agent context into 5 layers by change frequency keeps production prompt cache hit rate at 95.2% (Router 96.0%) and scales to 100-agent worlds.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://miulab.ai/blog/prompt-cache-5-layers/">
+<meta property="og:title" content="Keeping Prompt Cache Above 95% with a 5-Layer Context Stack · Miu Lab">
+<meta property="og:description" content="How ordering agent context into 5 layers by change frequency keeps production prompt cache hit rate at 95.2% (Router 96.0%) and scales to 100-agent worlds.">
+<meta property="og:url" content="https://miulab.ai/blog/prompt-cache-5-layers/">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#FAF8F4" id="meta-theme">
+<script>
+(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);
+var q=(location.search.match(/[?&]lang=(zh|en)\b/)||[])[1];
+var l=q||localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');d.setAttribute('data-ui',l);if(l==='zh')d.lang='zh';}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; padding: 0; overflow-x: clip; -webkit-text-size-adjust: 100%; }
+
+:root {
+  --bg: #FAF8F4;
+  --ink: #142247;
+  --ink-2: #354263;
+  --mute: #55607D;
+  --faint: #7E879E;
+  --line: rgba(20, 34, 71, 0.12);
+  --line-2: rgba(20, 34, 71, 0.24);
+  --soft: #F1ECE2;
+  --c-main: #142247;
+  --c-mid: #4B6294;
+  --c-accent: #1F7A4C;
+  --c-dim: #D5CCB9;
+  --c-warn: #C2412D;
+  --c-warn-soft: rgba(194, 65, 45, 0.12);
+  --c-ok-soft: rgba(31, 122, 76, 0.10);
+  color-scheme: light;
+  --font: "Outfit", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --num: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1833;
+    --ink: #FFFFFF;
+    --ink-2: #D8DFEE;
+    --mute: #A7B2CC;
+    --faint: #7683A3;
+    --line: rgba(232, 220, 200, 0.14);
+    --line-2: rgba(232, 220, 200, 0.28);
+    --soft: #17254C;
+    --c-main: #EAFE67;
+    --c-mid: #7B95D1;
+    --c-accent: #5CC48A;
+    --c-dim: rgba(232, 220, 200, 0.22);
+    --c-warn: #EC7A66;
+    --c-warn-soft: rgba(236, 122, 102, 0.18);
+    --c-ok-soft: rgba(92, 196, 138, 0.15);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1833;
+  --ink: #FFFFFF;
+  --ink-2: #D8DFEE;
+  --mute: #A7B2CC;
+  --faint: #7683A3;
+  --line: rgba(232, 220, 200, 0.14);
+  --line-2: rgba(232, 220, 200, 0.28);
+  --soft: #17254C;
+  --c-main: #EAFE67;
+  --c-mid: #7B95D1;
+  --c-accent: #5CC48A;
+  --c-dim: rgba(232, 220, 200, 0.22);
+  --c-warn: #EC7A66;
+  --c-warn-soft: rgba(236, 122, 102, 0.18);
+  --c-ok-soft: rgba(92, 196, 138, 0.15);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.78 var(--font);
+  padding: 9vh max(24px, env(safe-area-inset-right, 0px)) 11vh max(24px, env(safe-area-inset-left, 0px));
+}
+main { max-width: 720px; margin: 0 auto; }
+
+header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 56px; }
+header h1 { font-size: 16px; font-weight: 600; margin: 0; }
+header h1 a { border: 0; }
+header button { color: inherit; background: none; border: 0; min-width: 38px; min-height: 44px; padding: 0 6px; margin-left: 4px; cursor: pointer; opacity: .68; line-height: 0; display: inline-flex; align-items: center; justify-content: center; }
+header button:hover { opacity: 1; }
+header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sun, :root[data-shown-theme="dark"] .moon { display: none; }
+:root[data-shown-theme="dark"] .sun { display: inline; }
+.switches { white-space: nowrap; display: inline-flex; align-items: center; }
+.switches[hidden] { display: none; }
+
+.a-en, :root[data-ui="zh"] .a-zh { display: flex; }
+.a-zh, :root[data-ui="zh"] .a-en { display: none; }
+[data-l="zh"], :root[data-ui="zh"] [data-l="en"] { display: none; }
+:root[data-ui="zh"] [data-l="zh"] { display: inline; }
+
+a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--mute); overflow-wrap: anywhere; }
+a:hover { border-color: var(--ink); }
+
+article { flex-direction: column; gap: 18px; }
+.title { font-size: 28px; line-height: 1.28; font-weight: 600; margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+.meta { color: var(--mute); font-size: 13.5px; margin: -10px 0 4px; font-family: var(--num); }
+h2 { font-size: 19px; line-height: 1.38; font-weight: 600; margin: 28px 0 0; padding-top: 20px; border-top: 1px solid var(--ink); text-wrap: balance; }
+h3 { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 10px 0 -6px; color: var(--ink); }
+p { margin: 0; color: var(--ink); }
+p b { font-weight: 600; }
+.stand { font-size: 16.5px; color: var(--ink-2); }
+.verdict {
+  border-left: 2.5px solid var(--ink);
+  padding: 2px 0 2px 16px;
+  font-size: 15.5px;
+  color: var(--ink);
+}
+code { font-family: var(--num); font-size: .86em; background: var(--soft); padding: 1px 5px; border-radius: 3px; }
+
+/* KPI strip */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.kpi b { display: block; font: 600 22px/1.15 var(--num); font-variant-numeric: tabular-nums; }
+.kpi span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--mute); }
+
+/* Editorial figure block */
+figure.fig {
+  margin: 4px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.fig-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+}
+.fig-title { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0; }
+.fig-sub { font: 400 12.5px/1.3 var(--num); color: var(--mute); }
+.fig-cap { margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: var(--mute); }
+
+/* Fig 1: 5-layer stack */
+.stack { display: flex; flex-direction: column; gap: 7px; }
+.layer {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--soft);
+  border-left: 4px solid var(--c-main);
+  border-radius: 2px;
+}
+.layer.l2 { border-left-color: var(--c-mid); }
+.layer.l3 { border-left-color: var(--c-accent); }
+.layer.l4 { border-left-color: #B47B2B; }
+.layer.l5 { border-left-color: var(--c-warn); }
+.l-tag { font: 600 13px/1 var(--num); color: var(--ink); }
+.l-body strong { display: block; font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+.l-body span { display: block; font-size: 12.5px; color: var(--mute); line-height: 1.45; margin-top: 2px; }
+.l-freq { font: 500 12px/1.2 var(--num); color: var(--mute); white-space: nowrap; text-align: right; }
+
+/* Fig 2: Role split comparison */
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.role-col {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.role-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.role-sub { font-size: 12px; color: var(--mute); margin-top: -4px; }
+.slot {
+  padding: 8px 10px;
+  border-radius: 2px;
+  background: var(--soft);
+  border-left: 3px solid var(--c-main);
+}
+.slot.s-mid { border-left-color: var(--c-accent); }
+.slot.s-dyn { border-left-color: var(--c-warn); }
+.slot b { display: block; font: 600 12px/1.2 var(--num); color: var(--ink); }
+.slot span { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
+
+/* Fig 3: Cache hit bars */
+.bars { display: flex; flex-direction: column; gap: 14px; }
+.bar-row { display: flex; flex-direction: column; gap: 5px; }
+.bar-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; font-size: 13.5px; }
+.bar-head strong { font-weight: 600; color: var(--ink); }
+.bar-head span { font: 500 12.5px/1.3 var(--num); color: var(--mute); font-variant-numeric: tabular-nums; }
+.bar-track { display: flex; width: 100%; height: 16px; background: var(--soft); border-radius: 2px; overflow: hidden; }
+.bar-hit { background: var(--c-accent); height: 100%; }
+.bar-miss { background: var(--c-warn); height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 12.5px; color: var(--mute); }
+.leg { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex: none; display: inline-block; }
+
+/* Fig 4: Multi-agent fan-out */
+.fan-trunk {
+  padding: 11px 13px;
+  background: var(--c-ok-soft);
+  border: 1px solid var(--c-accent);
+  border-radius: 3px;
+}
+.fan-trunk b { display: block; font-size: 13.5px; color: var(--ink); }
+.fan-trunk span { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.fan-arrow {
+  text-align: center;
+  font: 500 12px/1 var(--num);
+  color: var(--faint);
+  padding: 7px 0;
+}
+.fan-branches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.fan-node {
+  padding: 10px;
+  background: var(--soft);
+  border-top: 3px solid var(--c-mid);
+  border-radius: 2px;
+}
+.fan-node b { display: block; font-size: 13px; color: var(--ink); }
+.fan-node span { display: block; font-size: 12px; color: var(--mute); margin-top: 3px; line-height: 1.45; }
+
+footer {
+  margin-top: 56px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.foot-links a { border: 0; color: inherit; }
+.foot-links a:hover { color: var(--ink); }
+
+@media (max-width: 600px) {
+  body { padding-top: 5vh; }
+  header { margin-bottom: 36px; }
+  .title { font-size: 23px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .layer { grid-template-columns: 38px minmax(0, 1fr); }
+  .l-freq { grid-column: 2; text-align: left; }
+  .split-grid { grid-template-columns: 1fr; }
+  .fan-branches { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header data-nav-top>
+    <h1><a href="/">Miu Lab</a></h1>
+    <span class="switches" hidden>
+      <button type="button" id="lang-switch" aria-label="Switch language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></button>
+      <button type="button" id="theme-switch" aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
+    </span>
+  </header>
+  <script src="/site-nav.js"></script>
+
+  <!-- ==================== CHINESE ==================== -->
+  <article class="a-zh" lang="zh">
+    <h1 class="title">把 Prompt Cache 稳在 95% 以上：我们怎么按「变化频率」把 Agent 上下文切成 5 层</h1>
+    <div class="meta">2026-12-20 · Miu Lab</div>
+
+    <p class="stand">做全天在线的 Personal Agent，跑一段时间之后很快会遇到一个很现实的问题：模型越来越慢，账单越来越厚。我们在 Mac mini 上长跑 Miu 之后发现，真正决定速度和成本的，往往不是「一共带了多少 token」，而是 <b>Prompt Cache（前缀缓存）能不能稳稳接住</b>。</p>
+
+    <p>早期我们的前台 Router，24 小时里系统提示词居然变了 43 个版本。每变一次，前面上万 token 的缓存就从头失效，模型得重新把整份人设、规则、记忆和历史全部算一遍。后来我们用一条很朴素的纪律重新整理了整套上下文——<b>按变化频率把 Prompt 切成 5 层</b>——之后，线上连续 7 小时、6,083 次真实调用的全局缓存命中率稳在了 <b>95.2%</b>，前台 Router 到了 <b>96.0%</b>，1,383 轮对话全程保持同一个系统提示词哈希，一次都没漂移。</p>
+
+    <div class="kpis">
+      <div class="kpi"><b>95.2%</b><span>全局前缀缓存命中率（6,083 次调用）</span></div>
+      <div class="kpi"><b>96.0%</b><span>前台 Router 命中率（1,383 轮零漂移）</span></div>
+      <div class="kpi"><b>43 → 1</b><span>24 小时系统提示词版本数</span></div>
+      <div class="kpi"><b>18.5k+</b><span>跨任务字节一致的共享前缀</span></div>
+    </div>
+
+    <h2>一、一条底线：前缀缓存只认「从头开始的字节一致」</h2>
+    <p>大模型服务商的 Prefix Cache 机制其实非常死板：它从请求的第 1 个字节开始逐字节比对，只要前面完全一样，就直接复用已经算好的 KV Cache；一旦中间改了一个字、多了一个时间戳，或者换了工具列表的顺序，<b>从那个改动点往后的整段缓存全部作废</b>。</p>
+
+    <div class="verdict">固定的放前面，变化的放后面，历史只追加不改写。</div>
+
+    <p>一个完整的 Agent 每次醒来，要带的东西其实非常杂：产品人设、不可触碰的安全底线、当前角色的规则、渠道和工具手册、这个家自己的设定、长期记忆总览、刚记下的几条随手笔记、对话里相关人物的档案、当前时间和任务状态，再加上刚收到的消息。如果按「内容含义」把记忆和人设拼在同一个系统提示词里，人设一周才改一次、记忆每小时都在变，结果每小时都连带着把整份人设和工具说明的缓存一起打穿。</p>
+
+    <h2>二、5 层 Prompt 架构：从「几乎不变」排到「每轮都变」</h2>
+    <p>在 <code>miu-harness</code> 里，不管是前台接话的 Router、后台干重活的 Worker、定时醒来的 Background，还是父任务拆出来的 Subagent，所有角色看到的上下文都严格按 5 层从低频到高频排列：</p>
+
+    <figure class="fig">
+      <div class="fig-head">
+        <p class="fig-title">图 1 · 按变化频率切分的 5 层上下文栈</p>
+        <span class="fig-sub">Layer 1 → Layer 5</span>
+      </div>
+      <div class="stack">
+        <div class="layer">
+          <span class="l-tag">L1</span>
+          <div class="l-body">
+            <strong>产品基础（Product Base）</strong>
+            <span>产品人设底稿、不可修改的道德底线与说话原则</span>
+          </div>
+          <span class="l-freq">按版本更新</span>
+        </div>
+        <div class="layer l2">
+          <span class="l-tag">L2</span>
+          <div class="l-body">
+            <strong>角色与环境规则（Role &amp; Tools）</strong>
+            <span>Router / Worker / Subagent 规则 + 渠道与工具 CLI 手册</span>
+          </div>
+          <span class="l-freq">按发版更新</span>
+        </div>
+        <div class="layer l3">
+          <span class="l-tag">L3</span>
+          <div class="l-body">
+            <strong>本家静态设定（Home Profile）</strong>
+            <span>本家名字与性格 <code>me.md</code>、说话补充 <code>voice.md</code></span>
+          </div>
+          <span class="l-freq">月 / 周级偶发</span>
+        </div>
+        <div class="layer l4">
+          <span class="l-tag">L4</span>
+          <div class="l-body">
+            <strong>日内缓变记忆（Intraday Memory）</strong>
+            <span><code>4a</code> 记忆总览 <code>MEMORY.md</code> + 主人档案 + 常用 skill 清单；<code>4b</code> 增量笔记 <code>daily notes</code></span>
+          </div>
+          <span class="l-freq">天 / 小时级</span>
+        </div>
+        <div class="layer l5">
+          <span class="l-tag">L5</span>
+          <div class="l-body">
+            <strong>当轮实时输入（Live Input）</strong>
+            <span>对话历史、近期 timeline、当前状态、刚收到的事件或任务说明</span>
+          </div>
+          <span class="l-freq">每轮都变</span>
+        </div>
+      </div>
+      <p class="fig-cap">越靠上的层变化越慢，越靠下的层变化越快。所有角色遵循同一顺序，保证前面最厚的一段前缀尽量纹丝不动。</p>
+    </figure>
+
+    <p>这 5 层装进 API 的 <code>system</code> 和 <code>messages</code> 时，前台和后台的切分点不同，因为它们的生命周期不同：</p>
+
+    <figure class="fig">
+      <div class="fig-head">
+        <p class="fig-title">图 2 · 前台 Router 与后台 Worker 的落位差异</p>
+        <span class="fig-sub">system vs messages</span>
+      </div>
+      <div class="split-grid">
+        <div class="role-col">
+          <div class="role-title">前台 Router</div>
+          <div class="role-sub">跨小时、跨天连续聊的热对话</div>
+          <div class="slot">
+            <b>system · L1 + L2</b>
+            <span>全机几十个私聊和群聊共享字节一致的系统前缀</span>
+          </div>
+          <div class="slot s-mid">
+            <b>user[0] · L3 + L4a</b>
+            <span>本段对话开局拍一份快照，热对话内绝不回头改写</span>
+          </div>
+          <div class="slot s-dyn">
+            <b>user[1..N] · L4b + L5</b>
+            <span>每轮只追加新笔记、状态增量与新消息</span>
+          </div>
+        </div>
+        <div class="role-col">
+          <div class="role-title">后台 Worker / Subagent</div>
+          <div class="role-sub">单任务几十步、多任务并发</div>
+          <div class="slot">
+            <b>system · L1 → L2 → L3 → L4a → L4b</b>
+            <span>绝不含 <code>taskId</code> 或单任务路径，跨任务与兄弟子代理共享 1–4a 前缀</span>
+          </div>
+          <div class="slot s-dyn">
+            <b>user[0] · L5 任务入口</b>
+            <span>任务编号、工作目录路径、原始消息与任务说明</span>
+          </div>
+          <div class="slot s-dyn">
+            <b>messages[1..N] · L5 执行过程</b>
+            <span>工具调用与结果原样追加，到物理上限再整体交接</span>
+          </div>
+        </div>
+      </div>
+      <p class="fig-cap">同时开 3 个后台任务或拉起 4 个并行子代理时，第二个进程一启动就能直接命中前面进程的 Layer 1–4a 缓存。</p>
+    </figure>
+
+    <h2>三、我们在线上踩过的四个缓存坑</h2>
+    <p>分层图画起来很简单，真正把命中率推到 95% 以上，靠的是把几个藏得很深的「静默破缓存」点一个个挖出来。</p>
+
+    <figure class="fig">
+      <div class="fig-head">
+        <p class="fig-title">图 3 · 典型破缓存写法与 5 层只追加方案的命中率对比</p>
+        <span class="fig-sub">缓存命中占比</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row">
+          <div class="bar-head"><strong>把 taskId / 版本号路径塞进 Layer 2</strong><span>0% 命中 · 18.5k+ 全重算</span></div>
+          <div class="bar-track"><div class="bar-miss" style="width:100%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><strong>跨轮回头把历史图片改成占位文字</strong><span>~45% 命中 · 改动点后全失效</span></div>
+          <div class="bar-track"><div class="bar-hit" style="width:45%"></div><div class="bar-miss" style="width:55%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><strong>5 层按频率切分 + 只追加不改写（线上 7h 实盘）</strong><span>95.2% 命中 · 仅重算 4.8% 新增</span></div>
+          <div class="bar-track"><div class="bar-hit" style="width:95.2%"></div><div class="bar-miss" style="width:4.8%"></div></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg"><i class="sw" style="background:var(--c-accent)"></i>命中前缀缓存</span>
+        <span class="leg"><i class="sw" style="background:var(--c-warn)"></i>未命中（需重新计算）</span>
+      </div>
+    </figure>
+
+    <h3>坑 1：把任务 ID 或带版本号的路径写进 Layer 2</h3>
+    <p>早期我们在 Worker 的系统提示词里顺手写了一句「你的工作目录在 <code>tasks/t1219-xxxx/work/</code>」，后来又在工具说明里拼进了引擎真实目录 <code>versions/2026.12.19.8/src/</code>。看上去只是十几个字符，但每个新任务的 ID 都不一样、每次升级版本号也不一样，直接把前面 <b>18,500+ token</b> 的前缀缓存 100% 击穿。</p>
+    <p>修法很干脆：系统提示词里彻底清掉任何单任务 ID 和路径，全部挪进第一条 <code>user</code> 消息；引擎路径在进提示词前统一规范化为稳定的 <code>current</code> 软链路径，并把「跨任务 Layer 1–4a 前缀必须字节一致」写进单测。</p>
+
+    <h3>坑 2：随手记一条笔记，打穿全机所有热对话</h3>
+    <p>Miu 白天聊天和干活时，随时会把新学到的事记进当天笔记，过几分钟后台还会做一次轻整理并进长期记忆。最初我们把 <code>MEMORY.md</code> 和笔记直接拼在系统提示词里，结果任何群记一条笔记，全机几十个正在聊天的热对话下一次开口全部重算；几分钟后轻整理一改 <code>MEMORY.md</code>，又重算一遍。</p>
+    <p>现在新记的笔记只作为 <b>Layer 4b</b> 增量追加在当轮 <code>user</code> 消息里，记过的绝不重发；后台轻整理每次跑完记一条哈希链（整理前哈希 → 整理后哈希），热对话只要发现 <code>MEMORY.md</code> 只是经过了轻整理，就继续沿用当前热线程吃缓存，不因为笔记归并就强行重开。</p>
+
+    <h3>坑 3：回头「优化」历史消息里的图片</h3>
+    <p>做视觉任务时，几十步下来上下文里会攒二三十张截图。早期为了省体积，我们在保存历史时顺手把上一轮的 base64 图片替换成「图片已省略」占位文字。表面上看 token 少了，实际上每轮都在改写历史前缀，后面所有步骤的缓存命中率直接腰斩。</p>
+    <p>后来我们改成：<b>大图在进对话前先缩到合理尺寸，进了历史就原样留在前缀里吃缓存，绝不回头篡改</b>；快撞上物理上限时，再让模型写一份交接整体翻篇。哪怕任务中断后几分钟内热重开，也会把历史图片原样恢复进前缀，保住热缓存。</p>
+
+    <h3>坑 4：动态人物档案与状态增量</h3>
+    <p>群聊里谁在说话，助理需要知道对方是谁。开局全塞进去会撑爆预算，新人开口时回头改第一条消息又会打穿缓存。我们的做法和笔记一样：开局在固定预算（4,000 token）内预加载最近活跃的几个人；后面轮次有新成员说话或某人档案刚更新，只在当轮 <code>user</code> 消息里增量追加，前面已经缓存好的前缀纹丝不动。渠道、任务列表这类状态在续轮时也只输出有变化的几行。</p>
+
+    <h2>四、往后看一步：从单个助理，到多环境与百个 NPC</h2>
+    <p>这套 5 层结构最初只是为了帮家里这只小猫省钱、提速。但顺着往下想一层，它其实直接对应了多 Agent 系统的基础设施形态。</p>
+    <p>如果把微信、飞书、桌面甚至一个游戏世界抽象成一个 <b>Environment（环境）</b>——它有一套自己的世界规则、渠道能力和 CLI 手册——那么未来不管是一个 Agent 同时活在多个环境里，还是一个游戏世界里同时跑着 100 个性格各异的 NPC，只要把前两层锁成同环境内 100% 字节一致的公共前缀，所有 Agent 都能直接共享同一份最厚的 KV Cache：</p>
+
+    <figure class="fig">
+      <div class="fig-head">
+        <p class="fig-title">图 4 · 同环境多 Agent 共享 Layer 1 + Layer 2 前缀缓存</p>
+        <span class="fig-sub">1 Environment → N Agents</span>
+      </div>
+      <div class="fan-trunk">
+        <b>公共共享前缀：Layer 1（基础底稿与底线）+ Layer 2（Environment 世界规则与 CLI 手册）</b>
+        <span>同环境内 100% 字节一致 · 哪怕规则手册厚达两三万 token，全环境所有 Agent 共吃同一份 KV Cache</span>
+      </div>
+      <div class="fan-arrow">↓ 在 Layer 3 分叉出各自独立的身份、记忆与实时输入 ↓</div>
+      <div class="fan-branches">
+        <div class="fan-node">
+          <b>Agent #1 · 铁匠</b>
+          <span>L3 铁匠性格<br>L4 个人记忆<br>L5 当前对话</span>
+        </div>
+        <div class="fan-node">
+          <b>Agent #2 · 酒馆老板</b>
+          <span>L3 老板性格<br>L4 熟客记忆<br>L5 刚听到的传闻</span>
+        </div>
+        <div class="fan-node">
+          <b>Agent #3 … #100</b>
+          <span>各自独立的 L3–L5<br>首字延迟与推理成本<br>压低一个数量级</span>
+        </div>
+      </div>
+      <p class="fig-cap">环境规则越复杂、并发 Agent 数量越多，把静态层和动态层彻底切开的复利就越大。</p>
+    </figure>
+
+    <p>做 Agent 的上下文管理，最容易犯的错是把它当成「拼一段好看的 Prompt 文本」。一旦 Agent 真的 24 小时跑起来，上下文其实更像一块按更新频率分区的内存：<b>改得最慢的放最前面锁死字节一致，按天缓变的放中间靠单测守住边界，每轮都在变的放最后只追加不回头改</b>。把这三件事守住，95% 以上的缓存命中率自然就稳下来了。</p>
+  </article>
+
+  <!-- ==================== ENGLISH ==================== -->
+  <article class="a-en" lang="en">
+    <h1 class="title">Keeping Prompt Cache Above 95% with a 5-Layer Context Stack</h1>
+    <div class="meta">2026-12-20 · Miu Lab</div>
+
+    <p class="stand">Run a personal agent 24/7 and two things hit you fast: latency creeps up and token bills pile up. After running Miu continuously on a home Mac mini, we found that speed and cost are governed less by how many tokens you carry, and far more by <b>whether Prefix Cache stays intact</b>.</p>
+
+    <p>Early on, our front-end Router mutated its system prompt 43 times in a single 24-hour window. Every mutation invalidated tens of thousands of cached tokens. Once we reorganized the entire context into <b>5 layers ordered strictly by change frequency</b>, a 7-hour production window of 6,083 real calls held a <b>95.2%</b> overall cache hit rate—and <b>96.0%</b> on the Router, running 1,383 consecutive turns on one single system prompt hash with zero drift.</p>
+
+    <div class="kpis">
+      <div class="kpi"><b>95.2%</b><span>Global cache hit rate (6,083 calls)</span></div>
+      <div class="kpi"><b>96.0%</b><span>Router cache hit rate (1,383 turns, 0 drift)</span></div>
+      <div class="kpi"><b>43 → 1</b><span>System prompt versions per 24h</span></div>
+      <div class="kpi"><b>18.5k+</b><span>Byte-identical prefix shared across tasks</span></div>
+    </div>
+
+    <h2>1. One Rule: Prefix Cache Only Cares About Byte Identity from Byte Zero</h2>
+    <p>Provider prefix caches compare requests byte by byte from the start. Change one character, inject a timestamp, or reorder a tool list in the middle, and <b>everything after that edit is recomputed from scratch</b>.</p>
+
+    <div class="verdict">Put static things first, put dynamic things last, and append to history without rewriting it.</div>
+
+    <p>An always-on agent carries a wide mix of context: product persona, immutable safety boundaries, role rules, channel manuals, home settings, long-term memory, fresh intraday notes, people profiles, live state, and incoming messages. Grouping them by semantic topic—say, putting memory inside the system prompt alongside persona—means hourly memory updates constantly blow away weekly persona and tool caches. Group them by <b>change frequency</b> instead.</p>
+
+    <h2>2. The 5-Layer Stack: Slowest to Fastest</h2>
+    <p>In <code>miu-harness</code>, every role—Router, Worker, Background, and Subagent—assembles context in the exact same 5-layer order:</p>
+
+    <figure class="fig">
+      <div class="fig-head">
+        <p class="fig-title">Figure 1 · 5-Layer Context Stack Ordered by Change Frequency</p>
+        <span class="fig-sub">Layer 1 → Layer 5</span>
+      </div>
+      <div class="stack">
+        <div class="layer">
+          <span class="l-tag">L1</span>
+          <div class="l-body">
+            <strong>Product Base</strong>
+            <span>Product persona, immutable moral baseline, and voice principles</span>
+          </div>
+          <span class="l-freq">Per release</span>
+        </div>
+        <div class="layer l2">
+          <span class="l-tag">L2</span>
+          <div class="l-body">
+            <strong>Role &amp; Environment Rules</strong>
+            <span>Router / Worker / Subagent rules + channel &amp; CLI tool manuals</span>
+          </div>
+          <span class="l-freq">Per deploy</span>
+        </div>
+        <div class="layer l3">
+          <span class="l-tag">L3</span>
+          <div class="l-body">
+            <strong>Home Profile</strong>
+            <span>This home's identity <code>me.md</code> and optional <code>voice.md</code></span>
+          </div>
+          <span class="l-freq">Weeks / months</span>
+        </div>
+        <div class="layer l4">
+          <span class="l-tag">L4</span>
+          <div class="l-body">
+            <strong>Intraday Memory</strong>
+            <span><code>4a</code> <code>MEMORY.md</code> + owner profile + top skills; <code>4b</code> incremental daily notes</span>
+          </div>
+          <span class="l-freq">Days / hours</span>
+        </div>
+        <div class="layer l5">
+          <span class="l-tag">L5</span>
+          <div class="l-body">
+            <strong>Live Input</strong>
+            <span>Conversation history, recent timeline, live state, incoming events or task spec</span>
+          </div>
+          <span class="l-freq">Every turn</span>
+        </div>
+      </div>
+      <p class="fig-cap">Slower layers sit at the top; faster layers sit at the bottom. Every role follows the same ordering so the heaviest prefix stays untouched.</p>
+    </figure>
+
+    <p>Where we draw the line between <code>system</code> and <code>messages</code> depends on each role's lifecycle:</p>
+
+    <figure class="fig">
+      <div class="fig-head">
+        <p class="fig-title">Figure 2 · System vs. Message Placement Across Roles</p>
+        <span class="fig-sub">Router vs. Worker / Subagent</span>
+      </div>
+      <div class="split-grid">
+        <div class="role-col">
+          <div class="role-title">Front-End Router</div>
+          <div class="role-sub">Long-lived multi-turn conversations</div>
+          <div class="slot">
+            <b>system · L1 + L2</b>
+            <span>Byte-identical across every DM and group chat on the machine</span>
+          </div>
+          <div class="slot s-mid">
+            <b>user[0] · L3 + L4a</b>
+            <span>Snapshotted once at thread start; never rewritten mid-thread</span>
+          </div>
+          <div class="slot s-dyn">
+            <b>user[1..N] · L4b + L5</b>
+            <span>Appends only new notes, state deltas, and incoming messages</span>
+          </div>
+        </div>
+        <div class="role-col">
+          <div class="role-title">Worker / Subagent</div>
+          <div class="role-sub">Multi-step autonomous tasks</div>
+          <div class="slot">
+            <b>system · L1 → L2 → L3 → L4a → L4b</b>
+            <span>Zero <code>taskId</code> or task paths in <code>system</code>; Layers 1–4a stay cache-identical across tasks</span>
+          </div>
+          <div class="slot s-dyn">
+            <b>user[0] · L5 Task Entry</b>
+            <span>Task ID, work directory path, original messages, and task spec</span>
+          </div>
+          <div class="slot s-dyn">
+            <b>messages[1..N] · L5 Execution</b>
+            <span>Tool calls and outputs appended verbatim until physical compaction</span>
+          </div>
+        </div>
+      </div>
+      <p class="fig-cap">When 3 Workers or 4 parallel Subagents launch together, every sibling immediately hits the Layer 1–4a cache warmed by the first run.</p>
+    </figure>
+
+    <h2>3. Four Production Cache Killers We Fixed</h2>
+
+    <figure class="fig">
+      <div class="fig-head">
+        <p class="fig-title">Figure 3 · Cache Hit Rate: Common Anti-Patterns vs. Append-Only 5-Layer Stack</p>
+        <span class="fig-sub">Prefix cache share</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row">
+          <div class="bar-head"><strong>Embedding taskId or versioned path in Layer 2</strong><span>0% hit · 18.5k+ recomputed</span></div>
+          <div class="bar-track"><div class="bar-miss" style="width:100%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><strong>Rewriting older image blocks into placeholders</strong><span>~45% hit · tail invalidated every turn</span></div>
+          <div class="bar-track"><div class="bar-hit" style="width:45%"></div><div class="bar-miss" style="width:55%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><strong>5-layer frequency stack + append-only (7h production)</strong><span>95.2% hit · only 4.8% new tokens</span></div>
+          <div class="bar-track"><div class="bar-hit" style="width:95.2%"></div><div class="bar-miss" style="width:4.8%"></div></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg"><i class="sw" style="background:var(--c-accent)"></i>Cached prefix</span>
+        <span class="leg"><i class="sw" style="background:var(--c-warn)"></i>Recomputed tokens</span>
+      </div>
+    </figure>
+
+    <h3>Pitfall 1: Task IDs and versioned OTA paths inside Layer 2</h3>
+    <p>Putting <code>tasks/t1219-xxxx/work/</code> or an expanded OTA path like <code>versions/2026.12.19.8/src/</code> inside the system prompt looks harmless—just a dozen characters—yet it invalidated <b>18,500+ prefix tokens</b> on every new task or upgrade. We moved all per-task IDs into <code>user[0]</code>, normalized engine paths to a stable <code>current</code> symlink, and locked the invariant into unit tests.</p>
+
+    <h3>Pitfall 2: One intraday note busting every active chat</h3>
+    <p>Writing a quick note used to mutate the system prompt across every open conversation, and background light consolidation mutated <code>MEMORY.md</code> minutes later for a second bust. Now new notes append as <b>Layer 4b</b> deltas in the current <code>user</code> turn, and light consolidation records a hash chain so warm threads stay alive without resetting.</p>
+
+    <h3>Pitfall 3: Retroactively stripping images from history</h3>
+    <p>Replacing prior base64 screenshots with <code>[image omitted]</code> saved bytes on paper but broke the prefix every turn. Now we resize images once before they enter the conversation and leave them untouched in history until full compaction—even restoring them verbatim on warm task resumes.</p>
+
+    <h3>Pitfall 4: Dynamic people profiles and live state</h3>
+    <p>Group chats preload recent speakers within a fixed 4,000-token budget at thread start; new speakers or profile edits append incrementally in the current turn without touching earlier messages. Continuation turns also emit only changed lines of live state.</p>
+
+    <h2>4. Scaling Ahead: From One Assistant to 100-NPC Worlds</h2>
+    <p>Treat WeChat, Lark, a desktop, or a game world as an <b>Environment</b>—a bundle of world rules and CLI capabilities. Whether one agent lives across multiple environments or 100 distinct NPCs inhabit one shared world, keeping Layer 1 and Layer 2 byte-identical lets all 100 agents share one warm KV Cache trunk and fork only at Layer 3:</p>
+
+    <figure class="fig">
+      <div class="fig-head">
+        <p class="fig-title">Figure 4 · Environment-Wide Prefix Sharing Across 100 Agents</p>
+        <span class="fig-sub">1 Environment → N Agents</span>
+      </div>
+      <div class="fan-trunk">
+        <b>Shared Prefix: Layer 1 (Base &amp; Safety) + Layer 2 (Environment Rules &amp; CLI Manual)</b>
+        <span>100% byte-identical across the environment · Even a 25k-token world manual is computed once and shared by every agent</span>
+      </div>
+      <div class="fan-arrow">↓ Fork at Layer 3 for per-agent identity, memory, and live events ↓</div>
+      <div class="fan-branches">
+        <div class="fan-node">
+          <b>Agent #1 · Blacksmith</b>
+          <span>L3 Persona<br>L4 Memory<br>L5 Current dialogue</span>
+        </div>
+        <div class="fan-node">
+          <b>Agent #2 · Innkeeper</b>
+          <span>L3 Persona<br>L4 Regulars<br>L5 Fresh rumors</span>
+        </div>
+        <div class="fan-node">
+          <b>Agent #3 … #100</b>
+          <span>Independent L3–L5<br>Order-of-magnitude lower<br>cost &amp; TTFT</span>
+        </div>
+      </div>
+      <p class="fig-cap">The richer the environment manual and the more concurrent agents you run, the bigger the payoff from strict frequency layering.</p>
+    </figure>
+
+    <p>Treat an always-on agent's context less like a prose prompt and more like <b>memory partitioned by write frequency</b>: lock the slowest layers at byte zero, guard the middle with tests, and append everything live at the tail. Keep those three invariants, and a 95%+ cache hit rate holds effortlessly—from one assistant all the way to a hundred.</p>
+  </article>
+
+  <footer>
+    <div class="foot-links">
+      <a href="/">Miu Lab</a>
+      <a href="/blog/"><span data-l="en">Blog</span><span data-l="zh" lang="zh">博客</span></a>
+      <a href="/blog/principles/"><span data-l="en">Principles</span><span data-l="zh" lang="zh">设计原则</span></a>
+      <a href="/lifebench/">LifeBench</a>
+    </div>
+    <span style="font-family:var(--num);font-size:13px;color:var(--faint)">miulab.ai</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var d = document.documentElement;
+  var langBtn = document.getElementById('lang-switch');
+  var themeBtn = document.getElementById('theme-switch');
+  var metaTheme = document.getElementById('meta-theme');
+  function theme() {
+    return d.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function label() {
+    var zh = d.getAttribute('data-ui') === 'zh';
+    var dark = theme() === 'dark';
+    d.lang = zh ? 'zh' : 'en';
+    d.setAttribute('data-shown-theme', dark ? 'dark' : 'light');
+    if (metaTheme) metaTheme.setAttribute('content', dark ? '#0E1833' : '#FAF8F4');
+    var l = zh ? 'Switch to English' : '切换到中文';
+    var t = dark ? (zh ? '切换到浅色' : 'Switch to light') : (zh ? '切换到深色' : 'Switch to dark');
+    langBtn.title = l; langBtn.setAttribute('aria-label', l);
+    themeBtn.title = t; themeBtn.setAttribute('aria-label', t);
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  langBtn.onclick = function () {
+    var next = d.getAttribute('data-ui') === 'zh' ? 'en' : 'zh';
+    d.setAttribute('data-ui', next); save('ui-lang', next); label();
+  };
+  themeBtn.onclick = function () {
+    var next = theme() === 'dark' ? 'light' : 'dark';
+    d.setAttribute('data-theme', next); save('theme', next); label();
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  label();
+  document.querySelector('.switches').hidden = false;
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "52cb231a49d24c8d863ae24b9ebfa398"}'></script>
+</body>
+</html>
