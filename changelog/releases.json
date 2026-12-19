@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.20.1",
-  "desktopAppVersion": "2026.12.20.1",
-  "androidAppVersion": "2026.12.20.1",
-  "updatedAt": "2026-12-20T00:30:00+08:00",
+  "latest": "2026.12.20.2",
+  "desktopAppVersion": "2026.12.20.2",
+  "androidAppVersion": "2026.12.20.2",
+  "updatedAt": "2026-12-20T02:35:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.20.2",
+      "date": "2026-12-20",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "新增微信同网验证、Mini Apps 与自定义皮肤主题引擎、wxbot 静默掉线主动提醒与运行安全加固",
+      "titleEn": "Added WeChat LAN verification, Mini Apps & live custom theme engine, silent wxbot disconnect alerts & runtime hardening",
+      "itemsZh": [
+        "Mac 桌面端新增「微信同网验证」双入口引导与一键状态轮询，并接入 Mini Apps 工具栏与自定义皮肤主题热更新引擎",
+        "wxbot 新增静默掉线自动检测（连续两次异常自动私聊提醒主人），并区分独立微信小号与官方微信助手的重连指引",
+        "全面加固运行与分发安全（本地日志默认脱敏保护系统核心配置、全端升级混淆与加密打包，不影响正常推理与缓存）"
+      ],
+      "itemsEn": [
+        "Added WeChat LAN verification UI with live polling, plus a Mini Apps tab and hot-reloading custom theme engine on macOS",
+        "Added silent wxbot disconnect detection (alerts the owner after two consecutive failed checks) with clearer relogin guidance",
+        "Hardened runtime and distribution security with default log redaction and stronger obfuscated asset protection with zero inference impact"
+      ]
+    },
     {
       "version": "2026.12.20.1",
       "date": "2026-12-20",
