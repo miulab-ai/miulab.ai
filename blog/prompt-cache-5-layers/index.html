@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Keeping Prompt Cache Above 95% with a 5-Layer Context Stack · Miu Lab</title>
+<title>Miu Harness的Prompt机制设计 · Miu Lab</title>
 <meta name="description" content="How ordering agent context into 5 layers by change frequency keeps production prompt cache hit rate at 95.2% (Router 96.0%) and scales to 100-agent worlds.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://miulab.ai/blog/prompt-cache-5-layers/">
-<meta property="og:title" content="Keeping Prompt Cache Above 95% with a 5-Layer Context Stack · Miu Lab">
+<meta property="og:title" content="Miu Harness的Prompt机制设计 · Miu Lab">
 <meta property="og:description" content="How ordering agent context into 5 layers by change frequency keeps production prompt cache hit rate at 95.2% (Router 96.0%) and scales to 100-agent worlds.">
 <meta property="og:url" content="https://miulab.ai/blog/prompt-cache-5-layers/">
 <meta property="og:type" content="article">
@@ -288,7 +288,7 @@ footer {
 
   <!-- ==================== CHINESE ==================== -->
   <article class="a-zh" lang="zh">
-    <h1 class="title">把 Prompt Cache 稳在 95% 以上：我们怎么按「变化频率」把 Agent 上下文切成 5 层</h1>
+    <h1 class="title">Miu Harness的Prompt机制设计</h1>
     <div class="meta">2026-12-20 · Miu Lab</div>
 
     <p class="stand">做全天在线的 Personal Agent，跑一段时间之后很快会遇到一个很现实的问题：模型越来越慢，账单越来越厚。我们在 Mac mini 上长跑 Miu 之后发现，真正决定速度和成本的，往往不是「一共带了多少 token」，而是 <b>Prompt Cache（前缀缓存）能不能稳稳接住</b>。</p>
@@ -485,7 +485,7 @@ footer {
 
   <!-- ==================== ENGLISH ==================== -->
   <article class="a-en" lang="en">
-    <h1 class="title">Keeping Prompt Cache Above 95% with a 5-Layer Context Stack</h1>
+    <h1 class="title">Miu Harness Prompt Architecture</h1>
     <div class="meta">2026-12-20 · Miu Lab</div>
 
     <p class="stand">Run a personal agent 24/7 and two things hit you fast: latency creeps up and token bills pile up. After running Miu continuously on a home Mac mini, we found that speed and cost are governed less by how many tokens you carry, and far more by <b>whether Prefix Cache stays intact</b>.</p>
