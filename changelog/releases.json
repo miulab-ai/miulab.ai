@@ -1,10 +1,29 @@
 {
-  "latest": "2026.12.19.6",
-  "desktopAppVersion": "2026.12.19.6",
-  "androidAppVersion": "2026.12.19.6",
-  "updatedAt": "2026-12-19T21:10:00+08:00",
+  "latest": "2026.12.19.7",
+  "desktopAppVersion": "2026.12.19.7",
+  "androidAppVersion": "2026.12.19.7",
+  "updatedAt": "2026-12-19T21:45:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.19.7",
+      "date": "2026-12-19",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "全平台统一版本号 v2026.12.19.7，修复 Mac 覆盖安装引擎不切换、模型配置自愈与凭证来源透明",
+      "titleEn": "Unified v2026.12.19.7 across all platforms with Mac DMG engine override fix, Brain config self-healing & transparent credential source",
+      "itemsZh": [
+        "Mac / Windows / Linux / Android、引擎 OTA 与云端全面统一到同一版本号 v2026.12.19.7，支持桌面端应用内自动更新",
+        "修复 Mac 覆盖安装新版 DMG 后仍被旧版 OTA 引擎目录覆盖的问题，自动比对版本号并切换至更新引擎",
+        "桌面端启动自动清理过期模型配置残留，模型配置页升级为互斥模式卡片，彻底杜绝平台免费额度与自定义 Key 混淆",
+        "引擎 `miu status` 显示当前模型凭证来源与网关地址，新增 wxbot 群/私聊附件按需下载能力"
+      ],
+      "itemsEn": [
+        "Unified version v2026.12.19.7 across Mac, Windows, Linux, Android, engine OTA, and Cloud with in-app desktop auto-updates",
+        "Fixed macOS DMG reinstall being shadowed by an older local OTA engine directory; now compares versions and switches to the newer bundled engine automatically",
+        "Added startup Brain config self-healing and mutually exclusive credential mode cards on desktop to eliminate platform vs custom API key confusion",
+        "Added redacted credential source & host display to `miu status` and on-demand wxbot attachment download"
+      ]
+    },
     {
       "version": "2026.12.19.6",
       "date": "2026-12-19",
