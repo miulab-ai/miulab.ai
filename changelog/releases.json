@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.20.4",
-  "desktopAppVersion": "2026.12.20.4",
-  "androidAppVersion": "2026.12.20.4",
-  "updatedAt": "2026-12-20T03:00:00+08:00",
+  "latest": "2026.12.20.5",
+  "desktopAppVersion": "2026.12.20.5",
+  "androidAppVersion": "2026.12.20.5",
+  "updatedAt": "2026-12-20T04:10:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.20.5",
+      "date": "2026-12-20",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "全平台引擎默认升级为「闲时静默自动更新」，支持对话一键触发升级与失败自动回滚",
+      "titleEn": "Idle silent auto-updates across all platforms with chat-triggered upgrades & automatic rollback",
+      "itemsZh": [
+        "Mac / Windows / Linux 桌面端与命令行版全面启用默认闲时静默自动更新引擎：仅在无活跃任务且空闲满 15 分钟时自动验签切换，升级异常自动回滚不中断使用（设置页保留开关）",
+        "打通桌面端对话触发升级：直接跟 Miu 说升级即可安全触发后台无缝更新，无需手动找按钮",
+        "支持严重修复基线强制更新兜底，全平台同步统一至 v2026.12.20.5"
+      ],
+      "itemsEn": [
+        "Enabled idle silent engine auto-updates across Mac, Windows, Linux, and CLI: automatically verifies and applies updates only when 0 tasks are active and idle for 15+ minutes, with automatic rollback on failure",
+        "Connected chat-triggered upgrades on desktop so asking Miu to upgrade applies updates cleanly in the background",
+        "Added critical-fix minimum version floor support and synchronized all platforms to v2026.12.20.5"
+      ]
+    },
     {
       "version": "2026.12.20.4",
       "date": "2026-12-20",
