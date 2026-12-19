@@ -1,10 +1,29 @@
 {
-  "latest": "2026.12.18.10",
+  "latest": "2026.12.19.1",
   "desktopAppVersion": "0.1.0",
-  "updatedAt": "2026-12-19T00:03:00+08:00",
+  "updatedAt": "2026-12-19T09:42:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "startUrl": "https://miulab.ai/start/",
   "releases": [
+    {
+      "version": "2026.12.19.1",
+      "date": "2026-12-19",
+      "channels": ["Mac App", "引擎 OTA", "云端版"],
+      "titleZh": "Mac App 升级内置 Node 24 支持端口代理，新增「一键补齐本机能力」与首次启动自检提醒",
+      "titleEn": "Bundled Node 24 LTS proxy support in Mac App, one-click local capability installer & startup self-check",
+      "itemsZh": [
+        "Mac App 内置运行时升级至 Node 24 LTS（支持 NODE_USE_ENV_PROXY=1），并自动保留 CLI 老用户 LaunchAgent 中的代理环境变量，解决国内端口代理用户安装 Mac App 后连不上模型的问题",
+        "Mac App 升级加固：修复 launchctl 异步启动报错、清理重复内置插件配置，并自动同步本机已有小猫名字",
+        "Mac App「设置 → 通用」新增「一键补齐能力」按钮，侧边栏新增新引擎更新红点徽章",
+        "新增 tools 技能与首次启动一次性本地能力自检提醒，新装机与升级后 Miu 可主动协助主人补齐 video / media / doc / pdf 完整能力"
+      ],
+      "itemsEn": [
+        "Upgraded Mac App bundled runtime to Node 24 LTS with NODE_USE_ENV_PROXY=1 and preserved existing LaunchAgent proxy variables for seamless port-proxy connectivity",
+        "Hardened Mac App CLI-to-App migration with launchctl retry, stale plugin dedup, and automatic cat-name sync",
+        "Added a one-click Install Local Capabilities button in Mac App Settings and an update badge in the sidebar",
+        "Added the tools skill and one-time daytime capability self-check so Miu proactively helps local owners unlock video, media, doc, and pdf plugins"
+      ]
+    },
     {
       "version": "2026.12.18.10",
       "date": "2026-12-18",
