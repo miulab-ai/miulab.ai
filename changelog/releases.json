@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.19.7",
-  "desktopAppVersion": "2026.12.19.7",
-  "androidAppVersion": "2026.12.19.7",
-  "updatedAt": "2026-12-19T21:45:00+08:00",
+  "latest": "2026.12.19.8",
+  "desktopAppVersion": "2026.12.19.8",
+  "androidAppVersion": "2026.12.19.8",
+  "updatedAt": "2026-12-19T22:20:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.19.8",
+      "date": "2026-12-19",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "桌面端默认能力全面拉齐（记忆整理、主动巡检、后台自动补齐工具与并发上限），并加固守护进程稳定性",
+      "titleEn": "Full desktop defaults parity (scheduled memory, proactive wander, background tools install, full limits) plus daemon watchdog & hybrid-install guard",
+      "itemsZh": [
+        "Mac / Windows / Linux 默认配置全面对齐：自动补齐定时记忆整理与白天巡检（老用户升级也会自动幂等补齐）、完整并发与上下文上限、远程交接回调以及首次就绪后后台自动补齐音视频/PDF 本机工具",
+        "加固混合安装保护：防止旧 CLI 残留目录与桌面端并存时误触发命令行更新，并在 Mac 非托管模式下为守护进程增加异常退出退避自拉起看门狗",
+        "引擎新增 `miu latest --to <target>` 跨会话防重复发送能力，全平台继续统一为同一版本号 v2026.12.19.8"
+      ],
+      "itemsEn": [
+        "Aligned Mac, Windows, and Linux defaults with scheduled memory & daytime wander (idempotently backfilled on upgrade), full concurrency/context limits, remote handoff callbacks, and background local media/PDF tools installation",
+        "Hardened hybrid CLI + Desktop installs against unintended CLI self-updates and added an exponential-backoff daemon respawn watchdog on macOS",
+        "Added `miu latest --to <target>` cross-conversation deduplication in the engine while keeping all platforms unified on v2026.12.19.8"
+      ]
+    },
     {
       "version": "2026.12.19.7",
       "date": "2026-12-19",
