@@ -16,8 +16,8 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="image" href="/brand/downloads/logos/Miu-Cat-Bubble-Transparent.svg">
-<link rel="stylesheet" href="/install/start.css?nav=3">
-<script src="/install/start.js?nav=3" defer></script>
+<link rel="stylesheet" href="/install/start.css?nav=4">
+<script src="/install/start.js?nav=4" defer></script>
 </head>
 <body>
 <main>
@@ -37,6 +37,7 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
         </div>
         <div class="actions">
           <a id="primary" class="primary btn-spark" href="#platforms"></a>
+          <button id="android-qr-btn" data-panel="android-qr" hidden style="min-height:40px;font-size:14px;color:#e3e7ef;text-decoration:underline;text-underline-offset:3px" data-en="Scan on Android">手机扫码下载</button>
           <button id="more" data-panel="platforms" data-en="All platforms">查看全部版本</button>
         </div>
         <p id="detail"></p>
@@ -68,6 +69,11 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
   <section id="platforms" data-title="选择平台" data-en-title="Choose a platform">
     <div id="systems"></div>
     <a class="note" href="https://api.miulab.ai/dl/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a>
+  </section>
+  <section id="android-qr" data-title="手机扫码下载 Miu" data-en-title="Scan on Android">
+    <p data-en="Scan with your Android camera to download and install Miu directly.">用安卓手机相机扫码直接下载安装 Miu，装好打开后按引导 3 步完成配置。</p>
+    <div id="android-apk-qr" style="width:216px;height:216px;margin:18px auto;padding:8px;background:#fff;border-radius:12px;border:1px solid var(--line)"></div>
+    <a class="primary" href="https://api.miulab.ai/dl/Miu-android-latest.apk" download data-en="Direct APK download">直接下载 APK</a>
   </section>
   <section id="cli" data-title="命令行安装" data-en-title="Install from Terminal">
     <p data-en="Run in a macOS or Linux terminal. The installer will guide you through setup.">在 Mac 或 Linux 终端运行，跟着提示完成设置。</p>
