@@ -1016,8 +1016,10 @@ footer {
       body: { email: email, code: code, inviteCode: inviteCode || undefined, deviceName: 'android-web' }
     })
       .then(function (res) {
-        saveSession(res.token, res.email || email, res.userId || '');
-        var provBody = miuName ? { miuName: miuName } : {};
+        var tok = res.sessionToken || res.token || '';
+        if (!tok) throw new Error(t('登录响应缺少会话凭证，请重试', 'Missing session token'));
+        saveSession(tok, res.email || email, res.userId || '');
+        var provBody = miuName ? { catName: miuName } : {};
         return apiFetch('/cloud/provision', { method: 'POST', body: provBody });
       })
       .then(function () {
@@ -1178,13 +1180,20 @@ footer {
   // Step 3: WeChat QR + Poll + Verify + Link Owner
   function renderWxQr(data) {
     var box = $('wx-qr-box');
-    if (data.qrBase64) {
+    box.innerHTML = '';
+    if (data.qrImage) {
+      var img = document.createElement('img');
+      img.src = data.qrImage;
+      img.alt = 'WeChat QR';
+      box.appendChild(img);
+    } else if (data.qrBase64) {
       var src = data.qrBase64.indexOf('data:') === 0 ? data.qrBase64 : ('data:image/png;base64,' + data.qrBase64);
-      box.innerHTML = '<img src="' + src + '" alt="WeChat QR">';
+      var img2 = document.createElement('img');
+      img2.src = src;
+      img2.alt = 'WeChat QR';
+      box.appendChild(img2);
     } else if (data.qrUrl) {
       box.innerHTML = renderQrSvg(data.qrUrl);
-    } else {
-      box.innerHTML = '';
     }
     $('wx-qr-stage').hidden = false;
   }
@@ -1194,7 +1203,7 @@ footer {
     btn.disabled = true;
     stopWxPoll();
     var proxyCode = ($('in-proxy-code') && $('in-proxy-code').value.trim()) || '';
-    var body = proxyCode ? { proxyCode: proxyCode } : {};
+    var body = Object.assign({ spec: 'mac-4.2.1' }, proxyCode ? { proxyCode: proxyCode } : {});
     setMsg(3, t('正在通过你的安卓手机家宽出口拉取微信二维码…', 'Fetching WeChat QR via your Android home exit…'), '');
     apiFetch('/cloud/wxbot/qr/start', { method: 'POST', body: body })
       .then(function (data) {
@@ -1273,9 +1282,8 @@ footer {
     var q = (filter || '').trim().toLowerCase();
     var list = S.friends.filter(function (f) {
       if (!q) return true;
-      return (f.name || '').toLowerCase().indexOf(q) !== -1 ||
-        (f.remark || '').toLowerCase().indexOf(q) !== -1 ||
-        (f.wxid || '').toLowerCase().indexOf(q) !== -1;
+      var hay = ((f.nickname || f.name || '') + ' ' + (f.remark || '') + ' ' + (f.alias || '') + ' ' + (f.username || f.wxid || '')).toLowerCase();
+      return hay.indexOf(q) !== -1;
     });
     var box = $('friend-list');
     if (!list.length) {
@@ -1285,13 +1293,16 @@ footer {
     }
     box.innerHTML = '';
     list.slice(0, 80).forEach(function (f) {
+      var id = f.username || f.wxid || '';
+      var nick = f.nickname || f.name || '';
+      var title = f.remark ? (nick ? (f.remark + ' (' + nick + ')') : f.remark) : (nick || id);
+      var sub = f.alias || id;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'friend-row';
-      var title = f.remark ? (f.remark + ' (' + (f.name || f.wxid) + ')') : (f.name || f.wxid);
-      btn.innerHTML = '<span>' + title.replace(/</g, '&lt;') + '<small>' + (f.wxid || '').replace(/</g, '&lt;') + '</small></span>' +
+      btn.innerHTML = '<span>' + title.replace(/</g, '&lt;') + '<small>' + sub.replace(/</g, '&lt;') + '</small></span>' +
         '<span class="pick">' + t('设为我的主号 →', 'Select →') + '</span>';
-      btn.addEventListener('click', function () { linkOwner(f.wxid, title); });
+      btn.addEventListener('click', function () { linkOwner(id, title); });
       box.appendChild(btn);
     });
   }
@@ -1300,7 +1311,7 @@ footer {
     $('owner-block').hidden = false;
     apiFetch('/cloud/wxbot/contacts')
       .then(function (data) {
-        S.friends = Array.isArray(data.contacts) ? data.contacts : (Array.isArray(data.friends) ? data.friends : []);
+        S.friends = Array.isArray(data.friends) ? data.friends : (Array.isArray(data.contacts) ? data.contacts : []);
         renderFriends($('in-friend-q').value);
       })
       .catch(function (err) { setMsg(3, err.message, 'err'); });
@@ -1311,7 +1322,7 @@ footer {
   function linkOwner(wxid, display) {
     if (!wxid) return;
     setMsg(3, t('正在绑定主人并同步配置…', 'Linking owner…'), '');
-    apiFetch('/cloud/wxbot/link-owner', { method: 'POST', body: { ownerWxid: wxid, ownerName: display || '' } })
+    apiFetch('/cloud/wxbot/link-owner', { method: 'POST', body: { wxid: wxid, ownerName: display || undefined } })
       .then(function () {
         S.ownerLinked = wxid;
         $('done-owner').textContent = display ? (display + ' · ' + wxid) : wxid;
@@ -1347,7 +1358,7 @@ footer {
   $('btn-con-save-settings').addEventListener('click', function () {
     var name = $('con-name').value.trim();
     if (!name) return;
-    apiFetch('/cloud/settings', { method: 'POST', body: { miuName: name } })
+    apiFetch('/cloud/settings', { method: 'POST', body: { catName: name } })
       .then(function () { $('msg-con').textContent = t('名字已更新', 'Name saved'); $('msg-con').className = 'msg ok'; })
       .catch(function (err) { $('msg-con').textContent = err.message; $('msg-con').className = 'msg err'; });
   });
