@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.19.5",
-  "desktopAppVersion": "2026.12.19.5",
-  "androidAppVersion": "2026.12.19.5",
-  "updatedAt": "2026-12-19T20:55:00+08:00",
+  "latest": "2026.12.19.6",
+  "desktopAppVersion": "2026.12.19.6",
+  "androidAppVersion": "2026.12.19.6",
+  "updatedAt": "2026-12-19T21:10:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.19.6",
+      "date": "2026-12-19",
+      "channels": ["Android", "云端版"],
+      "titleZh": "打通装机性格设定与主人称呼同步，避免微信首次对话重复追问",
+      "titleEn": "Sync onboarding persona & owner nickname into vault/me.md to avoid repeat questions",
+      "itemsZh": [
+        "装机「介绍一下你的小猫」卡片新增「小猫怎么称呼你（选填）」，并将名字、主人称呼与性格设定一并写入容器 `vault/me.md`",
+        "去除默认模板中“第一次打招呼再问性格”的硬编码提示，已填设定直接生效不再重复追问",
+        "绑定独立微信号主人好友后自动将真实昵称/备注同步到 `vault/me.md`，不再残留邮箱前缀"
+      ],
+      "itemsEn": [
+        "Added optional owner nickname field to the onboarding cat intro card and wired cat name, owner nickname, and personality directly into vault/me.md",
+        "Removed hardcoded first-greeting re-interrogation from cloud container persona seeding",
+        "Auto-synced bound WeChat owner name into vault/me.md so email prefixes are replaced seamlessly"
+      ]
+    },
     {
       "version": "2026.12.19.5",
       "date": "2026-12-19",
