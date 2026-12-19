@@ -2,38 +2,44 @@ const $ = (id) => document.getElementById(id);
 const sheet = $('sheet');
 const primary = $('primary');
 const ua = navigator.userAgent;
-const mobile =
-  /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+const isAndroid = /Android/i.test(ua);
+const isIOS =
+  /iPhone|iPad|iPod/i.test(ua) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const os = mobile
-  ? 'phone'
-  : /Macintosh|Mac OS X/.test(ua)
+const detectedOs = isAndroid
+  ? 'android'
+  : /Macintosh|Mac OS X/.test(ua) && !isIOS
     ? 'mac'
     : /Windows NT/.test(ua)
       ? 'win'
       : /Linux/.test(ua) && !/CrOS/.test(ua)
         ? 'linux'
-        : 'unknown';
+        : isIOS
+          ? 'mac'
+          : 'mac';
+
+const VALID_PLATS = ['mac', 'win', 'linux', 'android'];
+const hashPlat = (location.hash || '').replace(/^#/, '').toLowerCase();
+let selected = VALID_PLATS.includes(hashPlat) ? hashPlat : detectedOs;
+
 const base = 'https://api.miulab.ai/dl/';
-const shareURL = 'https://miulab.ai/install/';
+const androidUrl = '/download/android/';
 const icons = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
-  copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/>',
-  share:
-    '<path d="M12 15V2m-5 5 5-5 5 5M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/>',
+  arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
 };
 const icon = (name) => '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[name] + '</svg>';
-const t = (cn, en) => document.documentElement.dataset.ui === 'zh' ? cn : en;
+const t = (cn, en) => (document.documentElement.dataset.ui === 'zh' ? cn : en);
+
 const packages = {
-  mac: ['Miu-0.1.0-universal.dmg', 'macOS', 'macOS 14+ · Intel / Apple Silicon · 92 MB'],
-  silicon: ['Miu-0.1.0-arm64.dmg', 'Mac · Apple Silicon', 'macOS 14+ · 48 MB'],
+  mac: ['Miu-0.1.0-universal.dmg', 'Mac', 'macOS 14+ · Intel / Apple Silicon · 92 MB'],
   win: ['Miu-Setup-0.1.0-x64.exe', 'Windows', 'Windows 10 / 11 · x64 · 111 MB'],
-  x64: ['Miu-0.1.0-x86_64.AppImage', 'AppImage', 'x64 · 138 MB'],
-  deb: ['Miu-0.1.0-amd64.deb', 'Ubuntu / Debian', 'amd64 · 117 MB'],
-  arm: ['Miu-0.1.0-arm64.AppImage', 'AppImage', 'ARM64 · 137 MB'],
-  armdeb: ['Miu-0.1.0-arm64.deb', 'Ubuntu / Debian', 'ARM64 · 111 MB'],
-  bridge: ['miu-bridge/miu-bridge-latest.apk', 'Miu Bridge · Android', 'Android 11+ · v0.2.27 · APK · 6 MB'],
+  x64: ['Miu-0.1.0-x86_64.AppImage', 'AppImage · x64', '138 MB'],
+  deb: ['Miu-0.1.0-amd64.deb', 'Ubuntu / Debian · x64', '117 MB'],
+  arm: ['Miu-0.1.0-arm64.AppImage', 'AppImage · ARM64', '137 MB'],
+  armdeb: ['Miu-0.1.0-arm64.deb', 'Ubuntu / Debian · ARM64', '111 MB'],
 };
+
 const packageLink = (key) => {
   const [file, label, info] = packages[key];
   return (
@@ -49,62 +55,72 @@ const packageLink = (key) => {
     '</a>'
   );
 };
-const linux = (label, keys, expanded) =>
-  '<details ' +
-  (expanded ? 'open' : '') +
-  '><summary>Linux · ' +
-  label +
-  '</summary>' +
-  keys.map(packageLink).join('') +
-  '</details>';
-const canShare = mobile && typeof navigator.share === 'function';
+
+function renderPrimary() {
+  const tabs = $('plat-tabs');
+  if (tabs) {
+    tabs.querySelectorAll('.plat-tab').forEach((btn) => {
+      const active = btn.dataset.plat === selected;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  if (selected === 'mac') {
+    primary.innerHTML = icon('download') + '<span>' + t('下载 Mac 版', 'Download for Mac') + '</span>';
+    primary.href = base + packages.mac[0];
+    $('detail').textContent = packages.mac[2];
+  } else if (selected === 'win') {
+    primary.innerHTML = icon('download') + '<span>' + t('下载 Windows 版', 'Download for Windows') + '</span>';
+    primary.href = base + packages.win[0];
+    $('detail').textContent = packages.win[2];
+  } else if (selected === 'linux') {
+    primary.innerHTML = icon('download') + '<span>' + t('选择 Linux 安装包', 'Get Linux') + '</span>';
+    primary.href = '#platforms';
+    $('detail').textContent = 'x64 / ARM64 · AppImage / deb';
+  } else {
+    primary.innerHTML = '<span>' + t('开始配置 Android 版', 'Set up on Android') + '</span>' + icon('arrow');
+    primary.href = androidUrl;
+    $('detail').textContent = t(
+      '一台闲置安卓手机即可运行 · 无需电脑 · 3 步扫码开通',
+      'Runs with a spare Android phone · no computer needed · 3-step setup',
+    );
+  }
+}
+
 function translate() {
-  document.title = t('安装 Miu', 'Get Miu') + ' · Miu Lab';
+  document.title = t('下载 Miu', 'Download Miu') + ' · Miu Lab';
   document.querySelectorAll('[data-en]').forEach((el) => {
     el.dataset.zh ||= el.textContent;
     el.textContent = t(el.dataset.zh, el.dataset.en);
   });
   $('close').ariaLabel = t('关闭', 'Close');
-  const direct = os === 'mac' || os === 'win';
-  const label = mobile
-    ? canShare
-      ? t('分享安装链接', 'Share link')
-      : t('复制安装链接', 'Copy link')
-    : direct
-      ? t(
-          '下载 ' + (os === 'mac' ? 'Mac' : 'Windows') + ' 版',
-          'Download for ' + (os === 'mac' ? 'Mac' : 'Windows'),
-        )
-      : os === 'linux'
-        ? t('下载 Linux 版', 'Get Linux')
-        : t('选择系统', 'Choose platform');
-  primary.innerHTML =
-    icon(mobile ? (canShare ? 'share' : 'copy') : 'download') + '<span>' + label + '</span>';
-  primary.href = direct ? base + packages[os][0] : mobile ? shareURL : '#platforms';
-  $('more').hidden = !direct && !mobile;
-  $('more').textContent = mobile ? t('所有版本', 'All versions') : t('其他版本', 'Other platforms');
-  $('detail').textContent = mobile
-    ? t('把链接发给自己，在电脑上打开。', 'Send it to yourself and open it on your computer.')
-    : direct
-      ? packages[os][2]
-      : os === 'linux'
-        ? 'x64 / ARM64 · AppImage / deb'
-        : 'macOS · Windows · Linux';
-  const arm = /arm64|aarch64/i.test(ua);
-  const android = /Android/i.test(ua);
-  const desktopLinks = packageLink('mac') + packageLink('win');
-  const bridgeLink = packageLink('bridge');
-  const linuxLinks =
-    linux('x64', ['x64', 'deb'], os === 'linux' && !arm) +
-    linux('ARM64', ['arm', 'armdeb'], os === 'linux' && arm);
-  $('systems').innerHTML =
-    (android ? bridgeLink + desktopLinks + linuxLinks : (os === 'linux' ? linuxLinks + desktopLinks : desktopLinks + linuxLinks) + bridgeLink) +
-    '<details><summary>' +
-    t('仅限 Apple Silicon 的版本', 'Apple Silicon only') +
-    '</summary>' +
-    packageLink('silicon') +
+  $('more').hidden = false;
+  $('more').textContent = t('查看全部版本', 'All platforms');
+
+  renderPrimary();
+
+  const linuxSection =
+    '<details ' +
+    (selected === 'linux' ? 'open' : '') +
+    '><summary><span>Linux<small>x64 / ARM64 · AppImage / deb</small></span></summary>' +
+    ['x64', 'deb', 'arm', 'armdeb'].map(packageLink).join('') +
     '</details>';
+  const androidRow =
+    '<a class="package" href="' +
+    androidUrl +
+    '"><span>Android<small>' +
+    t('闲置安卓机 · 无需电脑 · 3 步开通', 'Spare Android phone · no computer · 3-step setup') +
+    '</small></span>' +
+    icon('arrow') +
+    '</a>';
+
+  $('systems').innerHTML =
+    packageLink('mac') +
+    packageLink('win') +
+    linuxSection +
+    androidRow;
 }
+
 function showPanel(id) {
   const panel = $(id);
   if (!panel || panel.tagName !== 'SECTION') return;
@@ -116,20 +132,21 @@ function showPanel(id) {
   sheet.scrollTop = 0;
   $('close').focus({ preventScroll: true });
 }
+
 let timer;
 function message(text) {
   clearTimeout(timer);
   $('toast').textContent = text;
   timer = setTimeout(() => ($('toast').textContent = ''), 3000);
 }
+
 async function copy(id) {
   const el = $(id);
   try {
     await navigator.clipboard.writeText(el.textContent);
     if (sheet.open) sheet.close();
-    message(id === 'address' ? t('已复制，发给自己即可', 'Link copied') : t('已复制', 'Copied'));
+    message(t('已复制', 'Copied'));
   } catch {
-    if (id === 'address') showPanel('handoff');
     const selection = window.getSelection();
     const range = document.createRange();
     range.selectNodeContents(el);
@@ -141,23 +158,29 @@ async function copy(id) {
     );
   }
 }
-primary.onclick = async (event) => {
-  if (os === 'mac' || os === 'win') return;
-  event.preventDefault();
-  if (!mobile) return showPanel('platforms');
-  if (canShare) {
-    try {
-      await navigator.share({ title: t('安装 Miu', 'Get Miu'), url: shareURL });
-      return;
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-    }
+
+primary.onclick = (event) => {
+  if (selected === 'linux') {
+    event.preventDefault();
+    translate();
+    showPanel('platforms');
   }
-  await copy('address');
 };
+
+const tabsEl = $('plat-tabs');
+if (tabsEl) {
+  tabsEl.querySelectorAll('.plat-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selected = btn.dataset.plat;
+      translate();
+    });
+  });
+}
+
 // site-nav.js owns language and theme selection.
 new MutationObserver(translate).observe(document.documentElement, {
-  attributes: true, attributeFilter: ['data-ui'],
+  attributes: true,
+  attributeFilter: ['data-ui'],
 });
 document.querySelectorAll('[data-panel]').forEach((el) => (el.onclick = () => showPanel(el.dataset.panel)));
 document.querySelectorAll('[data-copy]').forEach((el) => (el.onclick = () => copy(el.dataset.copy)));
@@ -168,7 +191,15 @@ sheet.onclick = (e) => {
   if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) sheet.close();
 };
 translate();
-const deepLink = () => showPanel(location.hash.slice(1));
+const deepLink = () => {
+  const h = location.hash.slice(1).toLowerCase();
+  if (VALID_PLATS.includes(h)) {
+    selected = h;
+    translate();
+  } else if (h) {
+    showPanel(h);
+  }
+};
 deepLink();
 window.addEventListener('hashchange', deepLink);
 

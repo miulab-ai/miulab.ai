@@ -10,14 +10,14 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
-<title>安装 Miu · Miu Lab</title>
-<meta name="description" content="下载 Mac、Windows 和 Linux 版 Miu，或通过命令行和 Coding Agent 安装。">
-<link rel="canonical" href="https://miulab.ai/install/">
+<title>下载 Miu · Miu Lab</title>
+<meta name="description" content="下载 Mac、Windows、Linux 或 Android 版 Miu。">
+<link rel="canonical" href="https://miulab.ai/download/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="image" href="/brand/downloads/logos/Miu-Cat-Bubble-Transparent.svg">
-<link rel="stylesheet" href="/install/start.css?nav=1">
-<script src="/install/start.js?nav=2" defer></script>
+<link rel="stylesheet" href="/install/start.css?nav=3">
+<script src="/install/start.js?nav=3" defer></script>
 </head>
 <body>
 <main>
@@ -26,22 +26,28 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
 
   <div class="hero-wrap">
     <div class="miu-hero">
-  <div class="intro">
-    <h1 data-en="Get Miu">安装 Miu</h1>
-    <p id="lead" data-en="A living AI.">有生命的 AI。</p>
-    <div class="actions">
-      <a id="primary" class="primary btn-spark" href="#platforms"></a>
-      <button id="more" data-panel="platforms" data-en="Other platforms">其他版本</button>
-    </div>
-    <p id="detail"></p>
-    <p id="release-meta" style="margin:6px 0 0;font-size:13px;color:var(--mute,#55607D)"><a href="/changelog/" style="color:inherit;text-decoration:underline;text-underline-offset:3px" id="release-meta-link">查看更新日志 ↗</a></p>
-    <div class="methods">
-      <button data-panel="cli"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6M13 18h7"/></svg><span data-en="Terminal">命令行安装</span></button>
-      <button data-panel="agent"><svg viewBox="0 0 24 24"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2v6m-3-3h6"/></svg><span data-en="Coding agent">让 Agent 安装</span></button>
-    </div>
-    <noscript><a href="https://api.miulab.ai/dl/Miu-0.1.0-universal.dmg">Mac</a> · <a href="https://api.miulab.ai/dl/Miu-Setup-0.1.0-x64.exe">Windows</a> · <a href="/install.sh">Mac / Linux CLI</a></noscript>
-  </div>
-  <img class="peek" src="/brand/downloads/logos/Miu-Cat-Bubble-Transparent.svg" width="1024" height="1024" alt="">
+      <div class="intro">
+        <h1 data-en="Download Miu">下载 Miu</h1>
+        <p id="lead" data-en="Pick your platform: Mac, Windows, Linux, or Android.">支持 Mac、Windows、Linux 与 Android。</p>
+        <div class="plat-tabs" id="plat-tabs" role="group" aria-label="Platform">
+          <button type="button" class="plat-tab" data-plat="mac">Mac</button>
+          <button type="button" class="plat-tab" data-plat="win">Windows</button>
+          <button type="button" class="plat-tab" data-plat="linux">Linux</button>
+          <button type="button" class="plat-tab" data-plat="android">Android</button>
+        </div>
+        <div class="actions">
+          <a id="primary" class="primary btn-spark" href="#platforms"></a>
+          <button id="more" data-panel="platforms" data-en="All platforms">查看全部版本</button>
+        </div>
+        <p id="detail"></p>
+        <p id="release-meta" style="margin:6px 0 0;font-size:13px;color:var(--mute,#55607D)"><a href="/changelog/" style="color:inherit;text-decoration:underline;text-underline-offset:3px" id="release-meta-link">查看更新日志 ↗</a></p>
+        <div class="methods">
+          <button data-panel="cli"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6M13 18h7"/></svg><span data-en="Terminal">命令行安装</span></button>
+          <button data-panel="agent"><svg viewBox="0 0 24 24"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2v6m-3-3h6"/></svg><span data-en="Coding agent">让 Agent 安装</span></button>
+        </div>
+        <noscript><a href="https://api.miulab.ai/dl/Miu-0.1.0-universal.dmg">Mac</a> · <a href="https://api.miulab.ai/dl/Miu-Setup-0.1.0-x64.exe">Windows</a> · <a href="/install.sh">Linux</a> · <a href="/download/android/">Android</a></noscript>
+      </div>
+      <img class="peek" src="/brand/downloads/logos/Miu-Cat-Bubble-Transparent.svg" width="1024" height="1024" alt="">
     </div>
   </div>
   <footer>
@@ -59,7 +65,7 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
     <h2 id="heading"></h2>
     <button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
   </div>
-  <section id="platforms" data-title="选择电脑系统" data-en-title="Choose a platform">
+  <section id="platforms" data-title="选择平台" data-en-title="Choose a platform">
     <div id="systems"></div>
     <a class="note" href="https://api.miulab.ai/dl/SHA256SUMS.txt" data-en="SHA-256 checksums">SHA-256 校验值</a>
   </section>
@@ -78,23 +84,17 @@ var l=localStorage.getItem('ui-lang')||((navigator.language||'').toLowerCase().i
   <section id="help" data-title="安装帮助" data-en-title="Installation help">
     <details open>
       <summary data-en="What do I need?">需要准备什么？</summary>
-      <p data-en="Have your email and beta invite ready. Use a ChatGPT subscription, DeepSeek key or OpenAI-compatible API. WeChat is optional.">准备好邮箱和内测邀请码。模型可用 ChatGPT 订阅、DeepSeek 密钥或 OpenAI 兼容 API，微信可以稍后连接。</p>
+      <p data-en="Have your email and beta invite ready. Use a ChatGPT subscription, DeepSeek key or OpenAI-compatible API. WeChat is optional.">准备好邮箱和内测邀请码。模型可用免费额度、ChatGPT 订阅、DeepSeek 或 OpenAI 兼容 API。</p>
     </details>
     <details>
-      <summary data-en="How do I install or update?">怎么安装或更新？</summary>
-      <p data-en="On macOS 14 or later, open the DMG and drag Miu to Applications. This beta is not notarized. To update the app, quit Miu and replace the old copy. In-app updates only update the engine.">Mac 需 macOS 14 或更高版本。打开 DMG，把 Miu 拖入「应用程序」。内测版尚未公证。更新客户端时先退出再覆盖安装，应用内更新仅更新引擎。</p>
-      <p data-en="On Windows, run the installer. On Linux, install the deb package or make the AppImage executable and open it.">Windows 运行安装程序。Linux 可安装 deb 包，或为 AppImage 添加执行权限后打开。</p>
+      <summary data-en="Mac, Windows, or Android?">Mac / Windows 和 Android 版有什么区别？</summary>
+      <p data-en="Desktop runs locally on an always-on computer with full local browser & app control. Android pairs a spare Android phone on home Wi-Fi with Miu—no computer needed.">电脑版装在家里常开的电脑上，拥有完整本机浏览器与应用操控能力；Android 版只需要一台插电连家里 Wi-Fi 的闲置安卓手机，无需电脑即可 3 步开通。</p>
     </details>
     <details>
-      <summary data-en="How do I connect WeChat?">怎么连接微信？</summary>
-      <p data-en="Choose ClawBot and scan with WeChat for private chat. Third-party wxbot requires a separate account and a home network. Account restrictions may apply.">选择 ClawBot，用微信扫码即可私聊。第三方 wxbot 需要独立小号和家宽出口，有封号风险。</p>
+      <summary data-en="How do I install desktop apps?">电脑版怎么安装或更新？</summary>
+      <p data-en="On macOS 14+, open the DMG and drag Miu to Applications. On Windows, run the installer. On Linux, install the deb package or run the AppImage.">Mac（macOS 14+）打开 DMG 拖入「应用程序」；Windows 直接运行安装包；Linux 安装 deb 包或赋予 AppImage 执行权限后打开。</p>
     </details>
-    <button class="inline" data-panel="platforms" data-en="All downloads →">查看全部版本 →</button>
-  </section>
-  <section id="handoff" data-title="在电脑上继续" data-en-title="Continue on your computer">
-    <p data-en="Send this link to yourself and open it on your computer.">把链接发给自己，在电脑上打开即可下载。</p>
-    <code id="address">https://miulab.ai/install/</code>
-    <button class="primary" data-copy="address" data-en="Copy link">复制安装链接</button>
+    <button class="inline" data-panel="platforms" data-en="All platforms →">查看全部版本 →</button>
   </section>
 </dialog>
 <div id="toast" role="status"></div>

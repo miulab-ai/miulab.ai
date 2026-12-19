@@ -127,7 +127,31 @@ footer button {min-height:40px}
 footer button:hover {color:var(--ink)}
 .intro {position:relative;z-index:1;max-width:390px}
 .peek {position:absolute;bottom:0;right:0;width:min(78%,265px);height:auto;pointer-events:none}
-#lead {color:#e1e4ee;margin:14px 0 25px}
+#lead {color:#e1e4ee;margin:14px 0 20px}
+.plat-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 20px;
+}
+.plat-tab {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.plat-tab:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.14); }
+.plat-tab.is-active {
+  background: rgba(234, 254, 103, 0.16);
+  border-color: var(--miu-signal);
+  color: var(--miu-signal);
+  font-weight: 600;
+}
 #detail {font-size:13px;color:#b4bed4;margin:12px 0 0}
 .actions,.methods,.methods button,.top,#close,dialog .primary {display:flex;align-items:center}
 .actions,.methods {gap:18px;flex-wrap:wrap}
@@ -287,7 +311,8 @@ details[open] summary:after {
 details p:last-child {
   padding-bottom: 20px;
 }
-.package small {
+.package small,
+summary small {
   display: block;
   font-size: 13px;
   font-weight: 400;
