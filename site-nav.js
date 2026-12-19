@@ -126,5 +126,35 @@
     }
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncState);
     syncState();
+
+    // Capture share-badge attribution (?src=share&ref_share=<shareId>) across miulab.ai pages & outbound app links
+    (function captureRef() {
+      var RE_SRC = /^[A-Za-z0-9_-]{1,24}$/;
+      var RE_SID = /^[A-Za-z0-9_-]{1,48}$/;
+      var src = '', sid = '';
+      try {
+        var sp = new URLSearchParams(location.search || '');
+        var qSrc = (sp.get('src') || '').trim();
+        var qSid = (sp.get('ref_share') || '').trim();
+        if (RE_SRC.test(qSrc)) { sessionStorage.setItem('miu_ref_src', qSrc); src = qSrc; }
+        else { src = sessionStorage.getItem('miu_ref_src') || ''; }
+        if (RE_SID.test(qSid)) { sessionStorage.setItem('miu_ref_share', qSid); sid = qSid; }
+        else { sid = sessionStorage.getItem('miu_ref_share') || ''; }
+      } catch (e) {}
+      if (!RE_SRC.test(src)) src = '';
+      if (!RE_SID.test(sid)) sid = '';
+      window.__miuRef = function () { return { src: src, ref_share: sid }; };
+      if (!sid && !src) return;
+      document.querySelectorAll('a[href]').forEach(function (a) {
+        try {
+          var u = new URL(a.href, location.href);
+          if (u.hostname === 'app.miulab.ai') {
+            if (src && !u.searchParams.has('src')) u.searchParams.set('src', src);
+            if (sid && !u.searchParams.has('ref_share')) u.searchParams.set('ref_share', sid);
+            a.href = u.toString();
+          }
+        } catch (e) {}
+      });
+    })();
   });
 })();

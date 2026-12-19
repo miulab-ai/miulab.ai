@@ -409,19 +409,31 @@ footer a:hover { color: var(--ink); }
       }
     });
     var selectedNotes = parts.join(isZh() ? '、' : ', ');
+    var refSrc = '', refShare = '';
+    try {
+      var ref = typeof window.__miuRef === 'function' ? window.__miuRef() : null;
+      var sp = new URLSearchParams(location.search || '');
+      refSrc = (ref && ref.src) || sp.get('src') || sessionStorage.getItem('miu_ref_src') || '';
+      refShare = (ref && ref.ref_share) || sp.get('ref_share') || sessionStorage.getItem('miu_ref_share') || '';
+      if (!/^[A-Za-z0-9_-]{1,24}$/.test(refSrc)) refSrc = '';
+      if (!/^[A-Za-z0-9_-]{1,48}$/.test(refShare)) refShare = '';
+    } catch (e) {}
     btn.disabled = true;
     try {
+      var payload = {
+        email: email,
+        device: selectedDevices.join(','),
+        name: document.getElementById('wl-name').value.trim(),
+        note: selectedNotes,
+        website: document.getElementById('wl-website').value,
+        lang: isZh() ? 'zh' : 'en'
+      };
+      if (refSrc) payload.ref_src = refSrc;
+      if (refShare) payload.ref_share = refShare;
       var res = await fetch('https://api.miulab.ai/auth/waitlist', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          email: email,
-          device: selectedDevices.join(','),
-          name: document.getElementById('wl-name').value.trim(),
-          note: selectedNotes,
-          website: document.getElementById('wl-website').value,
-          lang: isZh() ? 'zh' : 'en'
-        })
+        body: JSON.stringify(payload)
       });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok || !data.ok) {
