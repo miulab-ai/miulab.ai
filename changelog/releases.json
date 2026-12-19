@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.19.8",
-  "desktopAppVersion": "2026.12.19.8",
-  "androidAppVersion": "2026.12.19.8",
-  "updatedAt": "2026-12-19T22:20:00+08:00",
+  "latest": "2026.12.20.1",
+  "desktopAppVersion": "2026.12.20.1",
+  "androidAppVersion": "2026.12.20.1",
+  "updatedAt": "2026-12-20T00:30:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.20.1",
+      "date": "2026-12-20",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "全端稳定性与体验加固：防冷启动覆写模型、ChatGPT 登录强校验、微信附件下载修复与安全边界更自然",
+      "titleEn": "Cross-platform stability & UX hardening: cold-start Brain guard, strict ChatGPT OAuth verification, WeChat attachment fix & sharper safety boundaries",
+      "itemsZh": [
+        "Mac 与 Win/Linux 桌面端全面加固大脑配置：纯读盘识别已绑定的 ChatGPT / 自定义模型，防止冷启动或界面切换误覆写回免费额度，并增强 ChatGPT 登录凭证落盘校验与平滑重启",
+        "修复 Mac 配对流程被视图切换取消导致的重连异常，并统一全端品牌文案与邀请/安装/能力自检技能（同步 Android 手机版与应用内更新指引）",
+        "修复 wxbot 按需下载大附件与表情包异常，完善 OTA 引擎热更新稳定性、跨会话防重发校验及防过度拒答原则（正常日常问答与公开信息查询不再误拦，同时严守隐私与安全底线）"
+      ],
+      "itemsEn": [
+        "Hardened desktop Brain configuration across Mac, Windows, and Linux with disk-backed detection to prevent cold-start overwrites and strict ChatGPT OAuth persistence verification with smooth daemon reload",
+        "Detached macOS pairing from view cancellation scopes and updated invite/tools skills with Android app, in-app update, and credential-status guidance",
+        "Fixed wxbot on-demand attachment and sticker downloads, stabilized OTA engine upgrades and cross-conversation dedup checks, and refined safety boundaries to prevent common-sense over-refusal"
+      ]
+    },
     {
       "version": "2026.12.19.8",
       "date": "2026-12-19",
