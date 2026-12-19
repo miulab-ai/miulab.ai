@@ -2,351 +2,333 @@
   "latest": "2026.12.20.5",
   "desktopAppVersion": "2026.12.20.5",
   "androidAppVersion": "2026.12.20.5",
-  "updatedAt": "2026-12-20T04:10:00+08:00",
+  "updatedAt": "2026-12-20T04:26:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
     {
       "version": "2026.12.20.5",
       "date": "2026-12-20",
       "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
-      "titleZh": "全平台引擎默认升级为「闲时静默自动更新」，支持对话一键触发升级与失败自动回滚",
-      "titleEn": "Idle silent auto-updates across all platforms with chat-triggered upgrades & automatic rollback",
+      "titleZh": "支持空闲时自动更新，聊天说「帮我升级」就能一键完成",
+      "titleEn": "Automatic idle updates and one-line upgrades right from chat",
       "itemsZh": [
-        "Mac / Windows / Linux 桌面端与命令行版全面启用默认闲时静默自动更新引擎：仅在无活跃任务且空闲满 15 分钟时自动验签切换，升级异常自动回滚不中断使用（设置页保留开关）",
-        "打通桌面端对话触发升级：直接跟 Miu 说升级即可安全触发后台无缝更新，无需手动找按钮",
-        "支持严重修复基线强制更新兜底，全平台同步统一至 v2026.12.20.5"
+        "Mac / Windows / Linux 桌面端默认开启空闲自动更新：只在没有进行中的任务时悄悄完成升级，不打断正常聊天（可在设置里随时开关）",
+        "支持在聊天里直接让 Miu 升级，说一声「帮我升级」即可完成，不用再手动找按钮"
       ],
       "itemsEn": [
-        "Enabled idle silent engine auto-updates across Mac, Windows, Linux, and CLI: automatically verifies and applies updates only when 0 tasks are active and idle for 15+ minutes, with automatic rollback on failure",
-        "Connected chat-triggered upgrades on desktop so asking Miu to upgrade applies updates cleanly in the background",
-        "Added critical-fix minimum version floor support and synchronized all platforms to v2026.12.20.5"
+        "Mac, Windows, and Linux now update automatically while idle—only when no tasks are running, so chats are never interrupted (toggleable anytime in Settings)",
+        "Just ask Miu to upgrade directly in chat instead of hunting for an update button"
       ]
     },
     {
       "version": "2026.12.20.4",
       "date": "2026-12-20",
       "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
-      "titleZh": "全平台紧急修复 v2026.12.20.4：恢复对话收尾稳定性，并同步零隐私纯整数使用统计与分享归因",
-      "titleEn": "Hotfix v2026.12.20.4 across all platforms: fixed turn-completion crash plus privacy-safe integer-only usage counts & share attribution",
+      "titleZh": "修复部分对话结束时偶发报错的问题",
+      "titleEn": "Fixed an occasional error at the end of replies",
       "itemsZh": [
-        "紧急修复上一版打包混淆在部分对话收尾时触发运行时报错的问题，全面恢复稳定运行（保留系统日志脱敏与加密打包保护）",
-        "同步上线零隐私纯整数使用统计（零聊天原文、零用户 ID、零哈希）与分享徽章归因支持"
+        "修复部分对话收尾时偶发报错的问题，全面恢复日常对话稳定性"
       ],
       "itemsEn": [
-        "Fixed a runtime crash during conversation turn completion introduced by aggressive JS obfuscation while keeping log redaction and encrypted asset protection",
-        "Included privacy-safe integer-only usage counts and share badge attribution support across all platforms"
+        "Fixed an intermittent error when finishing replies for smoother everyday conversations"
       ]
     },
     {
       "version": "2026.12.20.2",
       "date": "2026-12-20",
       "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
-      "titleZh": "新增微信同网验证、Mini Apps 与自定义皮肤主题引擎、wxbot 静默掉线主动提醒与运行安全加固",
-      "titleEn": "Added WeChat LAN verification, Mini Apps & live custom theme engine, silent wxbot disconnect alerts & runtime hardening",
+      "titleZh": "新增微信同网验证引导、桌面端小工具与自定义皮肤，微信掉线主动提醒",
+      "titleEn": "WeChat LAN verification guide, desktop mini apps & custom themes, plus disconnect alerts",
       "itemsZh": [
-        "Mac 桌面端新增「微信同网验证」双入口引导与一键状态轮询，并接入 Mini Apps 工具栏与自定义皮肤主题热更新引擎",
-        "wxbot 新增静默掉线自动检测（连续两次异常自动私聊提醒主人），并区分独立微信小号与官方微信助手的重连指引",
-        "全面加固运行与分发安全（本地日志默认脱敏保护系统核心配置、全端升级混淆与加密打包，不影响正常推理与缓存）"
+        "Mac 桌面端新增「微信同网验证」引导，连接微信更省心",
+        "Mac 桌面端新增小工具栏（Mini Apps）与自定义皮肤主题，换风格即时生效",
+        "独立微信号意外掉线时会自动提醒主人，并给出更清晰的重连步骤"
       ],
       "itemsEn": [
-        "Added WeChat LAN verification UI with live polling, plus a Mini Apps tab and hot-reloading custom theme engine on macOS",
-        "Added silent wxbot disconnect detection (alerts the owner after two consecutive failed checks) with clearer relogin guidance",
-        "Hardened runtime and distribution security with default log redaction and stronger obfuscated asset protection with zero inference impact"
+        "Added a guided WeChat LAN verification flow on Mac for smoother WeChat setup",
+        "Added a Mini Apps tab and live custom themes on Mac",
+        "Miu now proactively alerts you if your independent WeChat account disconnects, with clearer reconnect steps"
       ]
     },
     {
       "version": "2026.12.20.1",
       "date": "2026-12-20",
       "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
-      "titleZh": "全端稳定性与体验加固：防冷启动覆写模型、ChatGPT 登录强校验、微信附件下载修复与安全边界更自然",
-      "titleEn": "Cross-platform stability & UX hardening: cold-start Brain guard, strict ChatGPT OAuth verification, WeChat attachment fix & sharper safety boundaries",
+      "titleZh": "模型与 ChatGPT 登录更稳定，修复微信附件下载与正常提问误拦截",
+      "titleEn": "More reliable model & ChatGPT login, fixed WeChat attachment downloads & fewer false refusals",
       "itemsZh": [
-        "Mac 与 Win/Linux 桌面端全面加固大脑配置：纯读盘识别已绑定的 ChatGPT / 自定义模型，防止冷启动或界面切换误覆写回免费额度，并增强 ChatGPT 登录凭证落盘校验与平滑重启",
-        "修复 Mac 配对流程被视图切换取消导致的重连异常，并统一全端品牌文案与邀请/安装/能力自检技能（同步 Android 手机版与应用内更新指引）",
-        "修复 wxbot 按需下载大附件与表情包异常，完善 OTA 引擎热更新稳定性、跨会话防重发校验及防过度拒答原则（正常日常问答与公开信息查询不再误拦，同时严守隐私与安全底线）"
+        "修复重启或切换界面后模型设置偶发重置回默认额度的问题，ChatGPT 登录状态更稳定",
+        "修复 Mac 配对过程中切页面导致连接中断的问题",
+        "修复微信大附件与表情包偶发下载失败的问题",
+        "优化对话理解，正常的日常问答与公开信息查询不再容易被误拦截"
       ],
       "itemsEn": [
-        "Hardened desktop Brain configuration across Mac, Windows, and Linux with disk-backed detection to prevent cold-start overwrites and strict ChatGPT OAuth persistence verification with smooth daemon reload",
-        "Detached macOS pairing from view cancellation scopes and updated invite/tools skills with Android app, in-app update, and credential-status guidance",
-        "Fixed wxbot on-demand attachment and sticker downloads, stabilized OTA engine upgrades and cross-conversation dedup checks, and refined safety boundaries to prevent common-sense over-refusal"
+        "Fixed model settings occasionally resetting after restarts or tab switches, and made ChatGPT login persistence more reliable",
+        "Fixed Mac pairing interruptions when switching screens mid-flow",
+        "Fixed occasional failures when downloading large WeChat attachments and stickers",
+        "Improved everyday conversation handling so normal questions and public lookups are less likely to be over-refused"
       ]
     },
     {
       "version": "2026.12.19.8",
       "date": "2026-12-19",
       "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
-      "titleZh": "桌面端默认能力全面拉齐（记忆整理、主动巡检、后台自动补齐工具与并发上限），并加固守护进程稳定性",
-      "titleEn": "Full desktop defaults parity (scheduled memory, proactive wander, background tools install, full limits) plus daemon watchdog & hybrid-install guard",
+      "titleZh": "桌面端补齐自动记忆整理与后台工具安装，减少意外掉线和重复提醒",
+      "titleEn": "Auto memory organization, background media tools setup & better reliability on desktop",
       "itemsZh": [
-        "Mac / Windows / Linux 默认配置全面对齐：自动补齐定时记忆整理与白天巡检（老用户升级也会自动幂等补齐）、完整并发与上下文上限、远程交接回调以及首次就绪后后台自动补齐音视频/PDF 本机工具",
-        "加固混合安装保护：防止旧 CLI 残留目录与桌面端并存时误触发命令行更新，并在 Mac 非托管模式下为守护进程增加异常退出退避自拉起看门狗",
-        "引擎新增 `miu latest --to <target>` 跨会话防重复发送能力，全平台继续统一为同一版本号 v2026.12.19.8"
+        "Mac / Windows / Linux 桌面端默认开启定时记忆整理与白天巡检，首次就绪后自动在后台补齐音视频与 PDF 处理工具",
+        "提升桌面端后台运行稳定性，遇到偶发异常时自动恢复，减少无故离线",
+        "避免同一件事情在不同聊天窗口反复重复提醒"
       ],
       "itemsEn": [
-        "Aligned Mac, Windows, and Linux defaults with scheduled memory & daytime wander (idempotently backfilled on upgrade), full concurrency/context limits, remote handoff callbacks, and background local media/PDF tools installation",
-        "Hardened hybrid CLI + Desktop installs against unintended CLI self-updates and added an exponential-backoff daemon respawn watchdog on macOS",
-        "Added `miu latest --to <target>` cross-conversation deduplication in the engine while keeping all platforms unified on v2026.12.19.8"
+        "Enabled scheduled memory organization and daytime check-ins by default across Mac, Windows, and Linux, plus automatic background setup for media and PDF tools",
+        "Improved desktop background stability with automatic recovery after unexpected exits",
+        "Prevented duplicate reminders for the same update across different chat threads"
       ]
     },
     {
       "version": "2026.12.19.7",
       "date": "2026-12-19",
       "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
-      "titleZh": "全平台统一版本号 v2026.12.19.7，修复 Mac 覆盖安装引擎不切换、模型配置自愈与凭证来源透明",
-      "titleEn": "Unified v2026.12.19.7 across all platforms with Mac DMG engine override fix, Brain config self-healing & transparent credential source",
+      "titleZh": "全平台统一版本号，修复 Mac 覆盖安装未生效并优化模型设置页",
+      "titleEn": "Unified cross-platform versioning, fixed Mac reinstall updates & clearer model settings",
       "itemsZh": [
-        "Mac / Windows / Linux / Android、引擎 OTA 与云端全面统一到同一版本号 v2026.12.19.7，支持桌面端应用内自动更新",
-        "修复 Mac 覆盖安装新版 DMG 后仍被旧版 OTA 引擎目录覆盖的问题，自动比对版本号并切换至更新引擎",
-        "桌面端启动自动清理过期模型配置残留，模型配置页升级为互斥模式卡片，彻底杜绝平台免费额度与自定义 Key 混淆",
-        "引擎 `miu status` 显示当前模型凭证来源与网关地址，新增 wxbot 群/私聊附件按需下载能力"
+        "Mac / Windows / Linux / Android 与云端版全面统一版本号，桌面端支持在应用内直接更新",
+        "修复 Mac 覆盖安装新版安装包后仍停留在旧版本的问题",
+        "模型设置页改为清晰的单选卡片，免费额度与自定义 Key 不再混淆",
+        "支持在微信群和私聊中按需下载并查看文件附件"
       ],
       "itemsEn": [
-        "Unified version v2026.12.19.7 across Mac, Windows, Linux, Android, engine OTA, and Cloud with in-app desktop auto-updates",
-        "Fixed macOS DMG reinstall being shadowed by an older local OTA engine directory; now compares versions and switches to the newer bundled engine automatically",
-        "Added startup Brain config self-healing and mutually exclusive credential mode cards on desktop to eliminate platform vs custom API key confusion",
-        "Added redacted credential source & host display to `miu status` and on-demand wxbot attachment download"
+        "Unified version numbers across Mac, Windows, Linux, Android, and Cloud with in-app desktop updates",
+        "Fixed an issue where reinstalling a newer Mac installer stayed on an older version",
+        "Redesigned model settings with clear mode cards so built-in free credits and custom API keys never mix up",
+        "Added on-demand file attachment downloads in WeChat groups and DMs"
       ]
     },
     {
       "version": "2026.12.19.6",
       "date": "2026-12-19",
       "channels": ["Android", "云端版"],
-      "titleZh": "打通装机性格设定与主人称呼同步，避免微信首次对话重复追问",
-      "titleEn": "Sync onboarding persona & owner nickname into vault/me.md to avoid repeat questions",
+      "titleZh": "装机填好的称呼与性格直接生效，微信首聊不再重复追问",
+      "titleEn": "Onboarding nickname and personality apply immediately without repeat questions",
       "itemsZh": [
-        "装机「介绍一下你的小猫」卡片新增「小猫怎么称呼你（选填）」，并将名字、主人称呼与性格设定一并写入容器 `vault/me.md`",
-        "去除默认模板中“第一次打招呼再问性格”的硬编码提示，已填设定直接生效不再重复追问",
-        "绑定独立微信号主人好友后自动将真实昵称/备注同步到 `vault/me.md`，不再残留邮箱前缀"
+        "新手引导新增「小猫怎么称呼你（选填）」，填好的名字、称呼与性格设定立刻生效，首次聊天不再重复追问",
+        "绑定微信号后自动同步你的微信昵称，不再显示邮箱前缀"
       ],
       "itemsEn": [
-        "Added optional owner nickname field to the onboarding cat intro card and wired cat name, owner nickname, and personality directly into vault/me.md",
-        "Removed hardcoded first-greeting re-interrogation from cloud container persona seeding",
-        "Auto-synced bound WeChat owner name into vault/me.md so email prefixes are replaced seamlessly"
+        "Added an optional owner nickname field during onboarding—your cat's name, nickname, and personality now apply right away without being asked again",
+        "Automatically syncs your WeChat display name after linking instead of showing your email prefix"
       ]
     },
     {
       "version": "2026.12.19.5",
       "date": "2026-12-19",
       "channels": ["Android", "云端版"],
-      "titleZh": "修复内置免费额度自动下发、独立微信号多设备复用与 Android 装机交互细节",
-      "titleEn": "Fixed built-in free credits provisioning, multi-device wxbot reuse & Android onboarding UX polish",
+      "titleZh": "修复新用户免费额度自动到账，优化 Android 登录与微信接入体验",
+      "titleEn": "Fixed automatic free credits for new signups & polished Android onboarding",
       "itemsZh": [
-        "修复云端容器初始化时未下发内置免费额度与 Webhook 配置的问题，新用户注册后可直接与 Miu 对话",
-        "修复独立微信号已完成装机卡片在历史消息中滞留的问题，提交后自动收起并展示回复加载态与按钮置灰反馈",
-        "登录与邀请码输入页支持键盘自动避让，不再遮挡输入框与提交按钮",
-        "独立微信号接入改为 3 行凭据（App Key / App Secret / Webhook Secret），新增控制台直达链接、强制风险确认勾选、过期二维码遮罩防误扫、复制家宽代理码与一键检测在线",
-        "修复家宽代理多包并发写入顺序隐患，并放宽微信扫码状态轮询超时与设备在线兜底检查"
+        "修复新用户注册后内置免费额度未自动生效的问题，注册完即可直接和 Miu 开聊",
+        "优化装机卡片交互：填完自动收起并展示回复加载状态，输入邀请码时键盘不再遮挡按钮",
+        "简化微信小号接入步骤，新增过期二维码防误扫提示与一键检测在线状态",
+        "提升微信扫码响应与连接稳定性"
       ],
       "itemsEn": [
-        "Fixed cloud container provisioning omitting built-in free LLM credits and webhook configuration",
-        "Auto-hide completed onboarding cards in chat history and added loading feedback and dimmed disabled buttons",
-        "Added keyboard avoidance on the login and invite-code screen so input fields stay visible",
-        "Updated independent WeChat setup to 3-line credentials with console links, explicit risk acknowledgement, expired-QR dim overlay, home-exit proxy copy, and manual online check",
-        "Serialized reverse-SOCKS5 TCP stream writes in WxproxyClient and hardened wxbot QR status timeout and online fallback"
+        "Fixed an issue where built-in free credits were missing right after signup so new users can start chatting immediately",
+        "Polished Android onboarding cards: completed steps auto-collapse with loading feedback, and the keyboard no longer covers login or invite buttons",
+        "Simplified independent WeChat setup with expired-QR protection and one-tap online status checks",
+        "Improved WeChat QR login responsiveness and connection stability"
       ]
     },
     {
       "version": "2026.12.19.4",
       "date": "2026-12-19",
       "channels": ["Android", "云端版"],
-      "titleZh": "Android 装机体验打磨：自动滚到底部、操机权限 3 步指引、独立微信号自备凭据与二维码跨设备分享",
-      "titleEn": "Android onboarding polish: auto-scroll, 3-step accessibility guide, self-serve wxbot credentials & QR share",
+      "titleZh": "Android 装机体验打磨：自动滚到底部、权限分步引导与跨设备扫码",
+      "titleEn": "Android onboarding polish: auto-scroll, step-by-step permission guide & QR sharing",
       "itemsZh": [
-        "修复装机卡片按钮文字裁切，聊天列表新回复与卡片渲染后自动平滑滚到最底部",
-        "开启手机操机权限前增加 3 步系统设置路径指引弹窗，不再直接裸跳辅助功能顶层页",
-        "重排聊天方式顺位（① Miu App 内直接聊 → ② 微信官方助手 1 对 1 私聊 → ③ 独立微信号），各渠道卡片均支持随时「换其他聊天方式」返回",
-        "独立微信号改为用户自备协议凭据（新增原生 4 行凭据粘贴卡片），登录码新增高清白边与「分享二维码到另一台设备」功能以适配微信相机扫码要求"
+        "修复装机卡片按钮文字被裁切的问题，聊天页收到新消息后自动平滑滚到底部",
+        "开启手机操作权限前新增 3 步引导弹窗，照着点就能完成设置",
+        "优化聊天方式选择顺序（Miu App 内聊 → 微信官方助手 → 独立微信号），随时可以返回切换",
+        "微信小号登录新增高清二维码分享，方便发到另一台设备上直接扫码"
       ],
       "itemsEn": [
-        "Fixed onboarding card button clipping and added smooth auto-scroll to the bottom on every new reply/card",
-        "Added a 3-step accessibility guide dialog before launching Android Accessibility Settings",
-        "Reordered chat channel picker (1. Miu App -> 2. Official WeChat Assistant -> 3. Independent WeChat) with a Switch Channel escape button on every card",
-        "Switched independent WeChat on Android to self-serve 4-line protocol credentials and added padded QR sharing for cross-device WeChat camera scanning"
+        "Fixed button text clipping on onboarding cards and added smooth auto-scroll on new replies",
+        "Added a 3-step visual guide before opening Android Accessibility Settings",
+        "Reordered chat channel choices (Miu App -> Official WeChat Assistant -> Independent WeChat) with easy switching anytime",
+        "Added high-contrast QR sharing so you can easily scan from another device"
       ]
     },
     {
       "version": "2026.12.19.3",
       "date": "2026-12-19",
       "channels": ["Android", "Mac App", "Windows", "Linux", "云端版"],
-      "titleZh": "全平台统一下载入口与版本号（v2026.12.19.3），Android 版 Miu 对标 Mac 完整装机体验",
-      "titleEn": "Unified v2026.12.19.3 release across Mac, Windows, Linux & Android with full in-app Android onboarding",
+      "titleZh": "全平台统一下载入口，Android 版上线完整新手引导与后台保活",
+      "titleEn": "Unified downloads across all platforms, plus full Android onboarding & background keepalive",
       "itemsZh": [
-        "官网统一收口到 /download/（Mac / Windows / Linux / Android 四端对齐同一版本号 v2026.12.19.3）",
-        "Android 版 Miu 全面对标 Mac 本地装机流程：App 内原生完成小猫介绍、大脑配置、一键本机家宽出口与远程操机、微信小号扫码及绑定主号",
-        "修复 Android 首次登录时因登录页卸载取消 bootstrap 协程导致进入空聊天页、未自动弹出装机小 Miu 引导的问题",
-        "加固 Android 后台保活（PARTIAL_WAKE_LOCK + WifiLock + 20 秒隧道心跳 + Wi-Fi 断网秒重连）"
+        "官网统一下载入口到 /download/，Mac / Windows / Linux / Android 四端版本对齐",
+        "Android 版补齐完整 App 内装机引导：小猫设定、模型配置、远程操机与微信连接一站搞定",
+        "修复 Android 首次登录后偶发进入空白聊天页的问题",
+        "增强 Android 后台保活与断网自动重连，切回桌面或换 Wi-Fi 不易掉线"
       ],
       "itemsEn": [
-        "Unified /download/ across Mac, Windows, Linux, and Android on consistent CalVer versioning (v2026.12.19.3)",
-        "Brought Miu Android to Mac-parity in-app conversational onboarding (cat intro, brain setup, one-tap home exit + remote phone control, and in-app WeChat QR + owner linking)",
-        "Fixed an Android first-login coroutine cancellation race where unmounting the login screen aborted bootstrap() before opening onboarding",
-        "Hardened Android background keepalive with WakeLock, WifiLock, 20s tunnel heartbeat, and instant Wi-Fi recovery"
+        "Unified all downloads under /download/ across Mac, Windows, Linux, and Android",
+        "Brought complete in-app onboarding to Android covering cat intro, model setup, remote phone control, and WeChat linking",
+        "Fixed an issue where first-time Android logins occasionally landed on an empty chat screen",
+        "Strengthened Android background keepalive and instant Wi-Fi recovery"
       ]
     },
     {
       "version": "2026.12.19.2",
       "date": "2026-12-19",
       "channels": ["Mac App", "Windows", "Linux", "引擎 OTA", "云端版"],
-      "titleZh": "全链路稳定性与体验收口：沙盒云端文档/转写、微信视频与动图加固、原子分享发布与桌面端拖放/任务栏优化",
-      "titleEn": "End-to-end reliability & UX polish: sandboxed cloud doc/ASR, WeChat media hardening, atomic sharing & desktop fixes",
+      "titleZh": "文档转换、分享发布与微信发视频动图更稳定",
+      "titleEn": "More reliable document conversion, web sharing & WeChat media",
       "itemsZh": [
-        "修复沙盒内云端文档转换（/doc）与语音转写（/asr）断链，补齐统一额度账本封顶与无限额账号生图放行",
-        "网页/小游戏分享升级为原子版本化发布与并发上传池，避免发布中途出现半成品链接",
-        "微信通道加固动图压缩阶梯（≤56KB）、视频上传失败快速降级与托管媒体 CDN 自动兜底",
-        "强化 `miu tools` 真实云端状态检测与 PDF 环境原子暂存安装，新增一键扫码设备配对接口",
-        "桌面端修复输入框获焦拖放、菜单栏提醒与任务展开详情、断网消息暂存及未配微信小号引导流程"
+        "修复文档转换与语音转写偶发失败的问题",
+        "优化网页与小游戏分享发布体验，避免朋友点开时看到未加载完的半成品",
+        "提升微信发送动图和视频的成功率与稳定性",
+        "桌面端修复聊天框拖拽发文件、菜单栏展开查看提醒详情，以及断网时消息暂存不丢失"
       ],
       "itemsEn": [
-        "Fixed sandboxed cloud LibreOffice (/doc) and transcription (/asr) routing, capped credit ledger deductions, and fixed unlimited-tier image credits",
-        "Upgraded web/game sharing to atomic versioned staging with concurrent upload pooling",
-        "Hardened WeChat animated sticker sizing (<=56KB), video upload fast-fail fallback, and managed CDN auto-heal",
-        "Fixed real cloud availability checks and atomic PDF venv staging in `miu tools`, and added one-scan QR device pairing endpoints",
-        "Fixed desktop focused-composer drag-and-drop, menu-bar task/reminder detail expansion, offline send persistence, and guided WeChat setup"
+        "Fixed occasional failures in document conversion and voice transcription",
+        "Made shared web pages and mini-games publish cleanly so visitors never see half-loaded pages",
+        "Improved reliability when sending animated stickers and videos over WeChat",
+        "Fixed desktop drag-and-drop while typing, expanded menu-bar reminder details, and preserved messages drafted offline"
       ]
     },
     {
       "version": "2026.12.19.1",
       "date": "2026-12-19",
       "channels": ["Mac App", "引擎 OTA", "云端版"],
-      "titleZh": "Mac App 升级内置 Node 24 支持端口代理，新增「一键补齐本机能力」与首次启动自检提醒",
-      "titleEn": "Bundled Node 24 LTS proxy support in Mac App, one-click local capability installer & startup self-check",
+      "titleZh": "修复 Mac 代理环境连不上模型，新增「一键补齐能力」与更新红点",
+      "titleEn": "Fixed Mac proxy connectivity, added one-click capability setup & update badge",
       "itemsZh": [
-        "Mac App 内置运行时升级至 Node 24 LTS（支持 NODE_USE_ENV_PROXY=1），并自动保留 CLI 老用户 LaunchAgent 中的代理环境变量，解决国内端口代理用户安装 Mac App 后连不上模型的问题",
-        "Mac App 升级加固：修复 launchctl 异步启动报错、清理重复内置插件配置，并自动同步本机已有小猫名字",
-        "Mac App「设置 → 通用」新增「一键补齐能力」按钮，侧边栏新增新引擎更新红点徽章",
-        "新增 tools 技能与首次启动一次性本地能力自检提醒，新装机与升级后 Miu 可主动协助主人补齐 video / media / doc / pdf 完整能力"
+        "修复开启本机代理后 Mac 版偶发连不上模型的问题",
+        "优化从旧版迁移到 Mac 桌面版的体验，自动同步已有小猫名字",
+        "Mac 版「设置 → 通用」新增「一键补齐能力」按钮，可自动补齐音视频与 PDF 处理工具；侧边栏新增更新红点提醒"
       ],
       "itemsEn": [
-        "Upgraded Mac App bundled runtime to Node 24 LTS with NODE_USE_ENV_PROXY=1 and preserved existing LaunchAgent proxy variables for seamless port-proxy connectivity",
-        "Hardened Mac App CLI-to-App migration with launchctl retry, stale plugin dedup, and automatic cat-name sync",
-        "Added a one-click Install Local Capabilities button in Mac App Settings and an update badge in the sidebar",
-        "Added the tools skill and one-time daytime capability self-check so Miu proactively helps local owners unlock video, media, doc, and pdf plugins"
+        "Fixed an issue where Mac users running a local network proxy could fail to connect to models",
+        "Smoothed migration from earlier CLI setups to the Mac desktop app, preserving your cat's name automatically",
+        "Added a one-click Install Local Capabilities button in Mac Settings for video, audio, and PDF support, plus a sidebar update badge"
       ]
     },
     {
       "version": "2026.12.18.10",
       "date": "2026-12-18",
       "channels": ["Mac App", "Windows", "Linux", "引擎 OTA", "云端版"],
-      "titleZh": "粘贴截图发图、百分比额度条，与本地完整能力一键补齐（miu tools）及桌面端 OTA 提醒",
-      "titleEn": "Clipboard image paste, unified credits bar, one-click local capability installer (miu tools) & desktop OTA checks",
+      "titleZh": "支持直接粘贴截图发图、查看月度额度条，微信支持群聊 @所有人",
+      "titleEn": "Paste screenshots directly in chat, monthly credits bar & WeChat @all",
       "itemsZh": [
-        "Mac / Windows / Linux 聊天窗口支持 ⌘V / Ctrl+V 直接粘贴剪贴板截图或图片文件并上传发送（普通文字粘贴不受影响）",
-        "顶栏与输入框上方明确区分「思考中…」与「连接已断开 · 重连中」，不再把断线误看成小猫在思考",
-        "「能力与通道」页新增本月免费额度百分比进度条与邀请好友双向 +50% 额度奖励卡片",
-        "新增 `miu tools check` / `miu tools install all` 一键自检与安装本机 `ffmpeg`、`yt-dlp`、`poppler` 及高精度 PDF 解析环境，装完重启即可解锁全部本地插件",
-        "补齐云端文档转换（/doc）与语音转写（/asr）自动回退，并修复桌面端 Miu 主动提醒与查询引擎更新",
-        "微信支持下载合并转发聊天记录中的视频与文件，并支持群聊 @所有人（带权限与风控边界）"
+        "Mac / Windows / Linux 聊天框支持 ⌘V / Ctrl+V 直接粘贴截图或图片发送",
+        "明确区分「思考中…」与「连接已断开 · 重连中」，不再把断线误看成小猫在思考",
+        "新增本月免费额度百分比进度条，以及邀请好友双向 +50% 额度奖励卡片",
+        "新增本机音视频与 PDF 工具一键自检和安装，装完即可解锁全部文档与媒体能力",
+        "微信支持下载合并转发记录里的视频和文件，并支持在群聊里按需 @所有人"
       ],
       "itemsEn": [
-        "Added direct Cmd+V / Ctrl+V clipboard screenshot and image pasting in Mac, Windows, and Linux chat",
-        "Clearly separated Thinking… from Disconnected · Reconnecting in both the chat header and bottom status bar",
-        "Added unified percentage monthly credits bar and bidirectional +50% invite reward card",
-        "Added `miu tools check` and `miu tools install all` to inspect and install ffmpeg, yt-dlp, poppler, and local PDF reader dependencies automatically",
-        "Enabled cloud LibreOffice (/doc) and transcription (/asr) fallbacks and activated proactive OTA update checks for Desktop App installs",
-        "Added WeChat merged-record video/file downloads and group @all support with permission guardrails"
+        "Paste screenshots and images directly into Mac, Windows, and Linux chat with Cmd+V / Ctrl+V",
+        "Clearly separated Thinking… from Disconnected · Reconnecting so connection drops are obvious",
+        "Added a monthly free credits progress bar and a +50% mutual invite bonus card",
+        "Added one-click local media and PDF tool checks and installation",
+        "Added downloads for videos and files inside merged WeChat forwards, plus group @all support"
       ]
     },
     {
       "version": "2026.12.18.9",
       "date": "2026-12-18",
       "channels": ["Mac App", "引擎 OTA", "云端版"],
-      "titleZh": "Mac 深色模式全量修复与全窗口拖拽，微信支持原生视频气泡",
-      "titleEn": "Mac Dark Mode & full-window drag-and-drop fixes, plus native WeChat video bubbles",
+      "titleZh": "Mac 深色模式修复与全窗口拖拽发文件，微信支持原生视频消息",
+      "titleEn": "Mac Dark Mode fixes, full-window file drop & native WeChat video messages",
       "itemsZh": [
-        "Mac App 全面修复深色模式视觉：装机卡片输入框、设备页胶囊按钮、模型配置下拉选单隐身与卡片分割线全部改用深浅自适应配色",
-        "Mac App 改名后首条装机欢迎语自动同步新名字，不再保留默认「小 Miu」",
-        "Mac App 聊天窗口任意区域支持三层兜底拖拽发送图片及任意文档（兼容访达文件引用与内存图）",
-        "微信通道新增原生视频气泡发送能力，MP4/MOV 视频可直接以可播放视频消息发出",
-        "收紧替主人或家人对外约人/联系他人的确认边界与多项稳定性修复"
+        "全面修复 Mac 深色模式下输入框、按钮与下拉菜单看不清的问题",
+        "给小猫改名后，欢迎语会自动同步成新名字",
+        "Mac 聊天窗口任意位置都可以直接拖拽发送图片和文档",
+        "微信新增原生视频气泡，MP4 / MOV 视频可直接点开播放",
+        "替主人或家人对外约人、发消息前确认更严谨"
       ],
       "itemsEn": [
-        "Fixed macOS Dark Mode contrast across onboarding inputs, Devices buttons, model dropdown pickers, and card dividers",
-        "Synced custom cat name into the initial onboarding greeting after renaming",
-        "Upgraded Mac chat drag-and-drop to accept images and documents anywhere in the chat pane with 3-tier fallback",
-        "Added native WeChat video bubble sending for MP4/MOV clips",
-        "Tightened owner-confirmation boundaries for contacting or arranging with others on behalf of the owner/family, plus reliability fixes"
+        "Fixed Dark Mode readability across inputs, buttons, and dropdowns on Mac",
+        "Renaming your cat now updates the onboarding greeting automatically",
+        "Drag and drop images or documents anywhere in the Mac chat window to send",
+        "Send MP4 and MOV clips as native playable video messages in WeChat",
+        "Tightened confirmation before reaching out or scheduling with others on your behalf"
       ]
     },
     {
       "version": "2026.12.18.8",
       "date": "2026-12-18",
       "channels": ["Mac App", "引擎 OTA", "云端版"],
-      "titleZh": "Mac 快捷键/文档拖拽/切页保活修复，与 Miu 实时查询更新日志",
-      "titleEn": "Mac IME shortcuts, document drop & tab scroll fixes, plus live changelog lookup",
+      "titleZh": "修复 Mac 缩放快捷键与切页跳回顶部，Miu 可直接告诉你最新更新内容",
+      "titleEn": "Fixed Mac zoom shortcuts & chat scroll position, plus ask Miu what's new",
       "itemsZh": [
-        "Mac App 修复中文/注音输入法与输入框聚焦下按 ⌘+ / ⌘- / ⌘0 无响应并响提示音的问题",
-        "Mac App 加固从访达拖拽 PDF、Word 等任意文档到聊天窗口的读取与发送",
-        "Mac App 切去「能力与通道 / 设备 / 设置」再切回「对话」时聊天视图常驻保活，彻底解决停在上方十几条的问题",
-        "Miu 支持实时读取 miulab.ai/changelog/releases.json，对比本机版本号并直接告诉你有哪些新更新"
+        "修复 Mac 中文输入法下按 ⌘+ / ⌘- / ⌘0 调整字号无响应的问题",
+        "优化从访达直接拖拽 PDF、Word 等文档到聊天框发送的成功率",
+        "修复在 Mac 上切去设置页再切回聊天时，消息停在上方没滚到最新一条的问题",
+        "现在可以直接问 Miu 最近更新了什么，她会对比当前版本直接告诉你"
       ],
       "itemsEn": [
-        "Fixed Mac Cmd+ / Cmd- / Cmd0 shortcuts under CJK/Zhuyin IME and while typing in the composer",
-        "Hardened Finder drag-and-drop for PDF, Word, and arbitrary local documents into Mac chat",
-        "Kept the Mac chat view mounted across tab switches so scroll position always stays at the latest message",
-        "Miu can now fetch miulab.ai/changelog/releases.json to compare against the local engine version and summarize new updates"
+        "Fixed Mac Cmd+ / Cmd- / Cmd0 font-size shortcuts while using Chinese input methods",
+        "Improved Finder drag-and-drop reliability for PDF, Word, and other local files",
+        "Kept chat scrolled to the latest message when switching back from Settings or other tabs",
+        "You can now ask Miu what's new and she will check the latest release notes against your current version"
       ]
     },
     {
       "version": "2026.12.18.7",
       "date": "2026-12-18",
       "channels": ["Mac App", "Windows", "Linux", "云端版", "引擎 OTA"],
-      "titleZh": "桌面端两栏重设计、拖拽发文件、字号调节与云端自助发码",
-      "titleEn": "Two-column desktop redesign, drag-and-drop files, font scaling & cloud self-service invites",
+      "titleZh": "桌面端紧凑两栏改版、拖拽发文件、四档字号调节与云端自助发邀请码",
+      "titleEn": "Cleaner two-column desktop layout, drag-and-drop files, font sizes & cloud invite codes",
       "itemsZh": [
-        "Mac / Windows / Linux 桌面端改版：去掉多余三栏空白，改为紧凑两栏导航，全量文案去黑话",
-        "聊天窗口支持直接拖拽发送多张图片及 PDF、文档、代码等任意本机文件",
-        "新增全局字体大小四档调节（小 / 标准 / 偏大 / 超大），支持 ⌘/Ctrl + / - / 0 快捷键与百分比浮层提示",
-        "修复从设置页切回聊天时没有停在最新一条消息底部的问题",
-        "主窗口「设置 → 通用」新增「引擎更新 / 检查更新」入口",
-        "修复 Mac 开启本机家宽网络偶发 launchctl bootstrap code 5 报错",
-        "修复云端版无法自助生成邀请码的问题（云端 Miu 直接发码 + miulab.ai/start 网页自助发码双通道均已可用）"
+        "Mac / Windows / Linux 桌面端改版为更清爽的两栏布局，界面文案更直观",
+        "聊天框支持直接拖拽发送多张图片、PDF、文档等本机文件",
+        "新增四档全局字号调节（小 / 标准 / 偏大 / 超大），支持 ⌘/Ctrl + / - / 0 快捷键",
+        "主窗口「设置 → 通用」新增「检查更新」入口，修复切回聊天时的滚动位置",
+        "云端版支持自助生成邀请码送给朋友（聊天里直接发码或网页端生成均可用）"
       ],
       "itemsEn": [
-        "Redesigned Mac / Windows / Linux desktop into a clean two-column layout with plain-language labels",
-        "Added drag-and-drop for multiple images and arbitrary local files directly into chat",
-        "Added 4-level font size controls with Cmd/Ctrl + / - / 0 shortcuts and floating percentage HUD",
-        "Fixed chat scroll position not staying at the latest message when switching back from Settings",
-        "Added Check for Updates directly in the main Settings window",
-        "Fixed macOS launchctl bootstrap EIO (code 5) race when starting local wxproxy",
-        "Enabled self-service invite code generation for cloud users both in chat and on miulab.ai/start"
+        "Redesigned Mac, Windows, and Linux desktop into a cleaner two-column layout with plain-language labels",
+        "Added drag-and-drop for multiple images, PDFs, and local documents right into chat",
+        "Added 4 global font size presets with Cmd/Ctrl + / - / 0 shortcuts",
+        "Added Check for Updates in Settings and fixed scroll position when returning to chat",
+        "Cloud users can now generate invite codes for friends directly in chat or on the web"
       ]
     },
     {
       "version": "2026.12.18.6",
       "date": "2026-12-18",
       "channels": ["引擎 OTA", "云端版"],
-      "titleZh": "Miu 原生掌握 wxbot 配置、版本介绍对齐与 ClawBot 防顶号提醒",
-      "titleEn": "Native wxbot-setup skill, aligned edition guide & ClawBot single-binding reminder",
+      "titleZh": "聊天里就能让 Miu 协助配置微信小号，并优化版本选择说明",
+      "titleEn": "Guided WeChat setup right inside chat & clearer edition comparison",
       "itemsZh": [
-        "新增 Miu 原生 wxbot 配置技能：直接把 App Key / App Secret 发给 Miu 即可自动建设备、拉家宽隧道并复制 SOCKS5 代理码",
-        "优化 wxbot 登录流程：建好设备并复制 SOCKS5 代理码后，由用户在控制台手动扫码与过安全验证",
-        "对齐「免安装体验（云端版）」与「安装完整版（本地版）」说明，补充单微信号仅支持绑定一个 ClawBot 防顶号提醒",
-        "修复 Windows / Linux 桌面版首次配对小猫偶发 404 的问题"
+        "现在可以直接在聊天里让 Miu 一步步协助完成独立微信号接入与扫码验证",
+        "更清晰地区分「免安装云端体验版」与「完整桌面版」，并补充单微信号绑定提醒",
+        "修复 Windows / Linux 桌面版首次配对时偶发失败的问题"
       ],
       "itemsEn": [
-        "Added native wxbot-setup skill so Miu can configure devices and local wxproxy directly from chat",
-        "Simplified wxbot login: Miu provisions the device and copies the SOCKS5 proxyCode for manual console QR & verification",
-        "Aligned Instant Try (Cloud) vs Full Edition (Desktop) wording and added single-ClawBot binding reminder",
-        "Fixed Windows / Linux desktop 404 during initial local agent pairing"
+        "Miu can now guide you step by step through independent WeChat setup and QR verification right in chat",
+        "Clarified differences between Instant Cloud and Full Desktop editions with clearer WeChat binding guidance",
+        "Fixed an occasional first-time pairing failure on Windows and Linux"
       ]
     },
     {
       "version": "2026.12.17.16",
       "date": "2026-12-17",
       "channels": ["Mac App", "Windows", "Linux", "引擎 OTA"],
-      "titleZh": "全平台内置免费模型、云端一键接管本地与代理直连检测",
-      "titleEn": "Built-in free DeepSeek quota, one-click Cloud-to-Local takeover & relay direct-rule check",
+      "titleZh": "全平台自带免费模型额度、云端一键迁回本地，并上线 Windows / Linux 安装包",
+      "titleEn": "Built-in free credits on all platforms, one-click Cloud-to-Local migration & Windows/Linux apps",
       "itemsZh": [
-        "桌面端全平台默认同步内测自带免费 DeepSeek、生图与搜索配额，零门槛开箱即聊",
-        "新增「一键接管到本地」：手机端先体验过云端 Miu 的用户可把记忆与相册完整迁回本机并暂停云端",
-        "新增家宽隧道 Fake-IP / 海外出口自动检测与一键复制 Clash 直连规则，解决每 15 分钟断线问题",
-        "正式发布 Windows x64 与 Linux x64 / ARM64 桌面安装包"
+        "全平台默认内置免费 DeepSeek、生图与搜索额度，装完即可直接开聊",
+        "新增「一键接管到本地」：之前在手机云端聊过的记忆和相册可以完整迁回电脑",
+        "新增本机代理冲突自动检测与一键修复指引，解决每 15 分钟偶发断线的问题",
+        "正式发布 Windows 与 Linux 桌面端安装包"
       ],
       "itemsEn": [
-        "Synced built-in free DeepSeek, image, and search quotas across all desktop platforms",
-        "Added one-click Cloud-to-Local snapshot takeover with automatic cloud pause",
-        "Added Fake-IP / overseas relay detection with one-click Clash DIRECT rules copy",
-        "Launched Windows x64 and Linux x64 / ARM64 desktop installers"
+        "Included built-in free DeepSeek, image generation, and search credits across all platforms so you can start chatting right away",
+        "Added one-click Cloud-to-Local migration to move your cloud memories and photos to your computer",
+        "Added automatic local proxy conflict detection and quick-fix guidance to eliminate periodic disconnects",
+        "Launched official Windows and Linux desktop installers"
       ]
     }
   ]
