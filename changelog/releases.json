@@ -1,10 +1,29 @@
 {
-  "latest": "2026.12.20.7",
-  "desktopAppVersion": "2026.12.20.7",
-  "androidAppVersion": "2026.12.20.7",
-  "updatedAt": "2026-12-20T10:20:00+08:00",
+  "latest": "2026.12.21.1",
+  "desktopAppVersion": "2026.12.21.1",
+  "androidAppVersion": "2026.12.21.1",
+  "updatedAt": "2026-12-21T00:05:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.21.1",
+      "date": "2026-12-21",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "下载切至香港高速节点、画图更快更省额度，全面提升长对话与微信稳定性",
+      "titleEn": "28x faster Hong Kong downloads, faster image generation & smoother long chats and WeChat stability",
+      "itemsZh": [
+        "客户端下载迁移至香港高速节点（实测提速约 28 倍），Apple Silicon Mac 自动匹配 64 MB 轻量化安装包",
+        "优化画图速度，出图更快，同样额度可以画更多张",
+        "修复大图片、长对话和微信视频传输偶发卡顿或断线问题，微信长期连接更稳、后台任务进度与状态展示更准确",
+        "Mac 客户端登录与引导页新增灵动猫眼动效，交互体验更细腻"
+      ],
+      "itemsEn": [
+        "Moved client downloads to our fast Hong Kong mirror (~28x faster), with automatic 64 MB lightweight builds for Apple Silicon Macs",
+        "Faster image generation with better quota efficiency so you can generate more images per budget",
+        "Fixed intermittent stalls and disconnects with large images, long conversations, and WeChat video transfers, with more accurate background task status",
+        "Added lively gaze-tracking cat eyes to the Mac sign-in and onboarding screens"
+      ]
+    },
     {
       "version": "2026.12.20.7",
       "date": "2026-12-20",

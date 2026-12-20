@@ -20,8 +20,8 @@ const VALID_PLATS = ['mac', 'win', 'linux', 'android'];
 const hashPlat = (location.hash || '').replace(/^#/, '').toLowerCase();
 let selected = VALID_PLATS.includes(hashPlat) ? hashPlat : detectedOs;
 
-const VER = '2026.12.20.7';
-const base = 'https://api.miulab.ai/dl/';
+const VER = '2026.12.21.1';
+const base = 'https://go.miulab.ai/dl/';
 const androidApkUrl = base + 'Miu-' + VER + '-android.apk';
 const icons = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
@@ -31,7 +31,8 @@ const icon = (name) => '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[na
 const t = (cn, en) => (document.documentElement.dataset.ui === 'zh' ? cn : en);
 
 const packages = {
-  mac: ['Miu-' + VER + '-universal.dmg', 'Mac', 'v' + VER + ' · macOS 14+ · Intel / Apple Silicon · 112 MB'],
+  macArm: ['Miu-' + VER + '-arm64.dmg', 'Mac · Apple Silicon (M1–M4)', 'v' + VER + ' · macOS 14+ · 64 MB'],
+  mac: ['Miu-' + VER + '-universal.dmg', 'Mac · Universal (Intel / Apple Silicon)', 'v' + VER + ' · macOS 14+ · 112 MB'],
   win: ['Miu-Setup-' + VER + '-x64.exe', 'Windows', 'v' + VER + ' · Windows 10 / 11 · x64 · 111 MB'],
   x64: ['Miu-' + VER + '-x86_64.AppImage', 'AppImage · x64', 'v' + VER + ' · 139 MB'],
   deb: ['Miu-' + VER + '-amd64.deb', 'Ubuntu / Debian · x64', 'v' + VER + ' · 118 MB'],
@@ -39,6 +40,15 @@ const packages = {
   armdeb: ['Miu-' + VER + '-arm64.deb', 'Ubuntu / Debian · ARM64', 'v' + VER + ' · 112 MB'],
   android: ['Miu-' + VER + '-android.apk', 'Android', 'v' + VER + ' · Android 11+ · 32 MB'],
 };
+let preferMacArm = false;
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+  navigator.userAgentData.getHighEntropyValues(['architecture']).then((v) => {
+    if (v && v.architecture === 'arm' && !preferMacArm) {
+      preferMacArm = true;
+      renderPrimary();
+    }
+  }).catch(() => {});
+}
 
 const packageLink = (key) => {
   const [file, label, info] = packages[key];
@@ -168,9 +178,10 @@ function renderPrimary() {
   if (androidQrBtn) androidQrBtn.hidden = selected !== 'android' || isAndroid;
 
   if (selected === 'mac') {
+    const macPkg = preferMacArm ? packages.macArm : packages.mac;
     primary.innerHTML = icon('download') + '<span>' + t('下载 Mac 版', 'Download for Mac') + '</span>';
-    primary.href = base + packages.mac[0];
-    $('detail').textContent = packages.mac[2];
+    primary.href = base + macPkg[0];
+    $('detail').textContent = macPkg[2];
   } else if (selected === 'win') {
     primary.innerHTML = icon('download') + '<span>' + t('下载 Windows 版', 'Download for Windows') + '</span>';
     primary.href = base + packages.win[0];
@@ -209,6 +220,7 @@ function translate() {
     '</details>';
 
   $('systems').innerHTML =
+    packageLink('macArm') +
     packageLink('mac') +
     packageLink('win') +
     linuxSection +
