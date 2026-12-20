@@ -630,7 +630,7 @@ If the user wants to set it up now:
    ```
    *(HyperOS pitfall: keep the phone screen unlocked and tap "Continue installing" within 10s.)*
 4. On the phone, open **Miu Bridge**, enable its Accessibility Service, tap **「连接一个 agent」**, and give the agent the phone's `MIU_BRIDGE_URL` and `MIU_BRIDGE_TOKEN`:
-   - **Always prefer the local LAN address (`http://<phone-ip>:8765/mcp`) or USB (`http://127.0.0.1:8765/mcp`)** when the phone is on the same Wi-Fi or plugged in via USB — local calls are unlimited and faster. Only use the `https://phone.jinshang.ai/d/.../mcp` relay URL when the phone is away from home (relay has a monthly remote-call allowance).
+   - **Prefer the local LAN address (`http://<phone-ip>:8765/mcp`) or USB (`http://127.0.0.1:8765/mcp`)** for a fixed home spare phone (faster), or use the `https://phone.jinshang.ai/d/.../mcp` remote URL for a carry-around primary phone (unlimited; Miu automatically switches to local USB whenever the cable is plugged in).
 5. Append (never overwrite!) both variables into `$MIU_HOME/secrets/env` (`0600`, without echoing the token), restart the daemon, and verify:
    ```bash
    launchctl kickstart -k "gui/$(id -u)/$LAUNCHD_LABEL"
