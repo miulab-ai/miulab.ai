@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.20.5",
-  "desktopAppVersion": "2026.12.20.5",
-  "androidAppVersion": "2026.12.20.5",
-  "updatedAt": "2026-12-20T04:26:00+08:00",
+  "latest": "2026.12.20.7",
+  "desktopAppVersion": "2026.12.20.7",
+  "androidAppVersion": "2026.12.20.7",
+  "updatedAt": "2026-12-20T10:20:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.20.7",
+      "date": "2026-12-20",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "安卓手机登录自动绑定电脑端，新增免登录直连与长任务进度汇报",
+      "titleEn": "Auto-sync Android phones to your computer on sign-in, login-free direct mode & long-task check-ins",
+      "itemsZh": [
+        "安卓手机登录 Miu 后自动绑定到账号，同账号下的电脑端 Miu 自动同步连接，告别手动复制配对命令；插 USB 线优先直连、远程中继不限量",
+        "安卓端登录页新增免登录入口「仅作为 Miu 操作手机使用」，支持家里固定与随身远程一键切换",
+        "耗时较长的任务支持中途自动汇报进度；分享出去的网页支持查看访问数据；优化长期使用的本机缓存自动清理与桌面换肤、升级体验"
+      ],
+      "itemsEn": [
+        "Signing into Miu on Android now automatically links your phone to desktop Miu on the same account—no manual pairing codes, with USB direct priority and unlimited remote relay",
+        "Added a login-free entry on Android to use any phone directly for Miu, with one-tap Home / Remote switching",
+        "Long-running tasks now report progress automatically, shared pages support view stats, and local cache cleanup, themes, and upgrades are smoother"
+      ]
+    },
     {
       "version": "2026.12.20.5",
       "date": "2026-12-20",
