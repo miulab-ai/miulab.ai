@@ -84,7 +84,7 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
 
 <article class="a-zh" lang="zh">
   <h2 class="title" style="border:0;margin:0;padding:0;">做 Agent 的工程与设计原则</h2>
-  <p class="date">Miu Lab · 2026-12-13（更新于 2026-12-18）</p>
+  <p class="date">Miu Lab · 2026-12-13（更新于 2026-12-20）</p>
 
   <div class="skill-links">
     <strong>这篇文章就是一个 Skill</strong>
@@ -101,10 +101,11 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
   <p>这份原则清单是我们从真实线上踩坑里一条条攒出来的，用来约束我们的通用运行内核（harness）、上层产品、工具、测试和评测。下面每一条都附了一组具体的反例（✗）和正例（✓）。</p>
 
   <div class="tldr">
-    <p><b>贯穿全文的三条原则：</b></p>
+    <p><b>贯穿全文的四条原则：</b></p>
     <p>1. <b>Benchmark为先。</b>先把用户想做什么、会怎么问、做到什么程度才算好，写成评测题和评分标准，再决定怎么实现。</p>
     <p>2. <b>简单优先。</b>先做最小、体验够好的版本。一个功能如果要靠大量额外设计才立得住，宁可不做。</p>
     <p>3. <b>一切是文件和命令行。</b>不造框架抽象。用最基础的定时、文件和 CLI 原子能力，把剩下的事交给 agent 自己完成。</p>
+    <p>4. <b>早期不做向后兼容，必须过渡也要按期删净。</b>早期版本迭代优先保持代码与协议干净，格式、路径或协议升级后直接切新，不给旧版留迁移脚本、双轨解析或兼容垫片；若线上切换确实需要短暂过渡，必须写明退场条件，切换完成后立刻删掉。</p>
   </div>
 
   <nav class="toc" aria-label="目录">
@@ -495,7 +496,7 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
 
 <article class="a-en" lang="en">
   <h2 class="title" style="border:0;margin:0;padding:0;">Design Principles for Agents</h2>
-  <p class="date">Miu Lab · 2026-12-13 (Updated 2026-12-18)</p>
+  <p class="date">Miu Lab · 2026-12-13 (Updated 2026-12-20)</p>
 
   <div class="skill-links">
     <strong>Get the full article as a skill</strong>
@@ -512,10 +513,11 @@ code { font-family: var(--num); font-size: .88em; background: var(--soft); paddi
   <p>These are the principles we collected from real production bugs and design mistakes. They govern our general runtime harness, the products built on top of it, our tools, tests, and benchmarks. Each principle comes with a concrete contrast: what not to do (✗) and what to do instead (✓).</p>
 
   <div class="tldr">
-    <p><b>Three overarching principles:</b></p>
+    <p><b>Four overarching principles:</b></p>
     <p>1. <b>Benchmark first.</b> Write the tasks and scoring criteria before choosing an implementation. What is the user trying to do? How would they ask? What would count as a good result?</p>
     <p>2. <b>Simplicity first.</b> Build the smallest version whose experience is good enough. If a feature only stands up with heavy extra machinery, leave it out.</p>
     <p>3. <b>Everything is files and commands.</b> Do not invent framework abstractions. Give the agent atomic CLI and file primitives, and let it handle the rest.</p>
+    <p>4. <b>No backward compatibility in early versions; delete required shims on schedule.</b> Keep early code and protocols clean—cut over cleanly on format, path, or protocol changes instead of leaving legacy migration scripts, dual parsers, or compat shims behind. If a brief rollout bridge is truly unavoidable, state its exit criteria and remove it immediately once the cutover completes.</p>
   </div>
 
   <nav class="toc" aria-label="Contents">
