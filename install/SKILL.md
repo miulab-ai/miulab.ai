@@ -621,13 +621,16 @@ If the user wants to set it up now:
 2. On the Android phone (owner action):
    - Enable Developer Options (Settings → About phone → tap OS/Build version repeatedly).
    - Enable **USB debugging**, **Install via USB**, and **USB debugging (Security settings)**.
-   - Plug the phone into the Mac via USB cable and accept "Always allow USB debugging". Verify `adb devices` shows `<serial>  device` (not `unauthorized`).
+   - Unlock the phone screen and plug it into the computer via a data-capable USB cable.
+   - **Important UX note — warn the user upfront**: Android does **NOT** pop up the "Allow USB debugging?" confirmation immediately when you plug in the cable; it only appears **after** the computer runs `adb devices` (and on some phones, only after pulling down the notification shade and switching USB mode from "Charging only" to "File transfer / MTP").
+   - Run `adb devices` on the computer first, then have the user tick "Always allow from this computer" and tap Allow on the phone. Re-run `adb devices` to verify it shows `<serial>  device` (not `unauthorized`).
 3. Download and install the latest `miu-bridge` APK from https://github.com/miulab-ai/miu-bridge/releases/latest:
    ```bash
    adb install -r miu-bridge-*.apk
    ```
    *(HyperOS pitfall: keep the phone screen unlocked and tap "Continue installing" within 10s.)*
-4. On the phone, open **Miu Bridge**, enable its Accessibility Service, tap **「连接一个 agent」**, and give the agent the phone's `MIU_BRIDGE_URL` (e.g. `http://<phone-ip>:8765/mcp` or relay URL) and `MIU_BRIDGE_TOKEN`.
+4. On the phone, open **Miu Bridge**, enable its Accessibility Service, tap **「连接一个 agent」**, and give the agent the phone's `MIU_BRIDGE_URL` and `MIU_BRIDGE_TOKEN`:
+   - **Always prefer the local LAN address (`http://<phone-ip>:8765/mcp`) or USB (`http://127.0.0.1:8765/mcp`)** when the phone is on the same Wi-Fi or plugged in via USB — local calls are unlimited and faster. Only use the `https://phone.jinshang.ai/d/.../mcp` relay URL when the phone is away from home (relay has a monthly remote-call allowance).
 5. Append (never overwrite!) both variables into `$MIU_HOME/secrets/env` (`0600`, without echoing the token), restart the daemon, and verify:
    ```bash
    launchctl kickstart -k "gui/$(id -u)/$LAUNCHD_LABEL"
