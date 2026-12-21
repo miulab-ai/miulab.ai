@@ -1,10 +1,25 @@
 {
-  "latest": "2026.12.21.1",
-  "desktopAppVersion": "2026.12.21.1",
-  "androidAppVersion": "2026.12.21.1",
-  "updatedAt": "2026-12-21T00:05:00+08:00",
+  "latest": "2026.12.21.2",
+  "desktopAppVersion": "2026.12.21.2",
+  "androidAppVersion": "2026.12.21.2",
+  "updatedAt": "2026-12-21T10:35:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.21.2",
+      "date": "2026-12-21",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "提升流式回复与网络重试稳定性，优化图片下载与微信表情上传",
+      "titleEn": "More reliable streaming replies & retries, smoother image downloads & WeChat sticker uploads",
+      "itemsZh": [
+        "提升对话流式回复与网络重试稳定性，修复偶发答复截断或超时问题",
+        "优化图片搜索下载、本地文件发送与微信自定义表情上传成功率"
+      ],
+      "itemsEn": [
+        "Improved streaming reply and network retry stability to prevent occasional truncated or timed-out answers",
+        "Improved reliability of image search downloads, local file delivery, and custom WeChat sticker uploads"
+      ]
+    },
     {
       "version": "2026.12.21.1",
       "date": "2026-12-21",
