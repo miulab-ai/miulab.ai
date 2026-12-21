@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.21.2",
-  "desktopAppVersion": "2026.12.21.2",
-  "androidAppVersion": "2026.12.21.2",
-  "updatedAt": "2026-12-21T10:35:00+08:00",
+  "latest": "2026.12.21.3",
+  "desktopAppVersion": "2026.12.21.3",
+  "androidAppVersion": "2026.12.21.3",
+  "updatedAt": "2026-12-21T17:40:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.21.3",
+      "date": "2026-12-21",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "修复 Mac 重启聊天区偶发白屏，设备页新增微信消息通道状态",
+      "titleEn": "Fixed blank chat after Mac restart, added WeChat channel status in Devices",
+      "itemsZh": [
+        "修复 Mac 端重启后聊天区偶尔白屏、历史与新发消息不显示的问题",
+        "Mac、Windows 与 Linux 设备页新增「消息通道」实时连接状态展示，一目了然区分微信通道与安卓手机",
+        "Android 端同步最新手机控制能力与敏感应用安全拦截，并优化内测邀请码加微信体验"
+      ],
+      "itemsEn": [
+        "Fixed an issue on Mac where the chat view could appear blank after restarting",
+        "Added real-time WeChat channel status to the Devices view on Mac, Windows, and Linux for clearer separation from connected Android phones",
+        "Updated Android with the latest phone-control capabilities and sensitive-app guardrails, and streamlined invite-code WeChat onboarding"
+      ]
+    },
     {
       "version": "2026.12.21.2",
       "date": "2026-12-21",
