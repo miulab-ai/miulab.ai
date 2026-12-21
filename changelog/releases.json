@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.21.3",
-  "desktopAppVersion": "2026.12.21.3",
-  "androidAppVersion": "2026.12.21.3",
-  "updatedAt": "2026-12-21T17:40:00+08:00",
+  "latest": "2026.12.21.4",
+  "desktopAppVersion": "2026.12.21.4",
+  "androidAppVersion": "2026.12.21.4",
+  "updatedAt": "2026-12-21T21:34:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.21.4",
+      "date": "2026-12-21",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "修复桌面端实时回复不显示，优化大图缩放预览与 ChatGPT 登录体验",
+      "titleEn": "Fixed missing real-time replies on desktop, improved image lightbox & ChatGPT sign-in",
+      "itemsZh": [
+        "修复桌面端对话实时回复不显示与撤回状态同步问题，增强连接心跳与断线自动补拉",
+        "优化聊天图片自适应展示、点击大图缩放/复制/保存预览以及文件附件卡片交互",
+        "修复 ChatGPT 账号登录系统代理继承与状态反馈问题，优化群聊改名后的 @ 提及识别"
+      ],
+      "itemsEn": [
+        "Fixed real-time replies and message recall sync on desktop with WebSocket heartbeat and reconnect catch-up",
+        "Improved adaptive chat image layout, full-size lightbox preview with copy/save, and interactive file cards",
+        "Fixed ChatGPT sign-in system proxy handling and status feedback, and refined @-mention recognition after renaming"
+      ]
+    },
     {
       "version": "2026.12.21.3",
       "date": "2026-12-21",
