@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.21.4",
-  "desktopAppVersion": "2026.12.21.4",
-  "androidAppVersion": "2026.12.21.4",
-  "updatedAt": "2026-12-21T21:34:00+08:00",
+  "latest": "2026.12.21.6",
+  "desktopAppVersion": "2026.12.21.6",
+  "androidAppVersion": "2026.12.21.6",
+  "updatedAt": "2026-12-21T22:05:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.21.6",
+      "date": "2026-12-21",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "微信家宽反代主备自动切换与断连自愈，桌面端更新与图片加载提速",
+      "titleEn": "Automatic WeChat proxy failover & self-healing, faster desktop updates & media loading",
+      "itemsZh": [
+        "大幅增强微信小号家宽反代稳定性：支持主备线路自动切换、25 秒双向断连自愈，以及 90 秒瞬断静默期避免误报离线",
+        "Mac 桌面端加快更新检测频率并补齐聊天图片鉴权加载；Windows / Linux 桌面端支持引擎与微信通道同步热更、优化 Windows 安装与更新稳定性",
+        "优化群聊上下文去重与事件隔离，避免非相关系统回调打扰主对话"
+      ],
+      "itemsEn": [
+        "Major WeChat residential proxy stability upgrade: automatic primary/backup failover, 25s bidirectional reconnect, and 90s grace window to avoid false offline alerts",
+        "Faster update checks and authenticated media loading on Mac; synchronized WeChat channel hot-updates and hardened Windows install/update handling on Windows & Linux",
+        "Improved group-chat context deduplication and webhook isolation to keep primary conversations clean"
+      ]
+    },
     {
       "version": "2026.12.21.4",
       "date": "2026-12-21",
