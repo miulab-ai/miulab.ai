@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.22.3",
-  "desktopAppVersion": "2026.12.22.3",
-  "androidAppVersion": "2026.12.22.3",
-  "updatedAt": "2026-12-22T20:13:00+08:00",
+  "latest": "2026.12.22.4",
+  "desktopAppVersion": "2026.12.22.4",
+  "androidAppVersion": "2026.12.22.4",
+  "updatedAt": "2026-12-22T20:52:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.22.4",
+      "date": "2026-12-22",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "消除 Mac 多余权限弹窗与彻底退出后台，Windows 自定义模型切换与配置自愈",
+      "titleEn": "No extra macOS permission prompts, clean quit, and Windows custom model switching & auto-heal",
+      "itemsZh": [
+        "Mac 桌面端消除多余的系统权限弹窗，未开启常驻时退出同步停干净后台进程，新增「彻底退出并停止小猫引擎（⌘⌥Q）」，本机扩展工具改为按需安装",
+        "Windows / Linux 桌面端新增旧版自定义模型配置启动自愈、带斜杠模型名保存修复、真实生效模型展示以及 Windows 路径兼容修复",
+        "同步更新全端内置安装指南，并包含 Android 端界面清理与稳定优化"
+      ],
+      "itemsEn": [
+        "Eliminated unnecessary macOS permission prompts, cleanly stop background engine on quit when autostart is off, added Cmd+Opt+Q full quit, and made local tools on-demand",
+        "Added launch-time custom provider config auto-heal, fixed OpenAI-compatible model saving and display, and fixed Windows file URL path handling on Windows & Linux",
+        "Updated built-in setup guidance across all platforms along with Android UI polish"
+      ]
+    },
     {
       "version": "2026.12.22.3",
       "date": "2026-12-22",
