@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.22.1",
-  "desktopAppVersion": "2026.12.22.1",
-  "androidAppVersion": "2026.12.22.1",
-  "updatedAt": "2026-12-22T10:19:00+08:00",
+  "latest": "2026.12.22.2",
+  "desktopAppVersion": "2026.12.22.2",
+  "androidAppVersion": "2026.12.22.2",
+  "updatedAt": "2026-12-22T19:35:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.22.2",
+      "date": "2026-12-22",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "微信图文视频收发更稳，支持自定义助理名称头像，全端体验修复",
+      "titleEn": "More reliable WeChat media delivery, custom assistant name & avatar, cross-platform fixes",
+      "itemsZh": [
+        "优化微信图片与视频收发稳定性，支持接收视频附件与超时重试，并修复手机端通过好友后的待处理提醒清理",
+        "Mac 桌面端新增修改助理名称、更换头像与用户头像展示，并支持图片加载失败一键重试与登录状态修正",
+        "Windows / Linux 桌面端修复多处页面刷新与账号切换问题，Android 端优化手机点击操作时的响应流畅度"
+      ],
+      "itemsEn": [
+        "Improved WeChat image & video reliability with inbound video support, download retries, and stale friend-request cleanup",
+        "Added assistant rename, avatar picker, user avatar display, failed-image retry, and login status fixes on Mac",
+        "Fixed Windows & Linux desktop UI refresh/sign-out issues and made Android tap handling non-blocking"
+      ]
+    },
     {
       "version": "2026.12.22.1",
       "date": "2026-12-22",
