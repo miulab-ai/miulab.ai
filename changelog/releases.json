@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.22.2",
-  "desktopAppVersion": "2026.12.22.2",
-  "androidAppVersion": "2026.12.22.2",
-  "updatedAt": "2026-12-22T19:35:00+08:00",
+  "latest": "2026.12.22.3",
+  "desktopAppVersion": "2026.12.22.3",
+  "androidAppVersion": "2026.12.22.3",
+  "updatedAt": "2026-12-22T20:13:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.22.3",
+      "date": "2026-12-22",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "Mac 点击头像快捷改名换头像，增强后台任务可控性与语音转写兼容",
+      "titleEn": "Quick avatar click to edit profile on Mac, improved background task control & voice transcription",
+      "itemsZh": [
+        "Mac 桌面端支持直接点击聊天顶栏或气泡旁的小猫头像修改助理名称与头像，点击自己头像快捷更换个人头像，保存后实时刷新",
+        "增强长时间任务与命令的可取消控制及超时兜底机制，任务进度查看更清晰",
+        "优化本地语音转写路径探测与兼容稳定性"
+      ],
+      "itemsEn": [
+        "Click the cat avatar in the Mac chat header or message bubbles to quickly edit assistant name/avatar, or click your own avatar to update your profile photo with instant UI refresh",
+        "Added cancellable background command control, stricter run-time safeguards, and clearer task check-in visibility",
+        "Improved local voice transcription path detection and stability"
+      ]
+    },
     {
       "version": "2026.12.22.2",
       "date": "2026-12-22",
