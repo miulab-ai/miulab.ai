@@ -5,8 +5,8 @@ description: Step-by-step guide for a coding agent (Claude Code, Codex, Antigrav
 
 # Installing Miu on Mac (Beta Agent Guide)
 
-You are a coding agent setting up **Miu** on any always-on Mac (Mac mini, Mac Studio, or a MacBook that stays powered on without sleeping).
-> **Desktop App alternative**: If the user prefers a zero-terminal GUI with built-in chat and conversational onboarding, desktop installers for **macOS (Apple Silicon M1–M4), Windows (x64), and Linux (x64 `.deb` / `.AppImage`)** are live at `https://miulab.ai/download/`. Both methods are officially supported on Mac and share the same engine and cloud services; on Windows and Linux, use the desktop installer directly.
+You are a coding agent setting up **Miu** on a Mac. The recommended full setup is an **always-on Mac** (Mac mini, Mac Studio, or a spare Mac that stays powered on) **paired with a spare Android phone (Miu Bridge)** so Miu has its own 24/7 computer and phone; if the user doesn't have an always-on machine or spare phone yet, installing on their everyday Mac works too.
+> **GUI Desktop & Android alternatives**: If the user prefers a zero-terminal GUI with built-in chat and conversational onboarding, desktop installers for **macOS 14+ (Apple Silicon & Intel Universal), Windows 10–11 (x64), and Linux (x64 & ARM64 `.deb` / `.AppImage`)** — plus the standalone **Android app** (Android 11+, includes cloud hosting, no computer needed) — are all live at `https://miulab.ai/download/`. Both CLI and Desktop App are officially supported on Mac and share the same engine and cloud services; on Windows and Linux, use the desktop installer directly.
 
 Every command and API contract below is verified against MiuLab's live beta services (`api.miulab.ai`, `go.miulab.ai`, `share.miulab.ai`). Follow the steps in order and verify every step by checking actual state.
 
@@ -41,12 +41,13 @@ ls -la "$HOME/miu" 2>/dev/null || echo "DEFAULT_MIU_EMPTY"
 - **Node.js**: requires `v22.5+` (for built-in `node:sqlite`). If missing or older, install Node 22 LTS (`brew install node@22` or `nvm install 22`).
 - **OpenAI check**: `openai:401` is the healthy expected result (unauthenticated reachable). If `000` or `403`, tell the user their Mac needs a working proxy/TUN route to `api.openai.com` and `auth.openai.com` before continuing.
 - **MiuLab Auth check**: expect `{"ok":true,"mailer":true,"wxbotAsset":true}`.
-- **Proxy / VPN split routing (if the Mac runs Clash, Surge, v2rayN, or TUN mode)**: make sure **WeChat domains** (`wechat.com`, `weixin.qq.com`, `qpic.cn`, `qlogo.cn`) and **`go.miulab.ai` / `share.miulab.ai`** (Hong Kong relay) are set to **`DIRECT`** (bypass proxy). Routing WeChat through a proxy causes `wxproxy` (Step 6 Option B) to exit via the proxy IP instead of the user's home broadband IP; routing `go.miulab.ai` through an overseas proxy node causes periodic ~15-minute tunnel disconnects. Add these two lines to Clash / Surge / Mihomo rules:
+- **Proxy / VPN split routing (if the Mac runs Clash, Surge, v2rayN, or TUN mode)**: make sure **WeChat domains** (`wechat.com`, `weixin.qq.com`, `qpic.cn`, `qlogo.cn`) and the three Miu relay/service domains (**`go.miulab.ai`**, **`api.miulab.ai`**, **`app.miulab.ai`**) are set to **`DIRECT`** (Rule mode, NOT Global mode). Routing WeChat through a proxy causes `wxproxy` (Step 6 Option B) to exit via the proxy IP instead of the user's home broadband IP; routing `go.miulab.ai` or the backup relay `api.miulab.ai` through an overseas proxy node causes periodic ~15-minute tunnel disconnects. Add these lines to Clash / Surge / Mihomo rules:
   ```text
   DOMAIN,go.miulab.ai,DIRECT
+  DOMAIN,api.miulab.ai,DIRECT
+  DOMAIN,app.miulab.ai,DIRECT
   IP-CIDR,43.161.250.216/32,DIRECT,no-resolve
   ```
-  For `api.miulab.ai` (Singapore, used for Auth/OTA/CDN), normal proxy/rule routing is fine — on mainland China Telecom direct lines, routing `api.miulab.ai` through a good proxy node is often much faster than direct for large media files.
 - **Always-on Mac mini**: remind the user to disable automatic sleep in macOS System Settings → Energy / Battery if they want Miu online 24/7.
 
 2. **Choose `$MIU_HOME`, `$CLI_NAME`, and `$LAUNCHD_LABEL`:**
@@ -423,12 +424,14 @@ Expect `cloud wxcdnd ping: 200 {"version":"wxcdnd/..."}`.
 
 4. **Start the built-in zero-Docker local safe SOCKS5 proxy & hand the `proxyCode` to the user to log in on the wxbot console** (remind the user to scan with their **spare WeChat account / 微信小号, NOT their main WeChat**):
    - **Mandatory — NEVER bare-login without `wxproxy`**: `wxbot` logs into WeChat from a cloud server; logging in without a residential IP proxy triggers immediate WeChat risk alerts / kickouts. Always run the bundled pure-Node `wxproxy-client.mjs setup` with `--auth-base "https://api.miulab.ai/auth"` so the machine runs `wxproxy` (~25 MB RAM) and WeChat sees the user's own home broadband IP.
-   - **Proxy / TUN caveat (CRITICAL — avoid VPN-node exit!)**: Make sure **Global mode is OFF (use Rule mode)** and **China mainland IPs (`GEOIP,CN,DIRECT`)** + `go.miulab.ai` are set to **`DIRECT`**:
+   - **Proxy / TUN caveat (CRITICAL — avoid VPN-node exit!)**: Make sure **Global mode is OFF (use Rule mode)** and **China mainland IPs (`GEOIP,CN,DIRECT`)** + all three Miu domains (`go.miulab.ai`, `api.miulab.ai`, `app.miulab.ai`) are set to **`DIRECT`**:
      ```text
      DOMAIN,go.miulab.ai,DIRECT
+     DOMAIN,api.miulab.ai,DIRECT
+     DOMAIN,app.miulab.ai,DIRECT
      IP-CIDR,43.161.250.216/32,DIRECT,no-resolve
      ```
-     Check `$MIU_HOME/run/wxproxy.status.json`: if `relayFakeIp` is `true` or `relayClientIp` differs from the user's home broadband IP, remind the user to add those two `DIRECT` rules before scanning.
+     Check `$MIU_HOME/run/wxproxy.status.json`: if `relayFakeIp` is `true` or `relayClientIp` differs from the user's home broadband IP, remind the user to add those `DIRECT` rules before scanning.
    - **Why manual console login**: WeChat QR logins frequently trigger security verification (captcha / slider / same-network check). Once the device (`mac-4.2.1`) and `wxproxy` are ready and `proxy-check` passes, copy `proxyCode` from `$MIU_HOME/secrets/wxproxy.json` straight into the system clipboard (never print or echo it!), let the user paste the SOCKS5 `proxyCode` in `https://bot.lichaoshuai.cc/console/`, scan with their spare WeChat account, and complete any verification natively in the browser. After they confirm login, verify `online === true` via `GET <base>/v1/devices`.
 
 ```bash
