@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.21.6",
-  "desktopAppVersion": "2026.12.21.6",
-  "androidAppVersion": "2026.12.21.6",
-  "updatedAt": "2026-12-21T22:05:00+08:00",
+  "latest": "2026.12.22.1",
+  "desktopAppVersion": "2026.12.22.1",
+  "androidAppVersion": "2026.12.22.1",
+  "updatedAt": "2026-12-22T10:19:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.22.1",
+      "date": "2026-12-22",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "桌面端附件下载与更新稳定性加固，安卓小程序拉回体验优化",
+      "titleEn": "Hardened desktop media downloads & updates, improved Android mini-program handling",
+      "itemsZh": [
+        "优化 Mac、Windows 与 Linux 桌面端图片附件下载/另存为、断线消息补拉与更新失败原因提示",
+        "增强微信小号家宽反代故障切换、25 秒防抖与防误报能力，补齐三域名直连配置指引",
+        "修复安卓端在虚拟屏运行任务时微信小程序弹出到主屏后自动拉回的稳定性"
+      ],
+      "itemsEn": [
+        "Improved desktop attachment download/save, reconnect message catch-up, and clearer update failure diagnostics across Mac, Windows, and Linux",
+        "Strengthened WeChat residential proxy failover, 25s alert debounce, and direct-routing domain guidance",
+        "Fixed Android task handling to automatically pull WeChat mini-programs back into the virtual display when popped onto the main screen"
+      ]
+    },
     {
       "version": "2026.12.21.6",
       "date": "2026-12-21",
