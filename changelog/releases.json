@@ -1,10 +1,29 @@
 {
-  "latest": "2026.12.23.5",
-  "desktopAppVersion": "2026.12.23.5",
-  "androidAppVersion": "2026.12.23.5",
-  "updatedAt": "2026-12-23T14:25:00+08:00",
+  "latest": "2026.12.23.8",
+  "desktopAppVersion": "2026.12.23.8",
+  "androidAppVersion": "2026.12.23.8",
+  "updatedAt": "2026-12-23T17:10:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.23.8",
+      "date": "2026-12-23",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "根治 ChatGPT 连接中断与 Windows 命令报错，完整修复微信引用消息，优化 Mac 重连与直连体验",
+      "titleEn": "Fixed ChatGPT OAuth disconnects & Windows Git Bash execution, full WeChat quote/media support, Mac reconnect & direct routing",
+      "itemsZh": [
+        "紧急修复 ChatGPT 登录态偶发连接中断报错（新增自愈重试）与 Windows 端找不到 Git Bash 导致命令执行失败的问题",
+        "完整修复微信官方机器人（ClawBot）引用消息与引用图片、视频、文件、语音丢失问题，支持无损解析与历史消息引用回查；同步优化微信视频上传超时与停服出站排空",
+        "Mac 桌面端全量官方请求迁入直连通道，设备页新增「本机运行中（云端未连）」状态提示与一键「重连云端」，双击 MiuDesk 可自动拉起 Miu 主程序",
+        "Android 端升级低延迟 Wi-Fi 保活与 55 秒静音重连保护，切换网络不再误断已绑定的手机家宽出口"
+      ],
+      "itemsEn": [
+        "Fixed intermittent ChatGPT OAuth connection drop errors with self-healing retry, and fixed Windows Git Bash discovery for shell execution",
+        "Fixed missing WeChat ClawBot quoted messages and quoted image/video/file/voice attachments with lossless ID parsing and local quote history cache, plus 45s video upload cap and clean shutdown drain",
+        "Routed all remaining Mac requests directly to *.miulab.ai, added a local-running/cloud-offline status banner with one-click reconnect, and improved MiuDesk double-click launch",
+        "Upgraded Android low-latency Wi-Fi locking and 55s silence watchdog without interrupting healthy tunnels on network changes"
+      ]
+    },
     {
       "version": "2026.12.23.5",
       "date": "2026-12-23",
