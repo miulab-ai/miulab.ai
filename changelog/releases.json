@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.23.4",
-  "desktopAppVersion": "2026.12.23.4",
-  "androidAppVersion": "2026.12.23.4",
-  "updatedAt": "2026-12-23T14:05:00+08:00",
+  "latest": "2026.12.23.5",
+  "desktopAppVersion": "2026.12.23.5",
+  "androidAppVersion": "2026.12.23.5",
+  "updatedAt": "2026-12-23T14:25:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.23.5",
+      "date": "2026-12-23",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "全端自动直连 Miu 官方服务，显著改善国内代理网络下的连接稳定性",
+      "titleEn": "Automatic direct routing for *.miulab.ai across all apps and engine under local proxy networks",
+      "itemsZh": [
+        "Mac、Windows、Linux 桌面端与引擎全链路自动将 Miu 官方域名加入系统代理直连名单，绕开本地代理节点波动，同时将连接超时放宽至 25 秒",
+        "网络异常或处于 TUN 全局代理环境时，自动给出清晰的直连规则提示，排查更省心",
+        "同步加固云端托管容器的网络出口保护，避免误操作覆盖已绑定的手机家宽出口"
+      ],
+      "itemsEn": [
+        "Automatically bypasses local system proxies for *.miulab.ai across Mac, Windows, Linux desktop apps and the engine, with a relaxed 25s connect timeout",
+        "Shows clear direct-routing hints whenever network requests fail under TUN/global proxy environments",
+        "Hardened cloud container egress protection to prevent accidental overwrites of bound residential phone tunnels"
+      ]
+    },
     {
       "version": "2026.12.23.4",
       "date": "2026-12-23",
