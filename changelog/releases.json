@@ -1,10 +1,40 @@
 {
-  "latest": "2026.12.22.4",
-  "desktopAppVersion": "2026.12.22.4",
-  "androidAppVersion": "2026.12.22.4",
-  "updatedAt": "2026-12-22T20:52:00+08:00",
+  "latest": "2026.12.23.2",
+  "desktopAppVersion": "2026.12.23.1",
+  "androidAppVersion": "2026.12.23.1",
+  "updatedAt": "2026-12-23T12:11:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.23.2",
+      "date": "2026-12-23",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "引擎热更：优化后台长任务缓存命中率与提示词精简",
+      "titleEn": "Engine OTA: improved background task KV cache stability & prompt conciseness",
+      "itemsZh": [
+        "进一步优化后台长任务上下文缓存稳定性与记忆整理提示词，提升多轮复杂任务响应速度与稳定性"
+      ],
+      "itemsEn": [
+        "Further stabilized background task prompt cache hit rate and tightened memory guidance for faster multi-turn tasks"
+      ]
+    },
+    {
+      "version": "2026.12.23.1",
+      "date": "2026-12-23",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "上下文缓存与流量大幅优化，Windows 通道诊断一键修复，安卓弹键盘闪退修复",
+      "titleEn": "Major cache & bandwidth optimization, Windows diagnostic one-click repair, Android keyboard crash fix",
+      "itemsZh": [
+        "引擎与对话缓存全面优化：支持大模型请求体压缩大幅降低网络流量，提升记忆与群聊上下文命中率，修复多处微信扫码游标漏收与图片上传冲突",
+        "Windows / Linux 桌面端新增发送前通道自检、聊天页状态诊断条与一键修复能力，进一步提升重连与稳定性",
+        "Android 端修复首次登录填写邮箱弹出键盘时的闪退问题，并优化连接失效后的自动重连自愈"
+      ],
+      "itemsEn": [
+        "Major engine & cache upgrades: gzip LLM request compression to cut bandwidth, better memory & group-chat cache retention, and WeChat cursor/media upload reliability fixes",
+        "Added channel-ready pre-send checks, inline chat diagnostic banner, and one-click repair on Windows & Linux desktop",
+        "Fixed Android crash when opening the keyboard on email onboarding, plus automatic zombie-socket recovery"
+      ]
+    },
     {
       "version": "2026.12.22.4",
       "date": "2026-12-22",
