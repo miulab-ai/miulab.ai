@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.23.9",
-  "desktopAppVersion": "2026.12.23.9",
-  "androidAppVersion": "2026.12.23.9",
-  "updatedAt": "2026-12-23T20:45:00+08:00",
+  "latest": "2026.12.23.10",
+  "desktopAppVersion": "2026.12.23.10",
+  "androidAppVersion": "2026.12.23.10",
+  "updatedAt": "2026-12-23T21:15:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.23.10",
+      "date": "2026-12-23",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "小 Miu 默认性格分层与 DeepSeek 对话分寸校准，自定义性格改为增量覆盖",
+      "titleEn": "Layered default Miu personality, DeepSeek tone calibration, and incremental profile overrides",
+      "itemsZh": [
+        "重构小 Miu 默认性格分层并专项校准 DeepSeek 对话分寸，聊天更自然克制、少说教，保留活人感与陪伴体验",
+        "Mac、Windows 与 Linux 桌面端在修改名字、昵称或性格设定时改为增量覆盖，不再冲掉小 Miu 原有默认性格与表达风格",
+        "完整延续 Windows 零依赖内置命令环境（老用户静默引擎热更即可自愈）与全端多实例、鉴权、保活加固"
+      ],
+      "itemsEn": [
+        "Layered Miu default personality with calibrated DeepSeek conversation tone for more natural, grounded replies",
+        "Updated Mac, Windows, and Linux desktop profile editors to write incremental overrides instead of replacing Miu's core personality",
+        "Includes the zero-dependency built-in Windows shell environment (self-healing via silent OTA) and full-platform stability upgrades"
+      ]
+    },
     {
       "version": "2026.12.23.9",
       "date": "2026-12-23",
