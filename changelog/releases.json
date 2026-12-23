@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.23.8",
-  "desktopAppVersion": "2026.12.23.8",
-  "androidAppVersion": "2026.12.23.8",
-  "updatedAt": "2026-12-23T17:10:00+08:00",
+  "latest": "2026.12.23.9",
+  "desktopAppVersion": "2026.12.23.9",
+  "androidAppVersion": "2026.12.23.9",
+  "updatedAt": "2026-12-23T20:45:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.23.9",
+      "date": "2026-12-23",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "Windows 零依赖内置命令环境，长对话与微信表情/传输全面加固，多端登录与保活升级",
+      "titleEn": "Zero-dependency built-in Windows shell environment, stronger streaming/WeChat sticker handling, auth & keepalive upgrades",
+      "itemsZh": [
+        "彻底解决未安装 Git 的 Windows 电脑命令执行报错：引擎与安装包均内置轻量 POSIX 运行环境，存量 Windows 用户静默更新引擎即可自动修复，无需重装软件",
+        "引擎与微信插件升级：优化长对话超时重试与连接池自愈、支持微信自定义表情收发、强化退出时的文件传输平滑排空，并修复 OTA 失败锁未及时释放问题",
+        "Mac / Windows / Linux 桌面端升级多实例凭据隔离、明确区分「更新检查失败」与「已是最新版」，修复旧登录态异常并优化双击 MiuDesk 体验；Android 端强化家宽隧道与按需省电保活"
+      ],
+      "itemsEn": [
+        "Eliminated Windows shell ENOENT errors on machines without Git for Windows by bundling a lightweight POSIX runtime in both the OTA engine and NSIS installer (existing users self-heal silently via OTA)",
+        "Improved long-turn timeout retry and connection pool recovery, added WeChat custom sticker support, graceful shutdown file transfer draining, and cleaner OTA lock recovery",
+        "Hardened multi-instance secret isolation, clear OTA error vs up-to-date status, stale-session login cleanup across Mac/Win/Linux, and improved Android tunnel & on-demand WakeLock efficiency"
+      ]
+    },
     {
       "version": "2026.12.23.8",
       "date": "2026-12-23",
