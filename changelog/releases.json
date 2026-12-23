@@ -1,10 +1,23 @@
 {
-  "latest": "2026.12.23.2",
+  "latest": "2026.12.23.3",
   "desktopAppVersion": "2026.12.23.2",
   "androidAppVersion": "2026.12.23.2",
-  "updatedAt": "2026-12-23T12:31:00+08:00",
+  "updatedAt": "2026-12-23T12:48:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.23.3",
+      "date": "2026-12-23",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "引擎热更：恢复完整自然对话风格、初见合影与画风表现",
+      "titleEn": "Engine OTA: restored full natural conversation style, first-meet photo & illustration styling",
+      "itemsZh": [
+        "恢复完整自然对话风格、群聊初见自拍与合影体验，进一步优化各类人像与插画画风表现"
+      ],
+      "itemsEn": [
+        "Restored full natural conversation style, first-meet selfie/group photo flow, and refined portrait illustration styling"
+      ]
+    },
     {
       "version": "2026.12.23.2",
       "date": "2026-12-23",
