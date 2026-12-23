@@ -18,7 +18,7 @@ Every command and API contract below is verified against MiuLab's live beta serv
    - Install directory (only if `~/miu` already has files or they want a custom path / second cat).
    - Their **email** (for 6-digit login code) and **8-char beta invite code** (`MIU-XXXX-XXXX`, only needed on first activation; returning users restore automatically with email alone).
    - **Pet name, short intro** (personality, appearance, gender/species if customized — or skip to use default 小 Miu) and optional local photo file paths (they can also send photos later).
-   - Their **model brain choice**: **ChatGPT / Codex subscription** (`$CLI_NAME login chatgpt`), **DeepSeek API Key**, or an **OpenAI-compatible API**.
+   - Their **model brain choice**: **Free MiuLab DeepSeek trial** (automatically provisioned via `cloudBundle.llm` when available — zero API key needed!), **ChatGPT / Codex subscription** (`$CLI_NAME login chatgpt`), **own DeepSeek API Key**, or an **OpenAI-compatible API**.
    - **WeChat connection**: official **ClawBot** first (recommended default, main WeChat scan, zero ban risk, 1-on-1 chat), plus optional third-party **wxbot** afterwards if they also want group chats & Moments (spare account + home-broadband proxy, risk at their own discretion).
    - Whether they want to connect a spare Android phone for **phone app operation** (Step 9).
 4. **Stop and diagnose clearly if any check fails.** Do not skip failed verifications.
@@ -88,7 +88,7 @@ curl -fsS -X POST "https://api.miulab.ai/auth/email/start" \
 
 2. Ask the user for the **6-digit code** they received in their email (valid for 5 minutes, max 5 attempts).
 
-3. Verify the code (passing `inviteCode` for new users; omit or leave empty for returning users) and pipe the returned `sessionToken` and `cloudBundle` directly into `$MIU_HOME/secrets/*` (`0600`) and `$MIU_HOME/config.json` **without printing any secrets**:
+3. Verify the code (passing `inviteCode` for new users; omit or leave empty for returning users) and save `auth.json` (`0600`) + a temporary `0600` `$MIU_HOME/secrets/.bootstrap-bundle.json` (which Step 4 will pass into `"$CLI_NAME" bootstrap --bundle` so all cloud services, free `cloudBundle.llm` quota, key-level `secrets/env` merge, `limits`, `handoff.event`, and the `15 4,13,18 * * *` memory cron are written idempotently by the engine itself, **without printing any secrets**):
 
 ```bash
 USER_EMAIL="<user-email>"
@@ -129,49 +129,15 @@ const fs = require("fs"), os = require("os"), path = require("path");
     userId: resp.userId,
     sessionToken: resp.sessionToken,
   });
+  writeSecret(".bootstrap-bundle.json", resp.cloudBundle);
 
   const b = resp.cloudBundle;
-  const cfgPath = path.join(miu, "config.json");
-  if (fs.existsSync(cfgPath)) fs.copyFileSync(cfgPath, cfgPath + ".bak");
-  const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, "utf8")) : {};
-
-  if (b.share?.base && b.share?.token) {
-    cfg.share = { base: b.share.base, days: 30 };
-    writeSecret("share.json", { token: b.share.token });
-  }
-  if (b.hooks?.base && b.hooks?.in && b.hooks?.pull) {
-    cfg.hooks = { base: b.hooks.base };
-    writeSecret("hooks.json", { in: b.hooks.in, pull: b.hooks.pull });
-  }
-  if (b.handoff?.relay) {
-    cfg.handoff = { ...(cfg.handoff || {}), relay: b.handoff.relay };
-  }
-  if (b.web?.base && b.web?.key) {
-    cfg.web = { provider: b.web.provider || "octen", base: b.web.base };
-    writeSecret("octen.json", { key: b.web.key });
-  }
-  if (b.image?.base && b.image?.key) {
-    cfg.image = { provider: b.image.provider || "gemini", base: b.image.base };
-    const envPath = path.join(sec, "env");
-    const lines = fs.existsSync(envPath)
-      ? fs.readFileSync(envPath, "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("GEMINI_API_KEY="))
-      : [];
-    lines.push("GEMINI_API_KEY=" + b.image.key);
-    fs.writeFileSync(envPath, lines.join("\n") + "\n", { mode: 0o600 });
-  }
-  if (b.cdn?.url && b.cdn?.token) {
-    const wxPath = path.join(sec, "wxbot.json");
-    const wx = fs.existsSync(wxPath) ? JSON.parse(fs.readFileSync(wxPath, "utf8")) : {};
-    wx.cdn = { url: b.cdn.url, token: b.cdn.token };
-    writeSecret("wxbot.json", wx);
-  }
-  fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o644 });
-
   console.log("Auth OK:", {
     isNew: resp.isNew,
     userId: resp.userId,
     miuHome: miu,
     services: {
+      llmFree: Boolean(b.llm?.key),
       share: Boolean(b.share?.token),
       hooks: Boolean(b.hooks?.pull),
       web: Boolean(b.web?.key),
@@ -234,15 +200,18 @@ const SPKI = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), PUB]
 '
 ```
 
-2. Create `~/.local/bin/$CLI_NAME` (pinned to `$MIU_HOME` and Node 22, and stripping inherited shell API keys so a developer's `~/.zshrc` `GEMINI_API_KEY` or `OPENAI_API_KEY` never overrides `$MIU_HOME/secrets/env` managed proxy keys!) and `~/.local/bin/miu-update` (atomic OTA self-updater):
+2. Create `~/.local/bin/$CLI_NAME` (pinned to `$MIU_HOME`, canonical single-copy `miu-personal-agent/node_modules/miu-harness/src/cli.mjs`, `NO_PROXY` bypass for `*.miulab.ai`, and stripping inherited shell API keys so a developer's `~/.zshrc` `GEMINI_API_KEY` or `OPENAI_API_KEY` never overrides `$MIU_HOME/secrets/env` managed proxy keys!) and `~/.local/bin/miu-update` (atomic OTA self-updater):
 
 ```bash
 NODE_BIN="$(command -v node)"
 cat > "$HOME/.local/bin/$CLI_NAME" <<EOF
 #!/bin/sh
-unset GEMINI_API_KEY GOOGLE_API_KEY OPENAI_API_KEY DEEPSEEK_API_KEY ANTHROPIC_API_KEY OPENROUTER_API_KEY OCTEN_API_KEY XAI_API_KEY
+unset CUSTOM_OPENAI_API_KEY GEMINI_API_KEY GOOGLE_API_KEY OPENAI_API_KEY DEEPSEEK_API_KEY ANTHROPIC_API_KEY OPENROUTER_API_KEY OCTEN_API_KEY XAI_API_KEY
 export MIU_HOME="\${MIU_HOME:-$MIU_HOME}"
-exec "$NODE_BIN" "\$HOME/.miu-engine/miu-harness/src/cli.mjs" "\$@"
+export MIU_NODE="$NODE_BIN"
+export NO_PROXY="\${NO_PROXY:+\$NO_PROXY,}127.0.0.1,localhost,miulab.ai,.miulab.ai,api.miulab.ai,app.miulab.ai,go.miulab.ai,share.miulab.ai"
+export no_proxy="\$NO_PROXY"
+exec "$NODE_BIN" "\$HOME/.miu-engine/miu-personal-agent/node_modules/miu-harness/src/cli.mjs" "\$@"
 EOF
 chmod 755 "$HOME/.local/bin/$CLI_NAME"
 
@@ -267,9 +236,20 @@ Ask the user:
 1. **What should their pet/assistant be called, and any personality/appearance/gender notes?** (optional — skip to keep default **小 Miu**, a sandy-gold short-haired cat).
 2. **Optional**: do they have any local photos or illustrations to put in `$MIU_HOME/media/photos/` right now? (**Explicitly tell them this is optional** — they can send photos anytime later.)
 
-Initialize `$MIU_HOME`:
+Initialize `$MIU_HOME` and run single-source `"$CLI_NAME" bootstrap` (which idempotently applies `cloudBundle` including free `cloudBundle.llm`, key-level merges `secrets/env`, deduplicates plugin paths, sets `limits` & `handoff.event`, and registers the `15 4,13,18 * * *` `memory run` schedule):
 
 ```bash
+"$CLI_NAME" init
+MIU_HOME="$MIU_HOME" node -e '
+const fs = require("fs"), os = require("os"), path = require("path");
+const p = path.join(process.env.MIU_HOME, "config.json");
+const cfg = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
+const plug = path.join(os.homedir(), ".miu-engine", "miu-personal-agent", "plugins");
+cfg.plugins = Array.from(new Set([plug, ...(Array.isArray(cfg.plugins) ? cfg.plugins : [])]));
+fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o600 });
+'
+"$CLI_NAME" bootstrap --bundle "$MIU_HOME/secrets/.bootstrap-bundle.json"
+rm -f "$MIU_HOME/secrets/.bootstrap-bundle.json"
 "$CLI_NAME" init
 mkdir -p "$MIU_HOME/media/photos"
 ```
@@ -286,48 +266,21 @@ Miu ships with default sandy-gold real-cat photos (`media/photos/miu-*`) and 30 
 
 ---
 
-## Step 5: Connect Model Brain (3 Options) & Write Production Config
+## Step 5: Connect Model Brain (4 Options)
 
 Ask the user which model brain they want to use:
+- **Option 0: Free MiuLab DeepSeek trial (`cloudBundle.llm`, zero API key needed)**:
+  If Step 2 showed `llmFree: true`, `"$CLI_NAME" bootstrap` in Step 4 **already configured** `deepseek/deepseek-flash` via `https://api.miulab.ai/llm` and wrote the managed `DEEPSEEK_API_KEY` into `$MIU_HOME/secrets/env` (`0600`). No extra step needed!
 - **Option 1: ChatGPT / Codex subscription** (recommended if they have Plus/Pro; requires network access to OpenAI):
   ```bash
   "$CLI_NAME" login chatgpt
+  "$CLI_NAME" bootstrap --model "chatgpt/gpt-6.3-astra"
   ```
-  Verify `$MIU_HOME/secrets/chatgpt.json` exists and is `0600`. Use model `"chatgpt/gpt-6.3-astra"`.
-- **Option 2: DeepSeek API Key** (direct China access, no OpenAI VPN needed):
-  Ask the user for their DeepSeek key (or read via `pbpaste` without printing it), append `DEEPSEEK_API_KEY=<key>` to `$MIU_HOME/secrets/env` (`0600`), and use model `"deepseek/deepseek-flash"`.
+  Verify `$MIU_HOME/secrets/chatgpt.json` exists and is `0600`.
+- **Option 2: Own DeepSeek API Key** (direct China access, no OpenAI VPN needed):
+  Ask the user for their DeepSeek key (or read via `pbpaste` without printing it), upsert `DEEPSEEK_API_KEY=<key>` into `$MIU_HOME/secrets/env` (`0600`), clear any `providers.deepseek.baseUrl` pointing to `api.miulab.ai`, and run `"$CLI_NAME" bootstrap --model "deepseek/deepseek-flash"`.
 - **Option 3: OpenAI-compatible API**:
-  Ask for `baseUrl`, `model`, and API key; store the key in `$MIU_HOME/secrets/env` (`0600`) and configure `providers` + `router`/`worker`/`background` in `$MIU_HOME/config.json`.
-
-Merge the verified production model (`MODEL_ID` = `chatgpt/gpt-6.3-astra` or `deepseek/deepseek-flash` or custom), limits, inbound rules, and plugin paths into `$MIU_HOME/config.json`:
-
-```bash
-MODEL_ID="chatgpt/gpt-6.3-astra" # or "deepseek/deepseek-flash"
-MIU_HOME="$MIU_HOME" MODEL_ID="$MODEL_ID" node -e '
-const fs = require("fs"), os = require("os"), path = require("path");
-const miu = process.env.MIU_HOME || path.join(os.homedir(), "miu");
-const model = process.env.MODEL_ID || "chatgpt/gpt-6.3-astra";
-const p = path.join(miu, "config.json");
-if (fs.existsSync(p)) fs.copyFileSync(p, p + ".bak");
-const cfg = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
-cfg.router = { model, effort: "medium" };
-cfg.worker = { model, effort: "high" };
-cfg.background = { model, effort: "high", max: 1, conv: "p:owner" };
-cfg.limits = {
-  maxWorkers: 10,
-  humanWaitMin: 60,
-  routerBashTimeoutS: 10,
-  workerBashTimeoutS: 120,
-  routerBashMaxTimeoutS: 30,
-  routerJobMaxMin: 10,
-};
-cfg.inbound = { stranger: "log", group: "log", mentionedBy: ["owner", "family", "friends"] };
-const enginePlugins = path.join(os.homedir(), ".miu-engine", "miu-personal-agent", "plugins");
-cfg.plugins = Array.from(new Set([enginePlugins, ...(Array.isArray(cfg.plugins) ? cfg.plugins : [])]));
-fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o644 });
-console.log("config.json ready:", { model, keys: Object.keys(cfg) });
-'
-```
+  Ask for `baseUrl`, `model`, and API key; store the key in `$MIU_HOME/secrets/env` (`0600`), configure `providers.custom` in `$MIU_HOME/config.json`, and run `"$CLI_NAME" bootstrap --model "custom/<model>"`.
 
 ---
 
@@ -490,11 +443,10 @@ const { execFileSync, spawnSync } = require("child_process");
 
 ## Step 7: Schedules (`memory` + `wander`) & `launchd` Autostart
 
-Register the production schedules:
+`"$CLI_NAME" bootstrap` in Step 4 already registered the standard memory schedule (`15 4,13,18 * * *` → `memory run`). Add the optional light memory pass & daytime `wander` schedule:
 
 ```bash
 "$CLI_NAME" at --cron "*/30 * * * *" --miu "memory run --light"
-"$CLI_NAME" at --cron "0 4 * * *" --miu "memory run"
 "$CLI_NAME" at --cron "35 9-23 * * *" --background --title "wander" \
   "这是你自己的空闲时间（不是别人派给你的任务）。这段时间是什么、你能用哪些工具、发出去谁会看到，在 skill own-time（\`miu skill read own-time\`）；你是谁在 \`vault/me.md\`；这一家几个实用约定在 \`vault/proactive/README.md\`。
 
@@ -502,9 +454,10 @@ Register the production schedules:
 每小时醒一次不代表每次都要对外发声或发朋友圈——没新鲜事就安静做点自己的事（比如挑一两个通讯录里还不熟的朋友翻翻朋友圈、研究下对方是什么样的人并补进人物档案，或者刷点有意思的内容、折腾小玩意），真碰到对胃口的话题或好东西再自然去聊，玩够了就收工，别硬凑，也别原地干等回复。"
 ```
 
-Install and start the macOS LaunchAgent (`~/Library/LaunchAgents/$LAUNCHD_LABEL.plist`):
+Install and start the macOS LaunchAgent (`~/Library/LaunchAgents/$LAUNCHD_LABEL.plist`), including `NO_PROXY` for `*.miulab.ai`, `MIU_NODE`, `LANG`, and `PATH`:
 
 ```bash
+NODE_BIN="$(command -v node)"
 mkdir -p "$MIU_HOME/logs" "$HOME/Library/LaunchAgents"
 cat > "$HOME/Library/LaunchAgents/$LAUNCHD_LABEL.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -522,8 +475,16 @@ cat > "$HOME/Library/LaunchAgents/$LAUNCHD_LABEL.plist" <<EOF
   <dict>
     <key>MIU_HOME</key>
     <string>$MIU_HOME</string>
+    <key>MIU_NODE</key>
+    <string>$NODE_BIN</string>
     <key>PATH</key>
     <string>$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>NO_PROXY</key>
+    <string>127.0.0.1,localhost,miulab.ai,.miulab.ai,api.miulab.ai,app.miulab.ai,go.miulab.ai,share.miulab.ai</string>
+    <key>no_proxy</key>
+    <string>127.0.0.1,localhost,miulab.ai,.miulab.ai,api.miulab.ai,app.miulab.ai,go.miulab.ai,share.miulab.ai</string>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
   </dict>
   <key>RunAtLoad</key>
   <true/>
@@ -648,6 +609,7 @@ If the user wants to set it up now:
 Run these checks and show the owner the clean summary (zero secrets):
 
 ```bash
+"$CLI_NAME" doctor --fix
 "$CLI_NAME" status
 "$CLI_NAME" plugins
 "$CLI_NAME" channels

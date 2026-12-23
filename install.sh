@@ -223,7 +223,31 @@ function activeVersionOf(engineRoot) {
   return meta || { version: "0.0.0" };
 }
 
+function findSystemdUserServices(homeDir, prefix = "miu") {
+  const base = process.env.XDG_CONFIG_HOME || path.join(homeDir, ".config");
+  const dir = path.join(base, "systemd", "user");
+  const units = [];
+  if (!fs.existsSync(dir)) return units;
+  const re = prefix === "wxproxy"
+    ? /^wxproxy(?:-[^.]+)?\.service$/
+    : /^miu(?:-[^.]+)?\.service$/;
+  for (const file of fs.readdirSync(dir)) {
+    if (!re.test(file)) continue;
+    const full = path.join(dir, file);
+    const text = fs.readFileSync(full, "utf8");
+    const mHome = /Environment=["']?MIU_HOME=([^"'\r\n]+)["']?/.exec(text);
+    units.push({
+      kind: "systemd",
+      label: file,
+      unitFile: full,
+      miuHome: mHome ? mHome[1].trim() : path.join(homeDir, "miu"),
+    });
+  }
+  return units;
+}
+
 function findMiuLaunchAgents(homeDir) {
+  if (process.platform === "linux") return findSystemdUserServices(homeDir, "miu");
   const dir = path.join(homeDir, "Library", "LaunchAgents");
   const agents = [];
   if (!fs.existsSync(dir)) return agents;
@@ -237,6 +261,7 @@ function findMiuLaunchAgents(homeDir) {
     const mHome = /<key>MIU_HOME<\/key>\s*<string>([^<]+)<\/string>/.exec(text);
     if (mLabel) {
       agents.push({
+        kind: "launchd",
         label: mLabel[1].trim(),
         plist: full,
         miuHome: mHome ? mHome[1].trim() : path.join(homeDir, "miu"),
@@ -247,6 +272,7 @@ function findMiuLaunchAgents(homeDir) {
 }
 
 export function findWxproxyLaunchAgents(homeDir) {
+  if (process.platform === "linux") return findSystemdUserServices(homeDir, "wxproxy");
   const dir = path.join(homeDir, "Library", "LaunchAgents");
   const agents = [];
   if (!fs.existsSync(dir)) return agents;
@@ -260,6 +286,7 @@ export function findWxproxyLaunchAgents(homeDir) {
     const mScript = /<string>([^<]+)\/plugins\/wxbot\/wxproxy-client\.mjs<\/string>/.exec(text);
     const mCfg = /<string>([^<]+)\/secrets\/wxproxy\.json<\/string>/.exec(text);
     agents.push({
+      kind: "launchd",
       label: mLabel[1].trim(),
       plist: full,
       miuHome: mScript ? mScript[1].trim() : (mCfg ? mCfg[1].trim() : null),
@@ -276,10 +303,15 @@ function restartWxproxyAgents(agents, updatedHomes, uid, log) {
       continue;
     }
     try {
-      execFileSync("/bin/launchctl", ["kickstart", "-k", `gui/${uid}/${a.label}`], { stdio: "ignore" });
-      log(`Restarted wxproxy LaunchAgent: ${a.label}`);
+      if (a.kind === "systemd") {
+        execFileSync("systemctl", ["--user", "restart", a.label], { stdio: "ignore" });
+        log(`Restarted wxproxy systemd user unit: ${a.label}`);
+      } else {
+        execFileSync("/bin/launchctl", ["kickstart", "-k", `gui/${uid}/${a.label}`], { stdio: "ignore" });
+        log(`Restarted wxproxy LaunchAgent: ${a.label}`);
+      }
     } catch (err) {
-      log(`Warning: kickstart failed for wxproxy ${a.label} (continuing): ${err.message}`);
+      log(`Warning: restart failed for wxproxy ${a.label} (continuing): ${err.message}`);
     }
   }
 }
@@ -300,9 +332,13 @@ function findDeskAgent(homeDir) {
   return miuHome ? { plist, miuHome } : null;
 }
 
-function isDaemonRunning(uid, label) {
+function isDaemonRunning(uid, agent) {
   try {
-    const out = execFileSync("/bin/launchctl", ["print", `gui/${uid}/${label}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    if (agent.kind === "systemd") {
+      const out = execFileSync("systemctl", ["--user", "is-active", agent.label], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+      return out.trim() === "active";
+    }
+    const out = execFileSync("/bin/launchctl", ["print", `gui/${uid}/${agent.label}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
     return /state = running/.test(out);
   } catch {
     return false;
@@ -313,19 +349,23 @@ async function restartAgentsAndVerify(agents, uid, log) {
   if (!agents.length) return { ok: true };
   for (const a of agents) {
     try {
-      execFileSync("/bin/launchctl", ["kickstart", "-k", `gui/${uid}/${a.label}`], { stdio: "ignore" });
+      if (a.kind === "systemd") {
+        execFileSync("systemctl", ["--user", "restart", a.label], { stdio: "ignore" });
+      } else {
+        execFileSync("/bin/launchctl", ["kickstart", "-k", `gui/${uid}/${a.label}`], { stdio: "ignore" });
+      }
     } catch (err) {
-      return { ok: false, error: `kickstart failed for ${a.label}: ${err.message}` };
+      return { ok: false, error: `restart failed for ${a.label}: ${err.message}` };
     }
   }
   for (let i = 0; i < 10; i++) {
     await new Promise((r) => setTimeout(r, 500));
-    if (agents.every((a) => isDaemonRunning(uid, a.label))) {
+    if (agents.every((a) => isDaemonRunning(uid, a))) {
       log(`All ${agents.length} Miu daemon(s) healthy after restart.`);
       return { ok: true };
     }
   }
-  const failed = agents.filter((a) => !isDaemonRunning(uid, a.label)).map((a) => a.label);
+  const failed = agents.filter((a) => !isDaemonRunning(uid, a)).map((a) => a.label);
   return { ok: false, error: `daemon(s) failed to stay running: ${failed.join(", ")}` };
 }
 
@@ -462,8 +502,11 @@ export async function runUpdate(opts = {}) {
 
   if (rollback) {
     const versionsDir = path.join(engineRoot, "versions");
+    const hasCli = (dir) =>
+      fs.existsSync(path.join(dir, "miu-personal-agent", "node_modules", "miu-harness", "src", "cli.mjs")) ||
+      fs.existsSync(path.join(dir, "miu-harness", "src", "cli.mjs"));
     const candidates = fs.readdirSync(versionsDir)
-      .filter((n) => n !== prevVersionDir && fs.existsSync(path.join(versionsDir, n, "miu-harness", "src", "cli.mjs")))
+      .filter((n) => n !== prevVersionDir && hasCli(path.join(versionsDir, n)))
       .map((n) => ({ n, mtime: fs.statSync(path.join(versionsDir, n)).mtimeMs }))
       .sort((a, b) => b.mtime - a.mtime);
     if (!candidates.length) throw new Error("No previous engine version available to roll back to.");
@@ -532,7 +575,10 @@ export async function runUpdate(opts = {}) {
       fs.mkdirSync(stageDir, { recursive: true });
       validateTarArchive(tarFile, stageDir, { allowInternalSymlinks: true });
       execFileSync("/usr/bin/tar", ["-xzf", tarFile, "-C", stageDir]);
-      if (!fs.existsSync(path.join(stageDir, "miu-harness", "src", "cli.mjs"))) {
+      if (
+        !fs.existsSync(path.join(stageDir, "miu-personal-agent", "node_modules", "miu-harness", "src", "cli.mjs")) &&
+        !fs.existsSync(path.join(stageDir, "miu-harness", "src", "cli.mjs"))
+      ) {
         throw new Error("Invalid engine bundle: missing miu-harness/src/cli.mjs");
       }
 
@@ -678,11 +724,40 @@ export function status(home) {
     client.on('close', () => resolve(false));
   });
 }
+const MIULAB_NO_PROXY =
+  '127.0.0.1,localhost,miulab.ai,.miulab.ai,api.miulab.ai,app.miulab.ai,go.miulab.ai,share.miulab.ai';
+function mergedNoProxy() {
+  const seen = new Set();
+  const out = [];
+  for (const src of [process.env.NO_PROXY, process.env.no_proxy, MIULAB_NO_PROXY]) {
+    if (!src) continue;
+    for (const part of String(src).split(',')) {
+      const t = part.trim();
+      if (!t || seen.has(t.toLowerCase())) continue;
+      seen.add(t.toLowerCase());
+      out.push(t);
+    }
+  }
+  return out.join(',');
+}
+function servicePath(mac) {
+  const parts = [
+    path.dirname(process.execPath),
+    path.join(os.homedir(), '.local', 'bin'),
+    ...(mac ? ['/opt/homebrew/bin', '/usr/local/bin'] : ['/usr/local/bin']),
+    '/usr/bin',
+    '/bin',
+  ];
+  return [...new Set(parts.filter(Boolean))].join(':');
+}
 const xml = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const unit = (s) =>
   '"' + s.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('%', '%%').replaceAll('$', '$$') + '"';
 export function serviceFile(mac, label, home, args, log) {
   if ([home, log, ...args].some((v) => /[\r\n\x00]/.test(v))) throw Error('安装路径包含换行');
+  const noProxy = mergedNoProxy();
+  const svcPath = servicePath(mac);
+  const lang = mac ? 'en_US.UTF-8' : 'C.UTF-8';
   if (mac)
     return (
       '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict>\n' +
@@ -691,9 +766,14 @@ export function serviceFile(mac, label, home, args, log) {
       '</string>\n<key>ProgramArguments</key><array>' +
       args.map((a) => '<string>' + xml(a) + '</string>').join('') +
       '</array>\n' +
-      '<key>EnvironmentVariables</key><dict><key>MIU_HOME</key><string>' +
-      xml(home) +
-      '</string></dict>\n' +
+      '<key>EnvironmentVariables</key><dict>' +
+      '<key>MIU_HOME</key><string>' + xml(home) + '</string>' +
+      '<key>MIU_NODE</key><string>' + xml(process.execPath) + '</string>' +
+      '<key>PATH</key><string>' + xml(svcPath) + '</string>' +
+      '<key>NO_PROXY</key><string>' + xml(noProxy) + '</string>' +
+      '<key>no_proxy</key><string>' + xml(noProxy) + '</string>' +
+      '<key>LANG</key><string>' + xml(lang) + '</string>' +
+      '</dict>\n' +
       '<key>RunAtLoad</key><true/><key>KeepAlive</key><true/>\n' +
       '<key>StandardOutPath</key><string>' +
       xml(log) +
@@ -701,12 +781,18 @@ export function serviceFile(mac, label, home, args, log) {
       xml(log) +
       '</string></dict></plist>\n'
     );
+  const envLine = (k, v) => 'Environment=' + unit(k + '=' + v).replaceAll('$$', '$');
   return [
     '[Unit]',
     'Description=Miu CLI ' + label,
     'After=network.target',
     '[Service]',
-    'Environment=' + unit('MIU_HOME=' + home).replaceAll('$$', '$'),
+    envLine('MIU_HOME', home),
+    envLine('MIU_NODE', process.execPath),
+    envLine('PATH', svcPath),
+    envLine('NO_PROXY', noProxy),
+    envLine('no_proxy', noProxy),
+    envLine('LANG', lang),
     'ExecStart=' + args.map(unit).join(' '),
     'Restart=on-failure',
     'RestartSec=5',
@@ -729,8 +815,16 @@ function register(home, name, args, log) {
   fs.mkdirSync(dir, { recursive: true });
   const data = serviceFile(mac, label, home, args, log);
   const existed = fs.existsSync(file);
-  if (existed && fs.readFileSync(file, 'utf8') !== data) throw Error('已有其他启动配置，未覆盖 ' + file);
-  if (!existed) fs.writeFileSync(file, data, { flag: 'wx', mode: 0o600 });
+  if (existed) {
+    const prev = fs.readFileSync(file, 'utf8');
+    const isOurs = mac ? prev.includes('<string>' + label + '</string>') : prev.includes('Description=Miu CLI ');
+    if (prev !== data) {
+      if (!isOurs) throw Error('已有其他启动配置，未覆盖 ' + file);
+      fs.writeFileSync(file, data, { mode: 0o600 });
+    }
+  } else {
+    fs.writeFileSync(file, data, { flag: 'wx', mode: 0o600 });
+  }
   const run = (...argv) =>
     execFileSync(mac ? '/bin/launchctl' : 'systemctl', mac ? argv : ['--user', ...argv], { stdio: 'ignore' });
   const domain = 'gui/' + process.getuid();
@@ -771,8 +865,9 @@ export async function start(home, name, args, auto, ready = () => status(home)) 
   else {
     const fd = fs.openSync(log, 'a', 0o600);
     try {
+      const noProxy = mergedNoProxy();
       child = spawn(args[0], args.slice(1), {
-        env: { ...process.env, MIU_HOME: home },
+        env: { ...process.env, MIU_HOME: home, MIU_NODE: process.execPath, NO_PROXY: noProxy, no_proxy: noProxy },
         detached: true,
         stdio: ['ignore', fd, fd],
       });
@@ -1156,9 +1251,22 @@ function authorize(cli) {
 async function brain(ctx) {
   const { cli, sec, config, read, write } = ctx;
   const cfg = read(config);
-  const choice = choose('选择大脑', ['ChatGPT / Codex 订阅', 'DeepSeek', 'OpenAI 兼容 API']);
+  const envFile = path.join(sec, 'env');
+  const envText = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8') : '';
+  const hasFreeLlm =
+    /^DEEPSEEK_API_KEY=miup_/m.test(envText) &&
+    /miulab\.ai/i.test(String(cfg.providers?.deepseek?.baseUrl || ''));
+  const opts = hasFreeLlm
+    ? ['免费试用额度（MiuLab 托管 DeepSeek，已自动配好）', 'ChatGPT / Codex 订阅', 'DeepSeek API Key（自备）', 'OpenAI 兼容 API']
+    : ['ChatGPT / Codex 订阅', 'DeepSeek API Key（自备）', 'OpenAI 兼容 API'];
+  const picked = choose('选择大脑', opts);
+  const choice = hasFreeLlm ? picked - 1 : picked;
   let model;
-  if (choice === 1) {
+  if (choice === 0) {
+    model = cfg.router?.model || 'deepseek/deepseek-flash';
+    console.log('已使用免费试用额度 ' + model);
+    return;
+  } else if (choice === 1) {
     const models = ['gpt-6.3-astra', 'gpt-6.1-terra', 'gpt-6.2-sol'];
     model = 'chatgpt/' + models[choose('选择模型', models) - 1];
     const signed = () => {
@@ -1174,8 +1282,11 @@ async function brain(ctx) {
     if (!signed()) throw Error('尚未获得 ChatGPT 订阅使用权限');
   } else if (choice === 2) {
     model = 'deepseek/deepseek-flash';
+    if (cfg.providers?.deepseek?.baseUrl && /miulab\.ai/i.test(cfg.providers.deepseek.baseUrl)) {
+      delete cfg.providers.deepseek.baseUrl;
+    }
     setKey(
-      path.join(sec, 'env'),
+      envFile,
       'DEEPSEEK_API_KEY',
       required('DeepSeek API Key（隐藏输入）：', true),
       write,
@@ -1206,7 +1317,7 @@ async function brain(ctx) {
       baseUrl: url.href.replace(/\/+$/, ''),
       keyEnv: key ? 'CUSTOM_OPENAI_API_KEY' : null,
     };
-    setKey(path.join(sec, 'env'), 'CUSTOM_OPENAI_API_KEY', key, write);
+    setKey(envFile, 'CUSTOM_OPENAI_API_KEY', key, write);
   }
   for (const role of ['router', 'worker', 'background']) cfg[role] = { ...cfg[role], model };
   write(config, cfg);
@@ -1326,7 +1437,7 @@ cat >"$tmp/install.mjs" <<'MIU_INSTALL'
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { ask, wizard } from './wizard.mjs';
 import { runUpdate } from './update.mjs';
 
@@ -1373,39 +1484,105 @@ async function login() {
   write(auth, { base, email, userId: r.userId, sessionToken: r.sessionToken });
   return r.cloudBundle || {};
 }
-function setup(bundle) {
-  const cfg = read(config);
-  const model = 'chatgpt/gpt-6.3-astra';
-  cfg.router = { model, effort: 'medium' };
-  cfg.worker = { model, effort: 'high' };
-  cfg.background = { model, effort: 'high', max: 1, conv: 'p:owner' };
-  cfg.plugins = [path.join(root, 'miu-personal-agent', 'plugins')];
-  cfg.inbound = { stranger: 'log', group: 'log', mentionedBy: ['owner', 'family', 'friends'] };
-  function secret(name, data) {
-    const file = path.join(sec, name);
-    if (!fs.existsSync(file)) write(file, data);
-  }
-  const { share, hooks, web, image, handoff, cdn } = bundle;
-  if (share?.token && share.base) {
-    cfg.share = { base: share.base, days: 30 };
-    secret('share.json', { token: share.token });
-  }
-  if (hooks?.base && hooks.in && hooks.pull) {
-    cfg.hooks = { base: hooks.base };
-    secret('hooks.json', { in: hooks.in, pull: hooks.pull });
-  }
-  if (handoff?.relay) cfg.handoff = { relay: handoff.relay };
-  if (web?.base && web.key) {
-    cfg.web = { base: web.base, provider: web.provider || 'octen' };
-    secret('octen.json', { key: web.key });
-  }
-  if (image?.base && image.key) {
-    cfg.image = { base: image.base, provider: image.provider || 'gemini' };
-    secret('env', 'GEMINI_API_KEY=' + image.key + '\n');
-  }
-  if (cdn?.url && cdn.token) secret('wxbot.json', { cdn: { url: cdn.url, token: cdn.token } });
-  write(config, cfg);
+const CANONICAL_CLI_ENTRY = 'miu-personal-agent/node_modules/miu-harness/src/cli.mjs';
+const FALLBACK_CLI_ENTRY = 'miu-harness/src/cli.mjs';
+const MIULAB_NO_PROXY =
+  '127.0.0.1,localhost,miulab.ai,.miulab.ai,api.miulab.ai,app.miulab.ai,go.miulab.ai,share.miulab.ai';
+
+function resolveCliEntry() {
+  if (fs.existsSync(path.join(root, CANONICAL_CLI_ENTRY))) return CANONICAL_CLI_ENTRY;
+  return FALLBACK_CLI_ENTRY;
 }
+
+function seedPluginsEntry() {
+  const paPlugins = path.join(root, 'miu-personal-agent', 'plugins');
+  const cfg = fs.existsSync(config) ? read(config) : {};
+  const list = Array.isArray(cfg.plugins) ? cfg.plugins : [];
+  if (!list.includes(paPlugins)) {
+    cfg.plugins = [paPlugins, ...list];
+    write(config, cfg);
+  }
+}
+
+function upsertEnvKey(file, key, value) {
+  if (!value) return;
+  const rows = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n') : [];
+  const keep = rows.filter((l) => l && !l.startsWith(key + '='));
+  keep.push(key + '=' + String(value).replace(/[\r\n]/g, ''));
+  write(file, keep.join('\n') + '\n');
+}
+
+// Transitional fallback until OTA >= 2026.12.23.14 ships `miu bootstrap` everywhere (sunset: 2027-01-06).
+function fallbackBootstrap(cli, bundle) {
+  const cfg = fs.existsSync(config) ? read(config) : {};
+  const b = bundle || {};
+  cfg.plugins = [...new Set([path.join(root, 'miu-personal-agent', 'plugins'), ...(Array.isArray(cfg.plugins) ? cfg.plugins : [])])];
+  cfg.limits = {
+    maxWorkers: 10, humanWaitMin: 60, routerBashTimeoutS: 10, workerBashTimeoutS: 120,
+    routerBashMaxTimeoutS: 30, routerJobMaxMin: 10, workerContextTokens: 140000, memoryTokens: 2500,
+    ...(cfg.limits || {}),
+  };
+  cfg.inbound ??= { stranger: 'log', group: 'log', mentionedBy: ['owner', 'family', 'friends'] };
+  if (b.share?.token && b.share.base) {
+    cfg.share = { base: String(b.share.base).replace(/\/+$/, ''), days: 30 };
+    write(path.join(sec, 'share.json'), { token: b.share.token });
+  }
+  if (b.hooks?.base && b.hooks.in && b.hooks.pull) {
+    cfg.hooks = { base: String(b.hooks.base).replace(/\/+$/, '') };
+    write(path.join(sec, 'hooks.json'), { in: b.hooks.in, pull: b.hooks.pull });
+  }
+  if (b.handoff?.relay) {
+    cfg.handoff = {
+      ...(cfg.handoff || {}),
+      relay: String(b.handoff.relay).replace(/\/+$/, ''),
+      event: cfg.handoff?.event || 'case "$MIU_DESK_EVENT" in return|idle|closed) miu task steer "$MIU_DESK_HOLDER" "[交接页面] $MIU_DESK_TEXT" ;; takeover) grep -q \'"state": *"running"\' "${MIU_HOME:-$HOME/miu}/tasks/$MIU_DESK_HOLDER/status.json" 2>/dev/null && miu task steer "$MIU_DESK_HOLDER" "[交接页面] $MIU_DESK_TEXT" ;; esac',
+    };
+  }
+  if (b.web?.base && b.web.key) {
+    cfg.web = { base: String(b.web.base).replace(/\/+$/, ''), provider: b.web.provider || 'octen' };
+    write(path.join(sec, 'octen.json'), { key: b.web.key });
+  }
+  if (b.image?.base && b.image.key) {
+    cfg.image = { base: String(b.image.base).replace(/\/+$/, ''), provider: b.image.provider || 'gemini' };
+    upsertEnvKey(path.join(sec, 'env'), 'GEMINI_API_KEY', b.image.key);
+  }
+  if (b.cdn?.url && b.cdn.token) {
+    const wxPath = path.join(sec, 'wxbot.json');
+    const wx = fs.existsSync(wxPath) ? read(wxPath) : {};
+    write(wxPath, { ...wx, cdn: { url: String(b.cdn.url).replace(/\/+$/, ''), token: b.cdn.token } });
+  }
+  if (b.llm?.key && !cfg.router?.model) {
+    const m = b.llm.model || 'deepseek/deepseek-flash';
+    cfg.providers = { ...(cfg.providers || {}), deepseek: { ...((cfg.providers && cfg.providers.deepseek) || {}), baseUrl: String(b.llm.base || 'https://api.miulab.ai/llm').replace(/\/+$/, '') } };
+    cfg.router = { model: m, effort: 'medium' };
+    cfg.worker = { model: m, effort: 'high' };
+    cfg.background = { model: m, effort: 'high', max: 1, conv: 'p:owner' };
+    upsertEnvKey(path.join(sec, 'env'), 'DEEPSEEK_API_KEY', b.llm.key);
+  }
+  write(config, cfg);
+  try {
+    const existing = execFileSync(cli, ['at', 'list'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    if (!existing.includes('15 4,13,18 * * *') && !existing.includes('0 4 * * *')) {
+      execFileSync(cli, ['at', '--cron', '15 4,13,18 * * *', '--miu', 'memory run'], { stdio: 'ignore' });
+    }
+  } catch {}
+}
+
+function bootstrapWithEngine(cli, bundle) {
+  seedPluginsEntry();
+  const r = spawnSync(cli, ['bootstrap', '--bundle', '-'], {
+    input: JSON.stringify(bundle || {}),
+    encoding: 'utf8',
+  });
+  if (r.status === 0) return;
+  const errTxt = `${r.stdout || ''}\n${r.stderr || ''}`;
+  if (/unknown command|bootstrap/i.test(errTxt) && r.status !== 0) {
+    fallbackBootstrap(cli, bundle);
+    return;
+  }
+  throw new Error(errTxt.trim() || 'miu bootstrap 失败');
+}
+
 const quote = (s) => "'" + s.replaceAll("'", "'\\''") + "'";
 function wrapper(name, entry) {
   const file = path.join(os.homedir(), '.local', 'bin', name);
@@ -1418,6 +1595,8 @@ function wrapper(name, entry) {
       '[ -n "$MIU_HOME" ] || MIU_HOME=' + quote(home),
       'export MIU_HOME',
       'export MIU_NODE=' + quote(process.execPath),
+      'export NO_PROXY="${NO_PROXY:+$NO_PROXY,}' + MIULAB_NO_PROXY + '"',
+      'export no_proxy="$NO_PROXY"',
       'export PATH=' + quote(path.dirname(process.execPath)) + ':"$HOME/.local/bin:$PATH"',
       'exec ' + quote(process.execPath) + ' ' + quote(path.join(root, entry)) + ' "$@"',
       '',
@@ -1434,9 +1613,10 @@ async function install() {
   if (!minimal && (fresh || manual || fs.existsSync(marker)))
     console.log('欢迎使用 Miu。中断后可重新执行安装脚本继续。');
   const pending = path.join(sec, 'cli-bundle.json');
-  if (process.argv.includes('--login') || !fs.existsSync(auth)) {
+  const didLogin = process.argv.includes('--login') || !fs.existsSync(auth);
+  if (didLogin) {
     const bundle = await login();
-    if (fresh) write(pending, bundle);
+    write(pending, bundle);
   }
   if (fresh && !minimal && !fs.existsSync(marker)) write(marker, { initializing: true });
   if (!fresh && manual && !fs.existsSync(marker)) write(marker, { named: true });
@@ -1447,15 +1627,23 @@ async function install() {
     const tar = execFileSync('/usr/bin/tar', ['--version'], { encoding: 'utf8' });
     if (tar.includes('GNU tar')) process.env.TAR_OPTIONS = '--warning=no-unknown-keyword';
   }
-  if (!fs.existsSync(path.join(root, 'miu-harness/src/cli.mjs'))) {
+  if (
+    !fs.existsSync(path.join(root, CANONICAL_CLI_ENTRY)) &&
+    !fs.existsSync(path.join(root, FALLBACK_CLI_ENTRY))
+  ) {
     await runUpdate({ sessionToken, skipRestart: true });
   }
-  const cli = wrapper('miu', 'miu-harness/src/cli.mjs');
+  const cli = wrapper('miu', resolveCliEntry());
   wrapper('miu-update', 'bin/miu-update.mjs');
-  if (fresh || (fs.existsSync(marker) && read(marker).initializing)) {
-    execFileSync(cli, ['init'], { stdio: 'ignore' });
-    setup(fs.existsSync(pending) ? read(pending) : {});
-    execFileSync(cli, ['init'], { stdio: 'ignore' });
+  const needsBootstrap = fresh || didLogin || fs.existsSync(pending) || (fs.existsSync(marker) && read(marker).initializing);
+  if (needsBootstrap) {
+    if (fresh || (fs.existsSync(marker) && read(marker).initializing)) {
+      execFileSync(cli, ['init'], { stdio: 'ignore' });
+    }
+    bootstrapWithEngine(cli, fs.existsSync(pending) ? read(pending) : {});
+    if (fresh || (fs.existsSync(marker) && read(marker).initializing)) {
+      execFileSync(cli, ['init'], { stdio: 'ignore' });
+    }
   }
   if (fs.existsSync(marker) && read(marker).initializing) write(marker, {});
   if (fs.existsSync(pending)) fs.unlinkSync(pending);
@@ -1463,8 +1651,14 @@ async function install() {
   console.log('命令已安装到 ~/.local/bin。');
   if (!minimal && fs.existsSync(marker)) {
     await wizard({ cli, home, root, config, sec, base, read, write, marker });
-  } else if (fresh) console.log('默认使用 ChatGPT。运行 miu login chatgpt 授权，运行 miu daemon 启动。');
-  else console.log('保留已有配置。运行 ~/.local/bin/miu --help 查看命令。');
+  } else if (fresh) {
+    const cfgAfter = fs.existsSync(config) ? read(config) : {};
+    if (cfgAfter.router?.model) {
+      console.log('已就绪（当前模型：' + cfgAfter.router.model + '）。运行 miu daemon 启动。');
+    } else {
+      console.log('运行 miu login chatgpt 授权，或配置模型后运行 miu daemon 启动。');
+    }
+  } else console.log('保留已有配置并已刷新云端凭据。运行 ~/.local/bin/miu doctor 检查环境。');
   if (!process.env.PATH.split(':').includes(path.dirname(cli)))
     console.log('当前终端可执行 export PATH="$HOME/.local/bin:$PATH"');
 }
