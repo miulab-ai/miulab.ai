@@ -1,20 +1,22 @@
 {
   "latest": "2026.12.23.2",
-  "desktopAppVersion": "2026.12.23.1",
-  "androidAppVersion": "2026.12.23.1",
-  "updatedAt": "2026-12-23T12:11:00+08:00",
+  "desktopAppVersion": "2026.12.23.2",
+  "androidAppVersion": "2026.12.23.2",
+  "updatedAt": "2026-12-23T12:31:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
     {
       "version": "2026.12.23.2",
       "date": "2026-12-23",
-      "channels": ["引擎 OTA", "云端版"],
-      "titleZh": "引擎热更：优化后台长任务缓存命中率与提示词精简",
-      "titleEn": "Engine OTA: improved background task KV cache stability & prompt conciseness",
+      "channels": ["Windows", "Linux", "引擎 OTA", "云端版"],
+      "titleZh": "修复 Windows/Linux 装机引导卡死，优化后台长任务缓存命中率",
+      "titleEn": "Fixed Windows/Linux onboarding stall & improved background task KV cache stability",
       "itemsZh": [
+        "修复 Windows / Linux 桌面端首次装机引导遇到自定义模型返回非 JSON 格式时卡死的问题，异常时自动无缝回落继续引导",
         "进一步优化后台长任务上下文缓存稳定性与记忆整理提示词，提升多轮复杂任务响应速度与稳定性"
       ],
       "itemsEn": [
+        "Fixed Windows & Linux onboarding getting stuck when a custom model returns non-JSON, with automatic seamless fallback",
         "Further stabilized background task prompt cache hit rate and tightened memory guidance for faster multi-turn tasks"
       ]
     },
