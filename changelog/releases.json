@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.23.3",
-  "desktopAppVersion": "2026.12.23.3",
-  "androidAppVersion": "2026.12.23.3",
-  "updatedAt": "2026-12-23T13:30:00+08:00",
+  "latest": "2026.12.23.4",
+  "desktopAppVersion": "2026.12.23.4",
+  "androidAppVersion": "2026.12.23.4",
+  "updatedAt": "2026-12-23T14:05:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.23.4",
+      "date": "2026-12-23",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "新增小 Miu 玩法推荐与案例参考，修复微信扫码初期漏消息，全端引导与体验升级",
+      "titleEn": "New Miu play recommendations, WeChat post-login message fix, and cross-platform onboarding polish",
+      "itemsZh": [
+        "新增小 Miu 玩法推荐与真实案例参考，自然覆盖单人陪伴、群聊破冰与跨人互动玩法，并优化长任务收尾、上下文缓存与异常重试稳定性",
+        "修复微信扫码登录上线初期（0–60 秒）首条消息偶发漏接的高危问题；支持可选开启同群好友自动通过，群里的小伙伴加小 Miu 好友私聊更方便（默认关闭，按需开启）",
+        "Android 端优化新用户引导选项交互与云端激活节奏（不再提前触发启动）；Mac、Windows 与 Linux 桌面端同步补充微信官方机器人版本提示"
+      ],
+      "itemsEn": [
+        "Added Miu play recommendations and curated examples for solo, group, and social play, plus better long-task wrap-up, prompt cache hit rate, and model retry handling",
+        "Fixed an edge case where the first WeChat message right after QR login (0–60s) could be missed; added opt-in auto-accept for shared-group friend requests (off by default)",
+        "Improved Android onboarding pickers and cloud activation timing, and added clear WeChat version guidance across Mac, Windows, and Linux desktop apps"
+      ]
+    },
     {
       "version": "2026.12.23.3",
       "date": "2026-12-23",
