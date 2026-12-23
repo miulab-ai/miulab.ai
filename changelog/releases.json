@@ -1,20 +1,24 @@
 {
   "latest": "2026.12.23.3",
-  "desktopAppVersion": "2026.12.23.2",
-  "androidAppVersion": "2026.12.23.2",
-  "updatedAt": "2026-12-23T12:48:00+08:00",
+  "desktopAppVersion": "2026.12.23.3",
+  "androidAppVersion": "2026.12.23.3",
+  "updatedAt": "2026-12-23T13:30:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
     {
       "version": "2026.12.23.3",
       "date": "2026-12-23",
-      "channels": ["引擎 OTA", "云端版"],
-      "titleZh": "引擎热更：恢复完整自然对话风格、初见合影与画风表现",
-      "titleEn": "Engine OTA: restored full natural conversation style, first-meet photo & illustration styling",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "全桌面端体验对齐与大升级，引擎恢复完整自然对话与初见合影",
+      "titleEn": "Major Mac/Windows/Linux desktop parity upgrade & full natural conversation engine",
       "itemsZh": [
-        "恢复完整自然对话风格、群聊初见自拍与合影体验，进一步优化各类人像与插画画风表现"
+        "Mac、Windows 与 Linux 桌面端正式版界面精简优化，登录失效时即时停止重连并清晰提示，避免空转",
+        "Windows / Linux 桌面端全面对齐 Mac 核心体验：新增 ChatGPT/DeepSeek 模型档位切换、实时任务与交互卡片、多设备切换、退出自动清理后台进程以及微信小号家宽出口防封自检",
+        "引擎同步恢复完整自然对话风格、群聊初见自拍与合影体验，优化各类人像与插画画风表现"
       ],
       "itemsEn": [
+        "Streamlined desktop sidebar across Mac, Windows, and Linux, with immediate stop & prompt on expired session tokens",
+        "Major Windows & Linux parity upgrade: model tier picker, rich interactive cards, live task events, multi-device switching, clean quit, and pre-scan residential IP check",
         "Restored full natural conversation style, first-meet selfie/group photo flow, and refined portrait illustration styling"
       ]
     },
