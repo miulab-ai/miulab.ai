@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.23.10",
-  "desktopAppVersion": "2026.12.23.10",
-  "androidAppVersion": "2026.12.23.10",
-  "updatedAt": "2026-12-23T21:15:00+08:00",
+  "latest": "2026.12.23.13",
+  "desktopAppVersion": "2026.12.23.13",
+  "androidAppVersion": "2026.12.23.13",
+  "updatedAt": "2026-12-23T22:25:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.23.13",
+      "date": "2026-12-23",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "全平台开箱即用升级：内置极速文本搜索、修复 Windows 引擎热更与桌面首次引导，老用户自动迁移默认性格",
+      "titleEn": "Out-of-the-box reliability upgrade: built-in fast search, Windows OTA & onboarding fixes, and automatic personality migration",
+      "itemsZh": [
+        "全平台内置开箱即用的极速搜索工具并去除图片处理对本地 Python 环境的依赖，纯净 Mac、Windows 与 Linux 电脑装完就能顺畅使用",
+        "彻底修复 Windows 引擎在线热更新偶发回滚问题，修复首次登录可能跳过起名与选大脑引导及重新唤醒引导不生效的问题",
+        "老用户升级后自动切换到新版默认性格（完整保留所有自己写过的设定），并同步强化 Windows 系统代理识别、Linux 开机自启环境与多猫实例统一更新"
+      ],
+      "itemsEn": [
+        "Bundled zero-dependency fast text search across Mac, Windows, and Linux and removed local Python dependencies from image processing",
+        "Fixed Windows in-place engine OTA rollback issues, fixed first-launch onboarding skip race and re-open guide flow",
+        "Automatically migrates legacy default profiles to the new layered personality while preserving all custom user notes, plus stronger Windows proxy detection, Linux autostart environment, and multi-instance updates"
+      ]
+    },
     {
       "version": "2026.12.23.10",
       "date": "2026-12-23",
