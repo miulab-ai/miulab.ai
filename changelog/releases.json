@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.24.4",
-  "desktopAppVersion": "2026.12.24.2",
-  "androidAppVersion": "2026.12.24.2",
-  "updatedAt": "2026-12-24T17:30:00+08:00",
+  "latest": "2026.12.24.5",
+  "desktopAppVersion": "2026.12.24.5",
+  "androidAppVersion": "2026.12.24.5",
+  "updatedAt": "2026-12-24T23:25:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.24.5",
+      "date": "2026-12-24",
+      "channels": ["Mac", "Windows", "Linux", "飞牛 fnOS", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "根治飞牛版与桌面端断连循环、聊天原生显示表情包图片，定时与媒体稳定性全面升级",
+      "titleEn": "Fixed fnOS & desktop reconnect loops, native sticker rendering, and scheduling & media reliability upgrades",
+      "itemsZh": [
+        "彻底修复飞牛 fnOS NAS 版与 Windows/Linux 桌面端实时连接每 3 秒断连重连的问题，并同步发布飞牛 fnOS x86_64 与 arm64 原生安装包",
+        "Mac 与桌面端聊天窗口现已原生渲染表情包图片，体验与手机端保持一致",
+        "定时提醒支持直接指定当天具体时刻（如 14:30），并优化微信视频 5 MB 大小保护、合并转发图片快速加载与双路生图总时长预算控制"
+      ],
+      "itemsEn": [
+        "Fixed the 3-second reconnect loop on fnOS NAS and desktop clients, shipping updated native x86_64 and arm64 fnOS packages",
+        "Added native sticker image rendering in Mac and desktop chat bubbles for visual parity with mobile",
+        "Added same-day HH:MM scheduling support, tightened WeChat video size protection to 5 MB, sped up merged-forward image loading, and unified dual-provider image timeout budgets"
+      ]
+    },
     {
       "version": "2026.12.24.4",
       "date": "2026-12-24",
