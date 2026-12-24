@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.24.2",
+  "latest": "2026.12.24.4",
   "desktopAppVersion": "2026.12.24.2",
   "androidAppVersion": "2026.12.24.2",
-  "updatedAt": "2026-12-24T12:25:00+08:00",
+  "updatedAt": "2026-12-24T17:30:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.24.4",
+      "date": "2026-12-24",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "群聊切换模式无缝补齐上下文、口头授权密码框辅助与 OpenAI 生图自动切换",
+      "titleEn": "Seamless group context on mode switches, authorized password-field assist, and automatic OpenAI image fallback",
+      "itemsZh": [
+        "优化群聊上下文衔接：无论是仅 @ 回应模式还是从静默记录切为全回应，均自动带入本群近期讨论，并行任务也可只读查看最新聊天避免重复发话",
+        "支持在获得主人明确口头授权时安全辅助操作密码输入框并自动脱敏，同时完善未接手机时通过浏览器逛小红书、淘宝、京东、大众点评等主流站点的体验",
+        "新增 OpenAI 生图通道并在主通道额度不足时自动切换，防误切与参数提示更清晰；同步优化链接分享去重与发帖子命令防误发保护"
+      ],
+      "itemsEn": [
+        "Improved group chat context continuity across mention, log, and all-reply mode transitions, with read-only latest context access for background workers",
+        "Added explicit owner-authorized password-field assistance with automatic redaction, and refined browser-based browsing and login handoff across major shopping and lifestyle sites",
+        "Added OpenAI image generation with automatic quota fallback and clearer parameter guards, plus deduplicated share uploads and safer post management subcommands"
+      ]
+    },
     {
       "version": "2026.12.24.2",
       "date": "2026-12-24",
