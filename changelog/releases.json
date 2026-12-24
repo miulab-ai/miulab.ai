@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.23.13",
-  "desktopAppVersion": "2026.12.23.13",
-  "androidAppVersion": "2026.12.23.13",
-  "updatedAt": "2026-12-23T22:25:00+08:00",
+  "latest": "2026.12.24.1",
+  "desktopAppVersion": "2026.12.24.1",
+  "androidAppVersion": "2026.12.24.1",
+  "updatedAt": "2026-12-24T11:00:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.24.1",
+      "date": "2026-12-24",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "全平台本机工具补齐升级、防重发收尾与画图/微信通道稳定性全面加固",
+      "titleEn": "Local tools install overhaul, anti-duplicate wrap-up, and image/WeChat channel reliability upgrades",
+      "itemsZh": [
+        "大幅优化 Mac、Windows 与 Linux 本机媒体/PDF 工具补齐体验：放宽安装超时至 30 分钟并透出末尾真实报错不丢失，Windows 明确手动安装指引，Linux 清晰区分自动 PDF 配置与系统包命令",
+        "强化对话与渠道稳定性：放宽复杂轮次收尾宽限时间避免偶发重复发消息，修复微信 ClawBot 异常空回执并收紧退出收尾通知，补齐画图失败记录与文档跨端字体排版规范",
+        "升级命令行一键装机与体检自愈流程，完整对齐多端代理直连分流、免费额度与定时记忆整理默认配置"
+      ],
+      "itemsEn": [
+        "Upgraded local media/PDF tool setup across Mac, Windows, and Linux with a 30-minute install timeout, preserved tail error details, clear Windows manual instructions, and Linux PDF/apt-get guidance",
+        "Hardened reply wrap-up grace windows to prevent duplicate messages, rejected empty ClawBot receipts with clean shutdown signals, logged failed image calls, and improved cross-platform document typography",
+        "Aligned CLI bootstrap and doctor self-heal flows with unified proxy bypass rules, built-in free quota, and default memory schedules"
+      ]
+    },
     {
       "version": "2026.12.23.13",
       "date": "2026-12-23",
