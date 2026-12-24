@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.24.1",
-  "desktopAppVersion": "2026.12.24.1",
-  "androidAppVersion": "2026.12.24.1",
-  "updatedAt": "2026-12-24T11:00:00+08:00",
+  "latest": "2026.12.24.2",
+  "desktopAppVersion": "2026.12.24.2",
+  "androidAppVersion": "2026.12.24.2",
+  "updatedAt": "2026-12-24T12:25:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.24.2",
+      "date": "2026-12-24",
+      "channels": ["Mac", "Windows", "Linux", "Android", "引擎 OTA", "云端版"],
+      "titleZh": "修复装机引导与个人密钥切换体验，群聊上下文补齐与隐私判断全面优化",
+      "titleEn": "Onboarding & personal key switching fixes, group context recall, and refined privacy boundaries",
+      "itemsZh": [
+        "修复 Mac 与桌面端新手装机流程中卡片偶发无法继续的问题，并修复切换个人 DeepSeek 密钥时接口地址残留与后台重载不及时的问题",
+        "优化群聊被 @ 唤醒时的上下文衔接：在仅被提及才回复的群里自动带入本群近期讨论，避免答非所问",
+        "自动拦截损坏或不完整的图片防止模型调用报错，同时校准日常对话的隐私边界判断，回复更自然、不生硬"
+      ],
+      "itemsEn": [
+        "Fixed onboarding step cards getting stuck on Mac and desktop clients, and ensured switching to a personal DeepSeek key clears residual proxy endpoints and reloads smoothly",
+        "Improved mention-mode group chats to automatically bring in recent unread group context when tagged",
+        "Added integrity checks to catch truncated or corrupted images before model calls, and refined privacy judgment for more natural everyday replies"
+      ]
+    },
     {
       "version": "2026.12.24.1",
       "date": "2026-12-24",

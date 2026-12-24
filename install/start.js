@@ -20,7 +20,7 @@ const VALID_PLATS = ['mac', 'win', 'linux', 'android'];
 const hashPlat = (location.hash || '').replace(/^#/, '').toLowerCase();
 let selected = VALID_PLATS.includes(hashPlat) ? hashPlat : detectedOs;
 
-const VER = '2026.12.24.1';
+const VER = '2026.12.24.2';
 const base = 'https://go.miulab.ai/dl/';
 const androidApkUrl = base + 'Miu-' + VER + '-android.apk';
 const icons = {
