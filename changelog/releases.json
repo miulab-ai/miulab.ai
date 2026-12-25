@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.24.5",
+  "latest": "2026.12.25.1",
   "desktopAppVersion": "2026.12.24.5",
   "androidAppVersion": "2026.12.24.5",
-  "updatedAt": "2026-12-24T23:25:00+08:00",
+  "updatedAt": "2026-12-25T10:46:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.25.1",
+      "date": "2026-12-25",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "修复合并转发图片下载与语音转文字尾部复读，强化流式回复防卡死与多端防冲突保护",
+      "titleEn": "Fixed merged-forward image downloads & speech-to-text trailing loops, hardened streaming timeouts & multi-device protection",
+      "itemsZh": [
+        "修复微信合并转发聊天记录里部分图片无法下载的问题，并根治本地语音转文字末尾偶尔出现复读循环的现象",
+        "为长耗时流式回复增加硬超时保护且不因心跳包误重置空闲计时，优化图文历史异常处理以更好保留长对话缓存",
+        "加强多设备配对与跨机登录的 401 鉴权冲突保护，同时细化夜间免打扰礼仪、多图发送与互动卡片节奏"
+      ],
+      "itemsEn": [
+        "Fixed image download failures inside WeChat merged-forward records and eliminated trailing repetition loops in local speech-to-text transcription",
+        "Added hard streaming duration caps with heartbeat-immune idle timers, and improved image error fallback to better preserve long-context prompt caches",
+        "Hardened multi-device pairing and cross-host 401 conflict protection, and refined quiet-hours etiquette, multi-image batching, and interactive card pacing"
+      ]
+    },
     {
       "version": "2026.12.24.5",
       "date": "2026-12-24",
