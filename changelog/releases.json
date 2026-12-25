@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.25.5",
+  "latest": "2026.12.25.6",
   "desktopAppVersion": "2026.12.24.5",
   "androidAppVersion": "2026.12.24.5",
-  "updatedAt": "2026-12-26T00:02:00+08:00",
+  "updatedAt": "2026-12-26T00:07:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.25.6",
+      "date": "2026-12-25",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "微信入站图/表情按对话异步提速、视频去重与后台内存压缩加固，指令进一步瘦身",
+      "titleEn": "Per-chat async inbound media, video dedup, background compaction guard, and slimmer prompt footprint",
+      "itemsZh": [
+        "微信入站图片与表情下载从全局轮询拆出改为按对话保序异步队列，不再阻塞其他群消息接收，并新增视频下载按消息去重",
+        "收紧后台任务默认压缩阈值并修复长程推进步数重置问题，防止长任务膨胀拖慢响应",
+        "加固微信代理连接心跳双保险与声音 Pro 参数校验，同时完成人格指令无损瘦身，对话响应更轻快"
+      ],
+      "itemsEn": [
+        "Moved WeChat inbound image and sticker downloads off the global poll loop into per-chat ordered async queues and deduplicated video downloads by message ID",
+        "Tightened default background task compaction thresholds and fixed step-cap resets during extended autonomous runs",
+        "Hardened reverse-proxy heartbeat keepalives and Pro voice validation, while losslessly trimming system persona prompt tokens"
+      ]
+    },
     {
       "version": "2026.12.25.5",
       "date": "2026-12-25",
