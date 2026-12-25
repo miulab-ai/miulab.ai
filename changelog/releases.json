@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.25.1",
+  "latest": "2026.12.25.2",
   "desktopAppVersion": "2026.12.24.5",
   "androidAppVersion": "2026.12.24.5",
-  "updatedAt": "2026-12-25T10:46:00+08:00",
+  "updatedAt": "2026-12-25T12:00:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.25.2",
+      "date": "2026-12-25",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "自动清理旧版插件残留、新群受邀主动通知主人，优化长任务收尾保底与图表/生图体验",
+      "titleEn": "Automatic legacy plugin self-heal, new-group owner alerts, safer wrap-ups & upgraded charts/image guidance",
+      "itemsZh": [
+        "启动与升级时自动清理老版本留下的旧插件目录，确保内置新版通道能力权威生效、不再被历史残留遮蔽",
+        "被拉入未配置微信群时自动去重通知主人待确认，且在群里被 @ 时提醒主人确认权限，避免静默漏处理或打扰陌生群",
+        "优化长对话与后台任务的收尾保底和上下文缓存复用，同步完善演示文稿原生图表排版与原图参考生图说明"
+      ],
+      "itemsEn": [
+        "Automatically cleans up legacy local plugin remnants on startup and OTA updates so bundled channel improvements always take effect",
+        "Sends deduplicated owner notifications when invited into unconfigured WeChat groups and alerts the owner if tagged before approval",
+        "Improved turn wrap-up safeguards and prompt cache reuse for background workers, plus updated native presentation chart and reference-image guidance"
+      ]
+    },
     {
       "version": "2026.12.25.1",
       "date": "2026-12-25",
