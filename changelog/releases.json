@@ -1,10 +1,27 @@
 {
-  "latest": "2026.12.25.2",
+  "latest": "2026.12.25.5",
   "desktopAppVersion": "2026.12.24.5",
   "androidAppVersion": "2026.12.24.5",
-  "updatedAt": "2026-12-25T12:00:00+08:00",
+  "updatedAt": "2026-12-26T00:02:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.25.5",
+      "date": "2026-12-25",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "新增 6 类记忆档案与 25MB 文件直发，根治大视频阻塞消息与声音/定时/生图多项稳定性问题",
+      "titleEn": "6-entity memory taxonomy, 25MB direct file sending, and media/scheduling/voice stability fixes",
+      "itemsZh": [
+        "全面升级长期记忆体系为人物、地点、产品、组织、事件与作品 6 类档案结构，自动兼容老用户既有规则，并进一步优化日常对话的自然分寸",
+        "支持语音、音效、配乐与写歌演唱能力并修复声音生成安全校验；微信普通文件直发上限提升至 25MB，同时彻底解决大视频上传阻塞群消息与表情包偶发未确认的问题",
+        "修复同一时刻多个定时提醒串台的问题，同步强化审美参考生图边界与多端通道安全校验"
+      ],
+      "itemsEn": [
+        "Expanded long-term memory into a 6-entity taxonomy (people, places, products, organizations, events, works) with seamless legacy compatibility and more natural conversational tone",
+        "Added voice, sound effect, soundtrack, and song generation with hardened safety checks; raised direct WeChat file sending to 25MB and eliminated CDN starvation from large video uploads",
+        "Fixed concurrent same-minute reminders mixing sessions, refined reference-image aesthetics guidance, and tightened multi-device channel security checks"
+      ]
+    },
     {
       "version": "2026.12.25.2",
       "date": "2026-12-25",
