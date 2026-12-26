@@ -1,10 +1,28 @@
 {
-  "latest": "2026.12.26.1",
+  "latest": "2026.12.26.2",
+  "macAppVersion": "2026.12.26.2",
   "desktopAppVersion": "2026.12.26.1",
   "androidAppVersion": "2026.12.26.1",
-  "updatedAt": "2026-12-26T13:33:00+08:00",
+  "updatedAt": "2026-12-26T15:44:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.26.2",
+      "date": "2026-12-26",
+      "channels": ["引擎 OTA", "云端版", "Mac"],
+      "titleZh": "修复 Mac 扫码配对误报与聊天历史翻页，强化云端切换校验及微信排队保序",
+      "titleEn": "Mac QR pairing & chat history pagination fixes, safer cloud takeover, and ordered WeChat media retries",
+      "itemsZh": [
+        "Mac 客户端扫码配对改为等待通道真正连上才提示成功，失败时自动无损回滚；同步支持对话记录向上翻页加载更多历史消息，并消除云端接管时的漏迁误报",
+        "微信入站图片与表情的异步下载队列增加按对话队首保序退避与持久化重试计数，网络波动时不再乱序或丢消息",
+        "云端控制面同步加强接管快照完整性校验，保障多端切换数据完整不丢失"
+      ],
+      "itemsEn": [
+        "Mac client now confirms real channel connectivity before reporting QR pairing success with automatic rollback on failure, adds upward chat history pagination, and prevents false-complete cloud takeover notices",
+        "Added per-chat head-of-line backoff and persistent retry tracking to the inbound WeChat media queue to prevent out-of-order delivery during network hiccups",
+        "Hardened cloud control-plane snapshot integrity checks during account takeovers"
+      ]
+    },
     {
       "version": "2026.12.26.1",
       "date": "2026-12-26",

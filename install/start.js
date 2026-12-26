@@ -21,6 +21,7 @@ const hashPlat = (location.hash || '').replace(/^#/, '').toLowerCase();
 let selected = VALID_PLATS.includes(hashPlat) ? hashPlat : detectedOs;
 
 const VER = '2026.12.26.1';
+const MAC_VER = '2026.12.26.2';
 const base = 'https://go.miulab.ai/dl/';
 const androidApkUrl = base + 'Miu-' + VER + '-android.apk';
 const icons = {
@@ -31,8 +32,8 @@ const icon = (name) => '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[na
 const t = (cn, en) => (document.documentElement.dataset.ui === 'zh' ? cn : en);
 
 const packages = {
-  macArm: ['Miu-' + VER + '-arm64.dmg', 'Mac · Apple Silicon (M1–M4)', 'v' + VER + ' · macOS 14+ · 64 MB'],
-  mac: ['Miu-' + VER + '-universal.dmg', 'Mac · Universal (Intel / Apple Silicon)', 'v' + VER + ' · macOS 14+ · 112 MB'],
+  macArm: ['Miu-' + MAC_VER + '-arm64.dmg', 'Mac · Apple Silicon (M1–M4)', 'v' + MAC_VER + ' · macOS 14+ · 68 MB'],
+  mac: ['Miu-' + MAC_VER + '-universal.dmg', 'Mac · Universal (Intel / Apple Silicon)', 'v' + MAC_VER + ' · macOS 14+ · 116 MB'],
   win: ['Miu-Setup-' + VER + '-x64.exe', 'Windows', 'v' + VER + ' · Windows 10 / 11 · x64 · 111 MB'],
   x64: ['Miu-' + VER + '-x86_64.AppImage', 'AppImage · x64', 'v' + VER + ' · 139 MB'],
   deb: ['Miu-' + VER + '-amd64.deb', 'Ubuntu / Debian · x64', 'v' + VER + ' · 118 MB'],
