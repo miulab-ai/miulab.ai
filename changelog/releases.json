@@ -1,10 +1,25 @@
 {
-  "latest": "2026.12.25.6",
+  "latest": "2026.12.26.1",
   "desktopAppVersion": "2026.12.24.5",
   "androidAppVersion": "2026.12.24.5",
-  "updatedAt": "2026-12-26T00:07:00+08:00",
+  "updatedAt": "2026-12-26T13:18:00+08:00",
   "downloadUrl": "https://miulab.ai/download/",
   "releases": [
+    {
+      "version": "2026.12.26.1",
+      "date": "2026-12-26",
+      "channels": ["引擎 OTA", "云端版"],
+      "titleZh": "微信入站媒体队列持久化防丢，优化重开任务的执行记录隔离",
+      "titleEn": "Persistent inbound WeChat media queue for zero message loss and cleaner reopened task traces",
+      "itemsZh": [
+        "微信入站图片与表情的异步下载队列支持本地持久化，引擎重启或网络抖动后仍会自动续传与投递，不再漏消息",
+        "优化后台任务重开时的执行轨迹隔离机制，每次重开都保持独立清晰的运行记录"
+      ],
+      "itemsEn": [
+        "Persisted the async inbound WeChat image and sticker queue on disk so pending messages and media reliably resume after restarts or network hiccups",
+        "Isolated execution traces when background tasks are reopened so each run maintains clean, separate telemetry"
+      ]
+    },
     {
       "version": "2026.12.25.6",
       "date": "2026-12-25",
